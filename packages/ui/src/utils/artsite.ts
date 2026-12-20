@@ -5,6 +5,89 @@ const THEME_LINK_ID = 'streamberry-artsite-theme';
 const SLUG = /^[a-z0-9-]+$/;
 const AVATAR_ID = /^[a-zA-Z0-9_-]+$/;
 
+/** Where the native apps look when no Streamberry server has been picked yet. */
+export const DEFAULT_ARTSITE_ORIGIN = 'https://streamberry.davetrd.party';
+/** Written by packages/web's standalone build: the server it is signed in to. */
+const CONNECTED_SERVER_KEY = 'aiostreams-web-server';
+
+let explicitOrigin: string | null = null;
+
+/**
+ * Points every theme and avatar request at a Streamberry server, e.g. the one
+ * the app is signed in to. Pass a server address or base; only its origin is
+ * kept. Pass null to go back to automatic resolution.
+ */
+export function setArtsiteOrigin(server: string | null | undefined) {
+  explicitOrigin = server ? httpOrigin(server) : null;
+}
+
+function httpOrigin(value: string): string | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:'
+      ? url.origin
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function connectedServerOrigin(): string | null {
+  try {
+    const raw = localStorage.getItem(CONNECTED_SERVER_KEY);
+    if (!raw) return null;
+    const base = JSON.parse(raw) as unknown;
+    return typeof base === 'string' ? httpOrigin(base) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether the page is served from a normal hosted web origin, where the
+ * Streamberry API lives on the same origin. The native apps bundle the web app
+ * and serve it from their own shell origin instead.
+ */
+function isHostedWebOrigin(): boolean {
+  if (typeof window === 'undefined') return true;
+  const { origin, protocol, hostname } = window.location;
+  if (!origin || origin === 'null') return false;
+  if (protocol !== 'http:' && protocol !== 'https:') return false;
+  const host = hostname.toLowerCase();
+  if (host === 'appassets.androidplatform.net') return false;
+  if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]')
+    return false;
+  if (host.endsWith('.localhost')) return false;
+  return true;
+}
+
+/**
+ * The prefix for Streamberry artsite paths: '' (same origin) on the hosted web
+ * app, otherwise the connected server's origin, else the default server.
+ */
+export function resolveArtsiteOrigin(baseUrl?: string): string {
+  const passed = baseUrl ? httpOrigin(baseUrl) : null;
+  if (passed) return passed;
+  if (explicitOrigin) return explicitOrigin;
+  if (isHostedWebOrigin()) return '';
+  return connectedServerOrigin() ?? DEFAULT_ARTSITE_ORIGIN;
+}
+
+/** Makes a relative artsite path absolute against the Streamberry server. */
+export function resolveArtsiteUrl(
+  path: string | null | undefined,
+  baseUrl?: string
+): string {
+  if (!path) return '';
+  if (
+    /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(path) ||
+    /^(?:data|blob):/i.test(path)
+  )
+    return path;
+  const origin = resolveArtsiteOrigin(baseUrl);
+  return path.startsWith('/') ? origin + path : origin + '/' + path;
+}
+
 export interface ArtsiteTheme {
   id: string;
   slug: string;
@@ -33,12 +116,18 @@ export interface ArtsiteCatalog {
   avatars: ArtsiteAvatar[];
 }
 
-export function themeStylesheet(slug: string): string {
-  return `/api/v1/streamberry/themes/${encodeURIComponent(slug)}.css`;
+export function themeStylesheet(slug: string, baseUrl?: string): string {
+  return resolveArtsiteUrl(
+    `/api/v1/streamberry/themes/${encodeURIComponent(slug)}.css`,
+    baseUrl
+  );
 }
 
-export function avatarImage(id: string): string {
-  return `/api/v1/streamberry/avatars/${encodeURIComponent(id)}`;
+export function avatarImage(id: string, baseUrl?: string): string {
+  return resolveArtsiteUrl(
+    `/api/v1/streamberry/avatars/${encodeURIComponent(id)}`,
+    baseUrl
+  );
 }
 
 function notify() {
@@ -101,13 +190,33 @@ export function applyAvatar(id: string | null) {
 }
 
 export async function fetchArtsiteCatalog(): Promise<ArtsiteCatalog> {
-  const response = await fetch('/api/v1/streamberry/themes/catalog');
+  const response = await fetch(
+    resolveArtsiteUrl('/api/v1/streamberry/themes/catalog')
+  );
   if (!response.ok) throw new Error('Could not load themes');
   const data = (await response.json()) as ArtsiteCatalog;
+  const themes = Array.isArray(data.themes) ? data.themes : [];
+  const avatars = Array.isArray(data.avatars) ? data.avatars : [];
   return {
     configured: Boolean(data.configured),
     updatedAt: data.updatedAt,
-    themes: Array.isArray(data.themes) ? data.themes : [],
-    avatars: Array.isArray(data.avatars) ? data.avatars : [],
+    themes: themes.map((theme) => ({
+      ...theme,
+      previewUrl: theme.previewUrl
+        ? resolveArtsiteUrl(theme.previewUrl)
+        : theme.previewUrl,
+      previewThumbUrl: theme.previewThumbUrl
+        ? resolveArtsiteUrl(theme.previewThumbUrl)
+        : theme.previewThumbUrl,
+      cssUrl: theme.cssUrl
+        ? resolveArtsiteUrl(theme.cssUrl)
+        : themeStylesheet(theme.slug),
+    })),
+    avatars: avatars.map((avatar) => ({
+      ...avatar,
+      imageUrl: avatar.imageUrl
+        ? resolveArtsiteUrl(avatar.imageUrl)
+        : avatarImage(avatar.id),
+    })),
   };
 }

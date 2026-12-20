@@ -7,6 +7,7 @@ import {
   ARTSITE_EVENT,
   avatarImage,
   fetchArtsiteCatalog,
+  resolveArtsiteUrl,
   type ArtsiteCatalog,
 } from '../utils/artsite';
 
@@ -29,11 +30,7 @@ function useArtsiteChoice() {
   return { theme, avatar };
 }
 
-export function ArtsiteGallery({
-  embedded = false,
-}: {
-  embedded?: boolean;
-}) {
+export function ArtsiteGallery({ embedded = false }: { embedded?: boolean }) {
   const { theme, avatar } = useArtsiteChoice();
   const [catalog, setCatalog] = React.useState<ArtsiteCatalog | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -60,7 +57,9 @@ export function ArtsiteGallery({
     );
   }
   if (!catalog) {
-    return <p className="text-sm text-[--muted]">Loading themes and avatars…</p>;
+    return (
+      <p className="text-sm text-[--muted]">Loading themes and avatars…</p>
+    );
   }
   if (!catalog.configured) {
     return (
@@ -68,9 +67,13 @@ export function ArtsiteGallery({
         {!embedded && (
           <p className="text-base font-semibold text-white">Themes & Avatars</p>
         )}
-        <p className={embedded ? 'text-sm text-[--muted]' : 'mt-2 text-sm text-[--muted]'}>
-          The art gallery is not connected on this server. Default Obsidian stays
-          on until art.davetrd.party is configured.
+        <p
+          className={
+            embedded ? 'text-sm text-[--muted]' : 'mt-2 text-sm text-[--muted]'
+          }
+        >
+          The art gallery is not connected on this server. Default Obsidian
+          stays on until art.davetrd.party is configured.
         </p>
         <button
           type="button"
@@ -92,7 +95,13 @@ export function ArtsiteGallery({
               Themes & Avatars
             </h2>
           )}
-          <p className={embedded ? 'text-sm text-[--muted]' : 'mt-1 text-sm text-[--muted]'}>
+          <p
+            className={
+              embedded
+                ? 'text-sm text-[--muted]'
+                : 'mt-1 text-sm text-[--muted]'
+            }
+          >
             Live from art.davetrd.party
             {catalog.updatedAt ? ` · ${catalog.updatedAt}` : ''}
           </p>
@@ -109,7 +118,9 @@ export function ArtsiteGallery({
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {catalog.themes.map((item) => {
           const active = theme === item.slug;
-          const preview = item.previewThumbUrl || item.previewUrl;
+          const preview = resolveArtsiteUrl(
+            item.previewThumbUrl || item.previewUrl
+          );
           return (
             <article
               key={item.slug}
@@ -175,7 +186,11 @@ export function ArtsiteGallery({
                 className="rounded-[16px] border border-[rgba(255,255,255,0.08)] bg-[#111114] p-3"
               >
                 <img
-                  src={item.imageUrl || avatarImage(item.id)}
+                  src={
+                    item.imageUrl
+                      ? resolveArtsiteUrl(item.imageUrl)
+                      : avatarImage(item.id)
+                  }
                   alt=""
                   className="mx-auto size-16 rounded-full object-cover"
                 />

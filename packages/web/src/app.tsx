@@ -38,6 +38,7 @@ import {
 import { holdRemote, sendRemote } from './lib/remote/commands';
 import { ServersPage } from './app/servers/page';
 import { currentHost } from './lib/hosts';
+import { applyStoredTheme } from '@aiostreams/ui/utils/artsite';
 import { isRtl } from './lib/i18n';
 import { ShellSetup, shellHost, useShellLinks } from './lib/hosts/shell';
 import { parseAppLink } from './lib/app-links';
@@ -133,6 +134,9 @@ function Served() {
 function Standalone() {
   const queryClient = useQueryClient();
   const [base, setBase] = React.useState(currentServer);
+  // The stored theme's stylesheet is resolved against the connected server,
+  // so point it there again whenever the chosen server changes.
+  React.useEffect(() => applyStoredTheme(), [base]);
   // Who's watching, asked across the saved servers.
   const [picking, setPicking] = React.useState(() => {
     const here = currentServer();

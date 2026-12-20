@@ -7,8 +7,18 @@ import {
   fetchArtsiteCatalog,
   fetchArtsiteCss,
 } from '../../streamberry/artsite.js';
+import type { RequestHandler } from 'express';
 
 const router: Router = Router();
+
+// The native apps load the bundled web app from their own origin
+// (e.g. https://appassets.androidplatform.net) and fetch these cross-origin.
+const artsiteCors: RequestHandler = (_req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+  next();
+};
+router.use(artsiteCors);
 
 router.get(
   '/themes/catalog',
