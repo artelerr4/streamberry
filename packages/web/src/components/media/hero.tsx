@@ -302,9 +302,6 @@ function HeroDetails({
 
   return (
     <>
-      <p className="inline-flex rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FF4D4D] ring-1 ring-[rgba(255,24,24,0.28)] max-sm:mx-auto">
-        Featured Streamberry pick
-      </p>
       {logo && failedLogo !== logo ? (
         <CachedImage
           data-ui="hero-logo"
