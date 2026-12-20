@@ -335,6 +335,11 @@ html.see-through.playing #root {
   background: transparent !important;
 }
 
+/* Inline trailers cut a hole without adding .playing. */
+html.see-through[data-video-hole] #root {
+  background: transparent !important;
+}
+
 /* The page's scrollbar never goes away (see app.tsx), so a scroll lock must not
    make room for it again. Nor hide the body's overflow: the page scrolls on
    html, and a hidden body becomes the scroll container sticky parts follow. */

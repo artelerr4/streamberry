@@ -11,6 +11,7 @@ import {
   BiCollection,
   BiExtension,
   BiFilterAlt,
+  BiDownload,
   BiGridAlt,
   BiGroup,
   BiHeart,
@@ -42,6 +43,10 @@ import { NavList } from '@/components/shell/nav-list';
 import { PhoneMenu } from '@/components/shell/phone-menu';
 import { BottomNav } from '@/components/shell/bottom-nav';
 import { Brand, ShellSidebar, SidebarFooter } from '@/components/shell/sidebar';
+import {
+  DownloadMenuHost,
+  openDownloadMenu,
+} from '@/components/menu/download-menu';
 import { HealthBar } from '@/components/shell/health-bar';
 import {
   activeAvatar,
@@ -195,9 +200,7 @@ function ConfigureBrand() {
       logo={userData.addonLogo || '/logo.png'}
       title={userData.addonName || status?.settings?.addonName || 'Streamberry'}
       subtitle={
-        !uuid
-          ? 'Configurator'
-          : saved?.label || saved?.alias || 'Configurator'
+        !uuid ? 'Configurator' : saved?.label || saved?.alias || 'Configurator'
       }
     />
   );
@@ -270,6 +273,11 @@ function Footer({
               e.ctrlKey || e.metaKey
                 ? window.open('/dashboard', '_blank')
                 : navigate({ to: '/dashboard' }),
+          },
+          {
+            label: 'Download Apps',
+            icon: BiDownload,
+            onClick: () => openDownloadMenu(),
           },
           ...(donate
             ? [{ label: 'Donate', icon: BiHeart, onClick: onDonate }]
@@ -402,6 +410,7 @@ export function ConfigureLayout() {
         <PageList current={null} variant="rows" changed={changed} />
         <Footer onDonate={donation.open} donate={false} />
         <DonationModal open={donation.isOpen} onOpenChange={donation.toggle} />
+        <DownloadMenuHost />
         <BottomNav
           current={null}
           onOpen={(id) => setPage(id as PageId)}
@@ -501,7 +510,9 @@ export function ConfigureLayout() {
                 <h1 className="text-2xl font-semibold tracking-tight text-white">
                   {info.title}
                 </h1>
-                <p className="mt-1 text-sm text-[--muted]">{info.description}</p>
+                <p className="mt-1 text-sm text-[--muted]">
+                  {info.description}
+                </p>
               </div>
             )}
             <PageWrapper
@@ -542,6 +553,7 @@ export function ConfigureLayout() {
         </div>
       )}
       <DonationModal open={donation.isOpen} onOpenChange={donation.toggle} />
+      <DownloadMenuHost />
     </div>
   );
 }

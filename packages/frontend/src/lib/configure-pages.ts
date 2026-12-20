@@ -30,7 +30,7 @@ export const PAGES: Record<PageId, { title: string; description: string }> = {
   },
   themes: {
     title: 'Themes',
-    description: 'Live themes and avatars from art.davetrd.party.',
+    description: 'Live themes and avatars from themeberry.davetrd.party.',
   },
   services: {
     title: 'Sources & Engines',

@@ -73,7 +73,7 @@ export function ArtsiteGallery({ embedded = false }: { embedded?: boolean }) {
           }
         >
           The art gallery is not connected on this server. Default Obsidian
-          stays on until art.davetrd.party is configured.
+          stays on until themeberry.davetrd.party is configured.
         </p>
         <button
           type="button"
@@ -102,7 +102,7 @@ export function ArtsiteGallery({ embedded = false }: { embedded?: boolean }) {
                 : 'mt-1 text-sm text-[--muted]'
             }
           >
-            Live from art.davetrd.party
+            Live from themeberry.davetrd.party
             {catalog.updatedAt ? ` · ${catalog.updatedAt}` : ''}
           </p>
         </div>

@@ -72,7 +72,7 @@ export function AccountSection() {
         </SettingsRow>
         <SettingsRow
           label="Themes & Avatars"
-          help="Apply a live theme or avatar from art.davetrd.party."
+          help="Apply a live theme or avatar from themeberry.davetrd.party."
         >
           <Button
             intent="primary"

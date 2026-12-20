@@ -457,7 +457,7 @@ export function StreamberrySuitePanel() {
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-white">Themes & Avatars</p>
             <p className="mt-1 text-xs text-[--muted]">
-              art.davetrd.party · {artsite.data.themes.length} themes ·{' '}
+              themeberry.davetrd.party · {artsite.data.themes.length} themes ·{' '}
               {artsite.data.avatars.length} avatars
             </p>
           </div>

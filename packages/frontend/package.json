@@ -71,6 +71,7 @@
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.14.23",
-    "react-hook-form": "^7.91.0"
+    "react-hook-form": "^7.91.0",
+    "uqr": "^0.1.3"
   }
 }

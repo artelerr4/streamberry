@@ -95,6 +95,11 @@ import { createResponse } from './utils/responses.js';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import {
+  downloadsApi,
+  downloadsFileRouter,
+  shortDownloadRouter,
+} from './routes/downloads.js';
 const app: Express = express();
 app.set('trust proxy', (addr: string) => isTrustedIp(addr));
 const logger = createLogger('server');
@@ -162,6 +167,7 @@ apiRouter.use('/usenet', usenetApi);
 apiRouter.use('/engine', engineApi);
 apiRouter.use('/jellyfin', jellyfinApi);
 apiRouter.use('/streamberry', streamberryApi);
+apiRouter.use('/downloads', downloadsApi);
 apiRouter.use('/sabnzbd', sabnzbdRouter);
 apiRouter.use('/qbittorrent', qbittorrentRouter);
 apiRouter.use('/newznab', createNabRouter('newznab'));
@@ -254,6 +260,10 @@ app.use('/builtins', builtinsRouter);
 
 app.use('/blocklist', publicBlocklistRouter);
 app.use('/webdav', webdavRouter);
+
+// Streamberry app downloads: authorized direct files and public short links.
+app.use('/downloads', downloadsFileRouter);
+app.use('/d', shortDownloadRouter);
 
 const jellyfinRouter = createJellyfinRouter();
 app.use('/jellyfin/p/:code', jellyfinRouter);

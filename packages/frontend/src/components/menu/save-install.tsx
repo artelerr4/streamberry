@@ -14,6 +14,7 @@ import {
   CreateUserResponse,
 } from '@/lib/api';
 import { JellyfinApiKeys } from './jellyfin-api-keys';
+import { openDownloadMenu, type DownloadGroup } from './download-menu';
 import { profileLabel } from '@/lib/audiences';
 import { profilesOf } from '../../../../core/src/utils/profiles';
 import { Alert } from '@aiostreams/ui/alert';
@@ -662,7 +663,16 @@ export function AppBlock({
   const download = useDesktopDownload();
   const android = /Android/.test(navigator.userAgent);
   const own = download.os ? 'desktop' : android ? 'android' : null;
-  const open = (url: string) => () => window.open(url, '_blank', 'noopener');
+  const ownGroup: DownloadGroup =
+    download.os === 'windows'
+      ? 'windows'
+      : download.os === 'linux'
+        ? 'linux'
+        : download.os === 'mac'
+          ? 'macos'
+          : android
+            ? 'android'
+            : 'macos';
   return (
     <div className="w-full rounded-xl border border-gray-700 bg-gray-800/30 p-5 shadow-inner">
       {disabled && <AppOffNotice />}
@@ -716,9 +726,7 @@ export function AppBlock({
             )}
             {own && (
               <Button
-                onClick={open(
-                  own === 'desktop' ? download.url : ANDROID_DOWNLOAD_URL
-                )}
+                onClick={() => openDownloadMenu(ownGroup)}
                 intent="gray-outline"
                 className={cn('w-full', disabled && 'sm:col-span-2')}
                 leftIcon={<DownloadIcon className="h-4 w-4" />}
@@ -780,7 +788,19 @@ export function AppBlock({
             size="sm"
             intent="gray-outline"
             rounded
-            onClick={open(p.url)}
+            onClick={() =>
+              openDownloadMenu(
+                p.id === 'desktop'
+                  ? download.os
+                    ? ownGroup
+                    : 'windows'
+                  : p.id === 'lg'
+                    ? 'lg'
+                    : p.id === 'samsung'
+                      ? 'samsung'
+                      : p.id
+              )
+            }
           >
             {p.label}
           </Button>
@@ -789,7 +809,7 @@ export function AppBlock({
           size="sm"
           intent="gray-outline"
           rounded
-          onClick={open(DOCS_APPS_URL)}
+          onClick={() => openDownloadMenu()}
         >
           All apps
         </Button>
@@ -1098,8 +1118,7 @@ const DEFAULT_NAME_TEMPLATE = '{catalog.name} - {catalog.type}';
 /** The desktop app's stable release, whose notes link each download. */
 const DESKTOP_DOWNLOAD_URL = 'https://streamberry.davetrd.party';
 const DOCS_APPS_URL = 'https://streamberry.davetrd.party';
-const ANDROID_DOWNLOAD_URL =
-  'https://streamberry.davetrd.party';
+const ANDROID_DOWNLOAD_URL = 'https://streamberry.davetrd.party';
 
 /** Where each device gets the app; the visitor's own has its buttons instead. */
 const APP_PLATFORMS = [
@@ -3370,8 +3389,8 @@ export function useSaveInstall({ offerStremio = true } = {}) {
         >
           <div className="space-y-4">
             <p className="text-sm text-gray-300">
-              This unofficial extension brings Streamberry support to Aniyomi and
-              forks (e.g. Animiru).
+              This unofficial extension brings Streamberry support to Aniyomi
+              and forks (e.g. Animiru).
             </p>
             <Button
               intent="primary"
