@@ -48,6 +48,10 @@ class Updater(
     private val installed = if ("-nightly" in BuildConfig.VERSION_NAME) "nightly" else "stable"
     private var channel = installed
     private var ready: Ready? = null
+    private val prefs = activity.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+    /** The connected server and the signed-in player's token, kept for later checks. */
+    private var server: String? = prefs.getString(SERVER, null)
+    private var token: String? = prefs.getString(TOKEN, null)
     /** Waiting on the user to let this app install apps. */
     private var installing = false
 
@@ -90,6 +94,7 @@ class Updater(
     /** False for a message that isn't about updates. */
     fun handle(type: String, message: JsonObject): Boolean {
         when (type) {
+            "update-auth" -> auth(message)
             "update-check" -> check(message["channel"]?.jsonPrimitive?.contentOrNull)
             "update-apply" -> beforeInstall { worker.execute { apply() } }
             else -> return false
@@ -110,6 +115,31 @@ class Updater(
         worker.shutdownNow()
     }
 
+    /** The page's sign-in: a token, or null once signed out. */
+    private fun auth(message: JsonObject) = worker.execute {
+        // The page names the server's API base (https://host/jellyfin); the feed sits at the server's root.
+        val nextServer = message["server"]?.jsonPrimitive?.contentOrNull
+            ?.let { runCatching { Uri.parse(it) }.getOrNull() }
+            ?.takeIf { (it.scheme == "https" || it.scheme == "http") && !it.host.isNullOrEmpty() }
+            ?.let { "${it.scheme}://${it.encodedAuthority}" }
+        val nextToken = message["token"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotEmpty() && nextServer != null }
+        if (nextServer == server && nextToken == token) return@execute
+        server = nextServer
+        token = nextToken
+        prefs.edit().apply {
+            if (nextServer != null && nextToken != null) putString(SERVER, nextServer).putString(TOKEN, nextToken)
+            else remove(SERVER).remove(TOKEN)
+        }.apply()
+        if (nextToken == null) {
+            ready = null
+            folder.deleteRecursively()
+            report("signed-out")
+        } else {
+            ready = null
+            check(null)
+        }
+    }
+
     /** `requested` null keeps the channel this copy came from. */
     private fun check(requested: String?) = worker.execute {
         // A build the release workflow didn't sign can't take its updates.
@@ -119,10 +149,14 @@ class Updater(
             ready = null
         }
         ready?.let { return@execute report("ready", it.version) }
+        val base = server
+        val signIn = token
+        // The feed only answers a signed-in player.
+        if (base == null || signIn == null) return@execute report("signed-out")
         report("checking")
         try {
-            val feed = "${BuildConfig.UPDATE_FEED}/${if (channel == "nightly") "android-nightly" else "android"}"
-            val update = Json.parseToJsonElement(fetch("$feed/update.json").use { it.body.string() }).jsonObject
+            val feed = "$base/${if (channel == "nightly") "android-nightly" else "android"}"
+            val update = Json.parseToJsonElement(fetch("$feed/update.json", signIn).use { it.body.string() }).jsonObject
             val version = update["version"]!!.jsonPrimitive.content
             // Android installs nothing older, so leaving nightlies waits for the next release.
             if (update["versionCode"]!!.jsonPrimitive.long <= BuildConfig.VERSION_CODE) return@execute report("current")
@@ -133,7 +167,7 @@ class Updater(
             val name = apk["name"]!!.jsonPrimitive.content
             report("downloading", version)
             val file = File(folder.apply { mkdirs() }, name.removeSuffix(XZ))
-            fetch("$feed/$name").use { response ->
+            fetch("$feed/$name", signIn).use { response ->
                 val body = response.body.byteStream()
                 val bytes = if (name.endsWith(XZ)) XZInputStream(body, MAX_UNPACK_KB) else body
                 file.outputStream().use { bytes.copyTo(it) }
@@ -145,6 +179,12 @@ class Updater(
             ready = Ready(file, version)
             report("ready", version)
         } catch (e: Exception) {
+            if (e is SignedOut) {
+                // The saved sign-in is no longer accepted; wait for the page to send a new one.
+                token = null
+                prefs.edit().remove(TOKEN).apply()
+                return@execute report("signed-out")
+            }
             AppLog.w(TAG, "update check", e)
             report("error", error = e.message ?: e.javaClass.simpleName)
         }
@@ -193,12 +233,19 @@ class Updater(
         }
     }
 
-    private fun fetch(url: String) = client.newCall(Request.Builder().url(url).build()).execute().also {
-        if (!it.isSuccessful) {
-            it.close()
-            error(activity.getString(R.string.update_feed_answered, it.code))
+    private class SignedOut : Exception()
+
+    private fun fetch(url: String, signIn: String) =
+        client.newCall(Request.Builder().url(url).header("X-Emby-Token", signIn).build()).execute().also {
+            if (it.code == 401 || it.code == 403) {
+                it.close()
+                throw SignedOut()
+            }
+            if (!it.isSuccessful) {
+                it.close()
+                error(activity.getString(R.string.update_feed_answered, it.code))
+            }
         }
-    }
 
     private fun report(state: String, version: String? = null, error: String? = null) {
         val message = buildJsonObject {
@@ -215,6 +262,9 @@ class Updater(
         const val TAG = "updates"
         const val INSTALLED = "io.github.viren070.aiostreams.UPDATE_INSTALLED"
         const val RECHECK_MS = 6 * 60 * 60 * 1000L
+        const val PREFERENCES = "updates"
+        const val SERVER = "server"
+        const val TOKEN = "token"
         const val XZ = ".xz"
         const val MAX_UNPACK_KB = 32 * 1024
 

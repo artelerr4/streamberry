@@ -100,6 +100,11 @@ import {
   downloadsFileRouter,
   shortDownloadRouter,
 } from './routes/downloads.js';
+import {
+  androidUpdateRouter,
+  androidNightlyUpdateRouter,
+} from './routes/updates.js';
+
 const app: Express = express();
 app.set('trust proxy', (addr: string) => isTrustedIp(addr));
 const logger = createLogger('server');
@@ -264,6 +269,10 @@ app.use('/webdav', webdavRouter);
 // Streamberry app downloads: authorized direct files and public short links.
 app.use('/downloads', downloadsFileRouter);
 app.use('/d', shortDownloadRouter);
+
+// Streamberry Android/Shield in-app updates, for signed-in players.
+app.use('/android', androidUpdateRouter);
+app.use('/android-nightly', androidNightlyUpdateRouter);
 
 const jellyfinRouter = createJellyfinRouter();
 app.use('/jellyfin/p/:code', jellyfinRouter);

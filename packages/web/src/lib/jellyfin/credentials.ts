@@ -20,6 +20,19 @@ interface Stored {
   Servers: StoredServer[];
 }
 
+type Listener = () => void;
+const listeners = new Set<Listener>();
+
+/** Told whenever a sign-in is saved or forgotten, so the app can follow it. */
+export function onCredentialsChange(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function changed(): void {
+  for (const listener of listeners) listener();
+}
+
 function read(): StoredServer[] {
   return storage.get<Stored>(KEY)?.Servers ?? [];
 }
@@ -52,6 +65,7 @@ export function saveCredentials(
     ],
   } satisfies Stored);
   storage.remove(`${SIGNED_OUT_KEY}:${base}`);
+  changed();
 }
 
 /** Also stops a configuration sign-in from signing the app straight back in. */
@@ -60,6 +74,7 @@ export function clearCredentials(base: string): void {
     Servers: read().filter((s) => s.ManualAddress !== base),
   } satisfies Stored);
   storage.set(`${SIGNED_OUT_KEY}:${base}`, true);
+  changed();
 }
 
 export function signedOut(base: string): boolean {

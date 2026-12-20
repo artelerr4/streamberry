@@ -18,6 +18,9 @@ import {
 import { desktopHost, setupDesktop } from './desktop';
 import { tizenAppHost, webosAppHost } from './tv';
 import { playerSettings } from './player';
+import { readCredentials, onCredentialsChange } from '@/lib/jellyfin/credentials';
+import { currentServer } from '@/lib/jellyfin/servers';
+import { apiBase } from '@/lib/jellyfin/client';
 import { engineSettings } from './streams';
 import { onUpscalingChange } from '@/lib/playback/upscaling';
 
@@ -58,6 +61,8 @@ export function updateStatus(update: UpdateState | null): string {
         ? t`Version ${version} is ready to install.`
         : t`Version ${version} installs on the next start.`;
     }
+    case 'signed-out':
+      return t`Sign in to check for updates.`;
     case 'current':
       return t`Up to date.`;
     case 'error': {
@@ -97,10 +102,31 @@ export function ShellSetup() {
       }
     };
     apply();
-    checkForUpdates(channel);
-    const unsubscribeSettings = onSettingsChange(apply);
-    const unsubscribeUpscaling = onUpscalingChange(apply);
+    // The Android app checks its update feed on the connected server, which
+    // only answers a signed-in player, so it is told the player's sign-in.
     const kind = appKind();
+    let sentAuth: string | undefined;
+    const sendAuth = () => {
+      if (kind !== 'android' && kind !== 'android-tv') return;
+      const base = currentServer() ?? apiBase();
+      const auth = base ? readCredentials(base) : null;
+      const next = JSON.stringify([base, auth?.token ?? null]);
+      if (next === sentAuth) return;
+      sentAuth = next;
+      shell.send({
+        type: 'update-auth',
+        server: auth ? base : null,
+        token: auth?.token ?? null,
+      });
+    };
+    sendAuth();
+    const unsubscribeAuth = onCredentialsChange(sendAuth);
+    checkForUpdates(channel);
+    const unsubscribeSettings = onSettingsChange(() => {
+      apply();
+      sendAuth();
+    });
+    const unsubscribeUpscaling = onUpscalingChange(apply);
     const teardown = kind?.startsWith('android')
       ? setupAndroid()
       : kind === 'desktop'
@@ -109,6 +135,7 @@ export function ShellSetup() {
     shell.send({ type: 'player-sync' });
     return () => {
       unsubscribeSettings();
+      unsubscribeAuth();
       unsubscribeUpscaling();
       teardown();
     };
