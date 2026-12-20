@@ -1,0 +1,126 @@
+# Streamberry full suite — Streamberry plus the companion services.
+# For an existing ubuntudave stack, run Streamberry alone and point the
+# STREAMBERRY_* URLs at the containers that are already running.
+
+services:
+  streamberry:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: streamberry:local
+    container_name: streamberry
+    restart: unless-stopped
+    ports:
+      - "${STREAMBERRY_PORT:-3000}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BASE_URL: ${BASE_URL:-https://streamberry.davetrd.party}
+      ADDON_NAME: Streamberry
+      DATABASE_URI: ${DATABASE_URI:-sqlite://./data/db.sqlite}
+      REDIS_URI: ${REDIS_URI:-redis://valkey:6379}
+      STREAMBERRY_AIOMETADATA_URL: ${STREAMBERRY_AIOMETADATA_URL:-http://aiometadata:3232}
+      STREAMBERRY_PICTORIUM_URL: ${STREAMBERRY_PICTORIUM_URL:-http://pictorium:8080}
+      STREAMBERRY_SUBSYNCER_URL: ${STREAMBERRY_SUBSYNCER_URL:-http://subsyncer:8787}
+      STREAMBERRY_NZBHYDRA_URL: ${STREAMBERRY_NZBHYDRA_URL:-http://nzbhydra2:5076}
+      STREAMBERRY_NZBHYDRA_API_KEY: ${STREAMBERRY_NZBHYDRA_API_KEY:-}
+      STREAMBERRY_PROWLARR_URL: ${STREAMBERRY_PROWLARR_URL:-http://prowlarr:9696}
+      STREAMBERRY_PROWLARR_API_KEY: ${STREAMBERRY_PROWLARR_API_KEY:-}
+      STREAMBERRY_ARTSITE_URL: ${STREAMBERRY_ARTSITE_URL:-http://artsite:8080}
+      STREAMBERRY_ARTSITE_KEY: ${STREAMBERRY_ARTSITE_KEY:-}
+      STREAMBERRY_ARTSITE_KEY_FILE: ${STREAMBERRY_ARTSITE_KEY_FILE:-}
+    volumes:
+      - ./data/streamberry:/app/data
+    depends_on:
+      valkey:
+        condition: service_healthy
+      aiometadata:
+        condition: service_started
+      pictorium:
+        condition: service_started
+      subsyncer:
+        condition: service_started
+      nzbhydra2:
+        condition: service_started
+      prowlarr:
+        condition: service_started
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    container_name: streamberry-valkey
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes"]
+    volumes:
+      - ./data/valkey:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  aiometadata:
+    image: ghcr.io/cedya77/aiometadata:latest
+    container_name: streamberry-aiometadata
+    restart: unless-stopped
+    ports:
+      - "${AIOMETADATA_PORT:-3232}:3232"
+    environment:
+      PORT: 3232
+      HOST: 0.0.0.0
+      REDIS_URL: redis://valkey:6379
+    volumes:
+      - ./data/aiometadata:/app/addon/data
+    depends_on:
+      valkey:
+        condition: service_healthy
+
+  pictorium:
+    image: eful97/pictorium:latest
+    container_name: streamberry-pictorium
+    restart: unless-stopped
+    ports:
+      - "${PICTORIUM_PORT:-8080}:8080"
+    volumes:
+      - ./data/pictorium:/data
+
+  subsyncer:
+    image: ghcr.io/0-nj/subsyncer:stable
+    container_name: streamberry-subsyncer
+    restart: unless-stopped
+    ports:
+      - "${SUBSYNCER_PORT:-8787}:8787"
+    environment:
+      PUBLIC_URL: ${SUBSYNCER_PUBLIC_URL:-http://localhost:8787}
+      PUBLIC_MODE: "true"
+      CONFIG_DIR: /data
+      ADMIN_USERNAME: ${SUBSYNCER_ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${SUBSYNCER_ADMIN_PASSWORD:-changeme}
+    volumes:
+      - ./data/subsyncer:/data
+
+  nzbhydra2:
+    image: linuxserver/nzbhydra2:latest
+    container_name: streamberry-nzbhydra2
+    restart: unless-stopped
+    ports:
+      - "${NZBHYDRA_PORT:-5076}:5076"
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ./data/nzbhydra2:/config
+
+  prowlarr:
+    image: linuxserver/prowlarr:latest
+    container_name: streamberry-prowlarr
+    restart: unless-stopped
+    ports:
+      - "${PROWLARR_PORT:-9696}:9696"
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ./data/prowlarr:/config

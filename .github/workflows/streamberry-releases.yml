@@ -1,0 +1,320 @@
+name: Streamberry Releases
+
+# Builds Streamberry client packages on GitHub-hosted runners.
+# Manual runs and version tags upload the artifacts from this workflow.
+#
+# Included, because these build with public toolchains on GitHub-hosted runners:
+# - Android phone and Android TV / Nvidia Shield: debug APK for arm64-v8a
+# - Windows, macOS, and Linux desktop apps
+# - Samsung Tizen: unsigned web widget (WGT) and native package (TPK)
+# - LG webOS: web IPK and native IPK
+#
+# Skipped:
+# - Signed Android release APKs. assembleRelease needs the ANDROID_KEYSTORE_*
+#   secrets, which this repository does not provide. The debug APK is the
+#   installable arm64 build.
+# - Samsung TV author-certificate signing. A Tizen package is signed for one
+#   TV's DUID. GitHub-hosted runners have no such certificate, so this workflow
+#   ships the unsigned WGT and the TPK that `dotnet build` produces.
+# - LG webOS store signing and Seller Office submission. The IPKs here are the
+#   sideload packages; store signing needs an LG seller account.
+# - iPhone, iPad, and Apple TV. The monorepo has no client package for those.
+# - 32-bit Android (armeabi-v7a) and x86_64 Android. The requested release
+#   artifact is arm64-v8a. The debug build still produces the other ABI APKs
+#   when the Android job runs; only arm64-v8a is uploaded.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+      - 'streamberry-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "@aiostreams/web..."
+      - run: pnpm -F @aiostreams/web build:standalone
+        env:
+          LEAVE_OUT: webgpu-player,wasm
+      - uses: actions/upload-artifact@v7
+        with:
+          name: streamberry-web
+          path: packages/web/dist-standalone
+          retention-days: 7
+
+  android-arm64:
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "@aiostreams/web..."
+      - uses: actions/download-artifact@v8
+        with:
+          name: streamberry-web
+          path: packages/web/dist-standalone
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+      - name: Install the SDK platform, NDK and CMake
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses >/dev/null
+          pinned() { sed -n "s/^$1 = \"\(.*\)\"/\1/p" packages/android/gradle/libs.versions.toml; }
+          "$sdkmanager" --install "platforms;android-37.2" "ndk;$(pinned android-ndk)" "cmake;$(pinned android-cmake)" >/dev/null
+      - name: Build the arm64 debug APK
+        working-directory: packages/android
+        run: ./gradlew :app:assembleDebug
+      - name: Keep the arm64 APK
+        run: |
+          apk=$(find packages/android/app/build/outputs/apk/debug -name '*arm64-v8a*debug*.apk' | head -1)
+          test -n "$apk"
+          mkdir -p out
+          cp "$apk" out/streamberry-android-arm64-v8a.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: streamberry-android-arm64-v8a
+          path: out/streamberry-android-arm64-v8a.apk
+          compression-level: 0
+
+  windows:
+    needs: web
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: streamberry-web
+          path: packages/web/dist-standalone
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/desktop
+      - name: Fetch libmpv
+        run: ./packages/desktop/scripts/fetch-libs.ps1 -Arch x86_64
+      - name: Build
+        working-directory: packages/desktop
+        run: cargo build --release
+      - name: Stage the portable app
+        run: |
+          $stage = New-Item -ItemType Directory -Force stage
+          Copy-Item packages/desktop/target/release/aiostreams-desktop.exe $stage
+          Copy-Item packages/desktop/vendor/x86_64/*.dll $stage
+          Copy-Item packages/desktop/vendor/x86_64/licenses "$stage/licenses" -Recurse
+          if (Test-Path packages/desktop/vendor/x86_64/vulkan) {
+            Copy-Item packages/desktop/vendor/x86_64/vulkan "$stage/vulkan" -Recurse
+          }
+          Copy-Item packages/web/dist-standalone "$stage/web" -Recurse
+          Compress-Archive -Path stage/* -DestinationPath streamberry-windows-x64.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: streamberry-windows-x64
+          path: streamberry-windows-x64.zip
+          compression-level: 0
+
+  macos:
+    needs: web
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: streamberry-web
+          path: packages/web/dist-standalone
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/desktop
+      - name: Fetch libmpv
+        run: ./packages/desktop/scripts/fetch-libs-macos.sh
+      - name: Build
+        working-directory: packages/desktop
+        run: cargo build --release
+      - name: Assemble Streamberry.app
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' packages/desktop/Cargo.toml | head -1)
+          ./packages/desktop/scripts/make-app-macos.sh "$version" stage
+          ditto -c -k --keepParent stage/Streamberry.app streamberry-macos-arm64.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: streamberry-macos-arm64
+          path: streamberry-macos-arm64.zip
+          compression-level: 0
+
+  linux:
+    needs: web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: streamberry-web
+          path: packages/web/dist-standalone
+      - name: Install the build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev dpkg-dev \
+            libva2 libva-drm2 libdrm2 libegl1 libpulse0 libasound2t64 libfontconfig1
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/desktop
+      - name: Fetch libmpv
+        run: ./packages/desktop/scripts/fetch-libs-linux.sh x86_64
+      - name: Build
+        working-directory: packages/desktop
+        run: cargo build --release
+      - name: Pack the .deb
+        run: ./packages/desktop/scripts/make-deb.sh streamberry-linux-x64.deb
+      - uses: actions/upload-artifact@v7
+        with:
+          name: streamberry-linux-x64-deb
+          path: streamberry-linux-x64.deb
+          compression-level: 0
+
+  tizen-web:
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @aiostreams/smart-tv
+      - uses: actions/download-artifact@v8
+        with:
+          name: streamberry-web
+          path: packages/web/dist-standalone
+      - working-directory: packages/smart-tv
+        run: node scripts/build.mjs tizen
+      - uses: actions/upload-artifact@v7
+        with:
+          name: streamberry-tizen-web
+          path: packages/smart-tv/out/Streamberry.wgt
+          compression-level: 0
+
+  webos-web:
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @aiostreams/smart-tv
+      - uses: actions/download-artifact@v8
+        with:
+          name: streamberry-web
+          path: packages/web/dist-standalone
+      - working-directory: packages/smart-tv
+        run: node scripts/build.mjs webos
+      - name: Name the IPK
+        run: |
+          ipk=$(find packages/smart-tv/out -name '*.ipk' | head -1)
+          test -n "$ipk"
+          cp "$ipk" streamberry-webos-web.ipk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: streamberry-webos-web
+          path: streamberry-webos-web.ipk
+          compression-level: 0
+
+  tizen-native:
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "@aiostreams/web..."
+      - uses: actions/download-artifact@v8
+        with:
+          name: streamberry-web
+          path: packages/web/dist-standalone
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+      - id: renderer
+        run: echo "tag=$(sed -n 's|^url=.*/releases/download/\([^/]*\)/.*|\1|p' packages/tizen/renderer.pin)" >>"$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: AIOStreams/renderer
+          ref: ${{ steps.renderer.outputs.tag }}
+          path: renderer
+          sparse-checkout: tizen
+      - name: Build the Tizen package
+        working-directory: packages/tizen
+        env:
+          RendererDir: ${{ github.workspace }}/renderer
+        run: node scripts/build.mjs --skip-web
+      - uses: actions/upload-artifact@v7
+        with:
+          name: streamberry-tizen-native
+          path: packages/tizen/out/*.tpk
+          compression-level: 0
+
+  webos-native:
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "@aiostreams/web..."
+      - uses: actions/download-artifact@v8
+        with:
+          name: streamberry-web
+          path: packages/web/dist-standalone
+      - name: Build the webOS package
+        working-directory: packages/webos
+        run: node scripts/build.mjs --skip-web
+      - uses: actions/upload-artifact@v7
+        with:
+          name: streamberry-webos-native
+          path: packages/webos/out/*.ipk
+          compression-level: 0

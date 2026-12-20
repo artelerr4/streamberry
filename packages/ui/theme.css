@@ -1,0 +1,271 @@
+/* Import after Tailwind's base, components and utilities, so these rules follow preflight. */
+
+body {
+  font-family:
+    'Plus Jakarta Sans',
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-feature-settings: 'ss01' on, 'cv11' on;
+}
+
+.font-mono,
+code,
+kbd,
+pre,
+.tabular-nums {
+  font-family:
+    'JetBrains Mono',
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  :root {
+    /* Berry red — Streamberry primary */
+    --color-brand-50: 255 236 236;
+    --color-brand-100: 255 214 214;
+    --color-brand-200: 255 168 168;
+    --color-brand-300: 255 122 122;
+    --color-brand-400: 255 77 77;
+    --color-brand-500: 255 24 24;
+    --color-brand-600: 224 20 20;
+    --color-brand-700: 184 16 16;
+    --color-brand-800: 138 12 12;
+    --color-brand-900: 92 8 8;
+    --color-brand-950: 48 4 4;
+    --color-brand-default: 255 24 24;
+
+    /* Obsidian neutrals */
+    --color-gray-50: 244 244 245;
+    --color-gray-100: 228 228 231;
+    --color-gray-200: 212 212 216;
+    --color-gray-300: 161 161 170;
+    --color-gray-400: 113 113 122;
+    --color-gray-500: 82 82 91;
+    --color-gray-600: 63 63 70;
+    --color-gray-700: 39 39 42;
+    --color-gray-800: 24 24 29;
+    --color-gray-900: 17 17 20;
+    --color-gray-950: 9 9 11;
+    --color-gray-default: 82 82 91;
+
+    --radius: 0.75rem;
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+
+    --titlebar-h: theme('height.10');
+
+    --foreground: theme('colors.gray.800');
+    --background: white;
+
+    --brand: theme('colors.brand.500');
+    --slate: theme('colors.slate.500');
+    --gray: theme('colors.gray.500');
+    --zinc: theme('colors.zinc.500');
+    --neutral: theme('colors.neutral.500');
+    --stone: theme('colors.stone.500');
+    --red: theme('colors.red.500');
+    --orange: theme('colors.orange.500');
+    --amber: theme('colors.amber.500');
+    --yellow: theme('colors.yellow.500');
+    --lime: theme('colors.lime.500');
+    --green: theme('colors.green.500');
+    --emerald: theme('colors.emerald.500');
+    --teal: theme('colors.teal.500');
+    --cyan: theme('colors.cyan.500');
+    --sky: theme('colors.sky.500');
+    --blue: theme('colors.blue.500');
+    --indigo: theme('colors.indigo.500');
+    --violet: theme('colors.violet.500');
+    --purple: theme('colors.purple.500');
+    --fuchsia: theme('colors.fuchsia.500');
+    --pink: theme('colors.pink.500');
+    --rose: theme('colors.rose.500');
+
+    --border: theme('colors.gray.200');
+    --ring: theme('colors.brand.500');
+
+    --muted: theme('colors.gray.500');
+    --muted-highlight: theme('colors.gray.700');
+
+    --paper: theme('colors.white');
+    --subtle: rgba(0, 0, 0, 0.04);
+    --subtle-highlight: rgba(0, 0, 0, 0.06);
+
+    --sb-canvas: #09090b;
+    --sb-card: #111114;
+    --sb-elevated: #18181d;
+    --sb-hairline: rgba(255, 255, 255, 0.08);
+    --sb-berry: #ff1818;
+    --sb-berry-hover: #e01414;
+    --sb-berry-text: #ff4d4d;
+    --sb-berry-tint: rgba(255, 24, 24, 0.12);
+    --sb-berry-border: rgba(255, 24, 24, 0.28);
+    --sb-leaf: #10cc46;
+    --sb-leaf-text: #34e065;
+    --sb-leaf-tint: rgba(16, 204, 70, 0.14);
+    --sb-radius-sm: 8px;
+    --sb-radius-md: 12px;
+    --sb-radius-lg: 16px;
+  }
+
+  .dark,
+  [data-mode='dark'] {
+    --foreground: #f4f4f5;
+    --background: #09090b;
+
+    --slate: theme('colors.slate.300');
+    --gray: theme('colors.gray.300');
+    --zinc: theme('colors.zinc.300');
+    --neutral: theme('colors.neutral.300');
+    --stone: theme('colors.stone.300');
+    --red: #ff4d4d;
+    --orange: theme('colors.orange.300');
+    --amber: theme('colors.amber.300');
+    --yellow: theme('colors.yellow.300');
+    --lime: theme('colors.lime.300');
+    --green: #34e065;
+    --emerald: #34e065;
+    --teal: theme('colors.teal.300');
+    --cyan: theme('colors.cyan.300');
+    --sky: theme('colors.sky.300');
+    --blue: theme('colors.blue.300');
+    --indigo: theme('colors.indigo.300');
+    --violet: theme('colors.violet.300');
+    --purple: theme('colors.purple.300');
+    --fuchsia: theme('colors.fuchsia.300');
+    --pink: theme('colors.pink.300');
+    --rose: theme('colors.rose.300');
+
+    --border: rgba(255, 255, 255, 0.08);
+    --ring: #ff4d4d;
+
+    --muted: rgba(255, 255, 255, 0.48);
+    --muted-highlight: rgba(255, 255, 255, 0.72);
+
+    --paper: #111114;
+    --paper-highlighter: #18181d;
+    --subtle: rgba(255, 255, 255, 0.04);
+    --subtle-highlight: rgba(255, 255, 255, 0.08);
+  }
+}
+
+html {
+  background-color: var(--background);
+  color: var(--foreground);
+  /* always reserve the scrollbar's space, so neither a route change nor an
+     overlay's scroll lock can change the viewport width */
+  scrollbar-gutter: stable;
+}
+
+html * {
+  border-color: var(--border);
+}
+
+h1 {
+  @apply scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl;
+}
+
+h2 {
+  @apply scroll-m-20 text-3xl font-bold tracking-tight first:mt-0;
+}
+
+h3 {
+  @apply scroll-m-20 text-2xl font-semibold tracking-tight;
+}
+
+h4 {
+  @apply scroll-m-20 text-xl font-semibold tracking-tight;
+}
+
+h5 {
+  @apply scroll-m-20 text-lg font-semibold tracking-tight;
+}
+
+h6 {
+  @apply scroll-m-20 text-base font-semibold tracking-tight;
+}
+
+/* width */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-700 rounded-full;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-600;
+}
+
+.code {
+  @apply bg-gray-800 rounded-[--radius-md] px-2 py-1 text-sm font-mono border;
+}
+
+.force-hidden {
+  display: none !important;
+}
+
+/* the gutter above is permanent, so react-remove-scroll's own compensation
+   would double up and pull the page left while an overlay is open */
+@supports (scrollbar-gutter: stable) {
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+    --removed-body-scroll-bar-size: 0px !important;
+  }
+}
+
+pre {
+  overflow-x: auto;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
+}
+
+/* Streamberry surfaces */
+.sb-squircle {
+  border-radius: 22%;
+  background: #111114;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 0 24px rgba(255, 24, 24, 0.28);
+}
+
+.sb-card {
+  background: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--sb-radius-lg);
+}
+
+.sb-elevated {
+  background: #18181d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}

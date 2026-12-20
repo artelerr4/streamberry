@@ -1,0 +1,12 @@
+{
+  "id": "party.davetrd.streamberry",
+  "vendor": "Streamberry",
+  "type": "web",
+  "main": "index.html",
+  "title": "Streamberry",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "resolution": "1280x720",
+  "disableBackHistoryAPI": true,
+  "requiredACG": []
+}

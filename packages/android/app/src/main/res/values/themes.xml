@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Streamberry" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/obsidian</item>
+    </style>
+
+    <style name="Theme.Streamberry.Starting">
+        <item name="android:windowBackground">@drawable/splash</item>
+    </style>
+</resources>

@@ -1,0 +1,14 @@
+{
+  "id": "party.davetrd.streamberry",
+  "vendor": "Streamberry",
+  "type": "native",
+  "main": "renderer",
+  "title": "Streamberry",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "requiredPermissions": ["all"],
+  "nativeLifeCycleInterfaceVersion": 2,
+  "disableBackHistoryAPI": true,
+  "supportTouchMode": "full",
+  "useAllMouseButtons": true
+}
