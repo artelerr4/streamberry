@@ -47,7 +47,7 @@
 			<string>party.davetrd.streamberry</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>aiostreams</string>
+				<string>streamberry</string>
 			</array>
 		</dict>
 	</array>

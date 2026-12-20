@@ -458,9 +458,9 @@ The desktop and Android apps also open links, so a page elsewhere can open a tit
 
 | Link                                                                   | What it opens                                              |
 | ---------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `aiostreams://item/{id}?server={address}`                              | The title's page, as `DisplayContent` does                 |
-| `aiostreams://item/{showId}?season={id}&episode={id}&server={address}` | The show's page on that season, or on that episode         |
-| `aiostreams://play/{id}?server={address}&start={ms}&version={id}`      | Plays the title, as `Play` does, from `start` milliseconds |
+| `streamberry://item/{id}?server={address}`                              | The title's page, as `DisplayContent` does                 |
+| `streamberry://item/{showId}?season={id}&episode={id}&server={address}` | The show's page on that season, or on that episode         |
+| `streamberry://play/{id}?server={address}&start={ms}&version={id}`      | Plays the title, as `Play` does, from `start` milliseconds |
 
 `server` is the address the app signs in to, which the item ids belong to. With another one, the app
 asks before switching to it, or offers to add one it doesn't know; without `server`, it opens the

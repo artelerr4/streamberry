@@ -152,7 +152,7 @@ export function chooseRenderer(own: boolean): void {
   appBridge()?.send({ type: 'renderer', own });
 }
 
-/** The `aiostreams://` links the app is opened with, including the one that started it. */
+/** The `streamberry://` links the app is opened with, including the one that started it. */
 export function useShellLinks(onLink: (url: string) => void): void {
   const latest = useLatest(onLink);
   React.useEffect(() => {

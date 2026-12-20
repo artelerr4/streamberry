@@ -4,15 +4,12 @@ name: Streamberry Releases
 # Manual runs and version tags upload the artifacts from this workflow.
 #
 # Included, because these build with public toolchains on GitHub-hosted runners:
-# - Android phone and Android TV / Nvidia Shield: debug APK for arm64-v8a
+# - Android phone and Android TV / Nvidia Shield: signed release APK for arm64-v8a
 # - Windows, macOS, and Linux desktop apps
 # - Samsung Tizen: unsigned web widget (WGT) and native package (TPK)
 # - LG webOS: web IPK and native IPK
 #
 # Skipped:
-# - Signed Android release APKs. assembleRelease needs the ANDROID_KEYSTORE_*
-#   secrets, which this repository does not provide. The debug APK is the
-#   installable arm64 build.
 # - Samsung TV author-certificate signing. A Tizen package is signed for one
 #   TV's DUID. GitHub-hosted runners have no such certificate, so this workflow
 #   ships the unsigned WGT and the TPK that `dotnet build` produces.
@@ -20,7 +17,7 @@ name: Streamberry Releases
 #   sideload packages; store signing needs an LG seller account.
 # - iPhone, iPad, and Apple TV. The monorepo has no client package for those.
 # - 32-bit Android (armeabi-v7a) and x86_64 Android. The requested release
-#   artifact is arm64-v8a. The debug build still produces the other ABI APKs
+#   artifact is arm64-v8a. The release build still produces the other ABI APKs
 #   when the Android job runs; only arm64-v8a is uploaded.
 
 on:
@@ -87,15 +84,38 @@ jobs:
           yes | "$sdkmanager" --licenses >/dev/null
           pinned() { sed -n "s/^$1 = \"\(.*\)\"/\1/p" packages/android/gradle/libs.versions.toml; }
           "$sdkmanager" --install "platforms;android-37.2" "ndk;$(pinned android-ndk)" "cmake;$(pinned android-cmake)" >/dev/null
-      - name: Build the arm64 debug APK
-        working-directory: packages/android
-        run: ./gradlew :app:assembleDebug
-      - name: Keep the arm64 APK
+      - name: Restore the release signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          apk=$(find packages/android/app/build/outputs/apk/debug -name '*arm64-v8a*debug*.apk' | head -1)
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/streamberry-release.keystore"
+          echo "ANDROID_KEYSTORE=$RUNNER_TEMP/streamberry-release.keystore" >> "$GITHUB_ENV"
+      - name: Build the signed arm64 release APK
+        working-directory: packages/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE" && test -f "$ANDROID_KEYSTORE"
+          ./gradlew :app:assembleRelease
+      - name: Keep the arm64 APK and check its signature
+        run: |
+          apk=$(find packages/android/app/build/outputs/apk/release -name '*arm64-v8a*release*.apk' ! -name '*unsigned*' | head -1)
           test -n "$apk"
+          echo "Release APK: $apk"
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/apksigner" verify --verbose --print-certs "$apk" | grep -E '^(Verifies|Verified using v[0-9.]+ scheme|Signer #1 certificate DN|Signer #1 certificate SHA-256)'
+          "$bt/apksigner" verify --print-certs "$apk" | grep -q 'Signer #1 certificate DN: .*CN=Streamberry'
+          if "$bt/apksigner" verify --print-certs "$apk" | grep -q 'CN=Android Debug'; then echo "APK is debug-signed"; exit 1; fi
+          "$bt/aapt2" dump badging "$apk" | grep -E "^(package:|application-label:)"
           mkdir -p out
           cp "$apk" out/streamberry-android-arm64-v8a.apk
+      - name: Remove the keystore from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/streamberry-release.keystore"
       - uses: actions/upload-artifact@v7
         with:
           name: streamberry-android-arm64-v8a

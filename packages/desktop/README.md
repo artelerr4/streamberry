@@ -162,13 +162,13 @@ macOS `AIOSTREAMS_VIDEO_OUTPUT` (`mpv`, `system` or `compatibility`) overrides t
 
 ### Links
 
-`aiostreams://` links open the app, or hand the link to the copy already running:
+`streamberry://` links open the app, or hand the link to the copy already running:
 
 | Link                                | Opens                                                                                                     |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `aiostreams://server?url=<address>` | Adding a server, with the address filled in; it asks first when signed in to another                      |
-| `aiostreams://search?q=<term>`      | Search                                                                                                    |
-| `aiostreams://return/item/<id>?<…>` | An item's page, saving the position an external player sends back through the player link's `{returnUrl}` |
+| `streamberry://server?url=<address>` | Adding a server, with the address filled in; it asks first when signed in to another                      |
+| `streamberry://search?q=<term>`      | Search                                                                                                    |
+| `streamberry://return/item/<id>?<…>` | An item's page, saving the position an external player sends back through the player link's `{returnUrl}` |
 
 Encode each value once, with `encodeURIComponent`. The Windows installer registers the scheme (a
 portable copy does not), the macOS bundle through its `Info.plist`, and the .deb and the Flatpak

@@ -2169,7 +2169,7 @@ export function useSaveInstall({ offerStremio = true } = {}) {
       ? `${baseUrl}/jellyfin/${uuid}/${encryptedPassword}`
       : '';
   const jellyfinWebAppUrl = `${jellyfinPickerUrl || jellyfinServerUrl}/web/`;
-  const jellyfinDesktopLink = `aiostreams://server?url=${encodeURIComponent(jellyfinPickerUrl || jellyfinServerUrl)}`;
+  const jellyfinDesktopLink = `streamberry://server?url=${encodeURIComponent(jellyfinPickerUrl || jellyfinServerUrl)}`;
   const copyJellyfinPickerUrl = async () => {
     await copyToClipboard(jellyfinPickerUrl, {
       onSuccess: () => toast.success('Server address copied to clipboard'),

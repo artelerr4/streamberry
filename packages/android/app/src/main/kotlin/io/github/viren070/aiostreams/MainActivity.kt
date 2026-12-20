@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
         save?.invoke()
     }
     private val players = ExternalPlayers(this, ::receiveLink)
-    /** `aiostreams://` links, held until the page listens. */
+    /** `streamberry://` links, held until the page listens. */
     private val links = ArrayDeque<String>()
     private var linksReady = false
     /** Videos other apps asked this one to play, by address, until the page is done with them. */
@@ -533,12 +533,12 @@ class MainActivity : ComponentActivity() {
             OpenVideoActivity.requestOf(this, intent)?.let(::play)
             return
         }
-        intent?.data?.takeIf { it.scheme == "aiostreams" }?.let { receiveLink(it.toString()) }
+        intent?.data?.takeIf { it.scheme == "streamberry" }?.let { receiveLink(it.toString()) }
     }
 
     private fun play(request: VideoRequest) {
         requests[request.url] = request
-        val link = StringBuilder("aiostreams://open?url=").append(Uri.encode(request.url))
+        val link = StringBuilder("streamberry://open?url=").append(Uri.encode(request.url))
         request.title?.let { link.append("&name=").append(Uri.encode(it)) }
         if (request.startMs > 0) link.append("&start=").append(request.startMs)
         link.append("&request=").append(Uri.encode(request.id))
