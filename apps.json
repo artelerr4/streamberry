@@ -1,0 +1,23 @@
+{
+  "packages": [
+    {
+      "id": "party.davetrd.streamberry",
+      "title": "Streamberry",
+      "iconUri": "https://raw.githubusercontent.com/artelerr4/streamberry/main/packages/webos/app/largeIcon.png",
+      "shortDescription": "The Streamberry app for LG TVs.",
+      "manifest": {
+        "id": "party.davetrd.streamberry",
+        "version": "0.17.26034",
+        "type": "native",
+        "title": "Streamberry",
+        "iconUri": "https://raw.githubusercontent.com/artelerr4/streamberry/main/packages/webos/app/largeIcon.png",
+        "sourceUrl": "https://github.com/artelerr4/streamberry",
+        "rootRequired": false,
+        "ipkUrl": "https://github.com/artelerr4/streamberry/releases/download/webos-nightly/aiostreams-webos-nightly.ipk",
+        "ipkHash": {
+          "sha256": "65fa1456110b8cf7284200f2bb279d5d6061a3e067169221d4b7528c308b75c8"
+        }
+      }
+    }
+  ]
+}
