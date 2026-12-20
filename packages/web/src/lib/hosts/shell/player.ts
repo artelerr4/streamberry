@@ -86,8 +86,11 @@ const fromPlayer = (m: ShellMessage) =>
 const subtitleAddress = (s: ServerSubtitle) => s.assUrl ?? s.url;
 
 /**
- * In the app's own measure: a TV lays the page out zoomed to fit its width
- * (lib/tv.ts), which the app's pixels don't follow.
+ * In the app's own measure: a pinch zoom scales the page, and a TV lays the
+ * page out zoomed to fit its width (lib/tv.ts), which the app's pixels don't
+ * follow. Android's WebView reports that fit as a visual viewport scale of 1,
+ * so the layout's width goes along (as `viewportWidth`) for the app to compare
+ * with its own.
  */
 function unzoomed(frame: VideoFrame): VideoFrame {
   const zoom = window.visualViewport?.scale ?? 1;
@@ -366,6 +369,7 @@ export const appEngine: EngineFactory = (emit, { launched }) => {
             shell.send({
               type: 'player-frame',
               frame: frame && unzoomed(frame),
+              viewportWidth: window.innerWidth,
             }),
     // The user's own player keeps its own look.
     setStyle({ subtitleStyle, fit, height }) {

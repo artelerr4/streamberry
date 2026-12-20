@@ -14,6 +14,7 @@ export function TvRail({
   you,
   open,
   floating = false,
+  overlay = false,
 }: {
   items: SidebarItem[];
   footerItems: SidebarItem[];
@@ -21,6 +22,8 @@ export function TvRail({
   /** Always shows the names. */
   open: boolean;
   floating?: boolean;
+  /** The docked look, laid over the page and slid off its start edge until focused. */
+  overlay?: boolean;
 }) {
   const label =
     open || !floating
@@ -60,7 +63,13 @@ export function TvRail({
   const shade = !open && (
     <div className="pointer-events-none fixed inset-y-0 start-0 -z-10 w-[36rem] bg-gradient-to-r from-black via-black/85 to-transparent rtl:bg-gradient-to-l opacity-0 transition-opacity duration-200 will-change-[opacity] group-focus-within/rail:opacity-100" />
   );
+  // Off the start edge while nothing in it has focus; focus moving in slides it back.
+  const hides =
+    'transition-[translate,opacity] duration-200 will-change-[translate] ltr:-translate-x-full rtl:translate-x-full opacity-0 focus-within:translate-x-0 focus-within:opacity-100';
   if (floating) {
+    return floatingRail(hides);
+  }
+  function floatingRail(hide: string) {
     return (
       <nav
         data-ui="tv-rail"
@@ -69,7 +78,10 @@ export function TvRail({
         data-nav-back="start"
         // Open, it covers the page's first column.
         data-nav-exit="end"
-        className="group/rail fixed inset-y-0 start-0 z-50 flex items-center ps-6"
+        className={cn(
+          'group/rail fixed inset-y-0 start-0 z-50 flex items-center ps-6',
+          hide
+        )}
       >
         {shade}
         <GlassSurface
@@ -112,10 +124,12 @@ export function TvRail({
       // Open, it covers the page beside it, which can leave nothing in line.
       data-nav-exit="end"
       className={cn(
-        'group/rail absolute inset-y-0 start-0',
+        'group/rail inset-y-0 start-0',
+        overlay ? 'fixed z-50' : 'absolute',
         open
           ? 'w-full'
-          : 'pointer-events-none w-64 focus-within:pointer-events-auto'
+          : 'pointer-events-none w-64 focus-within:pointer-events-auto',
+        overlay && hides
       )}
     >
       {shade}

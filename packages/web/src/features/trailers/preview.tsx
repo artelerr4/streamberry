@@ -471,16 +471,18 @@ function PlayedPreview({
     if (error) failed.current();
   }, [error, failed]);
 
-  // Drawn a pixel past the hole, so rounding never leaves a seam.
+  // Drawn a pixel past the hole, so rounding never leaves a seam. Only the
+  // hole: the app's video can't be clipped to it the way the page's own is, so
+  // a 16:9 frame covering a wider spot would show past the spot's edges.
   const placed = React.useMemo<VideoFrame | null>(
     () =>
       full
         ? null
         : {
-            x: frame.x - 1,
-            y: frame.y - 1,
-            width: frame.width + 2,
-            height: frame.height + 2,
+            x: hole.x - 1,
+            y: hole.y - 1,
+            width: hole.width + 2,
+            height: hole.height + 2,
             draggable: false,
             // Over the page only once it plays, as it shows black until then.
             hidden: !over || !shown,
@@ -489,7 +491,7 @@ function PlayedPreview({
             bottomRadius: over ? radius : 0,
             subtitles: false,
           },
-    [full, frame, over, shown, radius]
+    [full, hole, over, shown, radius]
   );
   const setFrame = useLatest(player.setFrame);
   React.useEffect(() => {

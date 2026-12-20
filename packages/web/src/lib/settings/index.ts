@@ -528,7 +528,7 @@ export const settings = {
     /** How a TV shows the navigation. */
     tvNavigation: device<TvNavigation>(
       'aiostreams-web-interface-tv-navigation',
-      'rail',
+      'top',
       TV_NAVIGATIONS,
       ['aiostreams-web-tv-navigation']
     ),
@@ -979,3 +979,22 @@ export function lastCatalog(kind?: string): string | null {
   const stored = storage.get<Catalogs>(CATALOG_KEY);
   return (kind ? stored?.[kind] : stored?.last) ?? null;
 }
+
+/**
+ * TVs used to show the navigation down the side by default. Once, a TV that
+ * kept that default side rail moves to the top bar; a side rail picked after
+ * this has run stays.
+ */
+function moveTvNavigationToTop() {
+  const done = 'streamberry-tv-navigation-top';
+  if (storage.get<unknown>(done) !== null) return;
+  const key = 'aiostreams-web-interface-tv-navigation';
+  const old = 'aiostreams-web-tv-navigation';
+  const stored = storage.get<unknown>(key) ?? storage.get<unknown>(old);
+  if (stored === 'rail') {
+    storage.set(key, 'top');
+    storage.remove(old);
+  }
+  storage.set(done, true);
+}
+moveTvNavigationToTop();

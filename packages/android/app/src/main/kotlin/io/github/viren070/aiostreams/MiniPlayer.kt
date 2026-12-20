@@ -49,6 +49,9 @@ class MiniPlayer(
     private var pageHidden = false
     private var animator: ValueAnimator? = null
     private val density get() = page.pixelRatio
+    /** Page pixels to the view's: the device's density, or the page's layout width fitted to the view. */
+    private var scale = 0f
+    private val unit get() = if (scale > 0f) scale else density
     private val slop = ViewConfiguration.get(stage.context).scaledTouchSlop
 
     private var down: Pair<Float, Float>? = null
@@ -57,20 +60,26 @@ class MiniPlayer(
 
     /** From the page's `player-frame`, in its pixels; none fills the window again. */
     fun place(message: JsonObject) {
+        // A TV lays the page out at a fixed width (1280) fitted to the screen,
+        // which the visual viewport's scale doesn't tell: 1280 CSS px across a
+        // 960 dp screen would be placed a third too large by the density alone.
+        val viewportWidth = message["viewportWidth"]?.jsonPrimitive?.floatOrNull ?: 0f
+        val viewWidth = page.view.width.toFloat()
+        scale = if (viewportWidth > 0f && viewWidth > 0f) viewWidth / viewportWidth else density
         val json = message["frame"]?.takeIf { it is JsonObject }?.jsonObject
         val number = { key: String -> json?.get(key)?.jsonPrimitive?.floatOrNull ?: 0f }
         val flag = { key: String -> json?.get(key)?.jsonPrimitive?.booleanOrNull == true }
         val next = json?.let {
             Frame(
-                x = number("x") * density,
-                y = number("y") * density,
-                width = (number("width") * density).toInt(),
-                height = (number("height") * density).toInt(),
+                x = number("x") * unit,
+                y = number("y") * unit,
+                width = (number("width") * unit).toInt(),
+                height = (number("height") * unit).toInt(),
                 draggable = flag("draggable"),
                 hidden = flag("hidden"),
                 subtitles = flag("subtitles"),
-                radius = number("radius") * density,
-                bottomRadius = number("bottomRadius") * density,
+                radius = number("radius") * unit,
+                bottomRadius = number("bottomRadius") * unit,
             )
         }
         frame = next
@@ -185,8 +194,8 @@ class MiniPlayer(
     }
 
     private fun at(name: String) = event(name) {
-        put("x", stage.translationX / density)
-        put("y", stage.translationY / density)
+        put("x", stage.translationX / unit)
+        put("y", stage.translationY / unit)
     }
 
     private fun event(name: String, more: JsonObjectBuilder.() -> Unit = {}) = buildJsonObject {

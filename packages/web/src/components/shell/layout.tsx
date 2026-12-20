@@ -193,7 +193,10 @@ export function WebLayout() {
       : desktopNavigation;
   const top = nav === 'tv-top' || nav === 'top';
   const shape = nav === 'rail' || nav === 'tv-rail' ? railShape : undefined;
-  const side = nav === 'sidebar' || shape === 'docked';
+  // A TV's side rail floats over the page and hides off its start edge until it
+  // has focus, so it never keeps a column of the screen.
+  const tvOverlay = nav === 'tv-rail' && shape === 'docked';
+  const side = nav === 'sidebar' || (shape === 'docked' && !tvOverlay);
   const named =
     nav === 'tv-rail' ? railNames === 'always' : railNames !== 'never';
   React.useEffect(() => {
@@ -297,7 +300,7 @@ export function WebLayout() {
   const page = cn(
     'relative pb-[calc(var(--nav-bar)+var(--mini-bar,0px))] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] pt-[var(--top-bar,0px)]',
     // In place of the sidebar's gutter, which pages leave to it.
-    (nav === 'bar' || top || shape === 'corner') &&
+    (nav === 'bar' || top || shape === 'corner' || tvOverlay) &&
       'lg:ps-[calc(2.5rem+env(safe-area-inset-left))]',
     shape === 'floating' &&
       'lg:ps-[calc(var(--side-bar)+env(safe-area-inset-left))]'
@@ -349,6 +352,15 @@ export function WebLayout() {
                   />
                 )}
               </AppLayoutSidebar>
+            )}
+            {tvOverlay && (
+              <TvRail
+                items={items}
+                footerItems={[themesItem, settingsItem]}
+                you={you}
+                open={named}
+                overlay
+              />
             )}
             {shape === 'floating' &&
               (nav === 'rail' ? (
