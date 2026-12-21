@@ -1,19 +1,19 @@
-export const THEME_STORAGE_KEY = 'streamberry_active_theme';
-export const AVATAR_STORAGE_KEY = 'streamberry_active_avatar';
-export const ARTSITE_EVENT = 'streamberry-artsite';
-const THEME_LINK_ID = 'streamberry-artsite-theme';
+export const THEME_STORAGE_KEY = 'thiatro_active_theme';
+export const AVATAR_STORAGE_KEY = 'thiatro_active_avatar';
+export const ARTSITE_EVENT = 'thiatro-artsite';
+const THEME_LINK_ID = 'thiatro-artsite-theme';
 const SLUG = /^[a-z0-9-]+$/;
 const AVATAR_ID = /^[a-zA-Z0-9_-]+$/;
 
-/** Where the native apps look when no Streamberry server has been picked yet. */
-export const DEFAULT_ARTSITE_ORIGIN = 'https://streamberry.davetrd.party';
+/** Where the native apps look when no Thiatro server has been picked yet. */
+export const DEFAULT_ARTSITE_ORIGIN = 'https://thiatro.davetrd.party';
 /** Written by packages/web's standalone build: the server it is signed in to. */
 const CONNECTED_SERVER_KEY = 'aiostreams-web-server';
 
 let explicitOrigin: string | null = null;
 
 /**
- * Points every theme and avatar request at a Streamberry server, e.g. the one
+ * Points every theme and avatar request at a Thiatro server, e.g. the one
  * the app is signed in to. Pass a server address or base; only its origin is
  * kept. Pass null to go back to automatic resolution.
  */
@@ -45,7 +45,7 @@ function connectedServerOrigin(): string | null {
 
 /**
  * Whether the page is served from a normal hosted web origin, where the
- * Streamberry API lives on the same origin. The native apps bundle the web app
+ * Thiatro API lives on the same origin. The native apps bundle the web app
  * and serve it from their own shell origin instead.
  */
 function isHostedWebOrigin(): boolean {
@@ -62,7 +62,7 @@ function isHostedWebOrigin(): boolean {
 }
 
 /**
- * The prefix for Streamberry artsite paths: '' (same origin) on the hosted web
+ * The prefix for Thiatro artsite paths: '' (same origin) on the hosted web
  * app, otherwise the connected server's origin, else the default server.
  */
 export function resolveArtsiteOrigin(baseUrl?: string): string {
@@ -73,7 +73,7 @@ export function resolveArtsiteOrigin(baseUrl?: string): string {
   return connectedServerOrigin() ?? DEFAULT_ARTSITE_ORIGIN;
 }
 
-/** Makes a relative artsite path absolute against the Streamberry server. */
+/** Makes a relative artsite path absolute against the Thiatro server. */
 export function resolveArtsiteUrl(
   path: string | null | undefined,
   baseUrl?: string

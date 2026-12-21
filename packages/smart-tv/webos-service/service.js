@@ -7,7 +7,7 @@ const http = require('http');
 const https = require('https');
 const { URL } = require('url');
 
-const service = new Service('party.davetrd.streamberry.service');
+const service = new Service('party.davetrd.thiatro.service');
 
 const MAX_REDIRECTS = 8;
 const TIMEOUT_MS = 20000;

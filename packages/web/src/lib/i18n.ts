@@ -137,9 +137,9 @@ const uiWords = (): typeof uiText => ({
   dialog: t`Dialog`,
   drawer: t`Drawer`,
   openMenu: t`Open main menu`,
-  donateTitle: t`Support Streamberry`,
+  donateTitle: t`Support Thiatro`,
   donateHeading: t`Donate to Me`,
-  donateBody: t`Streamberry is a self-hosted streaming app. If you find it useful, please consider supporting the work that keeps it running.`,
+  donateBody: t`Thiatro is a self-hosted streaming app. If you find it useful, please consider supporting the work that keeps it running.`,
 });
 
 let latest: string | undefined;

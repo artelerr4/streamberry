@@ -95,8 +95,8 @@ export function InstanceUpdatedModal({
           <div className="min-w-0">
             <h2 className="text-lg font-semibold text-white">
               {nightly
-                ? `Streamberry ${version} is out`
-                : `Streamberry was updated to ${version}`}
+                ? `Thiatro ${version} is out`
+                : `Thiatro was updated to ${version}`}
             </h2>
             {nightly ? (
               <p className="text-sm text-[--muted] mt-1">

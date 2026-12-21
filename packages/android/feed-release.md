@@ -1,4 +1,4 @@
-The latest Streamberry Android app, for Android 7.0 and later on phones, tablets and TVs. Pick the download for your device; once installed, the app keeps itself up to date. Install the APK for your device, including Fire TV and Android TV.
+The latest Thiatro Android app, for Android 7.0 and later on phones, tablets and TVs. Pick the download for your device; once installed, the app keeps itself up to date. Install the APK for your device, including Fire TV and Android TV.
 
 | Your device | Download |
 | --- | --- |

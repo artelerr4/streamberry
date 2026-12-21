@@ -109,7 +109,7 @@ export function DashboardBrand() {
   return (
     <Brand
       logo="/logo.png"
-      title={status?.settings?.addonName || 'Streamberry'}
+      title={status?.settings?.addonName || 'Thiatro'}
       subtitle="Dashboard"
     />
   );

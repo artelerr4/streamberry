@@ -19,7 +19,7 @@ export const appReportsSchema = {
     default: null,
     label: 'Developer for app reports',
     description:
-      "Where a report goes when its sender also sends it to the developer: the address of a Streamberry server that keeps reports from everyone. Passwords, tokens and configuration ids are taken out first. Leave it empty to offer no such choice; the developer's own server offers none either.",
+      "Where a report goes when its sender also sends it to the developer: the address of a Thiatro server that keeps reports from everyone. Passwords, tokens and configuration ids are taken out first. Leave it empty to offer no such choice; the developer's own server offers none either.",
     env: 'APP_REPORTS_FORWARD_TO',
     requiresRestart: false,
     secret: false,

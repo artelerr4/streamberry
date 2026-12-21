@@ -24,21 +24,21 @@ export function apiBase(): string {
 function clientName(): string {
   if (!shell) {
     const host = currentHost().name;
-    if (host === 'webos') return 'Streamberry webOS';
-    if (host === 'tizen') return 'Streamberry Tizen';
-    return 'Streamberry Web';
+    if (host === 'webos') return 'Thiatro webOS';
+    if (host === 'tizen') return 'Thiatro Tizen';
+    return 'Thiatro Web';
   }
   switch (appKind()) {
     case 'android':
-      return 'Streamberry Android';
+      return 'Thiatro Android';
     case 'android-tv':
-      return 'Streamberry Android TV';
+      return 'Thiatro Android TV';
     case 'tizen':
-      return 'Streamberry Tizen';
+      return 'Thiatro Tizen';
     case 'webos':
-      return 'Streamberry webOS';
+      return 'Thiatro webOS';
     default:
-      return 'Streamberry Desktop';
+      return 'Thiatro Desktop';
   }
 }
 

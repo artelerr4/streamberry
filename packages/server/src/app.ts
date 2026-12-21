@@ -118,6 +118,19 @@ export const staticRoot = path.join(__dirname, './static');
 
 app.use(ipMiddleware);
 app.use(loggerMiddleware);
+app.use((req, res, next) => {
+  const rawHost = (req.headers['x-forwarded-host'] || req.headers.host || '')
+    .toString()
+    .split(',')[0]
+    .trim()
+    .toLowerCase()
+    .replace(/:\d+$/, '');
+  if (rawHost === 'streamberry.davetrd.party') {
+    res.redirect(301, 'https://thiatro.davetrd.party' + req.originalUrl);
+    return;
+  }
+  next();
+});
 app.use((_req, res, next) => {
   if (!appConfig.branding.allowSearchIndexing) {
     res.setHeader('X-Robots-Tag', 'noindex');
@@ -347,7 +360,7 @@ app.get(
       streams: [
         StremioTransformer.createErrorStream({
           errorDescription:
-            'Streamberry v2 requires you to reconfigure. Please click this stream to reconfigure.',
+            'Thiatro v2 requires you to reconfigure. Please click this stream to reconfigure.',
           errorUrl: `${baseUrl}/stremio/configure`,
         }),
       ],

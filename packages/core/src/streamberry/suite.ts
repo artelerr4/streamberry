@@ -48,11 +48,11 @@ function envSet(...names: string[]): boolean {
 export function streamberrySuite(): {
   services: StreamberryService[];
 } {
-  const aiometadata = envUrl('STREAMBERRY_AIOMETADATA_URL');
-  const pictorium = envUrl('STREAMBERRY_PICTORIUM_URL');
-  const subsyncer = envUrl('STREAMBERRY_SUBSYNCER_URL');
-  const nzbhydra = envUrl('STREAMBERRY_NZBHYDRA_URL', 'BUILTIN_NZBHYDRA_URL');
-  const prowlarr = envUrl('STREAMBERRY_PROWLARR_URL', 'BUILTIN_PROWLARR_URL');
+  const aiometadata = envUrl('THIATRO_AIOMETADATA_URL', 'STREAMBERRY_AIOMETADATA_URL');
+  const pictorium = envUrl('THIATRO_PICTORIUM_URL', 'STREAMBERRY_PICTORIUM_URL');
+  const subsyncer = envUrl('THIATRO_SUBSYNCER_URL', 'STREAMBERRY_SUBSYNCER_URL');
+  const nzbhydra = envUrl('THIATRO_NZBHYDRA_URL', 'STREAMBERRY_NZBHYDRA_URL', 'BUILTIN_NZBHYDRA_URL');
+  const prowlarr = envUrl('THIATRO_PROWLARR_URL', 'STREAMBERRY_PROWLARR_URL', 'BUILTIN_PROWLARR_URL');
 
   return {
     services: [
@@ -88,7 +88,7 @@ export function streamberrySuite(): {
         configured: Boolean(nzbhydra),
         preconfigured:
           Boolean(nzbhydra) &&
-          envSet('STREAMBERRY_NZBHYDRA_API_KEY', 'BUILTIN_NZBHYDRA_API_KEY'),
+          envSet('THIATRO_NZBHYDRA_API_KEY', 'STREAMBERRY_NZBHYDRA_API_KEY', 'BUILTIN_NZBHYDRA_API_KEY'),
       },
       {
         id: 'prowlarr',
@@ -98,7 +98,7 @@ export function streamberrySuite(): {
         configured: Boolean(prowlarr),
         preconfigured:
           Boolean(prowlarr) &&
-          envSet('STREAMBERRY_PROWLARR_API_KEY', 'BUILTIN_PROWLARR_API_KEY'),
+          envSet('THIATRO_PROWLARR_API_KEY', 'STREAMBERRY_PROWLARR_API_KEY', 'BUILTIN_PROWLARR_API_KEY'),
       },
     ],
   };

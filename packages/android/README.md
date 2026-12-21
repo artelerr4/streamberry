@@ -1,6 +1,6 @@
-# Streamberry for Android
+# Thiatro for Android
 
-The Streamberry app (`packages/web`) in a WebView over native video. The page draws every screen,
+The Thiatro app (`packages/web`) in a WebView over native video. The page draws every screen,
 including the player's controls; the app plays through libmpv beneath it and speaks the desktop
 app's bridge as `window.aiostreamsApp`, so `src/lib/hosts/shell` in the web app drives both.
 
@@ -23,7 +23,7 @@ adb install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
 ```
 
 Each build is an APK per processor (`arm64-v8a`, `armeabi-v7a`, `x86_64`). Debug builds install as
-`party.davetrd.streamberry.debug`, named "Streamberry Debug", beside a released copy.
+`party.davetrd.thiatro.debug`, named "Thiatro Debug", beside a released copy.
 
 libmpv comes from `libs.pin`: a release of [AIOStreams/libs](https://github.com/AIOStreams/libs),
 which pins every source it builds, and the AAR's SHA-256. The `mpv` module downloads it and refuses one

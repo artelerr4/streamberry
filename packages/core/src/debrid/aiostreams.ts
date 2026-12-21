@@ -92,7 +92,7 @@ export class NativeService
     const check = checkAuthToken(this.aiostreamsAuth, Permission.Service);
     if (!check.ok) {
       throw new DebridError(
-        `Invalid Streamberry auth for native usenet: ${check.reason}`,
+        `Invalid Thiatro auth for native usenet: ${check.reason}`,
         {
           statusCode: 401,
           statusText: 'Unauthorized',

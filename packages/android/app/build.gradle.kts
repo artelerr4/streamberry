@@ -38,7 +38,7 @@ android {
     namespace = "io.github.viren070.aiostreams"
 
     defaultConfig {
-        applicationId = "party.davetrd.streamberry"
+        applicationId = "party.davetrd.thiatro"
         // CI names nightlies and counts builds; release-please keeps version.txt.
         versionName = providers.gradleProperty("aiostreams.version")
             .orElse(providers.fileContents(rootProject.layout.projectDirectory.file("version.txt")).asText.map(String::trim))
@@ -46,9 +46,9 @@ android {
         versionCode = providers.gradleProperty("aiostreams.versionCode").map(String::toInt).getOrElse(1)
         buildConfigField("String", "WEB_URL", "\"\"")
         val feed = providers.gradleProperty("aiostreams.updateFeed")
-            .getOrElse("https://streamberry.davetrd.party")
+            .getOrElse("https://thiatro.davetrd.party")
         buildConfigField("String", "UPDATE_FEED", "\"$feed\"")
-        resValue("string", "app_name", "Streamberry")
+        resValue("string", "app_name", "Thiatro")
         buildConfigField("boolean", "INSPECTABLE", "$inspectable")
     }
 
@@ -83,7 +83,7 @@ android {
         debug {
             // Beside a released copy, which a differently signed build can't replace.
             applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "Streamberry Debug")
+            resValue("string", "app_name", "Thiatro Debug")
             val webUrl = providers.gradleProperty("aiostreams.webUrl").getOrElse("")
             buildConfigField("String", "WEB_URL", "\"$webUrl\"")
         }

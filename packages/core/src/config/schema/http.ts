@@ -15,7 +15,7 @@ export const httpSchema = {
   defaultUserAgent: {
     schema: userAgentString,
     transform: applyUserAgentTemplate,
-    default: 'Streamberry/{version}',
+    default: 'Thiatro/{version}',
     label: 'Default user agent',
     description:
       'Default User-Agent header for outbound HTTP requests. Supports `{version}` and `{random}` placeholders.',
@@ -26,10 +26,10 @@ export const httpSchema = {
   aiostreamsUserAgent: {
     schema: userAgentString,
     transform: applyUserAgentTemplate,
-    default: 'Streamberry/{version}',
-    label: 'Streamberry user agent',
+    default: 'Thiatro/{version}',
+    label: 'Thiatro user agent',
     description:
-      'User-Agent identifying Streamberry to upstream services. Supports `{version}` and `{random}` placeholders.',
+      'User-Agent identifying Thiatro to upstream services. Supports `{version}` and `{random}` placeholders.',
     env: ['STREAMBERRY_USER_AGENT', 'AIOSTREAMS_USER_AGENT'],
     requiresRestart: true,
     secret: false,

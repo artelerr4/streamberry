@@ -109,7 +109,7 @@ router.get(
       Services: live
         ? [
             {
-              Name: 'Streamberry',
+              Name: 'Thiatro',
               Status: 'Ok',
               IsVisible: true,
               HasUpdateAvailable: false,

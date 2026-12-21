@@ -192,7 +192,7 @@ export function validateAddon(ctx: AIOStreamsContext, addon: Addon): void {
       'detected self-scraping attempt'
     );
     throw new Error(
-      `${getAddonName(addon)} would cause infinite self scraping, ensure you wrap a different Streamberry user.`
+      `${getAddonName(addon)} would cause infinite self scraping, ensure you wrap a different Thiatro user.`
     );
   } else if (
     ((baseUrl && manifestUrl.host === baseUrl.host) ||
@@ -202,7 +202,7 @@ export function validateAddon(ctx: AIOStreamsContext, addon: Addon): void {
     appConfig.userLimits.selfScraping.disabled === true
   ) {
     throw new Error(
-      `Scraping the same Streamberry instance is disabled. Please use a different Streamberry instance, or enable it through the environment variables.`
+      `Scraping the same Thiatro instance is disabled. Please use a different Thiatro instance, or enable it through the environment variables.`
     );
   }
   if (

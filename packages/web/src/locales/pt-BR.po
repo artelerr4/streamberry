@@ -606,8 +606,8 @@ msgid "Ahead"
 msgstr "Buffer antecipado"
 
 #: src/lib/i18n.ts
-msgid "Streamberry is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
-msgstr "O Streamberry é um projeto independente, desenvolvido e mantido por mim no meu tempo livre. Se você considera o projeto útil, considere apoiar meu trabalho. Sua doação me ajuda a manter o projeto ativo e a melhorá-lo para todos!"
+msgid "Thiatro is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
+msgstr "O Thiatro é um projeto independente, desenvolvido e mantido por mim no meu tempo livre. Se você considera o projeto útil, considere apoiar meu trabalho. Sua doação me ajuda a manter o projeto ativo e a melhorá-lo para todos!"
 
 #: src/app/item/_components/details.tsx
 msgid "Airs"
@@ -3319,7 +3319,7 @@ msgstr "Abre as versões no {target}, permitindo que você volte para cá e cont
 
 #: src/app/settings/player.tsx
 msgid "Opens versions in {target}. It can't tell this app where you stopped, so you mark what you watched yourself."
-msgstr "Abre as versões com {target}. Como o Streamberry não sabe onde você parou, marque manualmente o que assistiu."
+msgstr "Abre as versões com {target}. Como o Thiatro não sabe onde você parou, marque manualmente o que assistiu."
 
 #: src/components/send-report.tsx
 msgid "Optional."
@@ -5031,8 +5031,8 @@ msgid "Super resolution"
 msgstr "Super-resolução"
 
 #: src/lib/i18n.ts
-msgid "Support Streamberry"
-msgstr "Apoiar o Streamberry"
+msgid "Support Thiatro"
+msgstr "Apoiar o Thiatro"
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Swipe across to seek"
@@ -5209,8 +5209,8 @@ msgid "The address must start with http:// or https://."
 msgstr "O endereço deve começar com http:// ou https://."
 
 #: src/app/servers/page.tsx
-msgid "The address of the Streamberry instance where you set up your addon. Other Jellyfin servers work too."
-msgstr "O endereço da instância do Streamberry onde você configurou seu addon. Outros servidores Jellyfin também funcionam."
+msgid "The address of the Thiatro instance where you set up your addon. Other Jellyfin servers work too."
+msgstr "O endereço da instância do Thiatro onde você configurou seu addon. Outros servidores Jellyfin também funcionam."
 
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."

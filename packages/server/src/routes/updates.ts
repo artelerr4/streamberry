@@ -12,13 +12,13 @@ import { createResponse } from '../utils/responses.js';
 const inflateRaw = promisify(zlib.inflateRaw);
 
 /** The one Android build the Download Menu ships. */
-const APK_FILE = 'streamberry-android-arm64-v8a.apk';
+const APK_FILE = 'thiatro-android-arm64-v8a.apk';
 const APK_ABI = 'arm64-v8a';
 /** Plain file names only: letters, digits, dot, dash, underscore; no leading dot. */
 const SAFE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 
 function downloadsDir(): string {
-  return process.env.STREAMBERRY_DOWNLOADS_DIR || '/downloads';
+  return process.env.THIATRO_DOWNLOADS_DIR || process.env.STREAMBERRY_DOWNLOADS_DIR || '/downloads';
 }
 
 /** Reads one entry of a zip file (an APK) by name, or null when it is missing. */
@@ -230,7 +230,7 @@ function tokenOf(req: Request): string | undefined {
   }).token;
 }
 
-/** A signed-in Streamberry player (Jellyfin session token); 401 otherwise. */
+/** A signed-in Thiatro player (Jellyfin session token); 401 otherwise. */
 async function requirePlayer(
   req: Request,
   res: Response,
@@ -251,7 +251,7 @@ async function requirePlayer(
   res.status(401).json(
     createResponse({
       success: false,
-      detail: 'Sign in to the Streamberry app to check for updates',
+      detail: 'Sign in to the Thiatro app to check for updates',
     })
   );
 }

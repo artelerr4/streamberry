@@ -323,7 +323,7 @@ function Session({
     [infoQuery.data, branding]
   );
   React.useEffect(() => {
-    document.title = info.name || 'Streamberry';
+    document.title = info.name || 'Thiatro';
   }, [info.name]);
   React.useEffect(() => {
     if (ready) currentHost().signedIn?.(ready.client);

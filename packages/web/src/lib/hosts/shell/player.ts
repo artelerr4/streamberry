@@ -77,7 +77,7 @@ const fromPlayer = (m: ShellMessage) =>
   m.type === 'player-ended';
 
 /**
- * The Streamberry apps' player, drawn beneath the page, or with `launched`,
+ * The Thiatro apps' player, drawn beneath the page, or with `launched`,
  * the user's own player in its own window. The server's subtitles are
  * downloaded only once picked: a version can carry dozens.
  */

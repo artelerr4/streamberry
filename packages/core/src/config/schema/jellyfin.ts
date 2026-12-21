@@ -13,7 +13,7 @@ export const jellyfinSchema = {
     default: true,
     label: 'Enable media server',
     description:
-      'Presents every configuration as a Jellyfin-compatible server at /jellyfin, for the Streamberry web and desktop app and for Jellyfin apps. Apps sign in with the configuration UUID or alias and its password, or approve a Quick Connect code from the configuration page.',
+      'Presents every configuration as a Jellyfin-compatible server at /jellyfin, for the Thiatro web and desktop app and for Jellyfin apps. Apps sign in with the configuration UUID or alias and its password, or approve a Quick Connect code from the configuration page.',
     env: 'JELLYFIN_ENABLED',
     requiresRestart: false,
     secret: false,
@@ -111,7 +111,7 @@ export const jellyfinSchema = {
     default: 25,
     label: 'Max versions per item',
     description:
-      'Upper bound on how many streams an item offers as versions in Jellyfin apps. Configurations can pick a lower number. Neither applies to the Streamberry app, which has its own limit below.',
+      'Upper bound on how many streams an item offers as versions in Jellyfin apps. Configurations can pick a lower number. Neither applies to the Thiatro app, which has its own limit below.',
     env: 'JELLYFIN_MAX_VERSIONS',
     requiresRestart: false,
     secret: false,
@@ -122,7 +122,7 @@ export const jellyfinSchema = {
     default: 500,
     label: 'Max versions in the app',
     description:
-      'How many versions the Streamberry app lists for a title, whatever Max versions per item is set to. Those past that limit are kept only for a few minutes, so they cost far less, but each one still adds to the search and to the reply. Configurations limit their results with Result Limits.',
+      'How many versions the Thiatro app lists for a title, whatever Max versions per item is set to. Those past that limit are kept only for a few minutes, so they cost far less, but each one still adds to the search and to the reply. Configurations limit their results with Result Limits.',
     env: 'JELLYFIN_MAX_APP_VERSIONS',
     requiresRestart: false,
     secret: false,

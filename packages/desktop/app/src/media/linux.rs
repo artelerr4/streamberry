@@ -249,8 +249,8 @@ fn update(shown: &mut Shown, snapshot: Option<&Snapshot>) -> bool {
 
 fn root_property(name: &str) -> Variant {
     match name {
-        "Identity" => "Streamberry".to_variant(),
-        "DesktopEntry" => "party.davetrd.streamberry".to_variant(),
+        "Identity" => "Thiatro".to_variant(),
+        "DesktopEntry" => "party.davetrd.thiatro".to_variant(),
         "SupportedUriSchemes" | "SupportedMimeTypes" => Vec::<String>::new().to_variant(),
         _ => false.to_variant(),
     }

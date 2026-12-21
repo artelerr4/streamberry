@@ -605,7 +605,7 @@ msgid "Ahead"
 msgstr ""
 
 #: src/lib/i18n.ts
-msgid "Streamberry is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
+msgid "Thiatro is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
 msgstr ""
 
 #: src/app/item/_components/details.tsx
@@ -5030,7 +5030,7 @@ msgid "Super resolution"
 msgstr ""
 
 #: src/lib/i18n.ts
-msgid "Support Streamberry"
+msgid "Support Thiatro"
 msgstr ""
 
 #: src/app/settings/_components/gesture-settings.tsx
@@ -5208,7 +5208,7 @@ msgid "The address must start with http:// or https://."
 msgstr ""
 
 #: src/app/servers/page.tsx
-msgid "The address of the Streamberry instance where you set up your addon. Other Jellyfin servers work too."
+msgid "The address of the Thiatro instance where you set up your addon. Other Jellyfin servers work too."
 msgstr ""
 
 #: src/app/settings/about.tsx

@@ -112,7 +112,7 @@ export class NZBHydraPreset extends NewznabPreset {
       },
       {
         id: 'proxyAuth',
-        name: 'Streamberry Proxy Auth',
+        name: 'Thiatro Proxy Auth',
         description: `Provide a username:password pair from the server auth credentials to use for proxying the NZB.`,
         type: 'password',
         required: false,

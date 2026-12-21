@@ -86,7 +86,7 @@ export class AIOStreams {
   private checkInitialised() {
     if (!this.ctx.isInitialised) {
       throw new Error(
-        'Streamberry is not initialised. Call initialise() first.'
+        'Thiatro is not initialised. Call initialise() first.'
       );
     }
   }

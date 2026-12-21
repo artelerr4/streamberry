@@ -104,7 +104,7 @@ export function PeopleRow({
 // eslint-disable-next-line lingui/no-unlocalized-strings -- Jellyfin's person kinds
 const CAST = new Set(['Actor', 'GuestStar']);
 
-/** A crew job by the kinds Streamberry sends; any other shows as the server names it. */
+/** A crew job by the kinds Thiatro sends; any other shows as the server names it. */
 function jobLabel(kind: string): string {
   switch (kind) {
     case 'Director':

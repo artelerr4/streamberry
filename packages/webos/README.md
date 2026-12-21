@@ -1,6 +1,6 @@
-# Streamberry for LG TVs
+# Thiatro for LG TVs
 
-The Streamberry app (`packages/web`) for LG TVs.
+The Thiatro app (`packages/web`) for LG TVs.
 [AIOStreams/renderer](https://github.com/AIOStreams/renderer) runs and draws the page over the TV's
 media pipeline, which shows the video in a window beneath it. `app/start.js` speaks the apps'
 protocol on `window.aiostreamsApp` as the platform `webos`, so `src/lib/hosts/shell` in the web app

@@ -49,7 +49,7 @@ import { ProfileCard } from '@/components/menu/profile-card';
 import { ProfileList } from '@/components/menu/profiles/profile-list';
 import { JellyfinTrackers } from '@/components/menu/profiles/trackers';
 import { FiltersPage } from './filters-page';
-import { StreamberrySuitePanel } from '@/components/menu/suite';
+import { ThiatroSuitePanel } from '@/components/menu/suite';
 import { DrillIn } from './rows';
 
 function Group({
@@ -254,7 +254,7 @@ function AppPage() {
       {apps && (
         <>
           <Group title="Connect" id="connect">
-            <SettingsCard description="For the Streamberry app and Jellyfin apps.">
+            <SettingsCard description="For the Thiatro app and Jellyfin apps.">
               {jellyfinConnect}
             </SettingsCard>
           </Group>
@@ -264,7 +264,7 @@ function AppPage() {
             </Group>
           )}
           <Group title="Jellyfin apps" id="jellyfin">
-            <SettingsCard description="What Jellyfin apps get for each title. If you only use the Streamberry app, leave these as they are.">
+            <SettingsCard description="What Jellyfin apps get for each title. If you only use the Thiatro app, leave these as they are.">
               {jellyfinVersions}
             </SettingsCard>
           </Group>
@@ -394,7 +394,7 @@ function ConfigurationPage() {
   });
   const customize = useDisclosure(false);
   const addonName =
-    userData.addonName || status?.settings?.addonName || 'Streamberry';
+    userData.addonName || status?.settings?.addonName || 'Thiatro';
   return (
     <>
       <Group title="This configuration">
@@ -472,7 +472,7 @@ function AdvancedPage() {
 
 const PAGE_BODIES: Record<PageId, React.ComponentType> = {
   home: AboutContent,
-  suite: StreamberrySuitePanel,
+  suite: ThiatroSuitePanel,
   themes: ArtsiteGallery,
   services: ServicesPage,
   addons: AddonsPage,

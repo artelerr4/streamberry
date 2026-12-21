@@ -138,7 +138,7 @@ export const githubGistProvider: PublishProvider<GithubGistConfig> = {
           token: config.token,
           timeoutMs: UPLOAD_TIMEOUT_MS,
           body: {
-            description: 'Streamberry release blocklist',
+            description: 'Thiatro release blocklist',
             public: config.createPublic ?? false,
             files: fileMap,
           },

@@ -1,5 +1,5 @@
 /**
- * Pure functions for evaluating Streamberry expressions in templates.
+ * Pure functions for evaluating Thiatro expressions in templates.
  */
 
 /**

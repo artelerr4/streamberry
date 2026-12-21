@@ -3,14 +3,14 @@
 # library they load, into an AppImage folder for vpk to pack. Needs the libs and the
 # standalone web app beforehand:
 #   docker run --rm -v "$PWD:/src" ghcr.io/pkgforge-dev/archlinux:latest \
-#     /src/packages/desktop/scripts/make-appdir.sh /src/stage/Streamberry.AppDir
+#     /src/packages/desktop/scripts/make-appdir.sh /src/stage/Thiatro.AppDir
 set -euo pipefail
 
 # quick-sharun, and the slimmed Arch packages of Mesa and GTK it bundles.
 anylinux=https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/cd66fadf079bb9084538f8fd82b5b544c25bc897/useful-tools
 desktop=$(cd "$(dirname "$0")/.." && pwd)
 out=$(realpath -m "$1")
-id=party.davetrd.streamberry
+id=party.davetrd.thiatro
 libs=$desktop/vendor/linux-$(uname -m)
 web=$(realpath "$desktop/../web/dist-standalone")
 [ -f "$libs/libmpv.so.2" ] || { echo "Fetch the libs first: scripts/fetch-libs-linux.sh" >&2 && exit 1; }
@@ -28,7 +28,7 @@ install -Dm755 "$desktop/target/release/aiostreams-desktop" /usr/bin/aiostreams-
 rm -rf /usr/lib/aiostreams-desktop
 install -Dm755 "$libs"/*.so.* -t /usr/lib/aiostreams-desktop
 install -Dm644 "$desktop/linux/$id.desktop" -t /usr/share/applications
-install -Dm644 "$desktop/app/icons/streamberry.png" "/usr/share/icons/hicolor/512x512/apps/$id.png"
+install -Dm644 "$desktop/app/icons/thiatro.png" "/usr/share/icons/hicolor/512x512/apps/$id.png"
 
 rm -rf "$out"
 # Under usr, so the app runs from usr/bin, where Velopack finds itself.

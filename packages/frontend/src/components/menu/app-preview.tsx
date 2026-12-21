@@ -8,8 +8,8 @@ const SHOTS = [
 ];
 
 const LINKS = [
-  { href: 'https://streamberry.davetrd.party', label: 'More about the app' },
-  { href: 'https://streamberry.davetrd.party', label: 'Download' },
+  { href: 'https://thiatro.davetrd.party', label: 'More about the app' },
+  { href: 'https://thiatro.davetrd.party', label: 'Download' },
 ];
 
 export function AppPreview() {

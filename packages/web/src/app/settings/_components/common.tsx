@@ -20,7 +20,7 @@ export function DeviceOnly({ children }: { children: React.ReactElement }) {
   return useSettingsLayer() ? null : children;
 }
 
-export const DOCS_URL = 'https://streamberry.davetrd.party';
+export const DOCS_URL = 'https://thiatro.davetrd.party';
 
 export const seconds = (count: number) =>
   plural(count, { one: '# second', other: '# seconds' });

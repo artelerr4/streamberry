@@ -52,7 +52,7 @@ export const inviteLink = ({ relay, code }: Invite) =>
   `${relay}/party/join#${code}`;
 
 export const appInviteLink = ({ relay, code }: Invite) =>
-  `streamberry://party?relay=${encodeURIComponent(relay)}&code=${code}`;
+  `thiatro://party?relay=${encodeURIComponent(relay)}&code=${code}`;
 
 /** An invite link, the app's own link, or a bare code for the relay given. */
 export function parseInvite(
@@ -61,7 +61,7 @@ export function parseInvite(
 ): Invite | null {
   const trimmed = text.trim();
   // Windows opens the app with `party/?`.
-  const app = /^streamberry:\/\/party\/?\?(.*)$/i.exec(trimmed);
+  const app = /^thiatro:\/\/party\/?\?(.*)$/i.exec(trimmed);
   if (app) {
     const params = new URLSearchParams(app[1]);
     const from = relayBase(params.get('relay') ?? '');

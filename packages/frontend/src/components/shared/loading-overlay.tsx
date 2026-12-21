@@ -23,7 +23,7 @@ export function LoadingOverlayWithLogo({ title }: { title?: string }) {
       >
         {/* <img
           src="/logo.png"
-          alt="Streamberry"
+          alt="Thiatro"
           className="h-16 w-16 object-contain select-none"
           draggable={false}
         /> */}

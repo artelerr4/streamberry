@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal } from '@aiostreams/ui/modal';
 import { ArtsiteGallery } from '@aiostreams/ui/shared/artsite-gallery';
 
-export const OPEN_THEMES_EVENT = 'streamberry-open-themes';
+export const OPEN_THEMES_EVENT = 'thiatro-open-themes';
 
 export function openThemesPanel() {
   window.dispatchEvent(new Event(OPEN_THEMES_EVENT));

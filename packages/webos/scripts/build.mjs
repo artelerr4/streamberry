@@ -82,8 +82,8 @@ const control = [
   'Priority: optional',
   'Architecture: arm',
   `Installed-Size: ${size}`,
-  'Maintainer: Streamberry',
-  'Description: Streamberry',
+  'Maintainer: Thiatro',
+  'Description: Thiatro',
   'webOS-Package-Format-Version: 2',
   '',
 ].join('\n');

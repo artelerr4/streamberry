@@ -4,7 +4,7 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>tizen40</TargetFramework>
     <TizenNetPackageVersion>4.0.0</TizenNetPackageVersion>
-    <AssemblyName>Streamberry</AssemblyName>
+    <AssemblyName>Thiatro</AssemblyName>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <RendererDir Condition="'$(RendererDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\renderer</RendererDir>

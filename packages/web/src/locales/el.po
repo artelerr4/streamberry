@@ -607,8 +607,8 @@ msgid "Ahead"
 msgstr "Μπροστά"
 
 #: src/lib/i18n.ts
-msgid "Streamberry is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
-msgstr "Το Streamberry είναι ένα προσωπικό έργο που αναπτύσσω και συντηρώ στον ελεύθερο χρόνο μου. Αν σου είναι χρήσιμο, μπορείς να στηρίξεις τη δουλειά μου. Η δωρεά σου με βοηθά να συνεχίσω το έργο και να το βελτιώνω για όλους!"
+msgid "Thiatro is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
+msgstr "Το Thiatro είναι ένα προσωπικό έργο που αναπτύσσω και συντηρώ στον ελεύθερο χρόνο μου. Αν σου είναι χρήσιμο, μπορείς να στηρίξεις τη δουλειά μου. Η δωρεά σου με βοηθά να συνεχίσω το έργο και να το βελτιώνω για όλους!"
 
 #: src/app/item/_components/details.tsx
 msgid "Airs"
@@ -5035,8 +5035,8 @@ msgid "Super resolution"
 msgstr "Υπερανάλυση"
 
 #: src/lib/i18n.ts
-msgid "Support Streamberry"
-msgstr "Στήριξε το Streamberry"
+msgid "Support Thiatro"
+msgstr "Στήριξε το Thiatro"
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Swipe across to seek"
@@ -5214,8 +5214,8 @@ msgid "The address must start with http:// or https://."
 msgstr "Η διεύθυνση πρέπει να αρχίζει με http:// ή https://."
 
 #: src/app/servers/page.tsx
-msgid "The address of the Streamberry instance where you set up your addon. Other Jellyfin servers work too."
-msgstr "Η διεύθυνση της εγκατάστασης Streamberry όπου ρύθμισες το πρόσθετό σου. Λειτουργούν και άλλοι διακομιστές Jellyfin."
+msgid "The address of the Thiatro instance where you set up your addon. Other Jellyfin servers work too."
+msgstr "Η διεύθυνση της εγκατάστασης Thiatro όπου ρύθμισες το πρόσθετό σου. Λειτουργούν και άλλοι διακομιστές Jellyfin."
 
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."

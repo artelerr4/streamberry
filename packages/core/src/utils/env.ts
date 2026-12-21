@@ -171,8 +171,12 @@ export function resolveServiceTime(
   return map[serviceId] ?? map['*'] ?? 0;
 }
 
-/** Accept the Streamberry names, and keep the older names working. */
+/** Accept the Thiatro names, and keep the older Streamberry/AIOStreams names working. */
 const ENV_ALIASES: Record<string, string> = {
+  THIATRO_AUTH: 'AIOSTREAMS_AUTH',
+  THIATRO_AUTH_ADMINS: 'AIOSTREAMS_AUTH_ADMINS',
+  THIATRO_AUTH_PROXY: 'AIOSTREAMS_AUTH_PROXY',
+  THIATRO_AUTH_PERMISSIONS: 'AIOSTREAMS_AUTH_PERMISSIONS',
   STREAMBERRY_AUTH: 'AIOSTREAMS_AUTH',
   STREAMBERRY_AUTH_ADMINS: 'AIOSTREAMS_AUTH_ADMINS',
   STREAMBERRY_AUTH_PROXY: 'AIOSTREAMS_AUTH_PROXY',

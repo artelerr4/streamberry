@@ -78,7 +78,7 @@ export function CrashReportDialog() {
             className="rounded-full"
             onClick={() =>
               save(
-                `streamberry-crash-${stamp}.txt`,
+                `thiatro-crash-${stamp}.txt`,
                 'text/plain',
                 withContext(report.details)
               )

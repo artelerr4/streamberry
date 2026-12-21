@@ -96,7 +96,7 @@ const GROUPS: {
   },
 ];
 
-const OPEN_EVENT = 'streamberry:open-downloads';
+const OPEN_EVENT = 'thiatro:open-downloads';
 
 /** Opens the Download Menu, optionally pre-selecting an OS. */
 export function openDownloadMenu(group?: DownloadGroup) {
@@ -127,7 +127,7 @@ async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
   }
   if (!response.ok || !json?.success) {
     if (response.status === 401) {
-      throw new Error('Sign in to Streamberry to download the apps.');
+      throw new Error('Sign in to Thiatro to download the apps.');
     }
     throw new Error(
       json?.detail ||
@@ -559,8 +559,8 @@ function DownloadMenuModal({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="Download Streamberry"
-      description="Get the Streamberry app for your devices."
+      title="Download Thiatro"
+      description="Get the Thiatro app for your devices."
       contentClass="max-w-4xl bg-[#09090b]"
     >
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[13rem_1fr]">

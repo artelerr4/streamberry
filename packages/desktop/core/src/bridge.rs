@@ -487,7 +487,7 @@ pub enum Outbound {
         state: &'static str,
         message: Option<String>,
     },
-    /// A `streamberry://` link the app was opened with.
+    /// A `thiatro://` link the app was opened with.
     Link {
         url: String,
     },

@@ -33,10 +33,10 @@ export const sharesSchema = {
       schema: z
         .string()
         .refine((v) => v.startsWith('/'), 'must be an absolute path'),
-      default: '/mnt/streamberry',
+      default: '/mnt/thiatro',
       label: 'Mount path',
       description:
-        'Absolute path inside the Streamberry container (or on the host when ' +
+        'Absolute path inside the Thiatro container (or on the host when ' +
         'not using Docker) where the library is mounted. In Docker, bind the ' +
         'parent from the host with `rshared` (`/mnt:/mnt:rshared`) and give ' +
         'the arr and media server containers the same bind with `rslave`, so ' +
@@ -51,10 +51,10 @@ export const sharesSchema = {
       default: true,
       label: 'Allow other users',
       description:
-        'Let processes running as a different user than Streamberry read the ' +
+        'Let processes running as a different user than Thiatro read the ' +
         'mount (the `allow_other` mount option). Needed whenever the arr or ' +
         'media server runs as another uid, which is the normal Docker setup. ' +
-        'Outside Docker, a non-root Streamberry needs `user_allow_other` in ' +
+        'Outside Docker, a non-root Thiatro needs `user_allow_other` in ' +
         '`/etc/fuse.conf` for this.',
       env: 'SHARES_FUSE_ALLOW_OTHER',
       requiresRestart: false,
@@ -80,7 +80,7 @@ export const sharesSchema = {
       description:
         'Serves the library as a read-only WebDAV share at `/webdav`. This ' +
         'is the share to point rclone at when the mount runs somewhere ' +
-        'Streamberry cannot reach — another host, or Windows and macOS — and ' +
+        'Thiatro cannot reach — another host, or Windows and macOS — and ' +
         'players that speak WebDAV themselves (Infuse, VLC) can browse it ' +
         'with nothing mounted. Sign in with a server auth user that ' +
         'holds the `webdav` permission.',
@@ -96,7 +96,7 @@ export const sharesSchema = {
       label: 'NFS server',
       description:
         'Exports the library over NFSv4 so Linux hosts and containers can ' +
-        'mount it natively (`mount -t nfs4 <host>:/ /mnt/streamberry`) with ' +
+        'mount it natively (`mount -t nfs4 <host>:/ /mnt/thiatro`) with ' +
         'nothing in between. Use this instead of the local mount when the ' +
         'arr runs on a different Linux machine. NFSv4 carries no login, so ' +
         'access is controlled entirely by **Allowed clients**.',
@@ -161,7 +161,7 @@ export const sharesSchema = {
       description:
         'Only for a mount you run yourself with `rclone mount --rc`. Put its ' +
         'remote control address here (e.g. `http://rclone:5572`) and ' +
-        'Streamberry will tell rclone to forget its cached directory listing ' +
+        'Thiatro will tell rclone to forget its cached directory listing ' +
         'whenever the library changes. Without it a finished download stays ' +
         'invisible to the mount until `--dir-cache-time` expires. Leave ' +
         'empty to disable.',

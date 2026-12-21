@@ -143,7 +143,7 @@ export class ProwlarrPreset extends BuiltinAddonPreset {
       },
       {
         id: 'proxyAuth',
-        name: 'Streamberry Proxy Auth',
+        name: 'Thiatro Proxy Auth',
         description: `Provide a username:password pair from the server auth credentials to use for proxying the NZB. Only applies to usenet results.`,
         type: 'password',
         required: false,

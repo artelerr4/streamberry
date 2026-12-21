@@ -66,7 +66,7 @@ if (versioned !== text) writeFileSync(manifest, versioned);
 rmSync(join(root, 'bin/Release'), { recursive: true, force: true });
 run(process.env.DOTNET ?? 'dotnet', [
   'build',
-  'Streamberry.csproj',
+  'Thiatro.csproj',
   '-c',
   'Release',
   '-nologo',
@@ -81,6 +81,6 @@ mkdirSync(out, { recursive: true });
 const built = readdirSync(join(root, 'bin/Release'), {
   recursive: true,
 }).find((name) => String(name).endsWith('.tpk'));
-const name = `party.davetrd.streamberry-${version}.tpk`;
+const name = `party.davetrd.thiatro-${version}.tpk`;
 cpSync(join(root, 'bin/Release', String(built)), join(out, name));
 console.log(`out/${name}`);

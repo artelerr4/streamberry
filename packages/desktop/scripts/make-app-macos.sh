@@ -1,5 +1,5 @@
 #!/bin/bash
-# Assembles Streamberry.app from a release build, on a Mac:
+# Assembles Thiatro.app from a release build, on a Mac:
 #   ./scripts/make-app-macos.sh <version> <output dir>
 # The web app is expected in web/dist-standalone.
 set -euo pipefail
@@ -7,7 +7,7 @@ set -euo pipefail
 version=$1
 out=$2
 desktop=$(cd "$(dirname "$0")/.." && pwd)
-app="$out/Streamberry.app"
+app="$out/Thiatro.app"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
@@ -58,7 +58,7 @@ min_macos=$(
 )
 echo "minimum macOS: $min_macos"
 
-cp "$desktop/app/icons/streamberry.icns" "$app/Contents/Resources/AppIcon.icns"
+cp "$desktop/app/icons/thiatro.icns" "$app/Contents/Resources/AppIcon.icns"
 
 sed -e "s/@VERSION@/$version/" -e "s/@SHORT_VERSION@/${version%%-*}/" -e "s/@MIN_MACOS@/$min_macos/" \
   "$desktop/macos/Info.plist" >"$app/Contents/Info.plist"

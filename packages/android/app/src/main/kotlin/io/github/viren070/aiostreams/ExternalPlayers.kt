@@ -30,7 +30,7 @@ class ExternalPlayers(private val activity: ComponentActivity, private val onRet
         intent.component = null
         intent.selector = null
         intent.addCategory(Intent.CATEGORY_BROWSABLE)
-        back = intent.getStringExtra(RETURN)?.takeIf { it.startsWith("streamberry://return/") }
+        back = intent.getStringExtra(RETURN)?.takeIf { it.startsWith("thiatro://return/") }
         intent.removeExtra(RETURN)
         // MX Player says where it stopped only when asked to.
         intent.putExtra(PlayerExtras.RETURN_RESULT, true)

@@ -10,7 +10,7 @@ export const logStartupInfo = () => {
     '╔═══════════════════════════════════════════════════════════════╗'
   );
   logger.info(
-    '║                    🚀 Streamberry Starting                     ║'
+    '║                    🚀 Thiatro Starting                     ║'
   );
   logger.info(
     '╚═══════════════════════════════════════════════════════════════╝'

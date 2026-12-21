@@ -606,8 +606,8 @@ msgid "Ahead"
 msgstr "In avanti"
 
 #: src/lib/i18n.ts
-msgid "Streamberry is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
-msgstr "Streamberry è un progetto indipendente che porto avanti e mantengo nel mio tempo libero. Se lo trovi utile, valuta la possibilità di sostenere il mio lavoro con una donazione. Il tuo contributo mi aiuta a mantenere vivo il progetto e a migliorarlo per tutti!"
+msgid "Thiatro is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
+msgstr "Thiatro è un progetto indipendente che porto avanti e mantengo nel mio tempo libero. Se lo trovi utile, valuta la possibilità di sostenere il mio lavoro con una donazione. Il tuo contributo mi aiuta a mantenere vivo il progetto e a migliorarlo per tutti!"
 
 #: src/app/item/_components/details.tsx
 msgid "Airs"
@@ -5031,8 +5031,8 @@ msgid "Super resolution"
 msgstr "Super risoluzione"
 
 #: src/lib/i18n.ts
-msgid "Support Streamberry"
-msgstr "Sostieni Streamberry"
+msgid "Support Thiatro"
+msgstr "Sostieni Thiatro"
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Swipe across to seek"
@@ -5209,8 +5209,8 @@ msgid "The address must start with http:// or https://."
 msgstr "L'indirizzo deve iniziare con http:// o https://."
 
 #: src/app/servers/page.tsx
-msgid "The address of the Streamberry instance where you set up your addon. Other Jellyfin servers work too."
-msgstr "L'indirizzo dell'istanza Streamberry in cui hai configurato il tuo addon. Funzionano anche altri server Jellyfin."
+msgid "The address of the Thiatro instance where you set up your addon. Other Jellyfin servers work too."
+msgstr "L'indirizzo dell'istanza Thiatro in cui hai configurato il tuo addon. Funzionano anche altri server Jellyfin."
 
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."

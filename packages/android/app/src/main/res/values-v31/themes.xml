@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Streamberry.Starting">
+    <style name="Theme.Thiatro.Starting">
         <item name="android:windowBackground">@drawable/splash</item>
         <item name="android:windowSplashScreenBackground">@color/obsidian</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>

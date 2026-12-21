@@ -1,6 +1,6 @@
 {
-  "name": "party.davetrd.streamberry.service",
-  "description": "Fetches byte ranges for the Streamberry app",
+  "name": "party.davetrd.thiatro.service",
+  "description": "Fetches byte ranges for the Thiatro app",
   "version": "1.0.0",
   "main": "service.js",
   "private": true

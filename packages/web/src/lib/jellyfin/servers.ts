@@ -169,7 +169,7 @@ export async function checkServer(base: string): Promise<ServerCheck> {
 
 /**
  * Takes a bare host, a Jellyfin base, the address the web app is opened at or
- * a Streamberry addon's manifest URL. A bare host may be Streamberry, whose API
+ * a Thiatro addon's manifest URL. A bare host may be Thiatro, whose API
  * lives under `/jellyfin`.
  */
 export async function findServer(input: string): Promise<SavedServer> {

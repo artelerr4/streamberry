@@ -198,7 +198,7 @@ function ConfigureBrand() {
   return (
     <Brand
       logo={userData.addonLogo || '/logo.png'}
-      title={userData.addonName || status?.settings?.addonName || 'Streamberry'}
+      title={userData.addonName || status?.settings?.addonName || 'Thiatro'}
       subtitle={
         !uuid ? 'Configurator' : saved?.label || saved?.alias || 'Configurator'
       }
@@ -261,7 +261,7 @@ function Footer({
               const url = URL.createObjectURL(blob);
               const link = document.createElement('a');
               link.href = url;
-              link.download = 'streamberry-config.json';
+              link.download = 'thiatro-config.json';
               link.click();
               URL.revokeObjectURL(url);
             },

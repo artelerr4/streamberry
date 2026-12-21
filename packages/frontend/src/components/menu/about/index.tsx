@@ -74,15 +74,15 @@ export function AboutContent() {
 
   const { isSignedIn, openSignIn, toggleSession } = useConfigAuth();
   const addonName =
-    userData.addonName || status?.settings?.addonName || 'Streamberry';
+    userData.addonName || status?.settings?.addonName || 'Thiatro';
   const addonDescription =
     userData.addonDescription ||
-    'Streamberry brings your Stremio addons, debrid services and Usenet together into one list, filtered, sorted and formatted your way, and plays it in Stremio or in its own apps for every screen.';
+    'Thiatro brings your Stremio addons, debrid services and Usenet together into one list, filtered, sorted and formatted your way, and plays it in Stremio or in its own apps for every screen.';
   const version = status?.tag || 'Unknown';
   const channel: ReleaseChannel =
     status?.channel ?? (version.startsWith('v') ? 'stable' : 'nightly');
-  const githubUrl = 'https://streamberry.davetrd.party';
-  const discordUrl = 'https://streamberry.davetrd.party';
+  const githubUrl = 'https://thiatro.davetrd.party';
+  const discordUrl = 'https://thiatro.davetrd.party';
   const customHtml = status?.settings?.customHtml;
 
   const releases = useReleases(version, channel, true);
@@ -377,7 +377,7 @@ export function AboutContent() {
 
         <div className="flex flex-col items-center gap-0.5 text-xs text-gray-500 pt-2">
           <span>
-            © {new Date().getFullYear()} Streamberry.
+            © {new Date().getFullYear()} Thiatro.
           </span>
           <span>
             This beautiful UI would not be possible without{' '}

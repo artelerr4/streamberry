@@ -47,7 +47,7 @@ export function PartyInvitePage() {
       </LoadingOverlay>
     );
 
-  const appLink = `streamberry://party?relay=${encodeURIComponent(base)}&code=${code}`;
+  const appLink = `thiatro://party?relay=${encodeURIComponent(base)}&code=${code}`;
   const usersOnly = info.data?.relay === 'off';
   return (
     <main className="flex min-h-screen items-center justify-center p-4">

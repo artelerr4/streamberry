@@ -96,7 +96,7 @@ function Pill({
 }
 
 /**
- * Sonarr/Radarr instances Streamberry may call back: to refresh their queue the
+ * Sonarr/Radarr instances Thiatro may call back: to refresh their queue the
  * moment a download completes, and to replace a release the library recheck
  * found dead. Saved through its own endpoint (the list holds API keys, so it
  * is not part of the generic settings form).
@@ -186,7 +186,7 @@ export function ArrInstancesEditor() {
         <div>
           <p className="font-semibold">Sonarr / Radarr instances</p>
           <p className="text-sm text-[--muted]">
-            Optional. Lets Streamberry nudge an instance to import as soon as a
+            Optional. Lets Thiatro nudge an instance to import as soon as a
             grab is ready, and tell it to replace a release the library recheck
             found dead.
           </p>
@@ -266,7 +266,7 @@ export function ArrInstancesEditor() {
               </BasicField>
               <BasicField
                 label="URL"
-                help="As Streamberry reaches it, e.g. http://sonarr:8989"
+                help="As Thiatro reaches it, e.g. http://sonarr:8989"
               >
                 <TextInput
                   value={d.url}

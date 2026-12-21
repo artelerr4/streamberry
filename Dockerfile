@@ -173,9 +173,9 @@ RUN curl -fsSL -o ffmpeg.tar.xz "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VER
 
 FROM gcr.io/distroless/nodejs24-debian13 AS production
 
-LABEL org.opencontainers.image.title="Streamberry"
+LABEL org.opencontainers.image.title="Thiatro"
 LABEL org.opencontainers.image.source="https://github.com/Viren070/AIOStreams"
-LABEL org.opencontainers.image.description="Streamberry consolidates multiple Stremio addons and debrid services - including its own suite of built-in addons - into a single, highly customisable super-addon. Built on AIOStreams."
+LABEL org.opencontainers.image.description="Thiatro consolidates multiple Stremio addons and debrid services - including its own suite of built-in addons - into a single, highly customisable super-addon. Built on AIOStreams."
 LABEL org.opencontainers.image.licenses="AGPL-3.0-only"
 
 WORKDIR /app

@@ -26,12 +26,12 @@ class AIOStreamsStreamParser extends StreamParser {
     const parsed = AIOStream.safeParse(aioStream);
     if (!parsed.success) {
       logger.error(
-        `Stream from Streamberry was not detected as a valid stream: ${formatZodError(parsed.error)}`
+        `Stream from Thiatro was not detected as a valid stream: ${formatZodError(parsed.error)}`
       );
       throw new Error('Invalid stream');
     }
     if (!aioStream.streamData) {
-      throw new Error('Stream Data was missing from the Streamberry response');
+      throw new Error('Stream Data was missing from the Thiatro response');
     }
     if (
       aioStream.streamData.id?.endsWith('external-download') ||
@@ -106,12 +106,12 @@ export class AIOStreamsPreset extends Preset {
           "What to call this addon. Leave empty if you don't want to include the name of this addon in the stream results.",
         type: 'string',
         required: false,
-        default: 'Streamberry',
+        default: 'Thiatro',
       },
       {
         id: 'manifestUrl',
         name: 'Manifest URL',
-        description: 'Provide the Manifest URL for this Streamberry addon.',
+        description: 'Provide the Manifest URL for this Thiatro addon.',
         type: 'url',
         required: true,
       },
@@ -204,13 +204,13 @@ export class AIOStreamsPreset extends Preset {
 
     return {
       ID: 'aiostreams',
-      NAME: 'Streamberry',
-      LOGO: 'https://streamberry.davetrd.party/logo.png',
+      NAME: 'Thiatro',
+      LOGO: 'https://thiatro.davetrd.party/logo.png',
       URL: [],
       TIMEOUT: appConfig.presets.defaultTimeout,
       USER_AGENT: appConfig.http.aiostreamsUserAgent,
       SUPPORTED_SERVICES: [],
-      DESCRIPTION: 'Use this Streamberry instance as an addon.',
+      DESCRIPTION: 'Use this Thiatro instance as an addon.',
       OPTIONS: options,
       SUPPORTED_STREAM_TYPES: [],
       SUPPORTED_RESOURCES: [],

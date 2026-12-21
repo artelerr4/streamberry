@@ -327,7 +327,7 @@ function ReportModal({
                 );
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `streamberry-report-${r.code}.txt`;
+                a.download = `thiatro-report-${r.code}.txt`;
                 a.click();
                 URL.revokeObjectURL(url);
               }}

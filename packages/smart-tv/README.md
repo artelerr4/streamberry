@@ -1,6 +1,6 @@
-# Streamberry TV apps
+# Thiatro TV apps
 
-The Streamberry app (`packages/web`) packaged for LG (webOS) and Samsung (Tizen) TVs. Each
+The Thiatro app (`packages/web`) packaged for LG (webOS) and Samsung (Tizen) TVs. Each
 package holds the web app's standalone build, which picks its own server, plus the platform's
 manifest and icons, and `boot.js`, which runs first. The TV loads the files from the package. LG
 TVs play through the page's `<video>` element, Samsung TVs through Samsung's own player (AVPlay),
@@ -22,7 +22,7 @@ run on older TVs too.
 
 ```sh
 pnpm -F @aiostreams/smart-tv build:webos   # out/io.github.viren070.aiostreams_<version>_all.ipk
-pnpm -F @aiostreams/smart-tv build:tizen   # out/Streamberry.wgt
+pnpm -F @aiostreams/smart-tv build:tizen   # out/Thiatro.wgt
 ```
 
 Both build the web app first. The version comes from `package.json` and is written into the
@@ -78,5 +78,5 @@ that lists that TV's device ID (DUID), so releases ship it unsigned.
 
 ```sh
 sdb connect <tv-ip>
-tizen install -n out/Streamberry.wgt -t <device-name>   # name from `sdb devices`
+tizen install -n out/Thiatro.wgt -t <device-name>   # name from `sdb devices`
 ```

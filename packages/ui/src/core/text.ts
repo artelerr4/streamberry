@@ -26,10 +26,10 @@ export const uiText = {
   dialog: 'Dialog',
   drawer: 'Drawer',
   openMenu: 'Open main menu',
-  donateTitle: 'Support Streamberry',
-  donateHeading: 'Support Streamberry',
+  donateTitle: 'Support Thiatro',
+  donateHeading: 'Support Thiatro',
   donateBody:
-    'Streamberry is a self-hosted streaming app. If you find it useful, please consider supporting the work that keeps it running.',
+    'Thiatro is a self-hosted streaming app. If you find it useful, please consider supporting the work that keeps it running.',
 };
 
 export function setUiText(text: typeof uiText): void {

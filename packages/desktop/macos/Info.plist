@@ -9,13 +9,13 @@
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>party.davetrd.streamberry</string>
+	<string>party.davetrd.thiatro</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Streamberry</string>
+	<string>Thiatro</string>
 	<key>CFBundleDisplayName</key>
-	<string>Streamberry</string>
+	<string>Thiatro</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -39,15 +39,15 @@
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Streamberry connects to media servers on your local network.</string>
+	<string>Thiatro connects to media servers on your local network.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>party.davetrd.streamberry</string>
+			<string>party.davetrd.thiatro</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>streamberry</string>
+				<string>thiatro</string>
 			</array>
 		</dict>
 	</array>

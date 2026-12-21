@@ -10,7 +10,7 @@ export const torrentSchema = {
     default: false,
     label: 'Torrent engine',
     description:
-      "Stream torrents from their swarms on this instance, as the torrent half of the **Streamberry** service, for anyone whose Streamberry credential may use the service. The instance's address is visible to the peers of every torrent it streams; **Proxy** or **Bind** keeps that traffic on a VPN.",
+      "Stream torrents from their swarms on this instance, as the torrent half of the **Thiatro** service, for anyone whose Thiatro credential may use the service. The instance's address is visible to the peers of every torrent it streams; **Proxy** or **Bind** keeps that traffic on a VPN.",
     env: 'TORRENT_ENGINE',
     requiresRestart: false,
     secret: false,
@@ -103,7 +103,7 @@ export const torrentSchema = {
     default: true,
     label: 'qBittorrent-compatible API',
     description:
-      'Lets apps like Sonarr and Radarr send torrents to Streamberry as if it ' +
+      'Lets apps like Sonarr and Radarr send torrents to Thiatro as if it ' +
       'were a qBittorrent download client. Add one with `/api/v1/qbittorrent` ' +
       'as its URL base and a server auth username and password. Its ' +
       'torrents stream from their swarms like any other, and import from ' +

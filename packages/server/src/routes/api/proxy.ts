@@ -293,7 +293,7 @@ router.post(
         throw new APIError(
           constants.ErrorCode.UNAUTHORIZED,
           undefined,
-          'No Streamberry account credentials for the current session user'
+          'No Thiatro account credentials for the current session user'
         );
       }
       const proxy = new BuiltinProxy({

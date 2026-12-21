@@ -1,7 +1,7 @@
-//! `streamberry://` links, passed to the page as they arrived: the page decodes
+//! `thiatro://` links, passed to the page as they arrived: the page decodes
 //! each value once, so nothing here decodes them.
 
-pub const SCHEME: &str = "streamberry";
+pub const SCHEME: &str = "thiatro";
 
 const MAX_LEN: usize = 8192;
 

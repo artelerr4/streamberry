@@ -163,7 +163,7 @@ router.get('/logs/export', (req, res) => {
   );
   res.setHeader(
     'Content-Disposition',
-    `attachment; filename="streamberry-${stamp}.${ext}"`
+    `attachment; filename="thiatro-${stamp}.${ext}"`
   );
 
   for (const rec of logRingBuffer.iterate(query)) {
@@ -564,7 +564,7 @@ router.get('/settings/export', (req, res) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader(
       'Content-Disposition',
-      `attachment; filename="streamberry-settings-${stamp}.json"`
+      `attachment; filename="thiatro-settings-${stamp}.json"`
     );
     return res.status(200).send(JSON.stringify(payload, null, 2));
   }

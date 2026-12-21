@@ -1,6 +1,6 @@
 import { hasConfigSessionCookie } from './api';
 
-export const DOCS_BASE_URL = 'https://streamberry.davetrd.party';
+export const DOCS_BASE_URL = 'https://thiatro.davetrd.party';
 export const DOCS_CHANGELOG_URL = DOCS_BASE_URL;
 
 export type ReleaseChannel = 'stable' | 'nightly' | 'dev';
@@ -118,7 +118,7 @@ export async function fetchDocsChangelog(): Promise<DocsChangelogEntry[]> {
   }
 }
 
-// Streamberry does not publish the upstream GitHub release feed in the UI.
+// Thiatro does not publish the upstream GitHub release feed in the UI.
 const GITHUB_RELEASES_URL = '';
 
 export interface ReleasePage {

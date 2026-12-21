@@ -986,7 +986,7 @@ export function lastCatalog(kind?: string): string | null {
  * this has run stays.
  */
 function moveTvNavigationToTop() {
-  const done = 'streamberry-tv-navigation-top';
+  const done = 'thiatro-tv-navigation-top';
   if (storage.get<unknown>(done) !== null) return;
   const key = 'aiostreams-web-interface-tv-navigation';
   const old = 'aiostreams-web-tv-navigation';

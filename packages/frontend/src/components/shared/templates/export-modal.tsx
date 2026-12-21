@@ -262,7 +262,7 @@ export function TemplateExportModal({
         <div className="space-y-3">
           <TextInput
             label="Template Name"
-            placeholder="e.g. My Streamberry setup"
+            placeholder="e.g. My Thiatro setup"
             value={templateName}
             onValueChange={setTemplateName}
             required

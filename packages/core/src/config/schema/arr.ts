@@ -40,7 +40,7 @@ export const arrSchema = {
     label: 'Mount directory',
     description:
       'Absolute path at which Sonarr/Radarr (and your media server) see the ' +
-      'rclone mount of `/webdav`, e.g. `/mnt/streamberry`. It is reported ' +
+      'rclone mount of `/webdav`, e.g. `/mnt/thiatro`. It is reported ' +
       'back through the SABnzbd API as the completed-download folder and ' +
       'used as the target of the symlinks the arr imports, so it must be ' +
       'the same absolute path in every container that reads the mount. ' +
@@ -71,7 +71,7 @@ export const arrSchema = {
     label: 'Sonarr / Radarr instances',
     description: {
       ui:
-        'Instances Streamberry may call back: to refresh their queue as soon ' +
+        'Instances Thiatro may call back: to refresh their queue as soon ' +
         'as a grab completes, and to replace a release the library recheck ' +
         'found dead (the file record is removed and the grab marked failed, ' +
         'so the arr blocklists it and searches again).',
@@ -144,7 +144,7 @@ export const arrSchema = {
         'downloads of ours they could not import, and act on the reason they ' +
         'gave: replace a bad release, nudge an import through, or clear a ' +
         'stale entry. Without this, a failed import sits in the arr’s queue ' +
-        'until someone notices. Only items Streamberry handed over are ever ' +
+        'until someone notices. Only items Thiatro handed over are ever ' +
         'touched.',
       env: 'ARR_QUEUE_CLEANUP_ENABLED',
       requiresRestart: false,

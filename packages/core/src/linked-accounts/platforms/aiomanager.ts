@@ -200,7 +200,7 @@ async function register(instanceUrl: string, apiKey: string): Promise<void> {
   const response = await requestJson(`${instanceUrl}/hydra/register`, {
     method: 'POST',
     headers: { 'X-API-Key': apiKey },
-    body: { name: 'Streamberry' },
+    body: { name: 'Thiatro' },
   });
   const { status, json } = response;
   if (response.redirected) {

@@ -78,15 +78,15 @@ function uniqueId(existing: { instanceId: string }[]): string {
     : id;
 }
 
-export function StreamberrySuitePanel() {
+export function ThiatroSuitePanel() {
   const { userData, setUserData } = useUserData();
   const { setPage } = useMenu();
   const suite = useQuery({
-    queryKey: ['streamberry-suite'],
-    queryFn: () => api<{ services: SuiteService[] }>('/streamberry'),
+    queryKey: ['thiatro-suite'],
+    queryFn: () => api<{ services: SuiteService[] }>('/thiatro'),
   });
   const artsite = useQuery({
-    queryKey: ['streamberry-artsite'],
+    queryKey: ['thiatro-artsite'],
     queryFn: fetchArtsiteCatalog,
   });
   const [urls, setUrls] = React.useState<Partial<Record<ServiceId, string>>>(
@@ -113,7 +113,7 @@ export function StreamberrySuitePanel() {
 
   const verify = useMutation({
     mutationFn: () =>
-      api<{ results: VerifyResult[] }>('POST /streamberry/verify', {
+      api<{ results: VerifyResult[] }>('POST /thiatro/verify', {
         body: { urls },
       }),
     onSuccess: (data) => {
@@ -277,7 +277,7 @@ export function StreamberrySuitePanel() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-3xl font-semibold tracking-tight text-white">
-            Streamberry Suite
+            Thiatro Suite
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-[--muted]">
             Companion services wired over the deploy network. Changes sync to

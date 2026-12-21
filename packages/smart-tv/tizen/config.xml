@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://streamberry.davetrd.party" viewmodes="maximized">
-    <tizen:application id="streamberr.streamberry" package="streamberr" required_version="2.3"/>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://thiatro.davetrd.party" viewmodes="maximized">
+    <tizen:application id="streamberr.thiatro" package="streamberr" required_version="2.3"/>
     <tizen:profile name="tv"/>
-    <name>Streamberry</name>
+    <name>Thiatro</name>
     <icon src="icon.png"/>
     <content src="index.html"/>
     <feature name="http://tizen.org/feature/screen.size.all"/>

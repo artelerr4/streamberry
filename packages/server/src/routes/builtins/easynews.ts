@@ -142,7 +142,7 @@ router.get(
           createResponse({
             error: {
               code: 'UNAUTHORIZED',
-              message: 'Valid Streamberry auth is required to fetch NZBs',
+              message: 'Valid Thiatro auth is required to fetch NZBs',
             },
             success: false,
           })

@@ -915,7 +915,7 @@ export abstract class UsenetStreamService implements UsenetDebridService {
         const message =
           error instanceof Error
             ? error.message
-            : 'Invalid Streamberry Proxy Auth';
+            : 'Invalid Thiatro Proxy Auth';
         throw new DebridError(message, {
           statusCode: 401,
           statusText: 'Unauthorized',

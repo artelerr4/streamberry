@@ -23,7 +23,7 @@ const router: Router = Router({ mergeParams: true });
 export const JELLYFIN_PRODUCT_NAME = 'Jellyfin Server';
 
 export function serverName(): string {
-  return appConfig.branding.addonName || 'Streamberry';
+  return appConfig.branding.addonName || 'Thiatro';
 }
 
 /**

@@ -402,7 +402,7 @@ export const userLimitsSchema = {
       default: true,
       label: 'Disable self-scraping',
       description:
-        'When true, addons cannot scrape the same Streamberry instance.',
+        'When true, addons cannot scrape the same Thiatro instance.',
       env: 'DISABLE_SELF_SCRAPING',
       requiresRestart: false,
       secret: false,

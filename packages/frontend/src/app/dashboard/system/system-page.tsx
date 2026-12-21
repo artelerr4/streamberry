@@ -329,9 +329,9 @@ export function SystemPage() {
   const [cpuView, setCpuView] = React.useState<CpuView>('average');
   const [stopping, setStopping] = React.useState(false);
   const stopConfirm = useConfirmationDialog({
-    title: 'Stop Streamberry',
+    title: 'Stop Thiatro',
     description:
-      'This halts the Streamberry process only (never the host). It stays down until something starts it again.',
+      'This halts the Thiatro process only (never the host). It stays down until something starts it again.',
     actionText: 'Stop',
     actionIntent: 'alert-subtle',
     onConfirm: () => {

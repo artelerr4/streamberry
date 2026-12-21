@@ -4,7 +4,7 @@ import { useUserData } from '@/context/userData';
 const TILES = [
   {
     page: 'suite' as const,
-    title: 'Streamberry Suite',
+    title: 'Thiatro Suite',
     body: 'Connect metadata, posters, subtitles, NZBHydra2 and Prowlarr.',
   },
   {
@@ -30,7 +30,7 @@ const TILES = [
   {
     page: 'stremio' as const,
     title: 'Install',
-    body: 'Save this configuration and install Streamberry where you watch.',
+    body: 'Save this configuration and install Thiatro where you watch.',
   },
 ];
 
@@ -44,7 +44,7 @@ export function HomeBento() {
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FF4D4D]">
-            Streamberry
+            Thiatro
           </p>
           <h2 className="text-xl font-semibold tracking-tight text-white">
             Your stack, one place

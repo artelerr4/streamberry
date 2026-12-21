@@ -8,7 +8,7 @@ export const communitySchema = {
     default: null,
     label: 'Community site',
     description:
-      'Where Streamberry browses shared templates, formatters, CSS and lists, checks them for updates and fetches lists vouched for by its staff. Leave empty to turn all of it off.',
+      'Where Thiatro browses shared templates, formatters, CSS and lists, checks them for updates and fetches lists vouched for by its staff. Leave empty to turn all of it off.',
     env: 'COMMUNITY_URL',
     requiresRestart: false,
     secret: false,

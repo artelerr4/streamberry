@@ -56,9 +56,9 @@ function cleanBase(value: string | undefined): string | null {
 
 /** Prefer the env key; otherwise the trimmed contents of the key file. */
 export function artsiteKey(): string | null {
-  const direct = process.env.STREAMBERRY_ARTSITE_KEY?.trim();
+  const direct = (process.env.THIATRO_ARTSITE_KEY || process.env.STREAMBERRY_ARTSITE_KEY)?.trim();
   if (direct) return direct;
-  const file = process.env.STREAMBERRY_ARTSITE_KEY_FILE?.trim();
+  const file = (process.env.THIATRO_ARTSITE_KEY_FILE || process.env.STREAMBERRY_ARTSITE_KEY_FILE)?.trim();
   if (!file) return null;
   try {
     if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return null;
@@ -70,7 +70,7 @@ export function artsiteKey(): string | null {
 }
 
 export function artsiteBase(): string | null {
-  return cleanBase(process.env.STREAMBERRY_ARTSITE_URL);
+  return cleanBase((process.env.THIATRO_ARTSITE_URL || process.env.STREAMBERRY_ARTSITE_URL));
 }
 
 export function artsiteConfigured(): boolean {

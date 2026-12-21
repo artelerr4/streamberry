@@ -24,12 +24,12 @@ export function PlaybackBehavior() {
         description={
           <div className="space-y-2">
             <p>
-              Picks the stream that plays next in Stremio and the Streamberry
+              Picks the stream that plays next in Stremio and the Thiatro
               app.
             </p>
             <Alert intent="info-basic">
               <p className="text-sm">
-                Streamberry does not (and cannot) directly control auto-play. It
+                Thiatro does not (and cannot) directly control auto-play. It
                 uses the{' '}
                 <code>
                   <a
@@ -42,7 +42,7 @@ export function PlaybackBehavior() {
                   </a>
                 </code>{' '}
                 attribute to suggest the next stream to Stremio and the
-                Streamberry app. In Stremio, auto-play must also be on in its
+                Thiatro app. In Stremio, auto-play must also be on in its
                 settings.
               </p>
             </Alert>

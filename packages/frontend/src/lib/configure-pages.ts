@@ -24,7 +24,7 @@ export const PAGES: Record<PageId, { title: string; description: string }> = {
     description: 'Get started, templates and what is new.',
   },
   suite: {
-    title: 'Streamberry Suite',
+    title: 'Thiatro Suite',
     description:
       'Companion services wired over the deploy network. Changes sync to every device.',
   },
@@ -99,7 +99,7 @@ export const PAGE_GROUPS: { label?: string; pages: PageId[] }[] = [
   { pages: ['suite', 'themes'] },
   { pages: ['services', 'formatter', 'catalogs', 'stremio'] },
   { label: 'More', pages: ['home', 'addons', 'filters', 'results', 'playback'] },
-  { label: 'Streamberry app', pages: ['app', 'profiles', 'other-apps'] },
+  { label: 'Thiatro app', pages: ['app', 'profiles', 'other-apps'] },
   { label: 'Manage', pages: ['configuration', 'advanced', 'stats'] },
 ];
 

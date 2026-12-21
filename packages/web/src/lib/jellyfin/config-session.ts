@@ -1,4 +1,4 @@
-/** Set by Streamberry's configure page while a configuration is signed in there. */
+/** Set by Thiatro's configure page while a configuration is signed in there. */
 export function hasConfigSessionCookie(): boolean {
   return document.cookie
     .split(';')

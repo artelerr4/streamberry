@@ -20,7 +20,7 @@ class App : CoreUIApplication
     static string Version => typeof(App).Assembly.GetName().Version.ToString(3);
     static string SystemVersion => Info("http://tizen.org/feature/platform.version");
     static string Model => Info("http://tizen.org/system/model_name");
-    static string About => "Streamberry " + Version + " on Tizen " + SystemVersion + ", " + Model;
+    static string About => "Thiatro " + Version + " on Tizen " + SystemVersion + ", " + Model;
 
     protected override void OnCreate()
     {
@@ -52,7 +52,7 @@ class App : CoreUIApplication
                 Address = ADDRESS,
                 StartScript = StartScript(),
                 Port = "aiostreamsHost",
-                UserAgent = "Mozilla/5.0 (SMART-TV; Linux; Tizen " + SystemVersion + ") Streamberry/" + Version,
+                UserAgent = "Mozilla/5.0 (SMART-TV; Linux; Tizen " + SystemVersion + ") Thiatro/" + Version,
                 Language = CultureInfo.CurrentUICulture.Name,
                 Cache = DirectoryInfo.Cache,
                 Data = DirectoryInfo.Data,
@@ -221,7 +221,7 @@ class App : CoreUIApplication
         var background = new Rectangle(window) { Color = new Color(10, 15, 26, 255) };
         background.Resize(1920, 1080);
         background.Show();
-        var label = new Label(window) { Text = "<font_size=34 color=#FFFFFF>Streamberry could not start:<br>" + Markup.Escape(reason) + "</font_size>", LineWrapType = WrapType.Word };
+        var label = new Label(window) { Text = "<font_size=34 color=#FFFFFF>Thiatro could not start:<br>" + Markup.Escape(reason) + "</font_size>", LineWrapType = WrapType.Word };
         label.Resize(1720, 900);
         label.Move(100, 100);
         label.Show();

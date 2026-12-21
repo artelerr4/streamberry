@@ -179,7 +179,7 @@ export function chooseRenderer(own: boolean): void {
   appBridge()?.send({ type: 'renderer', own });
 }
 
-/** The `streamberry://` links the app is opened with, including the one that started it. */
+/** The `thiatro://` links the app is opened with, including the one that started it. */
 export function useShellLinks(onLink: (url: string) => void): void {
   const latest = useLatest(onLink);
   React.useEffect(() => {
@@ -231,7 +231,7 @@ export function crashReportSeen(at: number): void {
   appBridge()?.send({ type: 'crash-seen', at });
 }
 
-/** The Streamberry apps. */
+/** The Thiatro apps. */
 export function shellHost(): Host | null {
   const bridge = appBridge();
   if (bridge?.protocol !== 2) return null;

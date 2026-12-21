@@ -57,15 +57,15 @@ function RcloneRecipes({
   davUrl: string;
 }) {
   const remote = [
-    `rclone config create streamberry webdav \\`,
+    `rclone config create thiatro webdav \\`,
     `  url=${davUrl} \\`,
     `  vendor=other \\`,
-    `  user=YOUR_STREAMBERRY_USER \\`,
+    `  user=YOUR_THIATRO_USER \\`,
     `  pass="$(rclone obscure YOUR_PASSWORD)"`,
   ].join('\n');
 
   const mount = [
-    `rclone mount streamberry: ${mountDir} \\`,
+    `rclone mount thiatro: ${mountDir} \\`,
     `  --links \\`,
     `  --read-only \\`,
     `  --dir-cache-time 20s \\`,
@@ -74,7 +74,7 @@ function RcloneRecipes({
   ].join('\n');
 
   const windows = [
-    `rclone mount streamberry: Z: ^`,
+    `rclone mount thiatro: Z: ^`,
     `  --links ^`,
     `  --read-only ^`,
     `  --network-mode ^`,
@@ -128,8 +128,8 @@ function FuseRecipes({ mountPath }: { mountPath: string }) {
   const parent = mountPath.replace(/\/[^/]*$/, '') || '/';
   const compose = [
     `services:`,
-    `  streamberry:`,
-    `    image: streamberry:latest`,
+    `  thiatro:`,
+    `    image: thiatro:latest`,
     `    cap_add:`,
     `      - SYS_ADMIN`,
     `    devices:`,
@@ -149,7 +149,7 @@ function FuseRecipes({ mountPath }: { mountPath: string }) {
     <>
       <Snippet
         title="Docker: give the container what a mount needs"
-        note={`Streamberry mounts the library at ${mountPath} inside its own container. Every container that reads it (Sonarr, Radarr, Plex, Jellyfin) binds the same parent directory with rslave so the mount shows up at the same path.`}
+        note={`Thiatro mounts the library at ${mountPath} inside its own container. Every container that reads it (Sonarr, Radarr, Plex, Jellyfin) binds the same parent directory with rslave so the mount shows up at the same path.`}
         command={compose}
       />
       <p className="text-xs text-[--muted]">
@@ -163,9 +163,9 @@ function FuseRecipes({ mountPath }: { mountPath: string }) {
 
 export function ConnectPanel() {
   const fuseOn = useConfigValue('shares.fuse.enabled') === 'true';
-  const mountDir = useConfigValue('arr.mountDir') || '/mnt/streamberry';
+  const mountDir = useConfigValue('arr.mountDir') || '/mnt/thiatro';
   const fuseMountPath =
-    useConfigValue('shares.fuse.mountPath') || '/mnt/streamberry';
+    useConfigValue('shares.fuse.mountPath') || '/mnt/thiatro';
   const webdavOn = useConfigValue('shares.webdav.enabled') !== 'false';
   const nfsOn = useConfigValue('shares.nfs.enabled') === 'true';
   const nfsPort = useConfigValue('shares.nfs.port') || '2049';

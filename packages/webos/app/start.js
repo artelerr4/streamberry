@@ -134,7 +134,7 @@
   }
 
   function about() {
-    return `Streamberry ${app.version} on webOS ${os.webos_release}, ${device}`;
+    return `Thiatro ${app.version} on webOS ${os.webos_release}, ${device}`;
   }
 
   function mediaPlayer() {

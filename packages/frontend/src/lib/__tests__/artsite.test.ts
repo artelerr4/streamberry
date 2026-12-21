@@ -5,7 +5,7 @@ import {
 } from '@aiostreams/ui/utils/artsite';
 
 describe('artsite urls', () => {
-  it('points theme and avatar requests at the Streamberry proxy', () => {
+  it('points theme and avatar requests at the Thiatro proxy', () => {
     expect(themeStylesheet('apple-tv')).toBe(
       '/api/v1/streamberry/themes/apple-tv.css'
     );

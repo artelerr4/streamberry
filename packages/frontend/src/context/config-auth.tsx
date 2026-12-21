@@ -31,7 +31,7 @@ const ConfigAuthContext = React.createContext<ConfigAuthContextType | null>(
 );
 
 /**
- * The uuid + password sign in for a saved config. Not the Streamberry account
+ * The uuid + password sign in for a saved config. Not the Thiatro account
  * session, which `useSession` owns.
  */
 export function useConfigAuth(): ConfigAuthContextType {

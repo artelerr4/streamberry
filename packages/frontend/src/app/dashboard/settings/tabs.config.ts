@@ -180,7 +180,7 @@ export const TAB_MANIFEST: Record<string, Omit<TabDef, 'section'>> = {
     sections: ['tasks', 'analytics'],
   },
 
-  // --- what Streamberry itself does ------------------------------------------
+  // --- what Thiatro itself does ------------------------------------------
   // Wrapping upstream addons, plus what that leans on: metadata drives built-in
   // search and filtering, blocklists drive what gets through.
   presets: { label: 'Presets', icon: BiBox, group: 'Core', order: 110 },
@@ -260,7 +260,7 @@ export const TAB_MANIFEST: Record<string, Omit<TabDef, 'section'>> = {
       {
         title: 'Verification',
         note:
-          'When something is imported, Streamberry checks that it can actually be downloaded from your providers — so broken or incomplete releases are caught up front instead of failing mid-playback. ' +
+          'When something is imported, Thiatro checks that it can actually be downloaded from your providers — so broken or incomplete releases are caught up front instead of failing mid-playback. ' +
           'The checks run alongside the import, so they normally add no waiting time: badly damaged releases are rejected, slightly damaged ones are recorded as “degraded”, and the damage policy decides whether those are still offered as streams. ' +
           'Any checking that did not finish during the import simply continues in the background, and a stream that is already playing is never interrupted by these verdicts.',
         keys: [

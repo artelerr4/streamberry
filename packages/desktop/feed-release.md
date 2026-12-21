@@ -1,4 +1,4 @@
-The latest Streamberry desktop app. Pick the download for your computer; once installed, the app keeps itself up to date.
+The latest Thiatro desktop app. Pick the download for your computer; once installed, the app keeps itself up to date.
 
 ### Windows
 

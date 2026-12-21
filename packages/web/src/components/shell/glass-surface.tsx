@@ -6,7 +6,7 @@ import { settings, useSetting } from '@/lib/settings';
 export const canRefract =
   typeof CSS !== 'undefined' &&
   CSS.supports('backdrop-filter', 'url(#a)') &&
-  /(Chrome|Streamberry)\//.test(navigator.userAgent);
+  /(Chrome|Thiatro)\//.test(navigator.userAgent);
 
 interface Lens {
   start: string;

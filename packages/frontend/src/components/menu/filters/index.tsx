@@ -2163,7 +2163,7 @@ export function useFilterSections(): {
           <SettingsCard title="Help">
             <div className="space-y-3">
               <p className="text-sm text-[--muted]">
-                This filter uses Streamberry&apos;s stream expression language,
+                This filter uses Thiatro&apos;s stream expression language,
                 the same syntax used in the Groups system. The difference here
                 is that you only have the <code>streams</code> constant
                 containing all available streams
@@ -2194,7 +2194,7 @@ export function useFilterSections(): {
               </p>
               <p className="text-sm text-[--muted]">
                 These filters use the same stream expression language as the
-                rest of Streamberry.
+                rest of Thiatro.
               </p>
             </div>
           </SettingsCard>

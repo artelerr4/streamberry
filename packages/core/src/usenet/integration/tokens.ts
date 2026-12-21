@@ -72,7 +72,7 @@ export const NativeUsenetCredentialSchema = {
   parse(token: string): { aiostreamsAuth: string } {
     const obj = JSON.parse(fromUrlSafeBase64(token));
     if (!obj || typeof obj.aiostreamsAuth !== 'string') {
-      throw new Error('missing Streamberry auth token');
+      throw new Error('missing Thiatro auth token');
     }
     return { aiostreamsAuth: obj.aiostreamsAuth };
   },

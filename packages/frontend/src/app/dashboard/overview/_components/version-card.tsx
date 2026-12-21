@@ -19,7 +19,7 @@ import {
 import { ReleasesDrawer } from '@/components/shared/releases/releases-drawer';
 import { OverviewCard, Reading } from './overview-card';
 
-const REPO_URL = 'https://streamberry.davetrd.party';
+const REPO_URL = 'https://thiatro.davetrd.party';
 
 const CHANNELS = {
   stable: { label: 'Stable', intent: 'success' },

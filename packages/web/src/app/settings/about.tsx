@@ -16,7 +16,7 @@ import { LicensesSetting } from './_components/licenses';
 import { SettingsCard, SettingsRow } from './_components/settings-card';
 import { DOCS_URL } from './_components/common';
 
-const REPO_URL = 'https://streamberry.davetrd.party';
+const REPO_URL = 'https://thiatro.davetrd.party';
 
 /** The desktop app's stable release, whose notes link each download. */
 const DESKTOP_DOWNLOAD_URL = `${REPO_URL}/releases/tag/desktop`;

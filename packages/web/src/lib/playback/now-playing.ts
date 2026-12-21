@@ -39,7 +39,7 @@ interface Actions {
 
 /**
  * Tells the system's media controls what plays and takes their presses: through
- * the Streamberry app (the desktop one also shows it on Discord), the app around
+ * the Thiatro app (the desktop one also shows it on Discord), the app around
  * the page, or the browser. Returns what a press does, for presses from
  * elsewhere.
  */

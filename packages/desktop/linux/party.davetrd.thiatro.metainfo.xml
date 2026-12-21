@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>party.davetrd.streamberry</id>
-  <name>Streamberry</name>
+  <id>party.davetrd.thiatro</id>
+  <name>Thiatro</name>
   <summary>Browse and play your libraries</summary>
   <developer id="party.davetrd">
-    <name>Streamberry</name>
+    <name>Thiatro</name>
   </developer>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>AGPL-3.0-only</project_license>
   <description>
     <p>
-      The Streamberry app for your desktop. Sign in to your Streamberry
+      The Thiatro app for your desktop. Sign in to your Thiatro
       configuration, browse its catalogs and play titles with mpv. It also
       signs in to Jellyfin servers.
     </p>
   </description>
-  <launchable type="desktop-id">party.davetrd.streamberry.desktop</launchable>
-  <url type="homepage">https://streamberry.davetrd.party</url>
-  <url type="bugtracker">https://streamberry.davetrd.party</url>
+  <launchable type="desktop-id">party.davetrd.thiatro.desktop</launchable>
+  <url type="homepage">https://thiatro.davetrd.party</url>
+  <url type="bugtracker">https://thiatro.davetrd.party</url>
   <content_rating type="oars-1.1" />
   <supports>
     <control>pointing</control>

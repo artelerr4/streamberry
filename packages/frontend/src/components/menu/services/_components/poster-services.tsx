@@ -246,7 +246,7 @@ export function PosterServices() {
         disabled={!hasPosterService}
         help={
           <span>
-            If enabled, Streamberry will use the selected poster service to fetch
+            If enabled, Thiatro will use the selected poster service to fetch
             posters for single meta items — which generally means items in your
             Library and Continue Watching.
           </span>
@@ -259,11 +259,11 @@ export function PosterServices() {
         disabled={!hasPosterService}
         help={
           <span>
-            If enabled, poster URLs will first contact Streamberry and then be
+            If enabled, poster URLs will first contact Thiatro and then be
             redirected to the selected poster service. This allows fallback
             posters to be used if the selected poster service is down or does
             not have a poster for that item. It can however cause a minimal
-            slowdown due to having to contact Streamberry first.
+            slowdown due to having to contact Thiatro first.
           </span>
         }
         value={userData.usePosterRedirectApi || false}

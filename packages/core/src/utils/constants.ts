@@ -165,7 +165,7 @@ export const ErrorMap: Record<ErrorCode, ErrorDetails> = {
   },
   [ErrorCode.OIDC_NO_PERMISSIONS]: {
     statusCode: 403,
-    message: 'Your account is not mapped to any Streamberry permissions',
+    message: 'Your account is not mapped to any Thiatro permissions',
   },
 };
 
@@ -416,9 +416,9 @@ export const PROXY_SERVICE_DETAILS: Record<
   [BUILTIN_SERVICE]: {
     id: BUILTIN_SERVICE,
     name: 'Builtin Proxy',
-    description: 'A proxy service that is built into the core of Streamberry',
+    description: 'A proxy service that is built into the core of Thiatro',
     credentialDescription:
-      'A valid username:password pair for this Streamberry instance, from the server auth credentials.',
+      'A valid username:password pair for this Thiatro instance, from the server auth credentials.',
   },
   [STREMTHRU_SERVICE]: {
     id: STREMTHRU_SERVICE,
@@ -567,7 +567,7 @@ const SERVICE_DETAILS: Record<
         id: 'note',
         name: '',
         description:
-          "These streams only play in clients with their own usenet engine, which connect to the servers below themselves: the Streamberry apps, Stremio on some platforms and versions, and Nuvio's beta. Running your own instance? The Streamberry service streams from the server instead, on any client.",
+          "These streams only play in clients with their own usenet engine, which connect to the servers below themselves: the Thiatro apps, Stremio on some platforms and versions, and Nuvio's beta. Running your own instance? The Thiatro service streams from the server instead, on any client.",
         type: 'alert',
         intent: 'warning',
       },
@@ -638,9 +638,9 @@ const SERVICE_DETAILS: Record<
       },
       {
         id: 'aiostreamsAuth',
-        name: 'Streamberry Auth Token (Optional)',
+        name: 'Thiatro Auth Token (Optional)',
         description:
-          'If you would like to proxy your NzbDAV streams, you will need to provide a username:password pair for your Streamberry instance, from the server auth credentials. **Other proxies will not work and you must define it here only**',
+          'If you would like to proxy your NzbDAV streams, you will need to provide a username:password pair for your Thiatro instance, from the server auth credentials. **Other proxies will not work and you must define it here only**',
         type: 'password',
         required: false,
       },
@@ -648,26 +648,26 @@ const SERVICE_DETAILS: Record<
   },
   [AIOSTREAMS_SERVICE]: {
     id: AIOSTREAMS_SERVICE,
-    name: 'Streamberry',
+    name: 'Thiatro',
     shortName: 'SB',
     capabilities: ['torrents', 'usenet'],
-    knownNames: ['SB', 'Streamberry', 'AIO', 'AIO Usenet', 'NZB', 'Native Usenet'],
+    knownNames: ['SB', 'Thiatro', 'AIO', 'AIO Usenet', 'NZB', 'Native Usenet'],
     signUpText:
       "Stream through this instance's own usenet engine, and its torrent engine where the administrator runs one.",
     credentials: [
       {
         id: 'note',
         name: 'Configuration Help',
-        description: `The usenet engine's NNTP providers and the torrent engine are set up **by the administrator** (Settings → Usenet and Settings → Torrents), not here. Torrents are only offered where the administrator has turned the torrent engine on.\n\nTo authorise streaming through the engines, provide a Streamberry Auth Token below: a \`username:password\` pair from the server auth credentials.`,
+        description: `The usenet engine's NNTP providers and the torrent engine are set up **by the administrator** (Settings → Usenet and Settings → Torrents), not here. Torrents are only offered where the administrator has turned the torrent engine on.\n\nTo authorise streaming through the engines, provide a Thiatro Auth Token below: a \`username:password\` pair from the server auth credentials.`,
         type: 'alert',
         intent: 'info',
         required: false,
       },
       {
         id: 'aiostreamsAuth',
-        name: 'Streamberry Auth Token',
+        name: 'Thiatro Auth Token',
         description:
-          'A `username:password` pair for your Streamberry instance, from the server auth credentials. Required to authorise streaming through the built-in engines.',
+          'A `username:password` pair for your Thiatro instance, from the server auth credentials. Required to authorise streaming through the built-in engines.',
         type: 'password',
         required: true,
       },
@@ -686,7 +686,7 @@ const SERVICE_DETAILS: Record<
         id: 'note',
         name: 'Configuration Help',
         description:
-          '**Files:** Streamberry reads what qBittorrent downloads, so it needs the download folder on its own filesystem, under one of the folders the administrator allows. If the folder sits at another path there, set **Path Mappings**.\n\n**Seeding:** torrents are never removed from qBittorrent, so they seed under its own rules.\n\n**Sign-in:** the WebUI needs a username and password. qBittorrent bans an address after a few wrong passwords, so test the connection before saving.',
+          '**Files:** Thiatro reads what qBittorrent downloads, so it needs the download folder on its own filesystem, under one of the folders the administrator allows. If the folder sits at another path there, set **Path Mappings**.\n\n**Seeding:** torrents are never removed from qBittorrent, so they seed under its own rules.\n\n**Sign-in:** the WebUI needs a username and password. qBittorrent bans an address after a few wrong passwords, so test the connection before saving.',
         type: 'alert',
         intent: 'info',
         required: false,
@@ -724,7 +724,7 @@ const SERVICE_DETAILS: Record<
         id: 'category',
         name: 'Category',
         description:
-          "The category torrents Streamberry adds go in, for tools or rules that work by category. qBittorrent moves them to the category's save path when it manages them automatically, so that path must be one Streamberry can read too.",
+          "The category torrents Thiatro adds go in, for tools or rules that work by category. qBittorrent moves them to the category's save path when it manages them automatically, so that path must be one Thiatro can read too.",
         type: 'string',
         required: false,
       },
@@ -732,7 +732,7 @@ const SERVICE_DETAILS: Record<
         id: 'skipOtherFiles',
         name: 'Download Only the Played File',
         description:
-          "In torrents Streamberry adds with several files, such as a season pack, don't download the files that aren't played. Saves time and disk, but such a torrent never completes, which **private trackers count as a hit and run**.",
+          "In torrents Thiatro adds with several files, such as a season pack, don't download the files that aren't played. Saves time and disk, but such a torrent never completes, which **private trackers count as a hit and run**.",
         type: 'boolean',
         required: false,
       },
@@ -796,9 +796,9 @@ const SERVICE_DETAILS: Record<
       },
       {
         id: 'aiostreamsAuth',
-        name: 'Streamberry Auth Token (Optional)',
+        name: 'Thiatro Auth Token (Optional)',
         description:
-          'If you would like to proxy your AltMount streams, you will need to provide a username:password pair for your Streamberry instance, from the server auth credentials. **Other proxies will not work and you must define it here only**',
+          'If you would like to proxy your AltMount streams, you will need to provide a username:password pair for your Thiatro instance, from the server auth credentials. **Other proxies will not work and you must define it here only**',
         type: 'password',
         required: false,
       },
@@ -1001,7 +1001,7 @@ const SERVICE_DETAILS: Record<
         id: 'note',
         name: 'Tip',
         description:
-          'If you are self-hosting both StremThru and Streamberry, consider using the internal URL of StremThru (e.g., http://stremthru:8080) to avoid potential network issues. Your playback URLs generated by StremThru will use the `STREMTHRU_BASE_URL` environment variable.',
+          'If you are self-hosting both StremThru and Thiatro, consider using the internal URL of StremThru (e.g., http://stremthru:8080) to avoid potential network issues. Your playback URLs generated by StremThru will use the `STREMTHRU_BASE_URL` environment variable.',
         type: 'alert',
         intent: 'info',
       },

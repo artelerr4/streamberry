@@ -230,7 +230,7 @@ export type MediaKey =
   | { action: 'seek'; position: number }
   | { action: 'skip'; offset: number };
 
-/** The Streamberry apps' bridge to their player and system, on the desktop, Android and TVs. */
+/** The Thiatro apps' bridge to their player and system, on the desktop, Android and TVs. */
 interface ShellBridge {
   protocol: number;
   version: string;

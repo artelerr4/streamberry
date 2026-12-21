@@ -77,9 +77,9 @@ export class VariantConditionEvaluator extends StreamExpressionEngine {
         resource: 'stream',
         type: 'movie',
         id: 'tt0111161',
-        userAgent: 'Streamberry/test',
+        userAgent: 'Thiatro/test',
         query: {},
-        headers: { 'user-agent': 'Streamberry/test' },
+        headers: { 'user-agent': 'Thiatro/test' },
       },
       {
         health: testHealthResults(options.healthIds ?? []),

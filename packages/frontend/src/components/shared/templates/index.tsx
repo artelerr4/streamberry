@@ -256,7 +256,7 @@ export function ConfigTemplatesModal({
     switch (step) {
       case 'welcome':
         return {
-          title: 'Set up Streamberry',
+          title: 'Set up Thiatro',
           description: 'Two minutes to a working addon. Pick a starting point.',
           body: (
             <WelcomeStep

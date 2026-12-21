@@ -67,7 +67,7 @@ export const apiSchema = {
     label: 'Require authentication for the config page',
     description:
       'When true, /stremio/configure requires a valid login session (any user in the server auth list) and the config-write gate (CONFIG_ACCESS_KEY) is enforced. When false, the config page is public.',
-    env: ['STREAMBERRY_AUTH_REQUIRED', 'AIOSTREAMS_AUTH_REQUIRED'],
+    env: ['THIATRO_AUTH_REQUIRED', 'STREAMBERRY_AUTH_REQUIRED', 'AIOSTREAMS_AUTH_REQUIRED'],
     requiresRestart: false,
     secret: false,
   },
@@ -156,7 +156,7 @@ export const apiSchema = {
     default: null,
     label: 'Provide stream data',
     description:
-      'Whether stream metadata is included in Stremio stream responses. `null` (default) auto-detects from User-Agent (Streamberry/* always gets it). `true`/`false` overrides for everyone. An IP list enables it only for matching request IPs.',
+      'Whether stream metadata is included in Stremio stream responses. `null` (default) auto-detects from User-Agent (Thiatro/* always gets it). `true`/`false` overrides for everyone. An IP list enables it only for matching request IPs.',
     env: 'PROVIDE_STREAM_DATA',
     requiresRestart: false,
     secret: false,

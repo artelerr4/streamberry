@@ -131,7 +131,7 @@ export function applySeanimeManifestRuntimeConfig(
     try {
       networkAccess.allowedDomains = [new URL(baseUrl).hostname];
       networkAccess.reasoning =
-        'Allows the extension to access the Streamberry server for fetching results and accessing the Anime API';
+        'Allows the extension to access the Thiatro server for fetching results and accessing the Anime API';
     } catch {
       // Keep manifest defaults if baseUrl is invalid.
     }

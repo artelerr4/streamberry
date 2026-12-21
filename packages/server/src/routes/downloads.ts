@@ -29,64 +29,64 @@ export const DOWNLOAD_PLATFORMS: DownloadPlatform[] = [
     id: 'macos',
     group: 'macos',
     label: 'macOS · Apple Silicon',
-    file: 'streamberry-macos-arm64.zip',
+    file: 'thiatro-macos-arm64.zip',
   },
   {
     id: 'windows',
     group: 'windows',
     label: 'Windows · x64',
-    file: 'streamberry-windows-x64.zip',
+    file: 'thiatro-windows-x64.zip',
   },
   {
     id: 'linux',
     group: 'linux',
     label: 'Linux · x64 .deb',
-    file: 'streamberry-linux-x64.deb',
+    file: 'thiatro-linux-x64.deb',
   },
   {
     id: 'android',
     group: 'android',
     label: 'Android · arm64 APK',
-    file: 'streamberry-android-arm64-v8a.apk',
+    file: 'thiatro-android-arm64-v8a.apk',
   },
   {
     id: 'android-tv',
     group: 'android-tv',
     label: 'Android TV & Fire TV · arm64 APK',
-    file: 'streamberry-android-arm64-v8a.apk',
+    file: 'thiatro-android-arm64-v8a.apk',
   },
   {
     id: 'tizen-native',
     group: 'samsung',
     label: 'Samsung TV · Tizen Native',
-    file: 'party.davetrd.streamberry-0.17.1.tpk',
+    file: 'party.davetrd.thiatro-0.17.1.tpk',
     pattern: /\.tpk$/i,
   },
   {
     id: 'tizen-web',
     group: 'samsung',
     label: 'Samsung TV · Tizen Web',
-    file: 'Streamberry.wgt',
+    file: 'Thiatro.wgt',
   },
   {
     id: 'webos-native',
     group: 'lg',
     label: 'LG TV · webOS Native',
-    file: 'party.davetrd.streamberry_0.17.1_arm.ipk',
+    file: 'party.davetrd.thiatro_0.17.1_arm.ipk',
     pattern: /_arm\.ipk$/i,
   },
   {
     id: 'webos-web',
     group: 'lg',
     label: 'LG TV · webOS Web',
-    file: 'streamberry-webos-web.ipk',
+    file: 'thiatro-webos-web.ipk',
   },
 ];
 
 const PLATFORM_IDS = new Set(DOWNLOAD_PLATFORMS.map((p) => p.id));
 
 function downloadsDir(): string {
-  return process.env.STREAMBERRY_DOWNLOADS_DIR || '/downloads';
+  return process.env.THIATRO_DOWNLOADS_DIR || process.env.STREAMBERRY_DOWNLOADS_DIR || '/downloads';
 }
 
 function dataDir(): string {
@@ -267,7 +267,7 @@ function sessionOf(req: Request) {
   return req.user;
 }
 
-/** Requires a logged-in Streamberry session; always answers 401 (never redirects). */
+/** Requires a logged-in Thiatro session; always answers 401 (never redirects). */
 function requireLogin(req: Request, res: Response, next: NextFunction): void {
   if (sessionOf(req)) {
     next();

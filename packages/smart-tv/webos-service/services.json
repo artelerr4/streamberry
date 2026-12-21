@@ -1,9 +1,9 @@
 {
-  "id": "party.davetrd.streamberry.service",
-  "description": "Fetches byte ranges for the Streamberry app",
+  "id": "party.davetrd.thiatro.service",
+  "description": "Fetches byte ranges for the Thiatro app",
   "services": [
     {
-      "name": "party.davetrd.streamberry.service"
+      "name": "party.davetrd.thiatro.service"
     }
   ]
 }

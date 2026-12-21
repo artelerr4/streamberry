@@ -29,7 +29,7 @@ export const partySchema = {
     default: null,
     label: 'Default relay',
     description:
-      "A relay the apps offer for parties with people on other servers, when this server's own relay is off: the address of a Streamberry server whose relay is open to them. Leave it empty to offer none.",
+      "A relay the apps offer for parties with people on other servers, when this server's own relay is off: the address of a Thiatro server whose relay is open to them. Leave it empty to offer none.",
     env: 'PARTY_DEFAULT_RELAY',
     requiresRestart: false,
     secret: false,

@@ -1,9 +1,9 @@
 {
-  "id": "party.davetrd.streamberry",
-  "vendor": "Streamberry",
+  "id": "party.davetrd.thiatro",
+  "vendor": "Thiatro",
   "type": "native",
   "main": "renderer",
-  "title": "Streamberry",
+  "title": "Thiatro",
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",
   "requiredPermissions": ["all"],

@@ -598,7 +598,7 @@ function JellyfinPrimer({
         <p className="text-xs text-gray-500">
           In your sort order: up to {limitNumber(maxVersions)} per title in
           Jellyfin apps, and up to {limitNumber(maxAppVersions)} in the
-          Streamberry app. Played directly; nothing is transcoded.
+          Thiatro app. Played directly; nothing is transcoded.
         </p>
       </JellyfinPrimerFact>
     </div>
@@ -636,12 +636,12 @@ function AppOffNotice() {
           Settings → Media server, or you can use the app with another instance.
         </p>
         <a
-          href="https://streamberry.davetrd.party"
+          href="https://thiatro.davetrd.party"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 text-xs text-[--brand] hover:underline"
         >
-          Streamberry
+          Thiatro
           <ExternalLink className="h-3 w-3" />
         </a>
       </div>
@@ -682,13 +682,13 @@ export function AppBlock({
             <div className="flex-shrink-0 h-12 w-12 rounded-lg bg-gray-900 flex items-center justify-center p-2 shadow-sm">
               <img
                 src="/logo.png"
-                alt="Streamberry"
+                alt="Thiatro"
                 className="h-full w-full object-contain"
               />
             </div>
             <div>
               <h3 className="text-lg font-semibold text-white">
-                Streamberry app
+                Thiatro app
               </h3>
               <p className="text-sm text-gray-400">
                 Browse your catalogs and play them in your browser, or in the
@@ -1116,9 +1116,9 @@ interface StremioCustomSourceModalProps {
 const DEFAULT_NAME_TEMPLATE = '{catalog.name} - {catalog.type}';
 
 /** The desktop app's stable release, whose notes link each download. */
-const DESKTOP_DOWNLOAD_URL = 'https://streamberry.davetrd.party';
-const DOCS_APPS_URL = 'https://streamberry.davetrd.party';
-const ANDROID_DOWNLOAD_URL = 'https://streamberry.davetrd.party';
+const DESKTOP_DOWNLOAD_URL = 'https://thiatro.davetrd.party';
+const DOCS_APPS_URL = 'https://thiatro.davetrd.party';
+const ANDROID_DOWNLOAD_URL = 'https://thiatro.davetrd.party';
 
 /** Where each device gets the app; the visitor's own has its buttons instead. */
 const APP_PLATFORMS = [
@@ -2074,7 +2074,7 @@ export function useSaveInstall({ offerStremio = true } = {}) {
       const now = new Date();
       const pad = (n: number) => n.toString().padStart(2, '0');
       const formattedDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
-      a.download = `streamberry-config-${formattedDate}.json`;
+      a.download = `thiatro-config-${formattedDate}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2188,7 +2188,7 @@ export function useSaveInstall({ offerStremio = true } = {}) {
       ? `${baseUrl}/jellyfin/${uuid}/${encryptedPassword}`
       : '';
   const jellyfinWebAppUrl = `${jellyfinPickerUrl || jellyfinServerUrl}/web/`;
-  const jellyfinDesktopLink = `streamberry://server?url=${encodeURIComponent(jellyfinPickerUrl || jellyfinServerUrl)}`;
+  const jellyfinDesktopLink = `thiatro://server?url=${encodeURIComponent(jellyfinPickerUrl || jellyfinServerUrl)}`;
   const copyJellyfinPickerUrl = async () => {
     await copyToClipboard(jellyfinPickerUrl, {
       onSuccess: () => toast.success('Server address copied to clipboard'),
@@ -2372,7 +2372,7 @@ export function useSaveInstall({ offerStremio = true } = {}) {
       );
 
       toast.success(
-        'Password changed successfully. Please reinstall Streamberry.'
+        'Password changed successfully. Please reinstall Thiatro.'
       );
       setPassword(changePasswordData.newPassword);
       setEncryptedPassword(result.encryptedPassword);
@@ -2681,7 +2681,7 @@ export function useSaveInstall({ offerStremio = true } = {}) {
       <NumberInput
         label="Versions per item"
         help={`Up to ${jellyfinVersionCap} on this instance.`}
-        moreHelp={`For Jellyfin apps. The Streamberry app lists up to ${jellyfinAppVersionCap} whatever this is set to; your result limits cap those. Version names come from your formatter.`}
+        moreHelp={`For Jellyfin apps. The Thiatro app lists up to ${jellyfinAppVersionCap} whatever this is set to; your result limits cap those. Version names come from your formatter.`}
         min={1}
         max={jellyfinVersionCap}
         value={Math.min(
@@ -2717,7 +2717,7 @@ export function useSaveInstall({ offerStremio = true } = {}) {
       <Switch
         label="Mark unaired episodes"
         help="Clients show upcoming episodes as unaired and won't offer to play them."
-        moreHelp="Some clients hide them altogether. When this is off, clients list them as normal episodes, and the Streamberry app still marks them and asks before playing one."
+        moreHelp="Some clients hide them altogether. When this is off, clients list them as normal episodes, and the Thiatro app still marks them and asks before playing one."
         side="right"
         value={userData.jellyfin?.markUnaired ?? false}
         defaultValue={false}
@@ -2954,7 +2954,7 @@ export function useSaveInstall({ offerStremio = true } = {}) {
           description={
             <Alert
               intent="warning"
-              description="Changing your password will invalidate ALL existing installations. You will need to re-install Streamberry after this change."
+              description="Changing your password will invalidate ALL existing installations. You will need to re-install Thiatro after this change."
             />
           }
         >
@@ -3097,7 +3097,7 @@ export function useSaveInstall({ offerStremio = true } = {}) {
           open={chillLinkModal.isOpen}
           onOpenChange={chillLinkModal.toggle}
           title="Install in Chillio"
-          description="Add your Streamberry addon via the ChillLink protocol"
+          description="Add your Thiatro addon via the ChillLink protocol"
         >
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2">
@@ -3125,7 +3125,7 @@ export function useSaveInstall({ offerStremio = true } = {}) {
           open={seanimeModal.isOpen}
           onOpenChange={seanimeModal.toggle}
           title="Install in Seanime"
-          description="Stream Streamberry content directly within Seanime"
+          description="Stream Thiatro content directly within Seanime"
         >
           <div className="flex flex-col gap-5">
             <div className="flex items-center justify-end gap-2 text-xs">
@@ -3151,7 +3151,7 @@ export function useSaveInstall({ offerStremio = true } = {}) {
             <div className="space-y-2">
               <div>
                 <p className="text-sm font-medium text-white">
-                  Streamberry Plugin{' '}
+                  Thiatro Plugin{' '}
                   <span className="text-xs text-gray-500 font-normal">
                     — recommended for most
                   </span>
@@ -3192,7 +3192,7 @@ export function useSaveInstall({ offerStremio = true } = {}) {
             <div className="space-y-2">
               <div>
                 <p className="text-sm font-medium text-white">
-                  Streamberry Torrent Provider
+                  Thiatro Torrent Provider
                 </p>
                 <p className="text-xs text-gray-400 mt-0.5">
                   For native torrent integration. Only use this if you want a
@@ -3261,7 +3261,7 @@ export function useSaveInstall({ offerStremio = true } = {}) {
           open={nabIndexerModal.isOpen}
           onOpenChange={nabIndexerModal.toggle}
           title="Newznab / Torznab Indexer"
-          description="Use Streamberry as a newznab/torznab indexer in Prowlarr, Sonarr or Radarr"
+          description="Use Thiatro as a newznab/torznab indexer in Prowlarr, Sonarr or Radarr"
         >
           <div className="flex flex-col gap-5">
             <p className="text-xs text-gray-400">
@@ -3384,12 +3384,12 @@ export function useSaveInstall({ offerStremio = true } = {}) {
         <Modal
           open={aniyomiModal.isOpen}
           onOpenChange={aniyomiModal.toggle}
-          title="Streamberry for Aniyomi / Animiru"
-          description="Install the extension to use Streamberry in Aniyomi and Animiru"
+          title="Thiatro for Aniyomi / Animiru"
+          description="Install the extension to use Thiatro in Aniyomi and Animiru"
         >
           <div className="space-y-4">
             <p className="text-sm text-gray-300">
-              This unofficial extension brings Streamberry support to Aniyomi
+              This unofficial extension brings Thiatro support to Aniyomi
               and forks (e.g. Animiru).
             </p>
             <Button

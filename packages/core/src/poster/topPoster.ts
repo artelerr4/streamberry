@@ -27,7 +27,7 @@ export class TopPoster extends BasePosterService {
           timeout: 10000,
           ignoreRecursion: true,
           headers: {
-            'User-Agent': `Streamberry/${appConfig.bootstrap.version}`,
+            'User-Agent': `Thiatro/${appConfig.bootstrap.version}`,
           },
         }
       );

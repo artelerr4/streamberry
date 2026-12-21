@@ -1,6 +1,6 @@
 # Third-party software
 
-Streamberry Desktop is licensed under the AGPL-3.0. It ships with:
+Thiatro Desktop is licensed under the AGPL-3.0. It ships with:
 
 - **libmpv**, from [mpv](https://mpv.io), licensed under the GPL-2.0-or-later.
   - Windows: `libmpv-2.dll` and FFmpeg's DLLs beside it. macOS: `libmpv.2.dylib` with FFmpeg's,

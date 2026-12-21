@@ -1,11 +1,11 @@
 fn main() {
-    println!("cargo:rerun-if-changed=icons/streamberry.ico");
+    println!("cargo:rerun-if-changed=icons/thiatro.ico");
     match std::env::var("CARGO_CFG_TARGET_OS").as_deref() {
         Ok("windows") => {
             winresource::WindowsResource::new()
-                .set_icon("icons/streamberry.ico")
-                .set("ProductName", "Streamberry")
-                .set("FileDescription", "Streamberry")
+                .set_icon("icons/thiatro.ico")
+                .set("ProductName", "Thiatro")
+                .set("FileDescription", "Thiatro")
                 .compile()
                 .expect("could not embed the Windows resources");
         }

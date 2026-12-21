@@ -42,7 +42,7 @@ export class FeatureControl {
     ) {
       disabled.set(
         QBITTORRENT_SERVICE,
-        "Needs a Streamberry instance you host yourself, set up to read qBittorrent's download folders."
+        "Needs a Thiatro instance you host yourself, set up to read qBittorrent's download folders."
       );
     }
     return disabled;

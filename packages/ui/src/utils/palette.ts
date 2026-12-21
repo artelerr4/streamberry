@@ -13,7 +13,7 @@ export interface ThemePreset {
 }
 
 export const THEME_PRESETS: ThemePreset[] = [
-  { name: 'Streamberry', background: DEFAULT_BACKGROUND, accent: DEFAULT_ACCENT },
+  { name: 'Thiatro', background: DEFAULT_BACKGROUND, accent: DEFAULT_ACCENT },
   { name: 'Obsidian', background: '#09090B', accent: '#FF1818' },
   { name: 'Leaf', background: '#09090B', accent: '#10CC46' },
   { name: 'Midnight', background: '#000000', accent: '#FF1818' },

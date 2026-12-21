@@ -627,7 +627,7 @@ export abstract class BaseFormatter {
         addonName:
           this.userData.addonName ||
           this.formatterContext.addonName ||
-          'Streamberry',
+          'Thiatro',
       },
       stream: {
         filename: stream.filename || null,

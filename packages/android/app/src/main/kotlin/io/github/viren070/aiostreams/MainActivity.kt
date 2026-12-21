@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
         save?.invoke()
     }
     private val players = ExternalPlayers(this, ::receiveLink)
-    /** `streamberry://` links, held until the page listens. */
+    /** `thiatro://` links, held until the page listens. */
     private val links = ArrayDeque<String>()
     private var linksReady = false
     /** Videos other apps asked this one to play, by address, until the page is done with them. */
@@ -125,7 +125,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // The starting theme's logo would show wherever the page is see-through.
-        setTheme(R.style.Theme_Streamberry)
+        setTheme(R.style.Theme_Thiatro)
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) splashScreen.setOnExitAnimationListener { it.remove() }
         if (renderer.chosen && renderer.keepsFailing) stopUsingRenderer()
@@ -347,7 +347,7 @@ class MainActivity : ComponentActivity() {
             "voice-cancel" -> voice.cancel()
             "download-folder" -> runOnUiThread(::chooseDownloadFolder)
             "save-file" -> saveFile(
-                message["name"]?.jsonPrimitive?.contentOrNull ?: "streamberry.txt",
+                message["name"]?.jsonPrimitive?.contentOrNull ?: "thiatro.txt",
                 message["mime"]?.jsonPrimitive?.contentOrNull ?: "text/plain",
                 message["text"]?.jsonPrimitive?.contentOrNull.orEmpty(),
             )
@@ -533,12 +533,12 @@ class MainActivity : ComponentActivity() {
             OpenVideoActivity.requestOf(this, intent)?.let(::play)
             return
         }
-        intent?.data?.takeIf { it.scheme == "streamberry" }?.let { receiveLink(it.toString()) }
+        intent?.data?.takeIf { it.scheme == "thiatro" }?.let { receiveLink(it.toString()) }
     }
 
     private fun play(request: VideoRequest) {
         requests[request.url] = request
-        val link = StringBuilder("streamberry://open?url=").append(Uri.encode(request.url))
+        val link = StringBuilder("thiatro://open?url=").append(Uri.encode(request.url))
         request.title?.let { link.append("&name=").append(Uri.encode(it)) }
         if (request.startMs > 0) link.append("&start=").append(request.startMs)
         link.append("&request=").append(Uri.encode(request.id))

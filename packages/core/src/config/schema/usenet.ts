@@ -134,7 +134,7 @@ export const usenetSchema = {
     default: true,
     label: 'Usenet engine',
     description:
-      'Stream usenet releases on this instance from the providers below, as the usenet half of the **Streamberry** service and through the SABnzbd API. Off closes every provider connection and keeps the providers for later.',
+      'Stream usenet releases on this instance from the providers below, as the usenet half of the **Thiatro** service and through the SABnzbd API. Off closes every provider connection and keeps the providers for later.',
     env: 'USENET_ENGINE',
     requiresRestart: false,
     secret: false,
@@ -180,7 +180,7 @@ export const usenetSchema = {
       'The most download requests the engine will run at the same time, ' +
       'across everything it does. **0** (the default) works this out ' +
       'automatically from your providers’ connection limits — leave it ' +
-      'there unless Streamberry is putting too much load on the machine it ' +
+      'there unless Thiatro is putting too much load on the machine it ' +
       'runs on, in which case set a lower number.',
     env: ['USENET_MAX_CONCURRENT_DOWNLOADS', 'USENET_MAX_DOWNLOAD_CONNECTIONS'],
     requiresRestart: false,
@@ -515,7 +515,7 @@ export const usenetSchema = {
     label: 'SABnzbd-compatible API',
     description:
       'Lets apps like Sonarr, Radarr and Prowlarr send downloads to ' +
-      'Streamberry as if it were a SABnzbd download client. Point them at ' +
+      'Thiatro as if it were a SABnzbd download client. Point them at ' +
       '`/api/v1/sabnzbd`, with a server auth credential in ' +
       '`username:password` form as the API key.',
     env: 'USENET_SABNZBD_API_ENABLED',

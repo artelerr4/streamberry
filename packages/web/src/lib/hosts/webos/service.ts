@@ -1,5 +1,5 @@
 /** Packaged from `packages/smart-tv/webos-service`. */
-const SERVICE = 'luna://party.davetrd.streamberry.service/fetch';
+const SERVICE = 'luna://party.davetrd.thiatro.service/fetch';
 
 interface PalmServiceBridge {
   onservicecallback: ((message: string) => void) | null;

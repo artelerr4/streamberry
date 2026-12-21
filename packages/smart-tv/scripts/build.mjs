@@ -102,7 +102,7 @@ if (platform === 'webos') {
   );
   const profile = process.env.TIZEN_PROFILE;
   if (profile) sign(stage, profile);
-  else writeUnsigned(stage, join(out, 'Streamberry.wgt'));
+  else writeUnsigned(stage, join(out, 'Thiatro.wgt'));
 } else {
   console.error('Usage: node scripts/build.mjs <webos|tizen>');
   process.exit(1);

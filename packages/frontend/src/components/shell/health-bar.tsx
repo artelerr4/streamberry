@@ -21,12 +21,12 @@ export function HealthBar({ compact = false }: { compact?: boolean }) {
   const { userData, uuid, unsaved } = useUserData();
   const { handleSave } = useSave();
   const suite = useQuery({
-    queryKey: ['streamberry-suite'],
-    queryFn: () => api<{ services: SuiteService[] }>('/streamberry'),
+    queryKey: ['thiatro-suite'],
+    queryFn: () => api<{ services: SuiteService[] }>('/thiatro'),
   });
   const verify = useMutation({
     mutationFn: () =>
-      api<{ results: VerifyResult[] }>('POST /streamberry/verify', {
+      api<{ results: VerifyResult[] }>('POST /thiatro/verify', {
         body: {},
       }),
   });

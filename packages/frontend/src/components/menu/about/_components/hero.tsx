@@ -48,7 +48,7 @@ export function AboutHero({
               <>
                 {' '}
                 <a
-                  href="https://streamberry.davetrd.party"
+                  href="https://thiatro.davetrd.party"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[--brand] hover:underline"

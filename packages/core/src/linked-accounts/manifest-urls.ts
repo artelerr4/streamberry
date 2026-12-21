@@ -71,7 +71,7 @@ export async function assertOwnManifestUrl(
   );
   const match = MANIFEST_PATH.exec(path);
   if (!match) {
-    reject('That is not a Streamberry manifest URL.');
+    reject('That is not a Thiatro manifest URL.');
   }
 
   for (const key of parsed.searchParams.keys()) {

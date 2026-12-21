@@ -106,13 +106,13 @@ export function Resources({
           href={discordUrl}
           icon={<AiOutlineDiscord className="w-4 h-4" />}
           label="Help"
-          hint="Open the Streamberry site"
+          hint="Open the Thiatro site"
         />
         <ResourceRow
           href={githubUrl}
           icon={<FiGithub className="w-4 h-4" />}
           label="Website"
-          hint="Streamberry home"
+          hint="Thiatro home"
         />
         <ResourceRow
           onClick={onDonate}

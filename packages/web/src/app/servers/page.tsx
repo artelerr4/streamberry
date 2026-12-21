@@ -62,7 +62,7 @@ function AddServer({
   onAdded(server: SavedServer): void;
   onBack?: () => void;
 }) {
-  const [address, setAddress] = React.useState(initial || 'https://streamberry.davetrd.party');
+  const [address, setAddress] = React.useState(initial || 'https://thiatro.davetrd.party');
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [scope, shake] = useShake<HTMLFormElement>();
@@ -93,14 +93,14 @@ function AddServer({
         </h1>
         <p className="text-sm text-[--muted]">
           <Trans>
-            The address of the Streamberry instance where you set up your addon.
+            The address of the Thiatro instance where you set up your addon.
             Other Jellyfin servers work too.
           </Trans>
         </p>
       </div>
       <TextInput
         label={t`Server address`}
-        placeholder="https://streamberry.davetrd.party"
+        placeholder="https://thiatro.davetrd.party"
         value={address}
         onValueChange={setAddress}
         autoComplete="url"
@@ -402,7 +402,7 @@ export function ServersPage({
   const [servers, setServers] = React.useState(savedServers);
   const [adding, setAdding] = React.useState(servers.length === 0 || !!address);
   React.useEffect(() => {
-    document.title = 'Streamberry';
+    document.title = 'Thiatro';
   }, []);
 
   const [target, setTarget] = React.useState<SavedServer | null>(null);

@@ -8,7 +8,7 @@ set -euo pipefail
 desktop=$(cd "$(dirname "$0")/.." && pwd)
 out=$(realpath -m "$1")
 arch=$(uname -m)
-id=party.davetrd.streamberry
+id=party.davetrd.thiatro
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$desktop/Cargo.toml" | head -1)
 libs=$desktop/vendor/linux-$arch
 web=$desktop/../web/dist-standalone
@@ -26,11 +26,11 @@ mkdir -p "$root/usr/bin"
 ln -s ../lib/aiostreams-desktop/aiostreams-desktop "$root/usr/bin/aiostreams-desktop"
 install -Dm644 "$desktop/linux/$id.desktop" -t "$root/usr/share/applications"
 install -Dm644 "$desktop/linux/$id.metainfo.xml" -t "$root/usr/share/metainfo"
-install -Dm644 "$desktop/app/icons/streamberry.png" "$root/usr/share/icons/hicolor/512x512/apps/$id.png"
+install -Dm644 "$desktop/app/icons/thiatro.png" "$root/usr/share/icons/hicolor/512x512/apps/$id.png"
 doc=$root/usr/share/doc/aiostreams-desktop
 install -Dm644 "$desktop/THIRD-PARTY.md" -t "$doc"
 cat >"$doc/copyright" <<EOF
-Streamberry desktop app, licensed under the AGPL-3.0-only. See LICENSE.
+Thiatro desktop app, licensed under the AGPL-3.0-only. See LICENSE.
 The libraries in /usr/lib/aiostreams-desktop keep their own licences, in licenses/ there.
 EOF
 crates=$desktop/licences/$arch-unknown-linux-gnu
@@ -81,14 +81,14 @@ cat >"$root/DEBIAN/control" <<EOF
 Package: aiostreams-desktop
 Version: $version
 Architecture: $(dpkg --print-architecture)
-Maintainer: Streamberry <streamberry@davetrd.party>
+Maintainer: Thiatro <thiatro@davetrd.party>
 Installed-Size: $(du -sk --exclude=DEBIAN "$root" | cut -f1)
 Depends: $depends, ca-certificates
 Section: video
 Priority: optional
-Homepage: https://streamberry.davetrd.party
-Description: Streamberry in a native window, playing through mpv
- The Streamberry app as a desktop app: browse your servers and libraries and
+Homepage: https://thiatro.davetrd.party
+Description: Thiatro in a native window, playing through mpv
+ The Thiatro app as a desktop app: browse your servers and libraries and
  play them with libmpv, with hardware decoding through VA-API or NVDEC.
 EOF
 mkdir -p "$(dirname "$out")"

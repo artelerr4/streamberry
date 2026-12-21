@@ -1,6 +1,6 @@
-name: Streamberry Releases
+name: Thiatro Releases
 
-# Builds Streamberry client packages on GitHub-hosted runners.
+# Builds Thiatro client packages on GitHub-hosted runners.
 # Manual runs and version tags upload the artifacts from this workflow.
 #
 # Included, because these build with public toolchains on GitHub-hosted runners:
@@ -25,7 +25,7 @@ on:
   push:
     tags:
       - 'v*'
-      - 'streamberry-v*'
+      - 'thiatro-v*'
 
 permissions:
   contents: read
@@ -47,7 +47,7 @@ jobs:
           LEAVE_OUT: webgpu-player,wasm
       - uses: actions/upload-artifact@v7
         with:
-          name: streamberry-web
+          name: thiatro-web
           path: packages/web/dist-standalone
           retention-days: 7
 
@@ -65,7 +65,7 @@ jobs:
       - run: pnpm install --frozen-lockfile --filter "@aiostreams/web..."
       - uses: actions/download-artifact@v8
         with:
-          name: streamberry-web
+          name: thiatro-web
           path: packages/web/dist-standalone
       - uses: actions/setup-java@v6
         with:
@@ -90,8 +90,8 @@ jobs:
         run: |
           test -n "$ANDROID_KEYSTORE_BASE64"
           umask 077
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/streamberry-release.keystore"
-          echo "ANDROID_KEYSTORE=$RUNNER_TEMP/streamberry-release.keystore" >> "$GITHUB_ENV"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/thiatro-release.keystore"
+          echo "ANDROID_KEYSTORE=$RUNNER_TEMP/thiatro-release.keystore" >> "$GITHUB_ENV"
       - name: Build the signed arm64 release APK
         working-directory: packages/android
         env:
@@ -102,7 +102,7 @@ jobs:
           test -n "$ANDROID_KEYSTORE" && test -f "$ANDROID_KEYSTORE"
           # Version codes count minutes since 2024, so every newer build installs over an older one.
           version_code=$(( ($(date -u +%s) - 1704067200) / 60 ))
-          version_name="0.22.${{ github.run_number }}"
+          version_name="0.22.$(( ${{ github.run_number }} + 11 ))"
           echo "versionCode=$version_code versionName=$version_name"
           ./gradlew :app:assembleRelease "-Paiostreams.versionCode=$version_code" "-Paiostreams.version=$version_name"
       - name: Keep the arm64 APK and check its signature
@@ -114,18 +114,18 @@ jobs:
           # Newer apksigner labels signers per scheme, e.g. "V2 Signer: certificate DN: ...".
           certs=$("$bt/apksigner" verify --verbose --print-certs "$apk")
           printf '%s\n' "$certs" | grep -E '^(Verifies|Verified using v[0-9.]+ scheme|.*certificate DN|.*certificate SHA-256)'
-          printf '%s\n' "$certs" | grep -Eq 'certificate DN: .*CN=Streamberry'
+          printf '%s\n' "$certs" | grep -Eq 'certificate DN: .*CN=(Streamberry|Thiatro)'
           if printf '%s\n' "$certs" | grep -q 'CN=Android Debug'; then echo "APK is debug-signed"; exit 1; fi
           "$bt/aapt2" dump badging "$apk" | grep -E "^(package:|application-label:)"
           mkdir -p out
-          cp "$apk" out/streamberry-android-arm64-v8a.apk
+          cp "$apk" out/thiatro-android-arm64-v8a.apk
       - name: Remove the keystore from the runner
         if: always()
-        run: rm -f "$RUNNER_TEMP/streamberry-release.keystore"
+        run: rm -f "$RUNNER_TEMP/thiatro-release.keystore"
       - uses: actions/upload-artifact@v7
         with:
-          name: streamberry-android-arm64-v8a
-          path: out/streamberry-android-arm64-v8a.apk
+          name: thiatro-android-arm64-v8a
+          path: out/thiatro-android-arm64-v8a.apk
           compression-level: 0
 
   windows:
@@ -139,7 +139,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: streamberry-web
+          name: thiatro-web
           path: packages/web/dist-standalone
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -160,11 +160,11 @@ jobs:
             Copy-Item packages/desktop/vendor/x86_64/vulkan "$stage/vulkan" -Recurse
           }
           Copy-Item packages/web/dist-standalone "$stage/web" -Recurse
-          Compress-Archive -Path stage/* -DestinationPath streamberry-windows-x64.zip
+          Compress-Archive -Path stage/* -DestinationPath thiatro-windows-x64.zip
       - uses: actions/upload-artifact@v7
         with:
-          name: streamberry-windows-x64
-          path: streamberry-windows-x64.zip
+          name: thiatro-windows-x64
+          path: thiatro-windows-x64.zip
           compression-level: 0
 
   macos:
@@ -175,7 +175,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: streamberry-web
+          name: thiatro-web
           path: packages/web/dist-standalone
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -186,15 +186,15 @@ jobs:
       - name: Build
         working-directory: packages/desktop
         run: cargo build --release
-      - name: Assemble Streamberry.app
+      - name: Assemble Thiatro.app
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' packages/desktop/Cargo.toml | head -1)
           ./packages/desktop/scripts/make-app-macos.sh "$version" stage
-          ditto -c -k --keepParent stage/Streamberry.app streamberry-macos-arm64.zip
+          ditto -c -k --keepParent stage/Thiatro.app thiatro-macos-arm64.zip
       - uses: actions/upload-artifact@v7
         with:
-          name: streamberry-macos-arm64
-          path: streamberry-macos-arm64.zip
+          name: thiatro-macos-arm64
+          path: thiatro-macos-arm64.zip
           compression-level: 0
 
   linux:
@@ -205,7 +205,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: streamberry-web
+          name: thiatro-web
           path: packages/web/dist-standalone
       - name: Install the build tools
         run: |
@@ -222,11 +222,11 @@ jobs:
         working-directory: packages/desktop
         run: cargo build --release
       - name: Pack the .deb
-        run: ./packages/desktop/scripts/make-deb.sh streamberry-linux-x64.deb
+        run: ./packages/desktop/scripts/make-deb.sh thiatro-linux-x64.deb
       - uses: actions/upload-artifact@v7
         with:
-          name: streamberry-linux-x64-deb
-          path: streamberry-linux-x64.deb
+          name: thiatro-linux-x64-deb
+          path: thiatro-linux-x64.deb
           compression-level: 0
 
   tizen-web:
@@ -243,14 +243,14 @@ jobs:
       - run: pnpm install --frozen-lockfile --filter @aiostreams/smart-tv
       - uses: actions/download-artifact@v8
         with:
-          name: streamberry-web
+          name: thiatro-web
           path: packages/web/dist-standalone
       - working-directory: packages/smart-tv
         run: node scripts/build.mjs tizen
       - uses: actions/upload-artifact@v7
         with:
-          name: streamberry-tizen-web
-          path: packages/smart-tv/out/Streamberry.wgt
+          name: thiatro-tizen-web
+          path: packages/smart-tv/out/Thiatro.wgt
           compression-level: 0
 
   webos-web:
@@ -267,7 +267,7 @@ jobs:
       - run: pnpm install --frozen-lockfile --filter @aiostreams/smart-tv
       - uses: actions/download-artifact@v8
         with:
-          name: streamberry-web
+          name: thiatro-web
           path: packages/web/dist-standalone
       - working-directory: packages/smart-tv
         run: node scripts/build.mjs webos
@@ -275,11 +275,11 @@ jobs:
         run: |
           ipk=$(find packages/smart-tv/out -name '*.ipk' | head -1)
           test -n "$ipk"
-          cp "$ipk" streamberry-webos-web.ipk
+          cp "$ipk" thiatro-webos-web.ipk
       - uses: actions/upload-artifact@v7
         with:
-          name: streamberry-webos-web
-          path: streamberry-webos-web.ipk
+          name: thiatro-webos-web
+          path: thiatro-webos-web.ipk
           compression-level: 0
 
   tizen-native:
@@ -296,7 +296,7 @@ jobs:
       - run: pnpm install --frozen-lockfile --filter "@aiostreams/web..."
       - uses: actions/download-artifact@v8
         with:
-          name: streamberry-web
+          name: thiatro-web
           path: packages/web/dist-standalone
       - uses: actions/setup-dotnet@v6
         with:
@@ -316,7 +316,7 @@ jobs:
         run: node scripts/build.mjs --skip-web
       - uses: actions/upload-artifact@v7
         with:
-          name: streamberry-tizen-native
+          name: thiatro-tizen-native
           path: packages/tizen/out/*.tpk
           compression-level: 0
 
@@ -334,13 +334,13 @@ jobs:
       - run: pnpm install --frozen-lockfile --filter "@aiostreams/web..."
       - uses: actions/download-artifact@v8
         with:
-          name: streamberry-web
+          name: thiatro-web
           path: packages/web/dist-standalone
       - name: Build the webOS package
         working-directory: packages/webos
         run: node scripts/build.mjs --skip-web
       - uses: actions/upload-artifact@v7
         with:
-          name: streamberry-webos-native
+          name: thiatro-webos-native
           path: packages/webos/out/*.ipk
           compression-level: 0

@@ -1,11 +1,11 @@
-# Streamberry Desktop
+# Thiatro Desktop
 
-The Streamberry app (`packages/web`) in a native window, playing through mpv. It
+The Thiatro app (`packages/web`) in a native window, playing through mpv. It
 runs on Windows, Linux and macOS, with downloads for each, and is in alpha. This file
 covers building it and how it works.
 
 The window shows the web app's standalone build, which picks its own server: any Jellyfin server
-works, and Streamberry servers get the extras. Switching servers happens in the page.
+works, and Thiatro servers get the extras. Switching servers happens in the page.
 
 ## How it fits together
 
@@ -111,14 +111,14 @@ There are three downloads, each for x64 and arm64:
 
 - **AppImage:** `scripts/make-appdir.sh` builds the app in an Arch container
   (`ghcr.io/pkgforge-dev/archlinux`) and bundles it, with GTK, WebKitGTK and every library they
-  load, into `Streamberry.AppDir` with [quick-sharun](https://github.com/pkgforge-dev/Anylinux-AppImages),
+  load, into `Thiatro.AppDir` with [quick-sharun](https://github.com/pkgforge-dev/Anylinux-AppImages),
   so it runs on any distribution. The GPU drivers, VA-API's included, come from the system
   (`USE_HOST_DRIVERS`). `vpk pack --packDir` makes the AppImage from it, which updates
   itself; the app runs from `usr/bin`, where Velopack looks for itself.
 - **.deb:** `scripts/make-deb.sh` packs a release build made on Ubuntu 24.04 with the libs and the
   page, and apt brings GTK, WebKitGTK and the rest. It installs an AppArmor profile that lets
   WebKit's sandbox run on Ubuntu 24.04 and later, which restrict the user namespaces it needs.
-- **Flatpak:** `scripts/make-flatpak.sh` builds it from `linux/party.davetrd.streamberry.yml`
+- **Flatpak:** `scripts/make-flatpak.sh` builds it from `linux/party.davetrd.thiatro.yml`
   after the page: the GNOME 51 runtime, with libmpv and the libraries it needs built in. It needs
   `flatpak` 1.15.6 or newer, `flatpak-builder`, `python3-aiohttp`, `python3-tomlkit` and the
   Flathub remote. Ubuntu 24.04's Flatpak is older; `ppa:flatpak/stable` has a newer one. Under
@@ -145,7 +145,7 @@ takes libmpv from and each architecture's checksum, and the script checks it. It
 `libmpv.2.dylib`, built for macOS 11 with the MoltenVK and AVFoundation outputs upstream mpv lacks,
 FFmpeg's dylibs, which the seek bar's thumbnails decode with too, MoltenVK and each library's
 licence. A debug build also finds Homebrew's or MacPorts' libmpv. `scripts/make-app-macos.sh`
-assembles `Streamberry.app` from a release build.
+assembles `Thiatro.app` from a release build.
 `scripts/check-macos.sh` lints the macOS code for both architectures from Linux, without a Mac.
 
 ### Flags
@@ -162,13 +162,13 @@ macOS `AIOSTREAMS_VIDEO_OUTPUT` (`mpv`, `system` or `compatibility`) overrides t
 
 ### Links
 
-`streamberry://` links open the app, or hand the link to the copy already running:
+`thiatro://` links open the app, or hand the link to the copy already running:
 
 | Link                                | Opens                                                                                                     |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `streamberry://server?url=<address>` | Adding a server, with the address filled in; it asks first when signed in to another                      |
-| `streamberry://search?q=<term>`      | Search                                                                                                    |
-| `streamberry://return/item/<id>?<…>` | An item's page, saving the position an external player sends back through the player link's `{returnUrl}` |
+| `thiatro://server?url=<address>` | Adding a server, with the address filled in; it asks first when signed in to another                      |
+| `thiatro://search?q=<term>`      | Search                                                                                                    |
+| `thiatro://return/item/<id>?<…>` | An item's page, saving the position an external player sends back through the player link's `{returnUrl}` |
 
 Encode each value once, with `encodeURIComponent`. The Windows installer registers the scheme (a
 portable copy does not), the macOS bundle through its `Info.plist`, and the .deb and the Flatpak
@@ -178,10 +178,10 @@ through their desktop entry.
 
 mpv reads `mpv.conf`, `input.conf`, scripts and shaders from:
 
-- Windows: `%APPDATA%\Streamberry Desktop\mpv`, or `data\mpv` in a portable copy.
-- Linux: `~/.config/Streamberry Desktop/mpv`, or
-  `~/.var/app/party.davetrd.streamberry/config/Streamberry Desktop/mpv` in the Flatpak.
-- macOS: `~/Library/Application Support/Streamberry Desktop/mpv`.
+- Windows: `%APPDATA%\Thiatro Desktop\mpv`, or `data\mpv` in a portable copy.
+- Linux: `~/.config/Thiatro Desktop/mpv`, or
+  `~/.var/app/party.davetrd.thiatro/config/Thiatro Desktop/mpv` in the Flatpak.
+- macOS: `~/Library/Application Support/Thiatro Desktop/mpv`.
 
 A commented `mpv.conf` is written on first run. Keys the page does not use are passed to mpv, so
 `input.conf` bindings such as shader toggles work. The app keeps `idle`, `keep-open`, `force-window`,
@@ -192,10 +192,10 @@ playback itself.
 
 Each day the app runs gets a log file, and the last seven are kept:
 
-- Windows: `%LOCALAPPDATA%\Streamberry Desktop\logs`, or `data\logs` in a portable copy.
-- Linux: `~/.local/share/Streamberry Desktop/logs`, or
-  `~/.var/app/party.davetrd.streamberry/data/Streamberry Desktop/logs` in the Flatpak.
-- macOS: `~/Library/Application Support/Streamberry Desktop/logs`.
+- Windows: `%LOCALAPPDATA%\Thiatro Desktop\logs`, or `data\logs` in a portable copy.
+- Linux: `~/.local/share/Thiatro Desktop/logs`, or
+  `~/.var/app/party.davetrd.thiatro/data/Thiatro Desktop/logs` in the Flatpak.
+- macOS: `~/Library/Application Support/Thiatro Desktop/logs`.
 
 There is a line per event: startup versions and paths, each file loaded and how it played and ended,
 changes to tracks and decoding settings, mpv's warnings and errors (repeats collapsed), and errors
@@ -223,7 +223,7 @@ at the same address:
 The installer is `aiostreams-desktop-win-<arch>.exe` and the portable copy
 `aiostreams-desktop-win-<arch>.zip`; on macOS, `aiostreams-desktop-osx-<arch>.pkg` and a zip of the
 app; on Linux, `aiostreams-desktop-linux-<arch>.AppImage`, `.deb` and `.flatpak`. `-nightly` is added for nightlies, and a stable release also gets them attached. release-please treats `packages/desktop` as its own component, so commits here bump
-the desktop version, not Streamberry's. A nightly's version is the next patch with
+the desktop version, not Thiatro's. A nightly's version is the next patch with
 `-nightly.<UTC timestamp>`, so it updates past the last release, and moving back to stable is allowed
 to go down a version.
 

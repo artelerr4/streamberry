@@ -606,8 +606,8 @@ msgid "Ahead"
 msgstr "נתונים שנטענו מראש"
 
 #: src/lib/i18n.ts
-msgid "Streamberry is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
-msgstr "Streamberry הוא פרויקט אישי שאני מפתח ומתחזק בזמני הפנוי. אם הוא מועיל לך, אשמח לתמיכה בעבודה שלי. התרומה שלך עוזרת לי להמשיך לקיים את הפרויקט ולשפר אותו עבור כולם!"
+msgid "Thiatro is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
+msgstr "Thiatro הוא פרויקט אישי שאני מפתח ומתחזק בזמני הפנוי. אם הוא מועיל לך, אשמח לתמיכה בעבודה שלי. התרומה שלך עוזרת לי להמשיך לקיים את הפרויקט ולשפר אותו עבור כולם!"
 
 #: src/app/item/_components/details.tsx
 msgid "Airs"
@@ -5031,8 +5031,8 @@ msgid "Super resolution"
 msgstr "רזולוציית-על"
 
 #: src/lib/i18n.ts
-msgid "Support Streamberry"
-msgstr "תמיכה ב-Streamberry"
+msgid "Support Thiatro"
+msgstr "תמיכה ב-Thiatro"
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Swipe across to seek"
@@ -5209,8 +5209,8 @@ msgid "The address must start with http:// or https://."
 msgstr "הכתובת חייבת להתחיל ב-http:// או ב-https://."
 
 #: src/app/servers/page.tsx
-msgid "The address of the Streamberry instance where you set up your addon. Other Jellyfin servers work too."
-msgstr "כתובת השרת של Streamberry שבו הגדרת את התוסף. אפשר להתחבר גם לשרת Jellyfin אחר."
+msgid "The address of the Thiatro instance where you set up your addon. Other Jellyfin servers work too."
+msgstr "כתובת השרת של Thiatro שבו הגדרת את התוסף. אפשר להתחבר גם לשרת Jellyfin אחר."
 
 #: src/app/settings/about.tsx
 msgid "The API this app speaks."

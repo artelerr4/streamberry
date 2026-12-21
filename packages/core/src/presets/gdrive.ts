@@ -42,7 +42,7 @@ export class GDrivePreset extends Preset {
             {
               id: 'refreshToken',
               name: 'Authorise',
-              description: 'Authorise Streamberry to access your Google Drive',
+              description: 'Authorise Thiatro to access your Google Drive',
               type: 'oauth',
               required: true,
               oauth: {

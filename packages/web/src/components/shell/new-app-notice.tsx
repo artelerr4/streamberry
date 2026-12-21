@@ -11,7 +11,7 @@ import { useSession } from '@/lib/jellyfin/session';
 import { serverAddress } from '@/lib/jellyfin/servers';
 import { storage } from '@/lib/storage';
 
-const GUIDE = 'https://streamberry.davetrd.party';
+const GUIDE = 'https://thiatro.davetrd.party';
 const SEEN = 'aiostreams-web-new-tv-app-seen';
 
 /** The TV whose packaged web app this is, which a TV app of its own takes the place of. */

@@ -90,7 +90,7 @@ export function BackgroundOptimization() {
                   <code>condition</code> - When precaching should activate
                 </li>
                 <li>
-                  <code>streamsToSelectFrom</code> - Which streams Streamberry
+                  <code>streamsToSelectFrom</code> - Which streams Thiatro
                   should choose from
                 </li>
               </ul>

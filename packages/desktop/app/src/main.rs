@@ -91,7 +91,7 @@ fn args() -> Args {
 
 fn app_dir(base: Option<PathBuf>) -> PathBuf {
     base.unwrap_or_else(std::env::temp_dir)
-        .join("Streamberry Desktop")
+        .join("Thiatro Desktop")
 }
 
 /// A portable copy's own folder. Velopack runs the app from `<root>/current`,
@@ -293,7 +293,7 @@ fn main() {
         None => (app_dir(dirs::config_dir()), app_dir(dirs::data_local_dir())),
     };
     let download_folder = match (&portable, dirs::video_dir()) {
-        (None, Some(videos)) => videos.join("Streamberry"),
+        (None, Some(videos)) => videos.join("Thiatro"),
         _ => data_dir.join("downloads"),
     };
     let logs = data_dir.join("logs");
@@ -379,7 +379,7 @@ pub fn start_player(
     let mut defaults: Vec<(&str, String)> = vec![
         ("config-dir", mpv_dir.to_string_lossy().into_owned()),
         ("config", "yes".into()),
-        ("audio-client-name", "Streamberry".into()),
+        ("audio-client-name", "Thiatro".into()),
         // `%23%` quotes the next 23 characters, whose commas would split the option.
         (
             "stream-lavf-o",
@@ -790,7 +790,7 @@ pub fn handle(
         Inbound::Diagnostics { web, server } => {
             let (mpv, ffmpeg) = player.as_ref().map(Player::versions).unwrap_or_default();
             let text = format!(
-                "Streamberry Desktop {}\nweb=\"{}\" server=\"{}\"\nmpv=\"{}\" ffmpeg={}\nlog={}\n\n{}",
+                "Thiatro Desktop {}\nweb=\"{}\" server=\"{}\"\nmpv=\"{}\" ffmpeg={}\nlog={}\n\n{}",
                 about(),
                 web.unwrap_or_default(),
                 server.unwrap_or_default(),

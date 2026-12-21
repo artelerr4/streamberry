@@ -61,7 +61,7 @@ function assertNotForeign(applied: Map<number, string>): void {
     )
     .join('\n');
   throw new ConfigStartupError(
-    'This database was migrated by a different build of Streamberry and cannot ' +
+    'This database was migrated by a different build of Thiatro and cannot ' +
       `be used with this one:\n${detail}\n` +
       'Point DATABASE_URI at a fresh database, or go back to the build that created it.'
   );

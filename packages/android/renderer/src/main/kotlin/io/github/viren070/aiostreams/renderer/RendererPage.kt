@@ -37,7 +37,7 @@ class RendererPage(
         val page = WebPage(
             folder = "web",
             address = WebApp.ADDRESS,
-            userAgent = "Mozilla/5.0 (Linux; Android ${Build.VERSION.RELEASE}; ${Build.MODEL}) Streamberry/${identity.version}",
+            userAgent = "Mozilla/5.0 (Linux; Android ${Build.VERSION.RELEASE}; ${Build.MODEL}) Thiatro/${identity.version}",
             port = PORT,
             startScript = pageScript(identity, storage),
             files = { path -> thumbnail("/$path") },

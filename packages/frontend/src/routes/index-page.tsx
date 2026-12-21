@@ -10,14 +10,14 @@ export function IndexPage() {
         <span className="sb-squircle flex h-24 w-24 items-center justify-center">
           <img
             src="/logo.png"
-            alt="Streamberry"
+            alt="Thiatro"
             className="h-16 w-16 object-contain"
           />
         </span>
-        <h1 className="text-3xl font-semibold tracking-tight">Streamberry</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Thiatro</h1>
         <p className="max-w-md text-[--muted]">
           One clean list from your sources, debrid and Usenet. Configure
-          Streamberry or manage this instance from the dashboard.
+          Thiatro or manage this instance from the dashboard.
         </p>
       </div>
 
@@ -38,7 +38,7 @@ export function IndexPage() {
         </Button>
         <Button
           intent="gray-outline"
-          onClick={() => window.open('https://streamberry.davetrd.party', '_blank')}
+          onClick={() => window.open('https://thiatro.davetrd.party', '_blank')}
         >
           Documentation
         </Button>

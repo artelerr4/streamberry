@@ -57,7 +57,7 @@ export function MountCard({ className }: { className?: string }) {
   if (!enabled) return null;
 
   const s = status.data;
-  const mountPath = s?.mountPath || configuredPath || '/mnt/streamberry';
+  const mountPath = s?.mountPath || configuredPath || '/mnt/thiatro';
   const state: FuseMountState = s?.state ?? 'off';
   const busy = action.isPending || state === 'mounting';
 
@@ -80,7 +80,7 @@ export function MountCard({ className }: { className?: string }) {
         <div>
           <p className="font-semibold">Local mount</p>
           <p className="text-sm text-[--muted]">
-            Streamberry mounts the library itself; Sonarr, Radarr and your media
+            Thiatro mounts the library itself; Sonarr, Radarr and your media
             server read it as an ordinary folder with real symlinks.
           </p>
         </div>
@@ -149,7 +149,7 @@ export function MountCard({ className }: { className?: string }) {
         <Alert
           intent="info"
           title="Mount directory differs from the FUSE mount path"
-          description={`Sonarr / Radarr are told ${normalise(arrMountDir)} while Streamberry mounts at ${normalise(mountPath)}. That is right only if the arr container binds the mount at a different path; otherwise make them the same.`}
+          description={`Sonarr / Radarr are told ${normalise(arrMountDir)} while Thiatro mounts at ${normalise(mountPath)}. That is right only if the arr container binds the mount at a different path; otherwise make them the same.`}
         />
       ) : null}
 
