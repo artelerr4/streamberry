@@ -7,11 +7,9 @@ import { LoadingOverlay } from '@aiostreams/ui/loading-spinner';
 import type { QueryClient } from '@tanstack/react-query';
 import { PHONE_LAYOUT } from '@/components/shell/breakpoints';
 import { lazy, Suspense } from 'react';
-import {
-  FlutedBackground,
-  useFlutedBackground,
-} from '@aiostreams/ui/shared/fluted-background';
-import './fluted-background.css';
+import { LiquidGlassLight } from './liquid-glass-light';
+import './liquid-glass-light.css';
+import './apple-light-theme.css';
 
 const DevTools = import.meta.env.DEV
   ? lazy(async () => {
@@ -55,18 +53,15 @@ function NotFound() {
 function RootComponent() {
   // Clear of a phone's Save bar, and of the header wider screens save from.
   const phone = useMediaQuery(PHONE_LAYOUT);
-  const [fluted] = useFlutedBackground();
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark">
+    <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light">
       <Toaster
         // It reads its props once.
         key={phone ? 'phone' : 'wide'}
         position={phone ? 'top-center' : 'bottom-right'}
         swipeDirections={phone ? ['top', 'right'] : ['bottom', 'right']}
       />
-      {fluted && (
-        <FlutedBackground className="pointer-events-none fixed inset-0 -z-10 h-full w-full" />
-      )}
+      <LiquidGlassLight />
       <Outlet />
       {DevTools && (
         <Suspense>

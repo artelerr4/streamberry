@@ -1,0 +1,201 @@
+/* ---------------------------------------------------------------------------
+   Thiatro web (thiatro.davetrd.party): iOS Liquid Glass background, Light Theme.
+   The animated backdrop sits behind every configure, dashboard and landing
+   page; the wrappers that paint the app colour step aside for it.
+--------------------------------------------------------------------------- */
+html,
+html body {
+  background-color: #f5f6fa;
+}
+
+/* The fixed backdrop sits at -z-10 inside the root, so the page canvases
+   must not paint over it. */
+html:has([data-ui='liquid-glass-light']),
+html:has([data-ui='liquid-glass-light']) body,
+html:has([data-ui='liquid-glass-light']) #root {
+  background-color: transparent;
+}
+
+html:has([data-ui='liquid-glass-light']) [data-slide-scope] {
+  background-color: transparent;
+}
+
+/* While a page slides in or out, its scope paints the app colour again, so
+   the page beneath doesn't show through it. */
+html:has([data-ui='liquid-glass-light']):root[data-slide] [data-slide-scope] {
+  background-color: #f5f6fa;
+}
+
+.liquid-glass-light {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  transform: translate3d(0, 0, 0);
+  background: linear-gradient(180deg, #f7f8fb 0%, #eef2f8 100%);
+  isolation: isolate;
+}
+
+.liquid-glass-light > span {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Soft colour fields: silver-sky, iridescent sapphire, pearlescent lilac. */
+.lg-blob {
+  border-radius: 50%;
+}
+.lg-blob-sky {
+  left: -20%;
+  top: -25%;
+  width: 90vmax;
+  height: 70vmax;
+  background: radial-gradient(
+    closest-side,
+    rgba(120, 160, 225, 0.62),
+    rgba(120, 160, 225, 0.28) 45%,
+    rgba(120, 160, 225, 0) 100%
+  );
+  animation: lg-drift-a 26s ease-in-out infinite alternate;
+}
+.lg-blob-sapphire {
+  right: -25%;
+  top: 15%;
+  width: 80vmax;
+  height: 75vmax;
+  background: radial-gradient(
+    closest-side,
+    rgba(70, 115, 215, 0.5),
+    rgba(70, 115, 215, 0.22) 45%,
+    rgba(70, 115, 215, 0) 100%
+  );
+  animation: lg-drift-b 32s ease-in-out infinite alternate;
+}
+.lg-blob-pearl {
+  left: 10%;
+  bottom: -35%;
+  width: 95vmax;
+  height: 70vmax;
+  background: radial-gradient(
+    closest-side,
+    rgba(205, 195, 235, 0.62),
+    rgba(205, 195, 235, 0.26) 45%,
+    rgba(205, 195, 235, 0) 100%
+  );
+  animation: lg-drift-c 29s ease-in-out infinite alternate;
+}
+
+/* Glass-wave strips: a bright specular line with a sapphire refraction beside it. */
+.lg-wave {
+  top: -30%;
+  height: 160%;
+  width: 60vmax;
+  background: linear-gradient(
+    90deg,
+    rgba(150, 180, 230, 0) 0%,
+    rgba(160, 185, 225, 0.16) 16%,
+    rgba(255, 255, 255, 0.55) 32%,
+    rgba(255, 255, 255, 0.95) 40%,
+    rgba(90, 130, 220, 0.28) 46%,
+    rgba(200, 180, 235, 0.16) 58%,
+    rgba(150, 200, 235, 0.12) 72%,
+    rgba(150, 180, 230, 0) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 30%,
+    #000 70%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 30%,
+    #000 70%,
+    transparent 100%
+  );
+}
+.lg-wave-a {
+  left: -10%;
+  animation: lg-wave-a 24s ease-in-out infinite alternate;
+}
+.lg-wave-b {
+  left: 30%;
+  opacity: 0.7;
+  animation: lg-wave-b 30s ease-in-out infinite alternate;
+}
+.lg-wave-c {
+  left: 65%;
+  opacity: 0.5;
+  animation: lg-wave-c 36s ease-in-out infinite alternate;
+}
+
+@keyframes lg-drift-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(22vw, 14vh, 0) scale(1.12);
+  }
+}
+@keyframes lg-drift-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  to {
+    transform: translate3d(-20vw, 18vh, 0) scale(0.94);
+  }
+}
+@keyframes lg-drift-c {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(16vw, -16vh, 0) scale(1.1);
+  }
+}
+@keyframes lg-wave-a {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-10deg);
+  }
+  to {
+    transform: translate3d(55vw, 0, 0) rotate(-6deg);
+  }
+}
+@keyframes lg-wave-b {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  to {
+    transform: translate3d(-45vw, 0, 0) rotate(-9deg);
+  }
+}
+@keyframes lg-wave-c {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-14deg);
+  }
+  to {
+    transform: translate3d(-60vw, 0, 0) rotate(-10deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass-light > span {
+    animation: none !important;
+  }
+  .lg-wave-a {
+    transform: rotate(-10deg);
+  }
+  .lg-wave-b {
+    transform: rotate(-4deg);
+  }
+  .lg-wave-c {
+    transform: rotate(-14deg);
+  }
+}
