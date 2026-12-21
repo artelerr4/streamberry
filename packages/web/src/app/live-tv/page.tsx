@@ -340,6 +340,23 @@ export function LiveTvPage({
     if (grid) focusOn(grid);
     else return pages.isLoading;
   });
+  // Up from the groups, views or the Groups picker reaches the search, so a
+  // remote gets there without passing (and picking) other groups.
+  useAction('nav.up', () => {
+    const at = document.activeElement;
+    if (
+      !at ||
+      !root.current?.contains(at) ||
+      !at.closest(
+        '[data-name=live-group], [data-name=live-view], [data-ui=live-group-picker]'
+      )
+    )
+      return false;
+    const search = find('[data-ui=live-search]');
+    if (!search) return false;
+    focusOn(search);
+    return true;
+  });
   // Toward the pills, the picker goes to the app's own groups.
   const pillsFrom = (side: Direction) => () => {
     const picker = find('[data-ui=live-group-picker]');
