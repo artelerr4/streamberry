@@ -680,3 +680,11 @@ html[data-blur-spoilers]:not([data-tv])
     opacity: 0;
   }
 }
+
+/* Themes (Apple TV) pull each row's carousel up over its title with a negative
+   top margin and padding, so the carousel took the clicks on "Movies >" /
+   "Series >" in collections. Keep row titles above the carousel for pointers. */
+[data-ui='media-row-title'] {
+  position: relative;
+  z-index: 2;
+}
