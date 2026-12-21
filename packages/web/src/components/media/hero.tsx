@@ -49,7 +49,7 @@ const TRAILER_REST_MS = 2500;
 const HERO_BOX =
   'relative -mt-[var(--top-bar,0px)] h-[max(26rem,75svh)] w-full overflow-hidden sm:h-[30rem] lg:-ms-[var(--side-bar,0px)] lg:h-[calc(var(--hero-height)+var(--top-bar,0px))] lg:w-[calc(100%+var(--side-bar,0px))]';
 const HERO_CONTENT =
-  'absolute inset-x-0 bottom-0 space-y-4 px-4 pb-8 max-sm:pb-12 max-sm:text-center lg:start-[var(--side-bar,0px)] lg:max-w-3xl lg:ps-0 lg:pe-10 lg:pb-14';
+  'absolute inset-x-0 bottom-0 space-y-4 px-4 pb-8 max-sm:pb-12 max-sm:text-center lg:start-[var(--side-bar,0px)] lg:max-w-3xl lg:ps-[var(--page-start,0px)] lg:pe-10 lg:pb-14';
 
 function Shade() {
   return (
@@ -1091,7 +1091,7 @@ export function FollowHero({
           <div
             data-ui="hero-content"
             className={cn(
-              'max-w-3xl space-y-4 pb-4 pe-10',
+              'max-w-3xl space-y-4 pb-4 pe-10 lg:ps-[var(--page-start,0px)]',
               corner && 'lg:max-w-[40vw]'
             )}
           >

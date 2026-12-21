@@ -122,7 +122,7 @@ export function ItemPage({
       <div
         data-ui="item-body"
         className={cn(
-          'relative z-[1] space-y-12 px-4 pb-16 lg:ps-0 lg:pe-10',
+          'relative z-[1] space-y-12 px-4 pb-16 lg:ps-[var(--page-start,0px)] lg:pe-10',
           hero ? 'pt-[38vh] lg:pt-[26vh]' : PAGE_TOP
         )}
       >

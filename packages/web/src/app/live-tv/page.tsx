@@ -85,7 +85,7 @@ const GUIDE_DAYS = 7;
 const DETAILS_DELAY_MS = 150;
 
 const PAGE = cn(
-  'relative z-[1] flex flex-col gap-4 px-4 lg:ps-0 lg:pe-10',
+  'relative z-[1] flex flex-col gap-4 px-4 lg:ps-[var(--page-start,0px)] lg:pe-10',
   PAGE_TOP,
   FIT_WINDOW
 );

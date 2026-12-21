@@ -197,6 +197,12 @@ export function WebLayout() {
   // has focus, so it never keeps a column of the screen.
   const tvOverlay = nav === 'tv-rail' && shape === 'docked';
   const side = nav === 'sidebar' || (shape === 'docked' && !tvOverlay);
+  // A TV's floating rail also slides off the start edge until it has focus.
+  const tvFloating = nav === 'tv-rail' && shape === 'floating';
+  // Navigation laid over the page (top tabs, a TV's hidden rail) keeps no
+  // column, so the page runs to the screen's edges and its content keeps the
+  // start inset itself, as --page-start, instead of the page padding it.
+  const edgeToEdge = top || tvOverlay || tvFloating;
   const named =
     nav === 'tv-rail' ? railNames === 'always' : railNames !== 'never';
   React.useEffect(() => {
@@ -300,10 +306,12 @@ export function WebLayout() {
   const page = cn(
     'relative pb-[calc(var(--nav-bar)+var(--mini-bar,0px))] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] pt-[var(--top-bar,0px)]',
     // In place of the sidebar's gutter, which pages leave to it.
-    (nav === 'bar' || top || shape === 'corner' || tvOverlay) &&
+    (nav === 'bar' || shape === 'corner') &&
       'lg:ps-[calc(2.5rem+env(safe-area-inset-left))]',
     shape === 'floating' &&
-      'lg:ps-[calc(var(--side-bar)+env(safe-area-inset-left))]'
+      !tvFloating &&
+      'lg:ps-[calc(var(--side-bar)+env(safe-area-inset-left))]',
+    edgeToEdge && 'lg:[--page-start:2.5rem]'
   );
 
   return (
@@ -389,7 +397,7 @@ export function WebLayout() {
                         [nav === 'top' ? '--top-bar-wide' : '--top-bar']:
                           TOP_BAR_HEIGHT[topBar],
                       } as React.CSSProperties)
-                    : shape === 'floating'
+                    : shape === 'floating' && !tvFloating
                       ? ({
                           '--side-bar':
                             FLOAT_GUTTER[nav === 'rail' ? 'touch' : 'tv'][

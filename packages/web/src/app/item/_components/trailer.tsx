@@ -203,7 +203,7 @@ export function useItemTrailer(item: BaseItemDto | undefined) {
       data-ui="item-trailer-hint"
       aria-hidden={!shown || full}
       className={cn(
-        'pointer-events-none absolute inset-x-0 top-0 z-[2] flex items-start gap-4 px-4 pt-4 transition-opacity duration-500 lg:ps-0 lg:pe-10',
+        'pointer-events-none absolute inset-x-0 top-0 z-[2] flex items-start gap-4 px-4 pt-4 transition-opacity duration-500 lg:ps-[var(--page-start,0px)] lg:pe-10',
         (!shown || full) && 'opacity-0'
       )}
     >

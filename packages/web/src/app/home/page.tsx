@@ -200,7 +200,7 @@ export function HomePage() {
       >
         <div
           data-ui="home-rows"
-          className="space-y-10 px-4 pb-16 pt-8 lg:ps-0 lg:pe-10"
+          className="space-y-10 px-4 pb-16 pt-8 lg:ps-[var(--page-start,0px)] lg:pe-10"
         >
           {rows}
         </div>
@@ -213,8 +213,8 @@ export function HomePage() {
         data-ui="home-rows"
         className={cn(
           heroItems.length || heroLoading
-            ? 'relative z-[1] space-y-10 px-4 pt-2 lg:ps-0 lg:pe-10'
-            : ['relative z-[1] space-y-10 px-4 lg:ps-0 lg:pe-10', PAGE_TOP],
+            ? 'relative z-[1] space-y-10 px-4 pt-2 lg:ps-[var(--page-start,0px)] lg:pe-10'
+            : ['relative z-[1] space-y-10 px-4 lg:ps-[var(--page-start,0px)] lg:pe-10', PAGE_TOP],
           noCatalogs && 'flex flex-1 flex-col'
         )}
       >

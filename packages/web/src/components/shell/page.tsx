@@ -11,7 +11,7 @@ export function PageBody({ children }: { children: React.ReactNode }) {
     <div
       data-ui="page-body"
       className={cn(
-        'relative z-[1] space-y-8 px-4 pb-16 lg:ps-0 lg:pe-10 [&>[data-ui=page-header]+*]:!mt-6 [&>[data-ui=page-title]+*]:!mt-6',
+        'relative z-[1] space-y-8 px-4 pb-16 lg:ps-[var(--page-start,0px)] lg:pe-10 [&>[data-ui=page-header]+*]:!mt-6 [&>[data-ui=page-title]+*]:!mt-6',
         PAGE_TOP
       )}
     >
@@ -70,7 +70,7 @@ export function PageMessage({ children }: { children: React.ReactNode }) {
     <div
       data-ui="page-message"
       className={cn(
-        'relative z-[1] flex flex-col justify-center px-4 py-10 lg:ps-0 lg:pe-10',
+        'relative z-[1] flex flex-col justify-center px-4 py-10 lg:ps-[var(--page-start,0px)] lg:pe-10',
         FILL_WINDOW
       )}
     >
