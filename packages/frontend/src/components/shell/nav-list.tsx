@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { BiChevronDown, BiChevronRight } from 'react-icons/bi';
 import { cn } from '@aiostreams/ui/core/styling';
 import { Popover } from '@aiostreams/ui/popover';
-import { fades, rowIcon, sidebarRow, useRail } from './sidebar';
+import { fades, sidebarRow, useRail } from './sidebar';
 
 interface NavLink {
   id: string;
@@ -29,6 +29,98 @@ export interface NavGroup {
 
 const opensElsewhere = (e: React.MouseEvent) =>
   e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0;
+
+/**
+ * Apple Settings-style icon badges: a rounded square in a vivid iOS system
+ * colour with a white glyph. Keyed by page id (configurator) or path
+ * (dashboard); anything unknown gets a colour from its name.
+ */
+const BADGE_COLORS: Record<string, string> = {
+  // Configurator
+  suite: '#5856D6',
+  themes: '#FF2D55',
+  services: '#007AFF',
+  formatter: '#AF52DE',
+  catalogs: '#FF9500',
+  stremio: '#30B0C7',
+  home: '#007AFF',
+  addons: '#34C759',
+  filters: '#FF9500',
+  results: '#5856D6',
+  playback: '#FF3B30',
+  app: '#007AFF',
+  profiles: '#AF52DE',
+  'other-apps': '#32ADE6',
+  configuration: '#8E8E93',
+  advanced: '#FF9500',
+  stats: '#34C759',
+  // Dashboard
+  '/dashboard': '#007AFF',
+  '/dashboard/streams': '#FF3B30',
+  '/dashboard/analytics': '#AF52DE',
+  '/dashboard/logs': '#8E8E93',
+  '/dashboard/reports': '#FF9500',
+  '/dashboard/users': '#34C759',
+  '/dashboard/engine': '#5856D6',
+  '/dashboard/media-info': '#30B0C7',
+  '/dashboard/blocklist': '#FF2D55',
+  '/dashboard/system': '#8E8E93',
+  '/dashboard/tasks': '#32ADE6',
+  '/dashboard/cache': '#FF9500',
+  '/dashboard/settings': '#8E8E93',
+};
+
+const FALLBACK_COLORS = [
+  '#007AFF',
+  '#34C759',
+  '#FF9500',
+  '#AF52DE',
+  '#FF2D55',
+  '#30B0C7',
+  '#5856D6',
+];
+
+function badgeColor(id: string): string {
+  const known = BADGE_COLORS[id] ?? BADGE_COLORS[id.split('?')[0]];
+  if (known) return known;
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  return FALLBACK_COLORS[h % FALLBACK_COLORS.length];
+}
+
+function IconBadge({
+  icon: Icon,
+  id,
+  small,
+}: {
+  icon: IconType;
+  id: string;
+  small?: boolean;
+}) {
+  const color = badgeColor(id);
+  return (
+    <span
+      aria-hidden
+      data-ui="settings-icon-badge"
+      className={cn(
+        'flex shrink-0 items-center justify-center text-white shadow-[inset_0_0.5px_0_rgba(255,255,255,0.35),0_1px_1.5px_rgba(0,0,0,0.12)]',
+        small
+          ? 'h-[26px] w-[26px] rounded-[6.5px]'
+          : 'h-[29px] w-[29px] rounded-[7.5px]'
+      )}
+      style={{
+        backgroundImage:
+          'linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0) 55%, rgba(0,0,0,0.06)), linear-gradient(' +
+          color +
+          ', ' +
+          color +
+          ')',
+      }}
+    >
+      <Icon className={small ? 'h-4 w-4' : 'h-[17px] w-[17px]'} />
+    </span>
+  );
+}
 
 const groupLabel =
   'text-[11px] font-semibold uppercase tracking-wider text-[--muted]';
@@ -163,14 +255,7 @@ function Flyout({
               active ? 'bg-[--subtle] text-white' : 'text-gray-300'
             )}
           >
-            {Icon && (
-              <Icon
-                className={cn(
-                  'h-4 w-4 shrink-0',
-                  active ? 'text-brand-300' : 'text-[--muted]'
-                )}
-              />
-            )}
+            {Icon && <IconBadge icon={Icon} id={link.id} small />}
             {link.title}
           </NavRow>
         );
@@ -237,12 +322,7 @@ function Item({
   );
   const content = (
     <>
-      <Icon
-        className={cn(
-          sidebar ? rowIcon : 'h-4 w-4 shrink-0',
-          here || holdsCurrent ? 'text-brand-300' : 'text-[--muted]'
-        )}
-      />
+      <IconBadge icon={Icon} id={item.id} small={sidebar && rail} />
       <span className={cn('min-w-0 flex-1 truncate', fades(rail))}>
         {item.title}
       </span>
@@ -350,7 +430,7 @@ export function NavList({
             <ul
               className={cn(
                 !sidebar &&
-                  'divide-y divide-[--border] overflow-hidden rounded-xl border border-[--border] bg-gray-950/50'
+                  'apple-settings-group divide-y divide-[--border] overflow-hidden rounded-xl border border-[--border] bg-gray-950/50'
               )}
             >
               {group.items.map((item) => (

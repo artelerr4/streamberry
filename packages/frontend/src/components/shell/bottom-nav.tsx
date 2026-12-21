@@ -29,7 +29,7 @@ export function BottomNav({
                 className={cn(
                   'flex w-full flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-medium transition-colors',
                   active
-                    ? 'bg-[rgba(255,24,24,0.12)] text-[#FF4D4D]'
+                    ? 'bottom-nav-active bg-[rgba(0,122,255,0.12)] text-[#007AFF]'
                     : 'text-[--muted] hover:text-white'
                 )}
               >
