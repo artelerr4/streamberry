@@ -70,7 +70,7 @@ export function Brand({
   const rail = useRail();
   return (
     <div className="flex h-10 shrink-0 items-center gap-3 overflow-hidden whitespace-nowrap px-1.5">
-      <span className="sb-squircle flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden bg-[#111114]">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden">
         <img
           src={logo}
           alt=""

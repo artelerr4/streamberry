@@ -457,7 +457,7 @@ export function ThiatroSuitePanel() {
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-white">Themes & Avatars</p>
             <p className="mt-1 text-xs text-[--muted]">
-              themeberry.davetrd.party · {artsite.data.themes.length} themes ·{' '}
+              thiatro-plugins.davetrd.party · {artsite.data.themes.length} themes ·{' '}
               {artsite.data.avatars.length} avatars
             </p>
           </div>

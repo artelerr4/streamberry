@@ -615,6 +615,8 @@ export const settings = {
       }
     ),
     artGlass: device<boolean>('aiostreams-web-theme-art-glass', false),
+    /** The dark fluted-glass animated backdrop (shared with the configure pages). */
+    flutedBackground: device<boolean>('thiatro-fluted-background', true),
   },
   playback: {
     autoPlayFirst: syncedFlag('autoPlayFirst', false, [

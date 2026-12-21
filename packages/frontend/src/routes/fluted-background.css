@@ -1,0 +1,16 @@
+/* The fluted-glass backdrop sits behind every configure, dashboard and
+   landing page; the wrappers that paint the app colour step aside for it. */
+html:has(canvas[data-ui='fluted-background']),
+html:has(canvas[data-ui='fluted-background']) body {
+  background-color: transparent;
+}
+
+html:has(canvas[data-ui='fluted-background']) [data-slide-scope] {
+  background-color: transparent;
+}
+
+/* While a page slides in or out, its scope paints the app colour again, so
+   the page beneath doesn't show through it. */
+html:has(canvas[data-ui='fluted-background']):root[data-slide] [data-slide-scope] {
+  background-color: var(--background);
+}

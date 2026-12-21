@@ -10,14 +10,6 @@ body,
   color: #f4f4f5;
 }
 
-[data-ui='brand-logo'] {
-  border-radius: 22%;
-  background: #111114;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 0 18px rgba(255, 24, 24, 0.28);
-  padding: 0.2rem;
-}
 
 [data-ui='hero-content'] h1,
 [data-page='home'] h1 {
@@ -687,4 +679,9 @@ html[data-blur-spoilers]:not([data-tv])
 [data-ui='media-row-title'] {
   position: relative;
   z-index: 2;
+}
+
+/* See-through pages show the video beneath, so the backdrop steps away. */
+html.see-through [data-ui='page-background'] {
+  display: none !important;
 }

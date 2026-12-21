@@ -72,7 +72,7 @@ export function AccountSection() {
         </SettingsRow>
         <SettingsRow
           label="Themes & Avatars"
-          help="Apply a live theme or avatar from themeberry.davetrd.party."
+          help="Apply a live theme or avatar from Thiatro Plugins (thiatro-plugins.davetrd.party)."
         >
           <Button
             intent="primary"

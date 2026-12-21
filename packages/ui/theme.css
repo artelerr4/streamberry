@@ -251,14 +251,6 @@ pre {
 }
 
 /* Thiatro surfaces */
-.sb-squircle {
-  border-radius: 22%;
-  background: #111114;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 0 24px rgba(255, 24, 24, 0.28);
-}
-
 .sb-card {
   background: #111114;
   border: 1px solid rgba(255, 255, 255, 0.08);

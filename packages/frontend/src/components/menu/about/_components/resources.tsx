@@ -1,17 +1,9 @@
 import React from 'react';
-import {
-  BookOpenIcon,
-  InfoIcon,
-  HeartIcon,
-  ScrollTextIcon,
-  RocketIcon,
-} from 'lucide-react';
-import { AiOutlineDiscord } from 'react-icons/ai';
-import { FiGithub } from 'react-icons/fi';
+import { DownloadIcon, PaletteIcon } from 'lucide-react';
 import { FaChevronRight } from 'react-icons/fa';
 import { GlowCard } from '@/components/shared/glow-card';
 import { cn } from '@aiostreams/ui/core/styling';
-import { DOCS_BASE_URL, DOCS_CHANGELOG_URL } from '@/lib/changelog';
+import { openDownloadMenu } from '@/components/menu/download-menu';
 
 interface ResourceRowProps {
   href?: string;
@@ -19,37 +11,23 @@ interface ResourceRowProps {
   icon: React.ReactNode;
   label: string;
   hint: string;
-  emphasis?: boolean;
 }
 
-function ResourceRow({
-  href,
-  onClick,
-  icon,
-  label,
-  hint,
-  emphasis,
-}: ResourceRowProps) {
+function ResourceRow({ href, onClick, icon, label, hint }: ResourceRowProps) {
   const className = cn(
-    'group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors text-left w-full',
-    emphasis ? 'bg-red-500/[0.07] hover:bg-red-400/15' : 'hover:bg-gray-800/70'
+    'group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-gray-800/70'
   );
 
   const content = (
     <>
-      <span
-        className={cn(
-          'shrink-0 transition-colors',
-          emphasis ? 'text-red-300' : 'text-gray-500 group-hover:text-gray-300'
-        )}
-      >
+      <span className="shrink-0 text-gray-500 transition-colors group-hover:text-gray-300">
         {icon}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium text-gray-200">{label}</span>
-        <span className="block text-xs text-gray-500 truncate">{hint}</span>
+        <span className="block truncate text-xs text-gray-500">{hint}</span>
       </span>
-      <FaChevronRight className="w-3 h-3 text-gray-600 group-hover:text-gray-400 transition-colors shrink-0" />
+      <FaChevronRight className="h-3 w-3 shrink-0 text-gray-600 transition-colors group-hover:text-gray-400" />
     </>
   );
 
@@ -69,57 +47,25 @@ function ResourceRow({
   );
 }
 
-export function Resources({
-  discordUrl,
-  githubUrl,
-  onDonate,
-}: {
-  discordUrl: string;
-  githubUrl: string;
-  onDonate: () => void;
-}) {
+/** Only links that go somewhere real: Thiatro Plugins and the in-app Download menu. */
+export function Resources() {
   return (
     <GlowCard className="p-5">
-      <h3 className="text-base font-semibold text-white mb-3">
+      <h3 className="mb-3 text-base font-semibold text-white">
         Help &amp; resources
       </h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+      <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
         <ResourceRow
-          href={DOCS_BASE_URL}
-          icon={<BookOpenIcon className="w-4 h-4" />}
-          label="Documentation"
-          hint="Every option, explained"
+          href="https://thiatro-plugins.davetrd.party"
+          icon={<PaletteIcon className="h-4 w-4" />}
+          label="Thiatro Plugins"
+          hint="Themes, avatars, formatters, badges & filters"
         />
         <ResourceRow
-          href={DOCS_BASE_URL}
-          icon={<RocketIcon className="w-4 h-4" />}
-          label="Setup guide"
-          hint="Walkthrough for a first install"
-        />
-        <ResourceRow
-          href={DOCS_CHANGELOG_URL}
-          icon={<ScrollTextIcon className="w-4 h-4" />}
-          label="Changelog"
-          hint="What each release added"
-        />
-        <ResourceRow
-          href={discordUrl}
-          icon={<AiOutlineDiscord className="w-4 h-4" />}
-          label="Help"
-          hint="Open the Thiatro site"
-        />
-        <ResourceRow
-          href={githubUrl}
-          icon={<FiGithub className="w-4 h-4" />}
-          label="Website"
-          hint="Thiatro home"
-        />
-        <ResourceRow
-          onClick={onDonate}
-          icon={<HeartIcon className="w-4 h-4" />}
-          label="Donate"
-          hint="Support development"
-          emphasis
+          onClick={() => openDownloadMenu()}
+          icon={<DownloadIcon className="h-4 w-4" />}
+          label="Downloads"
+          hint="Apps for every screen"
         />
       </div>
     </GlowCard>

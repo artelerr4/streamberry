@@ -7,19 +7,12 @@ import { useSession } from '@/lib/jellyfin/session';
 import { settings, useSetting } from '@/lib/settings';
 import { chooseUsageStats, usageStatsOffered } from '@/lib/usage-stats';
 import { usageStatsText } from '@/components/shell/usage-stats';
-import { currentHost } from '@/lib/hosts';
 import { useShellInfo, type ShellInfo } from '@/lib/hosts/shell';
 import { appKind } from '@/lib/hosts/shell/bridge';
 import { serverAddress } from '@/lib/jellyfin/servers';
 import { useServerInfo } from '@/lib/jellyfin/server-info';
 import { LicensesSetting } from './_components/licenses';
 import { SettingsCard, SettingsRow } from './_components/settings-card';
-import { DOCS_URL } from './_components/common';
-
-const REPO_URL = 'https://thiatro.davetrd.party';
-
-/** The desktop app's stable release, whose notes link each download. */
-const DESKTOP_DOWNLOAD_URL = `${REPO_URL}/releases/tag/desktop`;
 
 function appLabel(): string {
   switch (appKind()) {
@@ -34,19 +27,6 @@ function appLabel(): string {
       return t`Desktop app`;
   }
 }
-
-const links = () => [
-  {
-    name: t`Source code`,
-    help: t`Where the app is made, and where to report a problem.`,
-    url: REPO_URL,
-  },
-  {
-    name: t`Documentation`,
-    help: t`How to use the app and what each setting does.`,
-    url: DOCS_URL,
-  },
-];
 
 export function AboutSection() {
   const { client } = useSession();
@@ -94,33 +74,24 @@ export function AboutSection() {
             </span>
           </SettingsRow>
         ))}
-        {currentHost().name === 'browser' && (
-          <SettingsRow
-            label={t`Desktop app`}
-            help={t`This web app with a player of its own, which plays what a browser can't, on Windows, Mac and Linux.`}
+        <SettingsRow
+          label={t`Thiatro Plugins`}
+          help={t`Themes, avatars, formatters, badges & filters`}
+        >
+          <Button
+            intent="gray-outline"
+            className="w-full rounded-full sm:w-auto"
+            onClick={() =>
+              window.open(
+                'https://thiatro-plugins.davetrd.party',
+                '_blank',
+                'noopener'
+              )
+            }
           >
-            <Button
-              intent="gray-outline"
-              className="w-full rounded-full sm:w-auto"
-              onClick={() =>
-                window.open(DESKTOP_DOWNLOAD_URL, '_blank', 'noopener')
-              }
-            >
-              <Trans>Download</Trans>
-            </Button>
-          </SettingsRow>
-        )}
-        {links().map((link) => (
-          <SettingsRow key={link.name} label={link.name} help={link.help}>
-            <Button
-              intent="gray-outline"
-              className="w-full rounded-full sm:w-auto"
-              onClick={() => window.open(link.url, '_blank', 'noopener')}
-            >
-              <Trans>Visit</Trans>
-            </Button>
-          </SettingsRow>
-        ))}
+            <Trans>Visit</Trans>
+          </Button>
+        </SettingsRow>
       </SettingsCard>
       {usageStatsOffered() && <UsageStatsCard />}
       <SettingsCard

@@ -2,21 +2,15 @@ import React from 'react';
 import {
   ArrowUpCircleIcon,
   CheckCircle2Icon,
-  ExternalLinkIcon,
-  ScrollTextIcon,
 } from 'lucide-react';
-import { Button } from '@aiostreams/ui/button';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { GlowCard } from '@/components/shared/glow-card';
 import {
-  DOCS_CHANGELOG_URL,
   DocsChangelogEntry,
   ReleaseChannel,
-  docsEntryUrl,
   findDocsEntry,
 } from '@/lib/changelog';
 import type { UseReleases } from '@/components/shared/releases/use-releases';
-import { ReleasesDrawer } from '@/components/shared/releases/releases-drawer';
 
 interface WhatsNewProps {
   version: string;
@@ -39,8 +33,6 @@ export function WhatsNew({
   docsEntries,
   docsLoading,
 }: WhatsNewProps) {
-  const [drawerOpen, setDrawerOpen] = React.useState(false);
-
   if (channel === 'dev') {
     return (
       <GlowCard className="p-4">
@@ -66,20 +58,16 @@ export function WhatsNew({
   );
 
   return (
-    <>
-      <GlowCard className="p-5">
+    <GlowCard className="p-5">
         {releases.loading ? (
           <div className="space-y-2">
             <Skeleton className="h-5 w-52" />
             <Skeleton className="h-4 w-full max-w-md" />
           </div>
         ) : releases.error ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-gray-400">
-              Could not check for updates — {releases.error}
-            </p>
-            <ChangelogLinks onOpenReleases={() => setDrawerOpen(true)} />
-          </div>
+          <p className="text-sm text-gray-400">
+            Could not check for updates — {releases.error}
+          </p>
         ) : (
           <div className="flex flex-col gap-3">
             <div className="flex items-start gap-3">
@@ -132,58 +120,9 @@ export function WhatsNew({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {entry && (
-                <Button
-                  intent="primary"
-                  size="sm"
-                  rightIcon={<ExternalLinkIcon className="w-3.5 h-3.5" />}
-                  onClick={() =>
-                    window.open(
-                      docsEntryUrl(entry),
-                      '_blank',
-                      'noopener,noreferrer'
-                    )
-                  }
-                >
-                  What&apos;s new in {entry.version ?? entry.title}
-                </Button>
-              )}
-              <ChangelogLinks onOpenReleases={() => setDrawerOpen(true)} />
-            </div>
           </div>
         )}
       </GlowCard>
 
-      <ReleasesDrawer
-        open={drawerOpen}
-        onOpenChange={setDrawerOpen}
-        channel={channel}
-        releases={releases}
-      />
-    </>
-  );
-}
-
-function ChangelogLinks({ onOpenReleases }: { onOpenReleases: () => void }) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <a
-        href={DOCS_CHANGELOG_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white transition-colors"
-      >
-        <ScrollTextIcon className="w-3.5 h-3.5" />
-        Changelog
-      </a>
-      <button
-        type="button"
-        onClick={onOpenReleases}
-        className="text-sm text-gray-400 hover:text-white transition-colors"
-      >
-        All releases
-      </button>
-    </div>
   );
 }

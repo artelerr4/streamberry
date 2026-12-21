@@ -1,15 +1,11 @@
-import { ExternalLink } from 'lucide-react';
+import { Download, ExternalLink } from 'lucide-react';
+import { openDownloadMenu } from '@/components/menu/download-menu';
 import home from '@/assets/app/home.webp';
 import title from '@/assets/app/title.webp';
 
 const SHOTS = [
   { src: home, caption: 'Your catalogs as a home screen' },
   { src: title, caption: 'Every title with its ratings, episodes and trailer' },
-];
-
-const LINKS = [
-  { href: 'https://thiatro.davetrd.party', label: 'More about the app' },
-  { href: 'https://thiatro.davetrd.party', label: 'Download' },
 ];
 
 export function AppPreview() {
@@ -37,18 +33,23 @@ export function AppPreview() {
         ))}
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
-        {LINKS.map((link) => (
-          <a
-            key={link.href}
-            href={link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-[--brand] hover:underline"
-          >
-            {link.label}
-            <ExternalLink className="h-3 w-3" />
-          </a>
-        ))}
+        <button
+          type="button"
+          onClick={() => openDownloadMenu()}
+          className="inline-flex items-center gap-1 text-xs text-[--brand] hover:underline"
+        >
+          Download
+          <Download className="h-3 w-3" />
+        </button>
+        <a
+          href="https://thiatro-plugins.davetrd.party"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-xs text-[--brand] hover:underline"
+        >
+          Thiatro Plugins
+          <ExternalLink className="h-3 w-3" />
+        </a>
       </div>
     </div>
   );

@@ -2,7 +2,6 @@ import React from 'react';
 import type { Template } from '@aiostreams/core';
 
 import { SettingsCard } from '@/components/shared/settings-card';
-import { DonationModal } from '@aiostreams/ui/shared/donation-modal';
 import { ConfigTemplatesModal } from '@/components/shared/templates';
 import { useDisclosure } from '@aiostreams/ui/hooks/disclosure';
 import { useStatus } from '@/context/status';
@@ -48,7 +47,6 @@ export function AboutContent() {
   const { isFirstTime, setIsFirstTime } = useMode();
   const loader = useTemplateLoader(status);
 
-  const donationModal = useDisclosure(false);
   const customizeModal = useDisclosure(false);
   const templatesModal = useDisclosure(false);
   const updateModal = useDisclosure(false);
@@ -81,8 +79,6 @@ export function AboutContent() {
   const version = status?.tag || 'Unknown';
   const channel: ReleaseChannel =
     status?.channel ?? (version.startsWith('v') ? 'stable' : 'nightly');
-  const githubUrl = 'https://thiatro.davetrd.party';
-  const discordUrl = 'https://thiatro.davetrd.party';
   const customHtml = status?.settings?.customHtml;
 
   const releases = useReleases(version, channel, true);
@@ -328,7 +324,6 @@ export function AboutContent() {
           channel={channel}
           commit={status?.commit}
           onCustomize={customizeModal.open}
-          onDonate={donationModal.open}
           isSignedIn={isSignedIn}
           onToggleSession={toggleSession}
         />
@@ -369,34 +364,14 @@ export function AboutContent() {
           docsLoading={docs.isLoading}
         />
 
-        <Resources
-          discordUrl={discordUrl}
-          githubUrl={githubUrl}
-          onDonate={donationModal.open}
-        />
+        <Resources />
 
         <div className="flex flex-col items-center gap-0.5 text-xs text-gray-500 pt-2">
           <span>
             © {new Date().getFullYear()} Thiatro.
           </span>
-          <span>
-            This beautiful UI would not be possible without{' '}
-            <a
-              href="https://seanime.rahim.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[--brand] hover:underline"
-            >
-              Seanime
-            </a>
-          </span>
         </div>
       </div>
-
-      <DonationModal
-        open={donationModal.isOpen}
-        onOpenChange={donationModal.toggle}
-      />
 
       <CustomizeModal
         open={customizeModal.isOpen}

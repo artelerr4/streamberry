@@ -7,7 +7,7 @@ export function IndexPage() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center gap-8 px-6 text-center">
       <div className="flex flex-col items-center gap-4">
-        <span className="sb-squircle flex h-24 w-24 items-center justify-center">
+        <span className="flex h-24 w-24 items-center justify-center">
           <img
             src="/logo.png"
             alt="Thiatro"
@@ -35,12 +35,6 @@ export function IndexPage() {
           onClick={() => navigate({ to: '/dashboard' })}
         >
           Dashboard
-        </Button>
-        <Button
-          intent="gray-outline"
-          onClick={() => window.open('https://thiatro.davetrd.party', '_blank')}
-        >
-          Documentation
         </Button>
       </div>
     </main>

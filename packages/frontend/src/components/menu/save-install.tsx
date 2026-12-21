@@ -679,7 +679,7 @@ export function AppBlock({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 lg:items-center">
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex-shrink-0 h-12 w-12 rounded-lg bg-gray-900 flex items-center justify-center p-2 shadow-sm">
+            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center">
               <img
                 src="/logo.png"
                 alt="Thiatro"
@@ -2613,9 +2613,7 @@ export function useSaveInstall({ offerStremio = true } = {}) {
           rounded
           className="w-full shrink-0 sm:w-auto"
           leftIcon={<DownloadIcon className="h-4 w-4" />}
-          onClick={() =>
-            window.open(DESKTOP_DOWNLOAD_URL, '_blank', 'noopener')
-          }
+          onClick={() => openDownloadMenu('windows')}
         >
           Download
         </Button>
