@@ -6412,3 +6412,20 @@ msgstr "El teu historial de visualitzacions i totals."
 #: src/lib/playback/links.ts
 msgid "YouTube video"
 msgstr "Vídeo de Youtube"
+
+#: src/features/live-tv/channel-search.tsx
+msgid "Clear search"
+msgstr ""
+
+#: src/features/live-tv/channel-search.tsx
+msgid "No channels match “{query}”."
+msgstr ""
+
+#: src/features/live-tv/channel-search.tsx
+msgid "Search channels or shows"
+msgstr ""
+
+#: src/features/live-tv/channel-search.tsx
+msgid "Search channels or shows..."
+msgstr ""
+

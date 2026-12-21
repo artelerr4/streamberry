@@ -73,6 +73,11 @@ import {
   ProgrammeDetails,
 } from './_components/channel-details';
 import { Guide, GuidePlaceholder, programmeAt } from './_components/guide';
+import {
+  ChannelSearch,
+  NoChannelMatches,
+  useChannelSearch,
+} from '@/features/live-tv/channel-search';
 
 const WIDE = '(min-width: 1024px)';
 const OWN_GROUPS = new Set([FAVOURITES, RECENT, ALL]);
@@ -166,6 +171,10 @@ export function LiveTvPage({
   const total = pages.data?.pages.at(-1)?.TotalRecordCount ?? channels.length;
   React.useEffect(() => setLineup(channels), [channels]);
   const now = useNow();
+  const groupName = groups.find((g) => g.id === group)?.name;
+  const search = useChannelSearch(channels, pages, now, groupName);
+  // What the list and the guide show: the group's channels, or those matching the search.
+  const listed = search.results;
   const playback = titleOf(usePlayback());
   const docked = !!playback?.mini;
   const playingId = docked ? playback.itemId : undefined;
@@ -215,7 +224,7 @@ export function LiveTvPage({
   // eslint-disable-next-line react-hooks/exhaustive-deps -- only a jump or another view moves the keys
   const focusFrom = React.useMemo(() => ({ row: active, at }), [jumps, guide]);
   const follow = (row: number, time = at) => {
-    rememberChannel(channels[row]?.Id);
+    rememberChannel(listed[row]?.Id);
     clearTimeout(following.current);
     following.current = setTimeout(() => {
       setActive(row);
@@ -265,7 +274,7 @@ export function LiveTvPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per group
   }, [pages.data, group]);
 
-  const { schedules, onRange, range } = useRowSchedules(channels, {
+  const { schedules, onRange, range } = useRowSchedules(listed, {
     ...(guide && { from: dayStart, to: dayStart + DAY_MS }),
     pinned: active,
   });
@@ -273,19 +282,27 @@ export function LiveTvPage({
     if (
       hasNextPage &&
       !isFetchingNextPage &&
-      Math.max(range.last, active) >= channels.length - BATCH
+      Math.max(range.last, active) >= listed.length - BATCH
     )
       void fetchNextPage();
   }, [
     range.last,
     active,
-    channels.length,
+    listed.length,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
   ]);
 
-  const shown = channels[active] as BaseItemDto | undefined;
+  const searchedFor = React.useRef(search.query);
+  React.useEffect(() => {
+    if (searchedFor.current === search.query) return;
+    searchedFor.current = search.query;
+    place(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new query starts over
+  }, [search.query]);
+
+  const shown = listed[active] as BaseItemDto | undefined;
   const shownProgrammes = shown ? schedules.get(shown.Id!) : undefined;
 
   const play = (channel: BaseItemDto) => {
@@ -437,11 +454,21 @@ export function LiveTvPage({
       replace: true,
     });
   };
-  const empty = !loading && !channels.length && (
-    <p className="p-4 text-[--muted]">
-      <Trans>No channels in this group.</Trans>
-    </p>
-  );
+  const empty = search.searching
+    ? !loading &&
+      !search.loading &&
+      !listed.length && (
+        <NoChannelMatches
+          query={search.query.trim()}
+          onClear={() => search.setQuery('')}
+        />
+      )
+    : !loading &&
+      !channels.length && (
+        <p className="p-4 text-[--muted]">
+          <Trans>No channels in this group.</Trans>
+        </p>
+      );
   const numberShown = numbers.typed && (
     <NumberEntry typed={numbers.typed} className="fixed z-50" />
   );
@@ -494,15 +521,18 @@ export function LiveTvPage({
         }
       />
       <div data-ui="live-controls" className="flex flex-col gap-3">
-        <PillTabs
-          name="live-group"
+        <div data-ui="live-filters" className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <ChannelSearch value={search.query} onChange={search.setQuery} />
+          <PillTabs
+            name="live-group"
           options={(picked ? ownGroups : groups).map((g) => ({
             value: g.id,
             label: g.name,
           }))}
           value={group}
-          onChange={chooseGroup}
-        />
+            onChange={chooseGroup}
+          />
+        </div>
         {wide && hasGuide && (
           <PillTabs
             name="live-view"
@@ -569,8 +599,12 @@ export function LiveTvPage({
             <div data-nav-start className="flex min-h-0 flex-1 flex-col pb-4">
               <Guide
                 className="min-h-0 flex-1"
-                channels={channels}
-                total={Math.max(total, channels.length)}
+                channels={listed}
+                total={
+                  search.searching
+                    ? listed.length
+                    : Math.max(total, channels.length)
+                }
                 schedules={schedules}
                 dayStart={dayStart}
                 now={now}
@@ -599,8 +633,12 @@ export function LiveTvPage({
     empty || (
       <ChannelList
         className="min-h-0 flex-1"
-        channels={channels}
-        total={Math.max(total, channels.length)}
+        channels={listed}
+        total={
+          search.searching
+            ? listed.length
+            : Math.max(total, channels.length)
+        }
         schedules={schedules}
         now={now}
         placed={focusFrom}
