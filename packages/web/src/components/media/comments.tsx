@@ -9,7 +9,7 @@ import {
   useSeasons,
   openingSeason,
 } from '@/lib/jellyfin/queries';
-import { tab, tabList } from '@/lib/input';
+import { tab } from '@/lib/input';
 import { PillRow } from '@/components/pill-row';
 import { PillTabs } from '@/components/pill-tabs';
 import { MediaRow } from './media-row';
@@ -586,26 +586,27 @@ export function Comments({
           data-ui="comment-episode-pills"
           selected={episodeList.findIndex((e) => e.Id === episodeId)}
         >
-          <div {...tabList} className="contents">
-            {episodeList.map((e) => (
-              <Button
-                key={e.Id}
-                data-ui="comment-episode-pill"
-                data-selected={e.Id === episodeId || undefined}
-                size="xs"
-                intent={e.Id === episodeId ? 'white' : 'gray-subtle'}
-                className="rounded-full"
-                title={e.Name ?? undefined}
-                {...tab(e.Id === episodeId, () => setEpisodeId(e.Id!))}
-                onClick={() => setEpisodeId(e.Id!)}
-              >
-                {episodeCode(
-                  e.ParentIndexNumber ?? seasonNumber ?? 0,
-                  e.IndexNumber ?? 0
-                )}
-              </Button>
-            ))}
-          </div>
+          {/* Direct children, like the season pills: PillRow wraps each child in
+              its own slide, so a wrapper here would put every pill in one slide
+              and the row's -ms-2 would clip the first pill's left edge. */}
+          {episodeList.map((e) => (
+            <Button
+              key={e.Id}
+              data-ui="comment-episode-pill"
+              data-selected={e.Id === episodeId || undefined}
+              size="xs"
+              intent={e.Id === episodeId ? 'white' : 'gray-subtle'}
+              className="rounded-full"
+              title={e.Name ?? undefined}
+              {...tab(e.Id === episodeId, () => setEpisodeId(e.Id!))}
+              onClick={() => setEpisodeId(e.Id!)}
+            >
+              {episodeCode(
+                e.ParentIndexNumber ?? seasonNumber ?? 0,
+                e.IndexNumber ?? 0
+              )}
+            </Button>
+          ))}
         </PillRow>
       )}
     </div>
