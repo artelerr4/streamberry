@@ -93,6 +93,10 @@ const subtitleAddress = (s: ServerSubtitle) => s.assUrl ?? s.url;
  * with its own.
  */
 function unzoomed(frame: VideoFrame): VideoFrame {
+  // A TV's fit of its 1280 px layout to the screen is already undone natively
+  // through `viewportWidth`; counting `visualViewport.scale` too (a Shield
+  // reports that fit as 0.75) shrank every trailer to three quarters.
+  if (currentHost().tv) return frame;
   const zoom = window.visualViewport?.scale ?? 1;
   if (zoom === 1) return frame;
   return {

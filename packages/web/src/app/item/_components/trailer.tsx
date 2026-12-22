@@ -203,7 +203,7 @@ export function useItemTrailer(item: BaseItemDto | undefined) {
       data-ui="item-trailer-hint"
       aria-hidden={!shown || full}
       className={cn(
-        'pointer-events-none absolute inset-x-0 top-0 z-[2] flex items-start gap-4 px-4 pt-4 transition-opacity duration-500 lg:ps-[var(--page-start,0px)] lg:pe-10',
+        'pointer-events-none absolute inset-x-0 top-0 z-[2] flex items-start gap-4 bg-gradient-to-b from-black/70 via-black/35 to-transparent px-4 pb-8 pt-[calc(1rem+env(safe-area-inset-top))] text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.85)] transition-opacity duration-500 lg:ps-[var(--page-start,0px)] lg:pe-10',
         (!shown || full) && 'opacity-0'
       )}
     >
@@ -235,7 +235,8 @@ export function useItemTrailer(item: BaseItemDto | undefined) {
           <Trans>Scroll up for playback controls</Trans>
         </button>
       )}
-      <div className="flex-1" />
+      {/* Phones: no empty right column, so the trailer name isn't cut to a few letters. */}
+      <div className="hidden flex-1 lg:block" />
     </div>
   );
   return { shown, context, preview, hint };
