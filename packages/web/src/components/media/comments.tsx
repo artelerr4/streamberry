@@ -1,6 +1,4 @@
 import React from 'react';
-import { t } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { BiChevronLeft, BiChevronRight } from 'react-icons/bi';
 import { Button } from '@aiostreams/ui/button';
 import { Modal } from '@aiostreams/ui/modal';
@@ -40,12 +38,37 @@ interface CommentsPage {
 const PAGE_SIZE = 50;
 const CARD_WIDTH = 'basis-[17rem] sm:basis-[19rem] lg:basis-[21rem]';
 
+/**
+ * Trakt comments are plain text but some users type Markdown. Drop the raw
+ * Markdown punctuation so previews read cleanly.
+ */
+export function plainCommentText(text: string): string {
+  return text
+    .split('\n')
+    .map((line) =>
+      line
+        .replace(/^\s{0,3}>\s?/, '')
+        .replace(/^\s{0,3}(?:-{3,}|_{3,}|\*{3,}|={3,})\s*$/, '')
+        .replace(/^\s{0,3}#{1,6}\s+/, '')
+    )
+    .join('\n')
+    .replace(/\*\*\*([^*]+)\*\*\*/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/(^|[\s(\[{"'])\*([^\s*][^*\n]*?)\*(?=$|[\s)\]}"'.,!?:;])/g, '$1$2')
+    .replace(/(^|[\s(\[{"'])_([^\s_][^_\n]*?)_(?=$|[\s)\]}"'.,!?:;])/g, '$1$2')
+    .replace(/\*\*/g, '')
+    .replace(/__/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const episodeCode = (season: number, episode: number) =>
   'S' + pad(season) + 'E' + pad(episode);
 
 function Likes({ n }: { n: number }) {
-  return <>{t`${n} likes`}</>;
+  return <>{n === 1 ? '1 like' : `${n} likes`}</>;
 }
 
 function formatDate(value: string | null): string | null {
@@ -196,7 +219,7 @@ const CommentCard = React.forwardRef<
           data-ui="comment-spoiler"
           className="mt-2 text-sm font-medium text-amber-500"
         >
-          <Trans>Spoiler — tap or press OK to read</Trans>
+          Spoiler — tap or press OK to read
         </p>
       ) : (
         <p
@@ -204,7 +227,7 @@ const CommentCard = React.forwardRef<
           dir="auto"
           className="mt-2 line-clamp-5 whitespace-pre-line text-sm text-[--muted]"
         >
-          {comment.text}
+          {plainCommentText(comment.text)}
         </p>
       )}
       <div
@@ -218,7 +241,7 @@ const CommentCard = React.forwardRef<
             data-ui="comment-review"
             className="rounded-full bg-white/10 px-2 py-0.5 text-[0.7rem] font-medium"
           >
-            <Trans>Review</Trans>
+            Review
           </span>
         )}
       </div>
@@ -309,7 +332,7 @@ function CommentReader({
       data-name="comment"
       title={
         <span className="flex flex-wrap items-baseline gap-x-2">
-          <Trans>Comments</Trans>
+          Comments
           {episode && (
             <span className="text-sm font-normal text-[--muted]">
               {episode}
@@ -338,12 +361,12 @@ function CommentReader({
         <div className="flex flex-wrap items-center gap-2 text-xs text-[--muted]">
           {comment.review && (
             <span className="rounded-full bg-white/10 px-2 py-0.5 font-medium">
-              <Trans>Review</Trans>
+              Review
             </span>
           )}
           {comment.spoiler && (
             <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-medium text-amber-500">
-              <Trans>Spoiler</Trans>
+              Spoiler
             </span>
           )}
           {comment.rating != null && <span>{comment.rating}/10</span>}
@@ -359,7 +382,7 @@ function CommentReader({
           {hidden ? (
             <div className="flex flex-col items-start gap-3 py-4">
               <p className="text-sm font-medium text-amber-500">
-                <Trans>This comment may contain spoilers.</Trans>
+                This comment may contain spoilers.
               </p>
               <Button
                 ref={revealRef}
@@ -368,7 +391,7 @@ function CommentReader({
                 className="rounded-full"
                 onClick={() => setRevealed((s) => new Set(s).add(comment.id))}
               >
-                <Trans>Reveal Spoiler</Trans>
+                Reveal Spoiler
               </Button>
             </div>
           ) : (
@@ -376,7 +399,7 @@ function CommentReader({
               dir="auto"
               className="whitespace-pre-line text-[0.95rem] leading-relaxed"
             >
-              {comment.text}
+              {plainCommentText(comment.text)}
             </p>
           )}
         </div>
@@ -389,7 +412,7 @@ function CommentReader({
             leftIcon={<BiChevronLeft className="rtl:-scale-x-100" />}
             onClick={goPrev}
           >
-            <Trans>Previous</Trans>
+            Previous
           </Button>
           <span className="text-xs text-[--muted]">
             {index + 1} / {comments.length}
@@ -403,7 +426,7 @@ function CommentReader({
             rightIcon={<BiChevronRight className="rtl:-scale-x-100" />}
             onClick={goNext}
           >
-            <Trans>Next</Trans>
+            Next
           </Button>
         </div>
       </div>
@@ -514,7 +537,7 @@ export function Comments({
         data-nav="skip"
         className="-m-1 min-w-0 truncate p-1 text-lg font-semibold sm:text-xl"
       >
-        <Trans>Comments</Trans>
+        Comments
         {!comments.loading && comments.totalCount > 0 && (
           <span className="ms-2 text-sm font-normal text-[--muted]">
             {comments.totalCount}
@@ -525,8 +548,8 @@ export function Comments({
         <PillTabs<Mode>
           name="comments-mode"
           options={[
-            { value: 'show', label: t`Show` },
-            { value: 'episode', label: t`Episode` },
+            { value: 'show', label: 'Show' },
+            { value: 'episode', label: 'Episode' },
           ]}
           value={mode}
           onChange={setMode}
@@ -608,9 +631,9 @@ export function Comments({
           {header}
           {picker}
           <p className="text-sm text-[--muted]">
-            <Trans>Could not load comments.</Trans>{' '}
+            Could not load comments.{' '}
             <button type="button" className="underline" onClick={comments.retry}>
-              <Trans>Retry</Trans>
+              Retry
             </button>
           </p>
         </section>
@@ -619,7 +642,7 @@ export function Comments({
           {header}
           {picker}
           <p data-ui="comments-empty" className="text-sm text-[--muted]">
-            {code ? t`No comments for ${code} yet` : t`No comments yet`}
+            {code ? `No comments for ${code} yet` : 'No comments yet'}
           </p>
         </section>
       ) : (
