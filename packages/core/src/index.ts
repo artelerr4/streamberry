@@ -60,6 +60,12 @@ export { MEDIA_INFO_PROBE_PATHS } from './config/schema/media-info.js';
 export { SceneMappingDataset } from './metadata/scene-mappings.js';
 export { IdMappingDataset } from './metadata/id-mappings.js';
 export {
+  getTraktComments,
+  type TraktCommentsQuery,
+  type TraktCommentsPage,
+  type TraktCommentItem,
+} from './metadata/trakt.js';
+export {
   TorBoxSearchAddon,
   GDriveAddon,
   GoogleOAuth,

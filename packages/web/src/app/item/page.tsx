@@ -16,6 +16,7 @@ import { itemPath, navigate } from '@/lib/paths';
 import { PAGE_TOP, PageMessage } from '@/components/shell/page';
 import { NoDetails } from './_components/no-details';
 import { CastAndCrew } from '@/components/media/people';
+import { Comments } from '@/components/media/comments';
 import { PickOnArrival } from '@/features/versions/version-picker';
 import { useTrailersAllowed } from '@/features/trailers/preview';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
@@ -142,6 +143,7 @@ export function ItemPage({
                 />
               )}
               <CastAndCrew people={data.People} />
+              <Comments item={data} season={season} />
               <Details item={data} />
               {(data.Type === 'Movie' || data.Type === 'Series') && (
                 <Similar itemId={data.Id!} />
