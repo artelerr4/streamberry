@@ -2,13 +2,24 @@ import { languageToIso6392B } from '@aiostreams/core/src/utils/languages';
 import type { SourceInfo } from '@/lib/jellyfin/types';
 
 /** Parsed labels that name no single audio language. */
-const NOT_A_LANGUAGE = /^(dual[\s-]?audio|dubbed|multi|original|unknown)$/i;
+const NOT_A_LANGUAGE =
+  /^(dual[\s-]?audio|dubbed|multi|original|unknown|und|mul|zxx|mis)$/i;
 
-/** ISO 639-2 code for a Jellyfin code or a parsed language name. */
+/** ISO 639-2 code for a Jellyfin code, a regional tag, or a parsed language name. */
 function languageKey(tag: string): string | undefined {
   const trimmed = tag.trim();
   if (!trimmed || NOT_A_LANGUAGE.test(trimmed)) return undefined;
-  return languageToIso6392B(trimmed) ?? trimmed.toLowerCase();
+  const direct = languageToIso6392B(trimmed);
+  if (direct) return direct;
+  // Regional preferences such as pt-BR and es-MX keep their region in settings,
+  // while a version is usually labeled with the language alone.
+  const base = trimmed.split(/[-_]/)[0];
+  if (base && base !== trimmed) {
+    if (NOT_A_LANGUAGE.test(base)) return undefined;
+    const fromBase = languageToIso6392B(base);
+    if (fromBase) return fromBase;
+  }
+  return trimmed.toLowerCase();
 }
 
 /** Versions that failed for this title, until one plays. */

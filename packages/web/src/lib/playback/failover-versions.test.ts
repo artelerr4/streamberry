@@ -53,6 +53,23 @@ describe('nextVersions', () => {
   it('keeps a version whose languages are unknown', () => {
     expect(keepsPreferredAudio(unknown, ['eng'])).toBe(true);
     expect(keepsPreferredAudio(source('multi', ['Multi']), ['eng'])).toBe(true);
+    expect(keepsPreferredAudio(source('und', ['und']), ['eng'])).toBe(true);
+    expect(
+      keepsPreferredAudio(source('mul', [], [{ Language: 'mul' }]), ['eng'])
+    ).toBe(true);
+  });
+
+  it('matches regional preferences to the language on the version', () => {
+    expect(keepsPreferredAudio(source('pt', ['Portuguese']), ['pt-BR'])).toBe(
+      true
+    );
+    expect(
+      keepsPreferredAudio(source('por', [], [{ Language: 'por' }]), ['pt-BR'])
+    ).toBe(true);
+    expect(keepsPreferredAudio(source('es', ['Spanish']), ['es-MX'])).toBe(
+      true
+    );
+    expect(keepsPreferredAudio(polish, ['pt-BR', 'es-MX'])).toBe(false);
   });
 
   it('matches Jellyfin codes to parsed language names', () => {
