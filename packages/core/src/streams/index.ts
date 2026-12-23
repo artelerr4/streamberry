@@ -19,3 +19,12 @@ export {
 export type { ExtendedMetadata };
 
 export type { PrecomputeSubTimings } from './precomputer.js';
+export {
+  recordStreamRequestDiagnostic,
+  listStreamRequestDiagnostics,
+  getStreamRequestDiagnostic,
+  clearStreamRequestDiagnostics,
+  STREAM_DIAGNOSTIC_LIMITS,
+  type StreamRequestDiagnostic,
+  type StreamDiagnosticInput,
+} from './diagnostics.js';

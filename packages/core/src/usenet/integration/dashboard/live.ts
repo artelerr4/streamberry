@@ -72,6 +72,11 @@ function refresh(): Promise<void> {
   return refreshing;
 }
 
+/** Pull a fresh engine snapshot. Used by the health check; no new NNTP dials. */
+export async function refreshUsenetLiveStats(): Promise<void> {
+  await refresh();
+}
+
 function build(stats: UsenetEngineStats | undefined): {
   live: LiveTiles;
   pool: PoolInfo;

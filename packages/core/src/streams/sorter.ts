@@ -143,6 +143,72 @@ class StreamSorter {
     return [...pinnedToTopStreams, ...sortedStreams, ...pinnedToBottomStreams];
   }
 
+  /**
+   * Read-only ranking values for one stream. Does not sort or mutate.
+   * Used by the admin dashboard diagnostics view.
+   */
+  public explain(
+    stream: ParsedStream,
+    context: StreamContext
+  ): { criteria: SortCriterion[]; keys: number[]; pin?: 'top' | 'bottom' } {
+    const type = context.isAnime ? 'anime' : context.type;
+    let primarySortCriteria = this.userData.sortCriteria.global;
+    let cachedSortCriteria = this.userData.sortCriteria.cached;
+    let uncachedSortCriteria = this.userData.sortCriteria.uncached;
+
+    if (type === 'movie') {
+      if (this.userData.sortCriteria?.movies?.length) {
+        primarySortCriteria = this.userData.sortCriteria?.movies;
+      }
+      if (this.userData.sortCriteria?.cachedMovies?.length) {
+        cachedSortCriteria = this.userData.sortCriteria?.cachedMovies;
+      }
+      if (this.userData.sortCriteria?.uncachedMovies?.length) {
+        uncachedSortCriteria = this.userData.sortCriteria?.uncachedMovies;
+      }
+    }
+    if (type === 'series') {
+      if (this.userData.sortCriteria?.series?.length) {
+        primarySortCriteria = this.userData.sortCriteria?.series;
+      }
+      if (this.userData.sortCriteria?.cachedSeries?.length) {
+        cachedSortCriteria = this.userData.sortCriteria?.cachedSeries;
+      }
+      if (this.userData.sortCriteria?.uncachedSeries?.length) {
+        uncachedSortCriteria = this.userData.sortCriteria?.uncachedSeries;
+      }
+    }
+    if (type === 'anime') {
+      if (this.userData.sortCriteria?.anime?.length) {
+        primarySortCriteria = this.userData.sortCriteria?.anime;
+      }
+      if (this.userData.sortCriteria?.cachedAnime?.length) {
+        cachedSortCriteria = this.userData.sortCriteria?.cachedAnime;
+      }
+      if (this.userData.sortCriteria?.uncachedAnime?.length) {
+        uncachedSortCriteria = this.userData.sortCriteria?.uncachedAnime;
+      }
+    }
+
+    let criteria = primarySortCriteria;
+    if (
+      cachedSortCriteria?.length &&
+      uncachedSortCriteria?.length &&
+      primarySortCriteria.length > 0 &&
+      primarySortCriteria[0].key === 'cached'
+    ) {
+      const cached =
+        stream.service?.cached || stream.service === undefined;
+      criteria = cached ? cachedSortCriteria : uncachedSortCriteria;
+    }
+
+    return {
+      criteria,
+      keys: this.dynamicSortKey(stream, criteria, type) as number[],
+      pin: stream.addon.pinPosition,
+    };
+  }
+
   private dynamicSortKey(
     stream: ParsedStream,
     sortCriteria: SortCriterion[],

@@ -48,3 +48,12 @@ export function createDriver(uri: string): DbDriver {
 export function dialectFromUri(uri: string): Dialect {
   return parseUri(uri).dialect;
 }
+
+/** Absolute path of the SQLite file. Throws when the URI is not SQLite. */
+export function sqliteFilenameFromUri(uri: string): string {
+  const parsed = parseUri(uri);
+  if (parsed.dialect !== 'sqlite') {
+    throw new Error('DATABASE_URI is not a SQLite database');
+  }
+  return parsed.filename;
+}

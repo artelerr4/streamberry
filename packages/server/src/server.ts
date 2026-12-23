@@ -53,6 +53,8 @@ import {
   flushPendingIds,
   drainUsenetMetrics,
   pruneUsenetMetrics,
+  checkProviderHealth,
+  runScheduledBackup,
   drainTorrentMetrics,
   pruneTorrentMetrics,
   runLibraryRecheck,
@@ -107,6 +109,43 @@ function registerPruneTask() {
       );
       return { ok: true, message: `pruned ${n} users` };
     },
+  });
+}
+
+function registerBackupAndHealthTasks() {
+  TaskManager.register({
+    id: 'usenet-provider-health',
+    label: 'Check usenet provider health',
+    description:
+      'Reads live provider status and recorded speed rollups, and raises dashboard alerts when a provider is offline, fails login, trips its circuit breaker, stays throttled, or runs well below its normal speed. Does not open provider connections or run speed tests.',
+    category: 'usenet',
+    kind: 'scheduled',
+    intervalMs: 30_000,
+    enabled: true,
+    destructive: false,
+    multiReplica: 'all',
+    run: async () => {
+      const report = await checkProviderHealth();
+      const n = report.alerts.length;
+      return {
+        ok: true,
+        message: n === 0 ? 'no provider problems' : `${n} active alert(s)`,
+      };
+    },
+  });
+  const backup = appConfig.tasks.backup;
+  TaskManager.register({
+    id: 'database-backup',
+    label: 'Encrypted database backup',
+    description:
+      'Writes a consistent encrypted copy of the database and keeps the configured number of copies. Restore is a separate dashboard action.',
+    category: 'maintenance',
+    kind: 'scheduled',
+    intervalMs: (backup?.interval ?? 86400) * 1000,
+    enabled: backup?.enabled !== false,
+    destructive: false,
+    multiReplica: 'single',
+    run: async () => runScheduledBackup(),
   });
 }
 
@@ -508,6 +547,7 @@ async function start() {
     SelAccess.initialise();
     await initialiseProwlarr();
     registerPruneTask();
+    registerBackupAndHealthTasks();
     registerCommunityTrustTask();
     void TaskManager.runNow('community-trust');
     registerConfigSessionTask();

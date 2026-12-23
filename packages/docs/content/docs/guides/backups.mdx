@@ -1,0 +1,66 @@
+---
+title: Database backups
+description: Scheduled encrypted copies of the Thiatro database, and how to restore one.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+Thiatro can write encrypted copies of its database on a schedule, keep the last few, and restore one from the dashboard. This is separate from exporting a single configuration or the runtime settings JSON.
+
+## What is backed up
+
+The default database is SQLite. A backup is a consistent snapshot (`VACUUM INTO`), then encrypted. PostgreSQL instances dump every public table inside a transaction and encrypt that dump.
+
+Backup files live under the data folder in `backups/`. They are useless without the encryption key.
+
+## The encryption key
+
+The key is **never** written into a backup file and is **never** logged.
+
+| Setting                 | Role                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
+| `BACKUP_ENCRYPTION_KEY` | Optional 64-character hex key used only for backups. Generate with `openssl rand -hex 32`. |
+| `SECRET_KEY`            | Used when `BACKUP_ENCRYPTION_KEY` is unset.                                                |
+
+Keep the key with your other secrets, outside the backup directory. Copying `backups/` without the key does not let anyone read the database.
+
+<Callout type="warn">
+  If the key used to encrypt a backup no longer matches the key this instance
+  has now, restore fails and the current database is left unchanged. That
+  happens if you rotate `SECRET_KEY` while backups were encrypted with it, or
+  if you change `BACKUP_ENCRYPTION_KEY` without keeping the old value. Set a
+  dedicated `BACKUP_ENCRYPTION_KEY` if you expect `SECRET_KEY` to stay fixed
+  for stored configurations but still want backup files tied to their own
+  secret.
+</Callout>
+
+The dashboard Backups page shows a short fingerprint of the current key, never the key itself. A backup whose fingerprint differs is marked as using a different key and cannot be restored until the matching key is configured again.
+
+## Schedule and retention
+
+On **Settings → Data & Retention**:
+
+- **Scheduled backups** — on by default
+- **Backup interval** — default daily (`1d`)
+- **Backups to keep** — default 7
+
+The **Encrypted database backup** task appears on the Tasks page. You can also use **Back up now** on the Backups page.
+
+## Restore
+
+Restore is on the dashboard **Backups** page.
+
+1. Download a copy if you want an extra offline file.
+2. Choose **Restore**.
+3. Type `RESTORE` and confirm.
+
+A restore:
+
+- Decrypts the chosen backup. If the key does not match, nothing else happens.
+- Writes a **safety copy** of the current database first.
+- Replaces the database, which **replaces every user's configuration**.
+- Reloads runtime settings from the restored database.
+
+If restore fails after the safety copy, Thiatro tries to put the safety copy back.
+
+Safety copies are kept separately from the scheduled retention count so a restore does not immediately delete the copy you just restored from.

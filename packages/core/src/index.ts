@@ -4,6 +4,33 @@ export * from './variants/index.js';
 export * from './logging/ring-buffer.js';
 export * from './config/index.js';
 export * from './db/index.js';
+export {
+  createBackup,
+  listBackups,
+  readBackupFile,
+  restoreBackup,
+  runScheduledBackup,
+  pruneBackups,
+  backupStatus,
+  resolveBackupKey,
+  backupKeySource,
+  type BackupInfo,
+} from './db/backup.js';
+export {
+  encryptBackup,
+  decryptBackup,
+  readBackupHeader,
+  backupKeyFingerprint,
+  type BackupHeader,
+} from './db/backup-crypto.js';
+export {
+  recordStreamRequestDiagnostic,
+  listStreamRequestDiagnostics,
+  getStreamRequestDiagnostic,
+  clearStreamRequestDiagnostics,
+  STREAM_DIAGNOSTIC_LIMITS,
+  type StreamRequestDiagnostic,
+} from './streams/diagnostics.js';
 export * from './analytics/index.js';
 export * from './analytics/repository.js';
 export * from './tasks/index.js';

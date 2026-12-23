@@ -5,6 +5,8 @@ import {
   formatZodError,
   getUsenetStatsOverview,
   getUsenetLiveStats,
+  getProviderHealthReport,
+  checkProviderHealth,
   resetUsenetStats,
   getUsenetProviders,
   saveUsenetProviders,
@@ -108,6 +110,18 @@ router.post('/stats/reset', async (req, res, next) => {
       username: username(req),
     });
     res.status(200).json(createResponse({ success: true, data: result }));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /dashboard/usenet/health — active provider alerts and a short event history.
+router.get('/health', async (_req, res, next) => {
+  try {
+    const current = getProviderHealthReport();
+    const stale = !current.checkedAt || Date.now() - current.checkedAt > 15_000;
+    const data = stale ? await checkProviderHealth() : current;
+    res.status(200).json(createResponse({ success: true, data }));
   } catch (err) {
     next(err);
   }

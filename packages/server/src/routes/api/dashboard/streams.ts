@@ -10,6 +10,8 @@ import {
   listStreamBans,
   stopStream,
   stopUserStreams,
+  listStreamRequestDiagnostics,
+  getStreamRequestDiagnostic,
   type BandwidthWindow,
   type StreamTransport,
 } from '@aiostreams/core';
@@ -249,6 +251,30 @@ router.delete('/bans/:id', async (req, res, next) => {
     res
       .status(200)
       .json(createResponse({ success: true, data: { lifted: true } }));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /dashboard/streams/diagnostics — last few stream requests per user, in memory.
+router.get('/diagnostics', (_req, res, next) => {
+  try {
+    res.status(200).json(
+      createResponse({
+        success: true,
+        data: listStreamRequestDiagnostics(),
+      })
+    );
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/diagnostics/:id', (req, res, next) => {
+  try {
+    const found = getStreamRequestDiagnostic(req.params.id);
+    if (!found) return notFound(res, 'diagnostic not found');
+    res.status(200).json(createResponse({ success: true, data: found }));
   } catch (err) {
     next(err);
   }
