@@ -184,17 +184,34 @@ export function readBackupFile(id: string): { filename: string; data: Buffer } {
   return { filename: path.basename(full), data: fs.readFileSync(full) };
 }
 
+function stagingDir(): string {
+  const dir = path.join(getDataFolder(), 'backup-staging');
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  fs.chmodSync(dir, 0o700);
+  return dir;
+}
+
 function cleanupStaging(): void {
-  const dirs = [backupsDir(), getDataFolder(), os.tmpdir()];
+  const dirs = [stagingDir(), backupsDir(), getDataFolder()];
   for (const dir of dirs) {
     if (!dir || !fs.existsSync(dir)) continue;
     for (const name of fs.readdirSync(dir)) {
       if (
         name.startsWith('.snap-') ||
         name.startsWith('.restore-') ||
-        name.startsWith('thiatro-snap-')
+        name.startsWith('thiatro-snap-') ||
+        (dir === stagingDir() && name.endsWith('.sqlite'))
       ) {
         fs.rmSync(path.join(dir, name), { force: true });
+      }
+    }
+  }
+  // Previous builds staged plaintext snapshots in the shared temp directory.
+  const tmp = os.tmpdir();
+  if (fs.existsSync(tmp)) {
+    for (const name of fs.readdirSync(tmp)) {
+      if (name.startsWith('thiatro-snap-')) {
+        fs.rmSync(path.join(tmp, name), { force: true });
       }
     }
   }
@@ -202,13 +219,14 @@ function cleanupStaging(): void {
 
 async function snapshotSqlite(): Promise<Buffer> {
   const tmp = path.join(
-    os.tmpdir(),
+    stagingDir(),
     `thiatro-snap-${process.pid}-${Date.now()}.sqlite`
   );
   try {
     if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
     const escaped = tmp.replace(/'/g, "''");
     await getDb().exec(`VACUUM INTO '${escaped}'`);
+    fs.chmodSync(tmp, 0o600);
     return fs.readFileSync(tmp);
   } finally {
     fs.rmSync(tmp, { force: true });
@@ -372,7 +390,7 @@ async function restoreSqlite(plaintext: Buffer): Promise<void> {
     path.dirname(filename),
     `.restore-${process.pid}-${Date.now()}.sqlite`
   );
-  fs.writeFileSync(tmp, plaintext);
+  fs.writeFileSync(tmp, plaintext, { mode: 0o600 });
   await closeDb();
   try {
     // Drop the previous WAL before the replace so a crash cannot replay it

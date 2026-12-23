@@ -8,7 +8,7 @@
  */
 import { createLogger } from '../../../logging/logger.js';
 import { UsenetMetricsRepository } from '../../../db/index.js';
-import { usenetEngineState } from '../../engine/host.js';
+import { runningUsenetEngine, usenetEngineState } from '../../engine/host.js';
 import { getUsenetLiveStats, refreshUsenetLiveStats } from './live.js';
 import type { ProviderPoolInfo } from './types.js';
 import {
@@ -27,6 +27,8 @@ const BASELINE_WINDOW_MS = 7 * 24 * HOUR_MS;
 const RECENT_WINDOW_MS = 2 * HOUR_MS;
 
 const tracker = new ProviderHealthTracker();
+/** Last engine byte counters, used to measure current aggregate speed. */
+const byteSamples = new Map<string, { at: number; bytes: number }>();
 
 function aggregateSpeed(
   rows: { providerId: string; wallClockMs: number; speedBytes: number }[]
@@ -43,10 +45,10 @@ function aggregateSpeed(
 function observationsFromLive(
   pool: ProviderPoolInfo[],
   baselines: Map<string, number>,
-  recent: Map<string, number>
+  current: Map<string, number>
 ): ProviderObservation[] {
   return pool.map((p) => {
-    const current = recent.get(p.id) ?? null;
+    const transferring = p.acquired > 0;
     return {
       id: p.id,
       name: p.name,
@@ -54,31 +56,39 @@ function observationsFromLive(
       state: p.state,
       tripped: p.tripped,
       throttled: p.throttled,
-      // Recent recorded traffic, not a live per-transfer sample.
-      transferring: current != null,
-      currentBytesPerSec: current,
+      transferring,
+      currentBytesPerSec: transferring ? (current.get(p.id) ?? null) : null,
       baselineBytesPerSec: baselines.get(p.id) ?? null,
     };
   });
 }
 
-async function loadSpeedWindows(): Promise<{
-  baselines: Map<string, number>;
-  recent: Map<string, number>;
-}> {
+async function loadBaselines(): Promise<Map<string, number>> {
   const now = Date.now();
-  const recentSince = now - RECENT_WINDOW_MS;
-  const [baselineRows, recentRows] = await Promise.all([
-    UsenetMetricsRepository.summaryByProvider(
-      now - BASELINE_WINDOW_MS,
-      recentSince
-    ),
-    UsenetMetricsRepository.summaryByProvider(recentSince),
-  ]);
-  return {
-    baselines: aggregateSpeed(baselineRows),
-    recent: aggregateSpeed(recentRows),
-  };
+  const rows = await UsenetMetricsRepository.summaryByProvider(
+    now - BASELINE_WINDOW_MS,
+    now - RECENT_WINDOW_MS
+  );
+  return aggregateSpeed(rows);
+}
+
+/** Aggregate bytes/sec since the previous health check, from engine counters. */
+async function sampleCurrentSpeeds(): Promise<Map<string, number>> {
+  const stats = await runningUsenetEngine()
+    ?.stats()
+    .catch(() => undefined);
+  const now = Date.now();
+  const speeds = new Map<string, number>();
+  if (!stats) return speeds;
+  for (const p of stats.providers) {
+    const prev = byteSamples.get(p.id);
+    byteSamples.set(p.id, { at: now, bytes: p.bytes });
+    if (!prev || p.bytes < prev.bytes) continue;
+    const seconds = (now - prev.at) / 1000;
+    if (seconds <= 0) continue;
+    speeds.set(p.id, (p.bytes - prev.bytes) / seconds);
+  }
+  return speeds;
 }
 
 /** Run one health check from already-recorded live stats and rollups. */
@@ -91,14 +101,14 @@ export async function checkProviderHealth(): Promise<ProviderHealthReport> {
   await refreshUsenetLiveStats();
   const live = getUsenetLiveStats();
   let baselines = new Map<string, number>();
-  let recent = new Map<string, number>();
   try {
-    ({ baselines, recent } = await loadSpeedWindows());
+    baselines = await loadBaselines();
   } catch (err) {
-    logger.debug({ err }, 'could not load provider speed windows');
+    logger.debug({ err }, 'could not load provider speed baselines');
   }
+  const current = await sampleCurrentSpeeds();
   return tracker.observe(
-    observationsFromLive(live.pool.providers, baselines, recent),
+    observationsFromLive(live.pool.providers, baselines, current),
     Date.now(),
     'running'
   );
@@ -111,4 +121,5 @@ export function getProviderHealthReport(): ProviderHealthReport {
 /** Test helper: replace tracker state. */
 export function resetProviderHealthTracker(): void {
   tracker.reset();
+  byteSamples.clear();
 }
