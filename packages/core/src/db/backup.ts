@@ -7,11 +7,13 @@
  * current database first.
  */
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { bootstrap } from '../config/bootstrap.js';
 import { getDataFolder } from '../utils/general.js';
 
 import { closeDb, getDb, initDb } from './db.js';
+import type { DbDriver } from './driver/types.js';
 import { sqliteFilenameFromUri } from './connect.js';
 import {
   backupKeyFingerprint,
@@ -28,6 +30,18 @@ async function log() {
 
 const BACKUP_EXT = '.thiatro-backup';
 const SAFETY_KEEP = 3;
+const MAGIC_LEN = 10;
+
+let backupLock: Promise<unknown> = Promise.resolve();
+
+function withBackupLock<T>(fn: () => Promise<T>): Promise<T> {
+  const run = backupLock.then(fn, fn);
+  backupLock = run.then(
+    () => undefined,
+    () => undefined
+  );
+  return run;
+}
 
 export interface BackupInfo {
   id: string;
@@ -108,11 +122,29 @@ function backupPath(id: string): string {
   return path.join(backupsDir(), filename);
 }
 
+function readHeaderOnly(full: string): BackupHeader {
+  const fd = fs.openSync(full, 'r');
+  try {
+    const prefix = Buffer.alloc(MAGIC_LEN + 4);
+    const n = fs.readSync(fd, prefix, 0, prefix.length, 0);
+    if (n < prefix.length) throw new Error('Backup file is truncated');
+    const headerLen = prefix.readUInt32BE(MAGIC_LEN);
+    if (headerLen <= 0 || headerLen > 64 * 1024) {
+      throw new Error('Backup file uses an unsupported format');
+    }
+    const buf = Buffer.alloc(prefix.length + headerLen);
+    prefix.copy(buf);
+    fs.readSync(fd, buf, prefix.length, headerLen, prefix.length);
+    return readBackupHeader(buf);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function infoFromFile(filename: string, key: Buffer): BackupInfo | undefined {
   const full = path.join(backupsDir(), filename);
   try {
-    const buf = fs.readFileSync(full);
-    const header = readBackupHeader(buf);
+    const header = readHeaderOnly(full);
     const stat = fs.statSync(full);
     return {
       id: filename.replace(new RegExp(`${BACKUP_EXT}$`), ''),
@@ -152,10 +184,26 @@ export function readBackupFile(id: string): { filename: string; data: Buffer } {
   return { filename: path.basename(full), data: fs.readFileSync(full) };
 }
 
+function cleanupStaging(): void {
+  const dirs = [backupsDir(), getDataFolder(), os.tmpdir()];
+  for (const dir of dirs) {
+    if (!dir || !fs.existsSync(dir)) continue;
+    for (const name of fs.readdirSync(dir)) {
+      if (
+        name.startsWith('.snap-') ||
+        name.startsWith('.restore-') ||
+        name.startsWith('thiatro-snap-')
+      ) {
+        fs.rmSync(path.join(dir, name), { force: true });
+      }
+    }
+  }
+}
+
 async function snapshotSqlite(): Promise<Buffer> {
   const tmp = path.join(
-    ensureDir(),
-    `.snap-${process.pid}-${Date.now()}.sqlite`
+    os.tmpdir(),
+    `thiatro-snap-${process.pid}-${Date.now()}.sqlite`
   );
   try {
     if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
@@ -190,15 +238,16 @@ function decodeValue(value: unknown): unknown {
 
 async function snapshotPostgres(): Promise<Buffer> {
   const db = getDb();
-  const tables = await db.query<{ tablename: string }>(
-    `SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename`
-  );
   const dump: PgDump = {
     dialect: 'postgres',
     dumpedAt: Date.now(),
     tables: {},
   };
   await db.tx(async (tx) => {
+    await tx.exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+    const tables = await tx.query<{ tablename: string }>(
+      `SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename`
+    );
     for (const { tablename } of tables) {
       if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(tablename)) continue;
       const rows = await tx.query<Record<string, unknown>>(
@@ -273,15 +322,26 @@ export function pruneBackups(keep: number): number {
   return removed;
 }
 
+async function createBackupUnlocked(options?: {
+  safety?: boolean;
+  keep?: number;
+  prune?: boolean;
+}): Promise<BackupInfo> {
+  cleanupStaging();
+  const { dialect, plaintext } = await snapshot();
+  const info = await writeEncrypted(plaintext, dialect, !!options?.safety);
+  if (options?.prune !== false) {
+    const keep = options?.keep ?? (await runtimeBackup()).keep;
+    pruneBackups(keep);
+  }
+  return info;
+}
+
 export async function createBackup(options?: {
   safety?: boolean;
   keep?: number;
 }): Promise<BackupInfo> {
-  const { dialect, plaintext } = await snapshot();
-  const info = await writeEncrypted(plaintext, dialect, !!options?.safety);
-  const keep = options?.keep ?? (await runtimeBackup()).keep;
-  pruneBackups(keep);
-  return info;
+  return withBackupLock(() => createBackupUnlocked(options));
 }
 
 export async function runScheduledBackup(): Promise<BackupRunResult> {
@@ -308,13 +368,18 @@ async function restoreSqlite(plaintext: Buffer): Promise<void> {
     throw new Error('Decrypted backup is not a SQLite database');
   }
   const filename = sqliteFilenameFromUri(bootstrap.databaseUri);
-  const tmp = `${filename}.restore-${process.pid}`;
+  const tmp = path.join(
+    path.dirname(filename),
+    `.restore-${process.pid}-${Date.now()}.sqlite`
+  );
   fs.writeFileSync(tmp, plaintext);
   await closeDb();
   try {
-    fs.copyFileSync(tmp, filename);
+    // Drop the previous WAL before the replace so a crash cannot replay it
+    // onto the restored file. rename is atomic on the same filesystem.
     fs.rmSync(`${filename}-wal`, { force: true });
     fs.rmSync(`${filename}-shm`, { force: true });
+    fs.renameSync(tmp, filename);
   } catch (err) {
     await initDb(bootstrap.databaseUri).catch(() => undefined);
     throw err;
@@ -331,7 +396,6 @@ async function restorePostgres(plaintext: Buffer): Promise<void> {
   }
   const db = getDb();
   await db.tx(async (tx) => {
-    await tx.exec('SET CONSTRAINTS ALL DEFERRED');
     const names = Object.keys(dump.tables).filter((n) =>
       /^[A-Za-z_][A-Za-z0-9_]*$/.test(n)
     );
@@ -340,7 +404,8 @@ async function restorePostgres(plaintext: Buffer): Promise<void> {
         `TRUNCATE ${names.map((n) => `"${n}"`).join(', ')} RESTART IDENTITY CASCADE`
       );
     }
-    for (const name of names) {
+    const order = await tableInsertOrder(tx, names);
+    for (const name of order) {
       const rows = dump.tables[name] ?? [];
       for (const row of rows) {
         const cols = Object.keys(row);
@@ -354,73 +419,165 @@ async function restorePostgres(plaintext: Buffer): Promise<void> {
         );
       }
     }
+    await resetPostgresSequences(tx, order);
   });
+}
+
+function bareTable(name: string): string {
+  return name.replace(/"/g, '').split('.').pop() ?? name;
+}
+
+async function tableInsertOrder(
+  tx: DbDriver,
+  names: string[]
+): Promise<string[]> {
+  const wanted = new Set(names);
+  const edges = await tx.query<{ child: string; parent: string }>(
+    `SELECT c.conrelid::regclass::text AS child,
+            c.confrelid::regclass::text AS parent
+       FROM pg_constraint c
+       JOIN pg_namespace n ON n.oid = c.connamespace
+      WHERE c.contype = 'f' AND n.nspname = 'public'`
+  );
+  const incoming = new Map<string, number>();
+  const children = new Map<string, string[]>();
+  for (const name of names) {
+    incoming.set(name, 0);
+    children.set(name, []);
+  }
+  for (const edge of edges) {
+    const child = bareTable(edge.child);
+    const parent = bareTable(edge.parent);
+    if (!wanted.has(child) || !wanted.has(parent) || child === parent) continue;
+    children.get(parent)!.push(child);
+    incoming.set(child, (incoming.get(child) ?? 0) + 1);
+  }
+  const queue = names.filter((n) => (incoming.get(n) ?? 0) === 0);
+  const order: string[] = [];
+  while (queue.length) {
+    const name = queue.shift()!;
+    order.push(name);
+    for (const child of children.get(name) ?? []) {
+      const next = (incoming.get(child) ?? 1) - 1;
+      incoming.set(child, next);
+      if (next === 0) queue.push(child);
+    }
+  }
+  for (const name of names) {
+    if (!order.includes(name)) order.push(name);
+  }
+  return order;
+}
+
+async function resetPostgresSequences(
+  tx: DbDriver,
+  names: string[]
+): Promise<void> {
+  for (const name of names) {
+    const cols = await tx.query<{ column_name: string; seq: string }>(
+      `SELECT a.attname AS column_name,
+              pg_get_serial_sequence(format('%I.%I', 'public', ?), a.attname) AS seq
+         FROM pg_attribute a
+         JOIN pg_class t ON t.oid = a.attrelid
+         JOIN pg_namespace n ON n.oid = t.relnamespace
+        WHERE n.nspname = 'public'
+          AND t.relname = ?
+          AND a.attnum > 0
+          AND NOT a.attisdropped
+          AND pg_get_serial_sequence(format('%I.%I', 'public', ?), a.attname) IS NOT NULL`,
+      [name, name, name]
+    );
+    for (const col of cols) {
+      if (!col.seq || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(col.column_name))
+        continue;
+      await tx.exec(
+        `SELECT setval(?, COALESCE((SELECT MAX("${col.column_name}") FROM "${name}"), 1), (SELECT MAX("${col.column_name}") FROM "${name}") IS NOT NULL)`,
+        [col.seq]
+      );
+    }
+  }
 }
 
 export async function restoreBackup(id: string): Promise<{
   restored: BackupInfo;
   safety: BackupInfo;
 }> {
-  const { data } = readBackupFile(id);
-  const key = resolveBackupKey();
-  let header: BackupHeader;
-  let plaintext: Buffer;
-  try {
-    ({ header, plaintext } = decryptBackup(data, key));
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    throw new Error(message);
-  }
-  if (header.dialect !== getDb().dialect) {
-    throw new Error(
-      `This backup is for ${header.dialect}, but this instance uses ${getDb().dialect}`
-    );
-  }
-
-  const safety = await createBackup({ safety: true });
-
-  try {
-    if (header.dialect === 'sqlite') {
-      await restoreSqlite(plaintext);
-    } else {
-      await restorePostgres(plaintext);
-    }
-    await reloadSettings();
-  } catch (err) {
-    (await log()).error(
-      { err: err instanceof Error ? err.message : String(err) },
-      'restore failed; rolling back to the safety copy'
-    );
+  return withBackupLock(async () => {
+    cleanupStaging();
+    const { data } = readBackupFile(id);
+    const key = resolveBackupKey();
+    let header: BackupHeader;
+    let plaintext: Buffer;
     try {
-      const safetyFile = readBackupFile(safety.id);
-      const recovered = decryptBackup(safetyFile.data, key);
-      if (recovered.header.dialect === 'sqlite') {
-        await restoreSqlite(recovered.plaintext);
-      } else {
-        await restorePostgres(recovered.plaintext);
-      }
-      await reloadSettings();
-    } catch (rollbackErr) {
-      (await log()).error(
-        {
-          err:
-            rollbackErr instanceof Error
-              ? rollbackErr.message
-              : String(rollbackErr),
-        },
-        'safety rollback also failed'
+      ({ header, plaintext } = decryptBackup(data, key));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      throw new Error(message);
+    }
+    if (header.dialect !== getDb().dialect) {
+      throw new Error(
+        `This backup is for ${header.dialect}, but this instance uses ${getDb().dialect}`
       );
     }
-    throw err;
-  }
 
-  const restored = listBackups().find((b) => b.id === id);
-  if (!restored) throw new Error('Backup disappeared after restore');
-  (await log()).info(
-    { id, safety: safety.id },
-    'database restored from backup'
-  );
-  return { restored, safety };
+    const restored: BackupInfo = {
+      id,
+      filename: `${id}${BACKUP_EXT}`,
+      createdAt: header.createdAt,
+      size: data.length,
+      dialect: header.dialect,
+      safety: !!header.safety,
+      keyFingerprint: header.keyFingerprint,
+      keyMatches: true,
+    };
+
+    // Safety copy must not prune the file being restored.
+    const safety = await createBackupUnlocked({ safety: true, prune: false });
+
+    try {
+      if (header.dialect === 'sqlite') {
+        await restoreSqlite(plaintext);
+      } else {
+        await restorePostgres(plaintext);
+      }
+      await reloadSettings();
+    } catch (err) {
+      (await log()).error(
+        { err: err instanceof Error ? err.message : String(err) },
+        'restore failed; rolling back to the safety copy'
+      );
+      try {
+        const safetyFile = readBackupFile(safety.id);
+        const recovered = decryptBackup(safetyFile.data, key);
+        if (recovered.header.dialect === 'sqlite') {
+          await restoreSqlite(recovered.plaintext);
+        } else {
+          await restorePostgres(recovered.plaintext);
+        }
+        await reloadSettings();
+      } catch (rollbackErr) {
+        const rollbackMessage =
+          rollbackErr instanceof Error
+            ? rollbackErr.message
+            : String(rollbackErr);
+        (await log()).error(
+          { err: rollbackMessage },
+          'safety rollback also failed'
+        );
+        throw new Error(
+          `Restore failed and the safety copy could not be put back: ${rollbackMessage}`
+        );
+      }
+      throw err;
+    }
+
+    pruneBackups((await runtimeBackup()).keep);
+    (await log()).info(
+      { id, safety: safety.id },
+      'database restored from backup'
+    );
+    return { restored, safety };
+  });
 }
 
 export async function backupStatus(): Promise<{
@@ -431,11 +588,16 @@ export async function backupStatus(): Promise<{
   intervalSeconds: number;
   enabled: boolean;
 }> {
-  const key = resolveBackupKey();
   const runtime = await runtimeBackup();
+  let keyFingerprint = '';
+  try {
+    keyFingerprint = backupKeyFingerprint(resolveBackupKey());
+  } catch {
+    keyFingerprint = '';
+  }
   return {
     keySource: backupKeySource(),
-    keyFingerprint: backupKeyFingerprint(key),
+    keyFingerprint,
     directory: backupsDir(),
     keep: runtime.keep,
     intervalSeconds: runtime.interval,

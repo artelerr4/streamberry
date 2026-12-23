@@ -32,6 +32,12 @@ describe('backup encrypt/decrypt', () => {
     const file = encryptBackup(Buffer.from('db'), keyA, { dialect: 'sqlite' });
     assert.throws(() => decryptBackup(file, keyB), /does not match/);
   });
+
+  it('reports a damaged file separately from a key mismatch', () => {
+    const file = encryptBackup(Buffer.from('db'), keyA, { dialect: 'sqlite' });
+    file[file.length - 1] ^= 0xff;
+    assert.throws(() => decryptBackup(file, keyA), /damaged or truncated/);
+  });
 });
 
 describe('backup retention', () => {

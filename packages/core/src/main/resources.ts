@@ -756,6 +756,7 @@ export async function getStreams(
       logger.debug({ type, id }, 'pipeline result cache hit');
       if (!preCaching) {
         try {
+          const streamContext = ctx.streamContext;
           recordStreamRequestDiagnostic({
             userData: ctx.userData,
             type,
@@ -763,6 +764,15 @@ export async function getStreams(
             cached: true,
             fetched: cached.data?.streams.length ?? 0,
             streams: cached.data?.streams ?? [],
+            explain: streamContext
+              ? (stream) => {
+                  const explained = ctx.sorter.explain(stream, streamContext);
+                  return {
+                    keys: explained.keys,
+                    criteria: explained.criteria,
+                  };
+                }
+              : undefined,
           });
         } catch (err) {
           logger.debug({ err }, 'stream diagnostics capture failed');

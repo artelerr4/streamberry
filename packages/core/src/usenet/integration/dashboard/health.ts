@@ -23,29 +23,14 @@ const logger = createLogger('usenet/health');
 
 const HOUR_MS = 3_600_000;
 const BASELINE_WINDOW_MS = 7 * 24 * HOUR_MS;
+/** Recent hours used as "now", kept out of the baseline so a slowdown cannot hide itself. */
+const RECENT_WINDOW_MS = 2 * HOUR_MS;
 
 const tracker = new ProviderHealthTracker();
 
-function observationsFromLive(
-  pool: ProviderPoolInfo[],
-  baselines: Map<string, number>
-): ProviderObservation[] {
-  return pool.map((p) => ({
-    id: p.id,
-    name: p.name,
-    enabled: p.state !== 'disabled',
-    state: p.state,
-    tripped: p.tripped,
-    throttled: p.throttled,
-    transferring: p.acquired > 0,
-    currentBytesPerSec: p.acquired > 0 ? p.throughput : null,
-    baselineBytesPerSec: baselines.get(p.id) ?? null,
-  }));
-}
-
-async function loadBaselines(): Promise<Map<string, number>> {
-  const since = Date.now() - BASELINE_WINDOW_MS;
-  const rows = await UsenetMetricsRepository.summaryByProvider(since);
+function aggregateSpeed(
+  rows: { providerId: string; wallClockMs: number; speedBytes: number }[]
+): Map<string, number> {
   const map = new Map<string, number>();
   for (const row of rows) {
     if (row.wallClockMs <= 0) continue;
@@ -53,6 +38,47 @@ async function loadBaselines(): Promise<Map<string, number>> {
     if (bytesPerSec > 0) map.set(row.providerId, bytesPerSec);
   }
   return map;
+}
+
+function observationsFromLive(
+  pool: ProviderPoolInfo[],
+  baselines: Map<string, number>,
+  recent: Map<string, number>
+): ProviderObservation[] {
+  return pool.map((p) => {
+    const current = recent.get(p.id) ?? null;
+    return {
+      id: p.id,
+      name: p.name,
+      enabled: p.state !== 'disabled',
+      state: p.state,
+      tripped: p.tripped,
+      throttled: p.throttled,
+      // Recent recorded traffic, not a live per-transfer sample.
+      transferring: current != null,
+      currentBytesPerSec: current,
+      baselineBytesPerSec: baselines.get(p.id) ?? null,
+    };
+  });
+}
+
+async function loadSpeedWindows(): Promise<{
+  baselines: Map<string, number>;
+  recent: Map<string, number>;
+}> {
+  const now = Date.now();
+  const recentSince = now - RECENT_WINDOW_MS;
+  const [baselineRows, recentRows] = await Promise.all([
+    UsenetMetricsRepository.summaryByProvider(
+      now - BASELINE_WINDOW_MS,
+      recentSince
+    ),
+    UsenetMetricsRepository.summaryByProvider(recentSince),
+  ]);
+  return {
+    baselines: aggregateSpeed(baselineRows),
+    recent: aggregateSpeed(recentRows),
+  };
 }
 
 /** Run one health check from already-recorded live stats and rollups. */
@@ -65,13 +91,14 @@ export async function checkProviderHealth(): Promise<ProviderHealthReport> {
   await refreshUsenetLiveStats();
   const live = getUsenetLiveStats();
   let baselines = new Map<string, number>();
+  let recent = new Map<string, number>();
   try {
-    baselines = await loadBaselines();
+    ({ baselines, recent } = await loadSpeedWindows());
   } catch (err) {
-    logger.debug({ err }, 'could not load provider speed baselines');
+    logger.debug({ err }, 'could not load provider speed windows');
   }
   return tracker.observe(
-    observationsFromLive(live.pool.providers, baselines),
+    observationsFromLive(live.pool.providers, baselines, recent),
     Date.now(),
     'running'
   );

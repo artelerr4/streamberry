@@ -123,8 +123,11 @@ export function decryptBackup(
     ) {
       throw err;
     }
-    throw new Error(
-      'The encryption key does not match the key used to create this backup'
-    );
+    throw new Error('Backup file is damaged or truncated');
   }
+}
+
+/** Read only the file prefix needed to parse the header. */
+export function readBackupHeaderPrefix(prefix: Buffer): BackupHeader {
+  return readBackupHeader(prefix);
 }

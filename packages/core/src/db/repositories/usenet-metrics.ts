@@ -148,10 +148,12 @@ export class UsenetMetricsRepository {
     }
   }
 
-  /** Per-provider totals over [sinceMs, now]. */
+  /** Per-provider totals over [sinceMs, untilMs). `untilMs` defaults to now. */
   static async summaryByProvider(
-    sinceMs: number
+    sinceMs: number,
+    untilMs?: number
   ): Promise<UsenetProviderRollup[]> {
+    const until = untilMs ?? Date.now() + 1;
     const rows = await getDb().query<RollupRow>(
       sql`SELECT provider_id,
                  SUM(articles) AS articles,
@@ -165,7 +167,7 @@ export class UsenetMetricsRepository {
                  SUM(sum_ttfb_ms) AS sum_ttfb_ms,
                  SUM(ttfb_samples) AS ttfb_samples
             FROM usenet_provider_metrics
-           WHERE hour_ms >= ${sinceMs}
+           WHERE hour_ms >= ${sinceMs} AND hour_ms < ${until}
            GROUP BY provider_id`
     );
     return rows.map((r) => ({

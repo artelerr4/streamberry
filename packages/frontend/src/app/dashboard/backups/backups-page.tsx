@@ -6,10 +6,6 @@ import { Card } from '@aiostreams/ui/card';
 import { Button } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { Alert } from '@aiostreams/ui/alert';
-import {
-  ConfirmationDialog,
-  useConfirmationDialog,
-} from '@aiostreams/ui/shared/confirmation-dialog';
 import { DashboardQueryBoundary } from '@/components/shared/dashboard-query-boundary';
 import { api, APIError } from '@/lib/api';
 import { formatBytes } from '@aiostreams/ui/core/format';
@@ -76,16 +72,6 @@ export function BackupsPage() {
     },
     onError: (err) =>
       toast.error(err instanceof APIError ? err.message : 'Restore failed'),
-  });
-
-  const confirm = useConfirmationDialog({
-    title: 'Restore this backup?',
-    description:
-      'This replaces every configuration on this instance with the contents of the backup. A safety copy of the current database is taken first. Type RESTORE below, then confirm.',
-    actionText: 'Restore',
-    onConfirm: () => {
-      if (restoreId && typed === 'RESTORE') restore.mutate(restoreId);
-    },
   });
 
   return (
@@ -177,7 +163,6 @@ export function BackupsPage() {
                             onClick={() => {
                               setRestoreId(b.id);
                               setTyped('');
-                              confirm.open();
                             }}
                           >
                             Restore
@@ -191,25 +176,41 @@ export function BackupsPage() {
             </Card>
 
             {restoreId && (
-              <Card className="p-4 space-y-2">
-                <div className="text-sm">
-                  Type <span className="font-mono">RESTORE</span> to confirm
-                  replacing every configuration.
+              <Card className="p-4 space-y-3">
+                <div className="font-medium">Restore this backup?</div>
+                <div className="text-sm text-[--muted]">
+                  This replaces every configuration on this instance. A safety
+                  copy of the current database is taken first. Type{' '}
+                  <span className="font-mono">RESTORE</span> to confirm.
                 </div>
                 <TextInput
                   value={typed}
                   onValueChange={setTyped}
                   placeholder="RESTORE"
                 />
+                <div className="flex gap-2">
+                  <Button
+                    intent="alert-subtle"
+                    disabled={typed !== 'RESTORE' || restore.isPending}
+                    onClick={() => restore.mutate(restoreId)}
+                  >
+                    Restore
+                  </Button>
+                  <Button
+                    intent="gray-outline"
+                    onClick={() => {
+                      setRestoreId(null);
+                      setTyped('');
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </div>
               </Card>
             )}
           </>
         )}
       </DashboardQueryBoundary>
-      <ConfirmationDialog
-        {...confirm}
-        actionText={typed === 'RESTORE' ? 'Restore' : 'Type RESTORE first'}
-      />
     </DashboardPage>
   );
 }

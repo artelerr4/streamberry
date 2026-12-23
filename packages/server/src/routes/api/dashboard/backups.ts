@@ -89,8 +89,10 @@ router.post('/:id/restore', async (req, res, next) => {
     const message = err instanceof Error ? err.message : String(err);
     if (
       message.includes('does not match') ||
+      message.includes('damaged') ||
       message.includes('not found') ||
-      message.includes('Invalid backup')
+      message.includes('Invalid backup') ||
+      message.includes('safety copy')
     ) {
       return res.status(400).json(
         createResponse({
