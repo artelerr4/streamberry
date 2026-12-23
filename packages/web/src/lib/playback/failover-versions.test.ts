@@ -77,6 +77,50 @@ describe('nextVersions', () => {
     expect(keepsPreferredAudio(polish, ['eng', 'por', 'spa'])).toBe(false);
   });
 
+  it('keeps English and Spanish releases and still skips Polish', () => {
+    const english = source('english', ['English']);
+    const spanish = source('spanish', ['Spanish']);
+    const preferred = ['en', 'es'];
+    expect(keepsPreferredAudio(english, preferred)).toBe(true);
+    expect(keepsPreferredAudio(spanish, preferred)).toBe(true);
+    expect(keepsPreferredAudio(lupin, preferred)).toBe(true);
+    expect(keepsPreferredAudio(polish, preferred)).toBe(false);
+    expect(
+      nextVersions(
+        'proxies',
+        [lupin, polish, spanish, english],
+        lupin,
+        preferred
+      ).map((v) => v.Id)
+    ).toEqual(['spanish', 'english']);
+  });
+
+  it('skips a Spanish-only release when the preference list is only English', () => {
+    expect(keepsPreferredAudio(source('spanish', ['Spanish']), ['en'])).toBe(
+      false
+    );
+    expect(keepsPreferredAudio(source('english', ['English']), ['en'])).toBe(
+      true
+    );
+  });
+
+  it('does not skip any release when the preference list is empty', () => {
+    expect(keepsPreferredAudio(polish, [])).toBe(true);
+    expect(
+      nextVersions('proxies', versions, lupin, []).map((v) => v.Id)
+    ).toEqual(['polish', 'later', 'unknown']);
+  });
+
+  it('matches a regional Spanish preference to a Spanish release', () => {
+    expect(keepsPreferredAudio(source('spanish', ['Spanish']), ['es-MX'])).toBe(
+      true
+    );
+    expect(
+      keepsPreferredAudio(source('spa', [], [{ Language: 'spa' }]), ['es-419'])
+    ).toBe(true);
+    expect(keepsPreferredAudio(polish, ['es-MX'])).toBe(false);
+  });
+
   it('reads audio languages from MediaStreams when the release list is empty', () => {
     const probed = source('probed', [], [{ Language: 'pol' }]);
     expect(keepsPreferredAudio(probed, ['eng'])).toBe(false);
