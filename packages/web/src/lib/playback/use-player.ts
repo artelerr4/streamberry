@@ -347,7 +347,8 @@ export function usePlayer(
         // Another engine's offer comes first for a source that never played here.
         if (recovery && (!event.retry || recovery.played))
           return recovery.dropped(`failed: ${event.error}`);
-        return failover.failed(event.error, event.retry);
+        // The other engine can try this same file; don't open a different release.
+        return failover.failed(event.error, event.retry, !!event.retry);
       }
       case 'unplayable': {
         if (!chain[engineAt.current + 1]) return patch({ error: event.reason });

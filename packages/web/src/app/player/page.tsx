@@ -39,6 +39,7 @@ import {
   useYouTubeStream,
 } from '@/lib/playback/stream';
 import { nextVersions, noteStarted, noteFailed } from '@/lib/playback/failover';
+import { audioCodes } from '@/lib/playback/track-picks';
 import {
   streamsFromEngine,
   useEngineStart,
@@ -493,12 +494,18 @@ function useNextVersion(
 ) {
   const queryClient = useQueryClient();
   const infoOptions = usePlaybackInfoOptions();
+  const { prefs } = usePlaybackPrefs();
   return async (startMs: number): Promise<boolean> => {
     noteFailed(item.Id!, source);
     const info = await queryClient
       .fetchQuery(infoOptions(item.Id!))
       .catch(() => undefined);
-    const next = nextVersions(item.Id!, playableSources(info), source)[0];
+    const next = nextVersions(
+      item.Id!,
+      playableSources(info),
+      source,
+      audioCodes(prefs, source)
+    )[0];
     if (!next) return false;
     appLog('info', `failover: version ${source.Id} failed`);
     playOn({ itemId: item.Id!, sourceId: next.Id!, startMs, playlist });
