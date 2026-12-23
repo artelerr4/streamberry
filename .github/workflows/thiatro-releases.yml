@@ -100,9 +100,10 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           test -n "$ANDROID_KEYSTORE" && test -f "$ANDROID_KEYSTORE"
-          # Version codes count minutes since 2024, so every newer build installs over an older one.
-          version_code=$(( ($(date -u +%s) - 1704067200) / 60 ))
-          version_name="0.22.$(( ${{ github.run_number }} + 10 ))"
+          # Rebuild the hosted v0.22.18 Android TV download so the 32-bit APK
+          # matches that release's versionName and versionCode.
+          version_code=1564061
+          version_name="0.22.18"
           echo "versionCode=$version_code versionName=$version_name"
           ./gradlew :app:assembleRelease "-Paiostreams.versionCode=$version_code" "-Paiostreams.version=$version_name"
       - name: Keep the arm64 and armeabi-v7a APKs and check their signatures
