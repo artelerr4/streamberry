@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   ProviderHealthTracker,
   activeKinds,
+  isProviderUnreachable,
   DEFAULT_HEALTH_THRESHOLDS,
   type ProviderObservation,
 } from './health-eval.js';
@@ -36,10 +37,38 @@ describe('provider health alerts', () => {
     assert.deepEqual(activeKinds(obs({ id: 'a' })), []);
   });
 
+  it('does not flag an idle provider that merely has no open connections', () => {
+    assert.equal(
+      isProviderUnreachable(obs({ id: 'a', state: 'offline' })),
+      false
+    );
+    assert.deepEqual(activeKinds(obs({ id: 'a', state: 'offline' })), []);
+    assert.deepEqual(activeKinds(obs({ id: 'a', state: 'idle' })), []);
+    assert.deepEqual(
+      activeKinds(
+        obs({
+          id: 'a',
+          state: 'offline',
+          lastDialErrorAt: 1_000,
+          lastDialOkAt: 2_000,
+        })
+      ),
+      []
+    );
+  });
+
   it('flags offline, login failure, circuit breaker, throttle and slow speed', () => {
-    assert.deepEqual(activeKinds(obs({ id: 'a', state: 'offline' })), [
-      'offline',
-    ]);
+    assert.deepEqual(
+      activeKinds(
+        obs({
+          id: 'a',
+          state: 'offline',
+          lastDialErrorAt: 2_000,
+          lastDialOkAt: 1_000,
+        })
+      ),
+      ['offline']
+    );
     assert.deepEqual(activeKinds(obs({ id: 'a', state: 'auth_failed' })), [
       'auth_failed',
     ]);
@@ -89,7 +118,15 @@ describe('provider health alerts', () => {
 
   it('holds transient conditions and only alerts after the sustained window', () => {
     const tracker = new ProviderHealthTracker(fast);
-    const down = [obs({ id: 'p1', name: 'News', state: 'offline' })];
+    const down = [
+      obs({
+        id: 'p1',
+        name: 'News',
+        state: 'offline',
+        lastDialErrorAt: 2_000,
+        lastDialOkAt: 1_000,
+      }),
+    ];
     tracker.observe(down, 0, 'running');
     assert.equal(tracker.report().alerts.length, 0);
     tracker.observe(down, 500, 'running');
@@ -116,6 +153,21 @@ describe('provider health alerts', () => {
   it('does not treat a stopped engine as an outage', () => {
     const tracker = new ProviderHealthTracker(fast);
     tracker.observe([obs({ id: 'p1', state: 'offline' })], 5_000, 'stopped');
+    assert.equal(tracker.report().alerts.length, 0);
+  });
+
+  it('does not treat idle providers as an outage while the engine is running', () => {
+    const tracker = new ProviderHealthTracker(fast);
+    tracker.observe(
+      [obs({ id: 'p1', name: 'News', state: 'idle' })],
+      0,
+      'running'
+    );
+    tracker.observe(
+      [obs({ id: 'p1', name: 'News', state: 'idle' })],
+      5_000,
+      'running'
+    );
     assert.equal(tracker.report().alerts.length, 0);
   });
 

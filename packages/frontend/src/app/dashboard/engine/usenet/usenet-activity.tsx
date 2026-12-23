@@ -79,6 +79,7 @@ export function WindowToggle({
 const STATE_DOT: Record<ProviderState, string> = {
   online: 'bg-emerald-500',
   connecting: 'bg-amber-500',
+  idle: 'bg-[--muted]',
   offline: 'bg-[--muted]',
   auth_failed: 'bg-red-400',
   disabled: 'bg-white/[0.16]',

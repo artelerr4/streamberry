@@ -15,6 +15,7 @@ import type {
   LiveTiles,
   PoolInfo,
   ProviderSetting,
+  ProviderState,
 } from './types.js';
 
 /** How old the snapshot may be before a read starts a fresh one. */
@@ -95,7 +96,7 @@ function build(stats: UsenetEngineStats | undefined): {
       return {
         id: c.id,
         name: c.name,
-        state: c.enabled === false ? 'disabled' : (p?.state ?? 'offline'),
+        state: dashboardProviderState(c.enabled !== false, p),
         total: p?.open ?? 0,
         idle: (p?.ready ?? 0) - acquired,
         acquired,
@@ -195,6 +196,27 @@ function liveStreams(): LiveStreamInfo[] {
 
 function ago(ms: number | null | undefined): number | undefined {
   return ms == null ? undefined : Date.now() - ms;
+}
+
+/**
+ * Engine `offline` means the pool has no open connections. After the idle
+ * timeout those connections close even when the provider is fine, so treat
+ * that as idle unless the last dial failed. Missing engine stats are idle
+ * too: they are not evidence the provider is down.
+ */
+export function dashboardProviderState(
+  enabled: boolean,
+  provider: EngineProviderStatus | undefined
+): ProviderState {
+  if (!enabled) return 'disabled';
+  if (!provider) return 'idle';
+  if (provider.state !== 'offline') return provider.state;
+  const failedAt = provider.lastDialError
+    ? (ago(provider.dialFailedMsAgo) ?? Date.now())
+    : undefined;
+  const okAt = ago(provider.signedInMsAgo);
+  if (failedAt != null && failedAt > (okAt ?? 0)) return 'offline';
+  return 'idle';
 }
 
 function sum<T>(items: T[] | undefined, value: (item: T) => number): number {

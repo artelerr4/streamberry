@@ -7,7 +7,12 @@ export type ProviderAlertKind =
   'offline' | 'auth_failed' | 'circuit_breaker' | 'throttled' | 'slow';
 
 export type HealthProviderState =
-  'online' | 'connecting' | 'offline' | 'auth_failed' | 'disabled';
+  | 'online'
+  | 'connecting'
+  | 'idle'
+  | 'offline'
+  | 'auth_failed'
+  | 'disabled';
 
 export interface ProviderObservation {
   id: string;
@@ -19,6 +24,27 @@ export interface ProviderObservation {
   transferring: boolean;
   currentBytesPerSec: number | null;
   baselineBytesPerSec: number | null;
+  /** Epoch ms of the last failed dial, if any. */
+  lastDialErrorAt?: number | null;
+  /** Epoch ms of the last successful dial, if any. */
+  lastDialOkAt?: number | null;
+}
+
+/**
+ * The engine reports `offline` whenever a pool has no open connections. Idle
+ * pools close those connections about a minute after last use, so that state
+ * alone is not an outage. Count a provider offline only when it is actually
+ * unreachable: offline together with a dial error newer than the last success.
+ */
+export function isProviderUnreachable(
+  obs: Pick<
+    ProviderObservation,
+    'state' | 'lastDialErrorAt' | 'lastDialOkAt'
+  >
+): boolean {
+  if (obs.state !== 'offline') return false;
+  if (obs.lastDialErrorAt == null) return false;
+  return obs.lastDialErrorAt > (obs.lastDialOkAt ?? 0);
 }
 
 export interface HealthThresholds {
@@ -137,7 +163,7 @@ export function activeKinds(
   if (!obs.enabled || obs.state === 'disabled') return [];
   const kinds: ProviderAlertKind[] = [];
   if (obs.state === 'auth_failed') kinds.push('auth_failed');
-  if (obs.state === 'offline') kinds.push('offline');
+  if (isProviderUnreachable(obs)) kinds.push('offline');
   if (obs.tripped) kinds.push('circuit_breaker');
   if (obs.throttled) kinds.push('throttled');
   if (

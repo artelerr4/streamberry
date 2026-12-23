@@ -6,6 +6,7 @@ export type ProviderSetting = (typeof appConfig.usenet.providers)[number];
 export type ProviderState =
   | 'online'
   | 'connecting'
+  | 'idle'
   | 'offline'
   | 'auth_failed'
   | 'disabled';

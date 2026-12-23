@@ -15,6 +15,7 @@ export const PROVIDER_SECRET_MASK = '__stored__';
 export type ProviderState =
   | 'online'
   | 'connecting'
+  | 'idle'
   | 'offline'
   | 'auth_failed'
   | 'disabled';
