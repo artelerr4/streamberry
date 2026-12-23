@@ -33,12 +33,18 @@ const byteSamples = new Map<
   { at: number; bytes: number; busyMs: number }
 >();
 const MIN_SAMPLE_MS = 15_000;
-/** Keep the last busy-time speed across brief gaps between article requests. */
-const TRANSFER_GRACE_MS = 2 * 60_000;
 let lastSpeeds = new Map<string, number>();
-const lastTransferAt = new Map<string, number>();
+/** Providers whose bytes or busy time moved in the last accepted sample. */
+let lastActive = new Set<string>();
 let lastSampleAt = 0;
 let checkInFlight: Promise<ProviderHealthReport> | undefined;
+
+function clearSpeedSamples(): void {
+  byteSamples.clear();
+  lastSpeeds = new Map();
+  lastActive = new Set();
+  lastSampleAt = 0;
+}
 
 function aggregateSpeed(
   rows: { providerId: string; wallClockMs: number; speedBytes: number }[]
@@ -55,14 +61,11 @@ function aggregateSpeed(
 function observationsFromLive(
   pool: ProviderPoolInfo[],
   baselines: Map<string, number>,
-  current: Map<string, number>,
-  now: number
+  current: Map<string, number>
 ): ProviderObservation[] {
   return pool.map((p) => {
-    const lastAt = lastTransferAt.get(p.id) ?? 0;
-    const recentlyActive = lastAt > 0 && now - lastAt < TRANSFER_GRACE_MS;
-    // Windowed counters, not an instant command count between article requests.
-    const transferring = p.acquired > 0 || recentlyActive;
+    // Activity in the last sample window, not a grace period after idle.
+    const transferring = p.acquired > 0 || lastActive.has(p.id);
     const speed = current.get(p.id) ?? lastSpeeds.get(p.id) ?? null;
     return {
       id: p.id,
@@ -98,23 +101,34 @@ async function sampleCurrentSpeeds(): Promise<Map<string, number>> {
     ?.stats()
     .catch(() => undefined);
   const speeds = new Map<string, number>();
+  const active = new Set<string>();
   if (!stats) return lastSpeeds;
   for (const p of stats.providers) {
     const prev = byteSamples.get(p.id);
-    byteSamples.set(p.id, { at: now, bytes: p.bytes, busyMs: p.busyMs });
-    if (!prev || p.bytes < prev.bytes || p.busyMs < prev.busyMs) continue;
+    if (!prev) {
+      byteSamples.set(p.id, { at: now, bytes: p.bytes, busyMs: p.busyMs });
+      continue;
+    }
+    if (p.bytes < prev.bytes || p.busyMs < prev.busyMs) {
+      byteSamples.set(p.id, { at: now, bytes: p.bytes, busyMs: p.busyMs });
+      continue;
+    }
     const bytesMoved = p.bytes > prev.bytes;
     const busyMoved = p.busyMs > prev.busyMs;
-    if (bytesMoved || busyMoved) lastTransferAt.set(p.id, now);
+    if (bytesMoved || busyMoved) active.add(p.id);
     if (!busyMoved) {
+      // Keep the previous baseline so bytes that arrived while busyMs was
+      // flat are included in the next busy-time rate.
       const previous = lastSpeeds.get(p.id);
       if (previous != null) speeds.set(p.id, previous);
       continue;
     }
+    byteSamples.set(p.id, { at: now, bytes: p.bytes, busyMs: p.busyMs });
     const busySeconds = (p.busyMs - prev.busyMs) / 1000;
     speeds.set(p.id, (p.bytes - prev.bytes) / busySeconds);
   }
   lastSpeeds = speeds;
+  lastActive = active;
   lastSampleAt = now;
   return speeds;
 }
@@ -123,6 +137,7 @@ async function runHealthCheck(): Promise<ProviderHealthReport> {
   const state = usenetEngineState();
   const engine = state.state;
   if (engine !== 'running') {
+    clearSpeedSamples();
     return tracker.observe([], Date.now(), engine);
   }
   await refreshUsenetLiveStats();
@@ -136,7 +151,7 @@ async function runHealthCheck(): Promise<ProviderHealthReport> {
   const current = await sampleCurrentSpeeds();
   const now = Date.now();
   return tracker.observe(
-    observationsFromLive(live.pool.providers, baselines, current, now),
+    observationsFromLive(live.pool.providers, baselines, current),
     now,
     'running'
   );
@@ -158,8 +173,5 @@ export function getProviderHealthReport(): ProviderHealthReport {
 /** Test helper: replace tracker state. */
 export function resetProviderHealthTracker(): void {
   tracker.reset();
-  byteSamples.clear();
-  lastSpeeds = new Map();
-  lastTransferAt.clear();
-  lastSampleAt = 0;
+  clearSpeedSamples();
 }
