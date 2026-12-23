@@ -14,6 +14,8 @@ export { StreamsActivePage } from '@/app/dashboard/streams/active-page';
 export { StreamsHistoryPage } from '@/app/dashboard/streams/history-page';
 export { StreamsBandwidthPage } from '@/app/dashboard/streams/bandwidth-page';
 export { StreamsBansPage } from '@/app/dashboard/streams/bans-page';
+export { StreamsDiagnosticsPage } from '@/app/dashboard/streams/diagnostics-page';
+export { BackupsPage } from '@/app/dashboard/backups/backups-page';
 export { EngineLayout } from '@/app/dashboard/engine/engine-layout';
 export { EngineStatusPage } from '@/app/dashboard/engine/status/status-page';
 export { EngineLibraryPage } from '@/app/dashboard/engine/library/library-page';

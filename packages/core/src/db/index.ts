@@ -1,4 +1,5 @@
 export { initDb, getDb, closeDb } from './db.js';
+export { sqliteFilenameFromUri, dialectFromUri } from './connect.js';
 export { UserRepository } from './repositories/users.js';
 export {
   AdminUsersRepository,

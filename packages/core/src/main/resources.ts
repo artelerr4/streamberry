@@ -53,6 +53,7 @@ import {
   type AnalyticsServiceBreakdown,
 } from '../analytics/index.js';
 import type { AddonDispositionMap } from '../streams/fetcher.js';
+import { recordStreamRequestDiagnostic } from '../streams/diagnostics.js';
 
 const logger = createLogger('core');
 
@@ -753,6 +754,20 @@ export async function getStreams(
         context.getEpisodeRuntime(),
       ]);
       logger.debug({ type, id }, 'pipeline result cache hit');
+      if (!preCaching) {
+        try {
+          recordStreamRequestDiagnostic({
+            userData: ctx.userData,
+            type,
+            contentId: id,
+            cached: true,
+            fetched: cached.data?.streams.length ?? 0,
+            streams: cached.data?.streams ?? [],
+          });
+        } catch (err) {
+          logger.debug({ err }, 'stream diagnostics capture failed');
+        }
+      }
       return cached;
     }
   }
@@ -1041,6 +1056,29 @@ export async function getStreams(
   };
   if (usePipelineCache) {
     await pipelineResultCache.set(pipelineCacheKey, response, pipelineTtl);
+  }
+  if (!preCaching) {
+    try {
+      const streamContext = ctx.streamContext;
+      recordStreamRequestDiagnostic({
+        userData: ctx.userData,
+        type,
+        contentId: id,
+        cached: false,
+        dispositions,
+        fetched: streams.length,
+        streams: finalStreams,
+        filterStatistics: ctx.filterer.getFilterStatistics(),
+        explain: streamContext
+          ? (stream) => {
+              const explained = ctx.sorter.explain(stream, streamContext);
+              return { keys: explained.keys, criteria: explained.criteria };
+            }
+          : undefined,
+      });
+    } catch (err) {
+      logger.debug({ err }, 'stream diagnostics capture failed');
+    }
   }
   return response;
 }

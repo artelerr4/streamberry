@@ -246,6 +246,10 @@ export const Env = cleanEnv(process.env, {
     default: 'sqlite://./data/db.sqlite',
     desc: 'Database URI for the addon',
   }),
+  BACKUP_ENCRYPTION_KEY: str({
+    default: undefined,
+    desc: 'Optional 64-character hex key used only to encrypt database backups. When unset, backups are encrypted with SECRET_KEY. Keep this value outside the backup files. If the key used to encrypt a backup no longer matches, restore fails and the current database is left unchanged.',
+  }),
   DISK_CACHE_DIR: str({
     default: undefined,
     desc: 'Directory for the disk-backed caches (usenet segments, grabbed NZBs, torrent metadata). Defaults to `cache` under the data folder.',

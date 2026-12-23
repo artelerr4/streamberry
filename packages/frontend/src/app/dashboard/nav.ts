@@ -18,6 +18,8 @@ import {
   BiScan,
   BiServer,
   BiTask,
+  BiArchive,
+  BiAnalyse,
 } from 'react-icons/bi';
 
 /** A page's sub-page, at `<page href>/<id>`. */
@@ -55,6 +57,7 @@ export const DASHBOARD_PAGES = {
       { id: 'history', label: 'History', icon: BiHistory },
       { id: 'bandwidth', label: 'Bandwidth', icon: BiBarChartAlt2 },
       { id: 'bans', label: 'Blocks', icon: BiBlock },
+      { id: 'diagnostics', label: 'Ranking', icon: BiAnalyse },
     ],
   },
   analytics: {
@@ -126,6 +129,13 @@ export const DASHBOARD_PAGES = {
     description: 'Background and scheduled work. Run manual tasks on demand.',
     icon: BiTask,
   },
+  backups: {
+    href: '/dashboard/backups',
+    title: 'Backups',
+    description:
+      'Encrypted database copies. Restore replaces every configuration.',
+    icon: BiArchive,
+  },
   cache: {
     href: '/dashboard/cache',
     title: 'Cache',
@@ -151,7 +161,7 @@ export const DASHBOARD_GROUPS: {
   { label: 'Activity', pages: ['streams', 'analytics', 'logs', 'reports'] },
   { label: 'Users', pages: ['users'] },
   { label: 'Media', pages: ['engine', 'media-info', 'blocklist'] },
-  { label: 'Server', pages: ['system', 'tasks', 'cache', 'settings'] },
+  { label: 'Server', pages: ['system', 'tasks', 'backups', 'cache', 'settings'] },
 ];
 
 const PAGE_IDS = Object.keys(DASHBOARD_PAGES) as DashboardPageId[];

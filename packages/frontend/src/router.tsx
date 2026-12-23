@@ -21,6 +21,8 @@ import {
   StreamsHistoryPage,
   StreamsBandwidthPage,
   StreamsBansPage,
+  StreamsDiagnosticsPage,
+  BackupsPage,
   EngineLayout,
   EngineStatusPage,
   EngineLibraryPage,
@@ -242,6 +244,12 @@ const dashboardStreamsBansRoute = createRoute({
   component: StreamsBansPage,
 });
 
+const dashboardStreamsDiagnosticsRoute = createRoute({
+  getParentRoute: () => dashboardStreamsRoute,
+  path: 'diagnostics',
+  component: StreamsDiagnosticsPage,
+});
+
 const dashboardUsersRoute = createRoute({
   getParentRoute: () => dashboardRoute,
   path: 'users',
@@ -252,6 +260,12 @@ const dashboardTasksRoute = createRoute({
   getParentRoute: () => dashboardRoute,
   path: 'tasks',
   component: TasksPage,
+});
+
+const dashboardBackupsRoute = createRoute({
+  getParentRoute: () => dashboardRoute,
+  path: 'backups',
+  component: BackupsPage,
 });
 
 const dashboardCacheRoute = createRoute({
@@ -417,6 +431,7 @@ const routeTree = rootRoute.addChildren([
     dashboardSettingsRoute,
     dashboardUsersRoute,
     dashboardTasksRoute,
+    dashboardBackupsRoute,
     dashboardCacheRoute,
     dashboardStreamsRoute.addChildren([
       dashboardStreamsIndexRoute,
@@ -424,6 +439,7 @@ const routeTree = rootRoute.addChildren([
       dashboardStreamsHistoryRoute,
       dashboardStreamsBandwidthRoute,
       dashboardStreamsBansRoute,
+      dashboardStreamsDiagnosticsRoute,
     ]),
     dashboardBlocklistRoute.addChildren([
       dashboardBlocklistIndexRoute,

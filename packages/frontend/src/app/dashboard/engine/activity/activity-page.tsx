@@ -6,6 +6,7 @@ import { UsenetActivity, WindowToggle } from '../usenet/usenet-activity';
 import { store, stored } from '../storage';
 import { AllActivity } from './all-activity';
 import { TorrentActivityView } from './torrent-activity';
+import { ProviderHealthBanner } from '../usenet/health-banner';
 
 type EngineView = 'all' | 'usenet' | 'torrent';
 
@@ -69,6 +70,7 @@ export function ActivityPage() {
 
   return (
     <div className="space-y-6">
+      <ProviderHealthBanner />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <EngineToggle value={view} onChange={setView} />
         <WindowToggle value={window} onChange={setWindow} />

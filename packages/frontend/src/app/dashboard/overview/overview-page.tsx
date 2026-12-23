@@ -26,6 +26,7 @@ import { SystemCard } from './_components/system-card';
 import { EngineCard } from './_components/engine-card';
 import { VersionCard } from './_components/version-card';
 import { CardNote, OverviewCard } from './_components/overview-card';
+import { ProviderHealthBanner } from '@/app/dashboard/engine/usenet/health-banner';
 
 interface OverviewMetrics {
   totalUsers: number;
@@ -157,6 +158,7 @@ export function DashboardHome() {
 
   return (
     <DashboardPage>
+      <ProviderHealthBanner />
       {/* Top stats */}
       <div className="grid grid-cols-2 gap-3 page-lg:grid-cols-4">
         <Stat
