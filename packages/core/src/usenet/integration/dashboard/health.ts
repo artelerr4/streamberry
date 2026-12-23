@@ -27,8 +27,18 @@ const BASELINE_WINDOW_MS = 7 * 24 * HOUR_MS;
 const RECENT_WINDOW_MS = 2 * HOUR_MS;
 
 const tracker = new ProviderHealthTracker();
-/** Last engine byte counters, used to measure current aggregate speed. */
-const byteSamples = new Map<string, { at: number; bytes: number }>();
+/** Last engine counters, used to measure current busy-time speed. */
+const byteSamples = new Map<
+  string,
+  { at: number; bytes: number; busyMs: number }
+>();
+const MIN_SAMPLE_MS = 15_000;
+/** Keep the last busy-time speed across brief gaps between article requests. */
+const TRANSFER_GRACE_MS = 2 * 60_000;
+let lastSpeeds = new Map<string, number>();
+const lastTransferAt = new Map<string, number>();
+let lastSampleAt = 0;
+let checkInFlight: Promise<ProviderHealthReport> | undefined;
 
 function aggregateSpeed(
   rows: { providerId: string; wallClockMs: number; speedBytes: number }[]
@@ -45,10 +55,15 @@ function aggregateSpeed(
 function observationsFromLive(
   pool: ProviderPoolInfo[],
   baselines: Map<string, number>,
-  current: Map<string, number>
+  current: Map<string, number>,
+  now: number
 ): ProviderObservation[] {
   return pool.map((p) => {
-    const transferring = p.acquired > 0;
+    const lastAt = lastTransferAt.get(p.id) ?? 0;
+    const recentlyActive = lastAt > 0 && now - lastAt < TRANSFER_GRACE_MS;
+    // Windowed counters, not an instant command count between article requests.
+    const transferring = p.acquired > 0 || recentlyActive;
+    const speed = current.get(p.id) ?? lastSpeeds.get(p.id) ?? null;
     return {
       id: p.id,
       name: p.name,
@@ -57,7 +72,7 @@ function observationsFromLive(
       tripped: p.tripped,
       throttled: p.throttled,
       transferring,
-      currentBytesPerSec: transferring ? (current.get(p.id) ?? null) : null,
+      currentBytesPerSec: transferring ? speed : null,
       baselineBytesPerSec: baselines.get(p.id) ?? null,
     };
   });
@@ -72,27 +87,39 @@ async function loadBaselines(): Promise<Map<string, number>> {
   return aggregateSpeed(rows);
 }
 
-/** Aggregate bytes/sec since the previous health check, from engine counters. */
+/**
+ * Aggregate bytes per busy second since the previous sample. Same measure as
+ * the historical baseline (`speedBytes / wallClockMs`).
+ */
 async function sampleCurrentSpeeds(): Promise<Map<string, number>> {
+  const now = Date.now();
+  if (lastSampleAt && now - lastSampleAt < MIN_SAMPLE_MS) return lastSpeeds;
   const stats = await runningUsenetEngine()
     ?.stats()
     .catch(() => undefined);
-  const now = Date.now();
   const speeds = new Map<string, number>();
-  if (!stats) return speeds;
+  if (!stats) return lastSpeeds;
   for (const p of stats.providers) {
     const prev = byteSamples.get(p.id);
-    byteSamples.set(p.id, { at: now, bytes: p.bytes });
-    if (!prev || p.bytes < prev.bytes) continue;
-    const seconds = (now - prev.at) / 1000;
-    if (seconds <= 0) continue;
-    speeds.set(p.id, (p.bytes - prev.bytes) / seconds);
+    byteSamples.set(p.id, { at: now, bytes: p.bytes, busyMs: p.busyMs });
+    if (!prev || p.bytes < prev.bytes || p.busyMs < prev.busyMs) continue;
+    const bytesMoved = p.bytes > prev.bytes;
+    const busyMoved = p.busyMs > prev.busyMs;
+    if (bytesMoved || busyMoved) lastTransferAt.set(p.id, now);
+    if (!busyMoved) {
+      const previous = lastSpeeds.get(p.id);
+      if (previous != null) speeds.set(p.id, previous);
+      continue;
+    }
+    const busySeconds = (p.busyMs - prev.busyMs) / 1000;
+    speeds.set(p.id, (p.bytes - prev.bytes) / busySeconds);
   }
+  lastSpeeds = speeds;
+  lastSampleAt = now;
   return speeds;
 }
 
-/** Run one health check from already-recorded live stats and rollups. */
-export async function checkProviderHealth(): Promise<ProviderHealthReport> {
+async function runHealthCheck(): Promise<ProviderHealthReport> {
   const state = usenetEngineState();
   const engine = state.state;
   if (engine !== 'running') {
@@ -107,11 +134,21 @@ export async function checkProviderHealth(): Promise<ProviderHealthReport> {
     logger.debug({ err }, 'could not load provider speed baselines');
   }
   const current = await sampleCurrentSpeeds();
+  const now = Date.now();
   return tracker.observe(
-    observationsFromLive(live.pool.providers, baselines, current),
-    Date.now(),
+    observationsFromLive(live.pool.providers, baselines, current, now),
+    now,
     'running'
   );
+}
+
+/** Run one health check from already-recorded live stats and rollups. */
+export async function checkProviderHealth(): Promise<ProviderHealthReport> {
+  if (checkInFlight) return checkInFlight;
+  checkInFlight = runHealthCheck().finally(() => {
+    checkInFlight = undefined;
+  });
+  return checkInFlight;
 }
 
 export function getProviderHealthReport(): ProviderHealthReport {
@@ -122,4 +159,7 @@ export function getProviderHealthReport(): ProviderHealthReport {
 export function resetProviderHealthTracker(): void {
   tracker.reset();
   byteSamples.clear();
+  lastSpeeds = new Map();
+  lastTransferAt.clear();
+  lastSampleAt = 0;
 }
