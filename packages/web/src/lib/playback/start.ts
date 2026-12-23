@@ -1,6 +1,7 @@
 import React from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePlaybackInfoOptions } from '@/lib/jellyfin/playback-info';
+import { usePlaybackPrefs } from '@/lib/jellyfin/user-config';
 import { currentHost } from '@/lib/hosts';
 import type { JellyfinClient } from '@/lib/jellyfin/client';
 import type { SourceInfo } from '@/lib/jellyfin/types';
@@ -16,6 +17,7 @@ import { appLog } from '@/lib/hosts/shell/bridge';
 import { nextVersions, noteFailed } from './failover';
 import { playableSources } from './sources';
 import { directUrl, requiredHeaders } from './stream';
+import { audioCodes } from './track-picks';
 
 /** How long versions have to start before none is played. */
 const MAX_WAIT_MS = 90_000;
@@ -236,22 +238,29 @@ export function useEngineStart(
 ): { opened: Opened | null; status?: string; failed: boolean } {
   const queryClient = useQueryClient();
   const infoOptions = usePlaybackInfoOptions();
+  const { prefs } = usePlaybackPrefs();
   const [state, setState] = React.useState<{
     for?: string;
     opened: Opened | null;
     failed: boolean;
   }>({ opened: null, failed: false });
   const [stats, setStats] = React.useState<StreamStats | null>(null);
-  const latest = React.useRef({ source, infoOptions });
-  latest.current = { source, infoOptions };
+  const latest = React.useRef({ source, infoOptions, prefs });
+  latest.current = { source, infoOptions, prefs };
   const id = enabled ? source?.Id : undefined;
   React.useEffect(() => {
     const { source, infoOptions } = latest.current;
     if (!id || !source) return;
     const rest = () =>
-      queryClient
-        .fetchQuery(infoOptions(itemId))
-        .then((info) => nextVersions(itemId, playableSources(info), source));
+      queryClient.fetchQuery(infoOptions(itemId)).then((info) => {
+        const current = latest.current;
+        return nextVersions(
+          itemId,
+          playableSources(info),
+          source,
+          audioCodes(current.prefs, source)
+        );
+      });
     const run = race(client, itemId, source, rest, setStats);
     void run.done.then((opened) =>
       setState({ for: id, opened, failed: !opened })
@@ -275,9 +284,10 @@ export function useStandby(
 ): Opened | null {
   const queryClient = useQueryClient();
   const infoOptions = usePlaybackInfoOptions();
+  const { prefs } = usePlaybackPrefs();
   const [won, setWon] = React.useState<Opened | null>(null);
-  const latest = React.useRef({ source, infoOptions });
-  latest.current = { source, infoOptions };
+  const latest = React.useRef({ source, infoOptions, prefs });
+  latest.current = { source, infoOptions, prefs };
   const id =
     opening && !!currentHost().streams && settings.failover.enabled.read()
       ? source?.Id
@@ -292,10 +302,12 @@ export function useStandby(
       void queryClient
         .fetchQuery(infoOptions(itemId))
         .then((info) => {
+          const { prefs } = latest.current;
           const [first, ...rest] = nextVersions(
             itemId,
             playableSources(info),
-            source
+            source,
+            audioCodes(prefs, source)
           );
           if (!first || over) return null;
           run = race(

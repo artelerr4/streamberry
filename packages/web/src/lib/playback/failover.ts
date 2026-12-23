@@ -1,39 +1,15 @@
 import React from 'react';
 import { t } from '@lingui/core/macro';
-import type { SourceInfo } from '@/lib/jellyfin/types';
 import { settings } from '@/lib/settings';
 import { appLog } from '@/lib/hosts/shell/bridge';
 import { useLatest } from '@/hooks/use-latest';
 import type { PlayerState } from './controller';
+import { failoverStep } from './failover-versions';
+
+export { nextVersions, noteFailed, noteStarted } from './failover-versions';
 
 /** Buffering this long while playing counts as the version failing. */
 const STALL_MS = 15_000;
-
-/** Versions that failed for this title, until one plays. */
-const failed = new Map<string, Set<string>>();
-
-export function noteFailed(itemId: string, source: SourceInfo): void {
-  const set = failed.get(itemId) ?? new Set();
-  set.add(source.Id!);
-  failed.set(itemId, set);
-}
-
-export function noteStarted(itemId: string): void {
-  failed.delete(itemId);
-}
-
-/** The versions after `source` in the list that haven't failed here, to fail over to. */
-export function nextVersions(
-  itemId: string,
-  versions: SourceInfo[],
-  source: SourceInfo
-): SourceInfo[] {
-  const tried = failed.get(itemId);
-  const at = versions.findIndex((v) => v.Id === source.Id);
-  return versions
-    .slice(at + 1)
-    .filter((v) => v.Id !== source.Id && !tried?.has(v.Id!));
-}
 
 interface Retry {
   label: string;
@@ -52,8 +28,12 @@ interface Actions {
 }
 
 export interface Failover {
-  /** The version failed to play, offering `retry` when failover can't help. */
-  failed(error: string, retry?: Retry): void;
+  /**
+   * The version failed to play, offering `retry` when failover can't help.
+   * `keepFile` keeps this release and shows that offer instead of opening
+   * another version.
+   */
+  failed(error: string, retry?: Retry, keepFile?: boolean): void;
 }
 
 /**
@@ -73,7 +53,7 @@ export function useFailover(
     let reopened = false;
     let resumeAt = startMs;
     let stalled = false;
-    const failed = (error: string, retry?: Retry) => {
+    const failed = (error: string, retry?: Retry, keepFile = false) => {
       const { enabled, state, actions } = latest.current;
       const at = state.started ? actions.positionMs() : resumeAt;
       const load = () => {
@@ -82,8 +62,14 @@ export function useFailover(
       };
       const fail = () =>
         actions.failed(error, retry ?? { label: t`Try again`, run: load });
-      if (!enabled || !settings.failover.enabled.read()) return fail();
-      if (state.started && !reopened) {
+      const step = failoverStep({
+        enabled: enabled && settings.failover.enabled.read(),
+        started: !!state.started,
+        reopened,
+        keepFile,
+      });
+      if (step === 'show') return fail();
+      if (step === 'reload') {
         reopened = true;
         appLog('info', `failover: opening the version again: ${error}`);
         return load();
