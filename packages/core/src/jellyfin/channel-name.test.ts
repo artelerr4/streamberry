@@ -26,6 +26,7 @@ describe('cleanChannelName', () => {
   it('does not treat a network name as a country prefix', () => {
     assert.equal(cleanChannelName('USA Network'), 'USA Network');
     assert.equal(cleanChannelName('UK Gold'), 'UK Gold');
+    assert.equal(cleanChannelName('US OPEN'), 'US OPEN');
   });
 
   it('leaves the source name available for search', () => {

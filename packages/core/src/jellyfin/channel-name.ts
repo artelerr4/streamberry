@@ -30,13 +30,14 @@ const squash = (text: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-function stripRegionPrefix(name: string): string {
+function stripRegionPrefix(name: string, spacedRegion: boolean): string {
   const trimmed = name.trim();
   const tagged = trimmed.match(
     /^(?:[\[\(\{]|[|])?\s*([A-Za-z]{2,6})\s*(?:[\]\)\}]|[|])?\s*[:|\-–—/]\s*(.+)$/
   );
   if (tagged && REGION.test(tagged[1].toUpperCase()) && tagged[2].trim())
     return tagged[2].trim();
+  if (!spacedRegion) return trimmed;
   const spaced = trimmed.match(/^([A-Z]{2,6})\s+(.+)$/);
   if (
     spaced &&
@@ -70,14 +71,15 @@ function stripBrackets(name: string): string {
 export function cleanChannelName(name: string | null | undefined): string {
   const original = (name ?? '').trim();
   if (!original) return '';
+  const taggedRegion = /[\[\(\{|]|[:|\-–—/]/.test(original);
   let next = original.replace(DECORATION, ' ');
-  next = stripRegionPrefix(next);
+  next = stripRegionPrefix(next, taggedRegion);
   next = stripBrackets(next);
   next = next.replace(QUALITY, ' ').replace(PROVIDER_JUNK, ' ');
   QUALITY.lastIndex = 0;
   PROVIDER_JUNK.lastIndex = 0;
   next = squash(next);
-  next = stripRegionPrefix(next);
+  next = stripRegionPrefix(next, taggedRegion);
   next = squash(next);
   if (!next || next.length < 2) return original;
   return next;

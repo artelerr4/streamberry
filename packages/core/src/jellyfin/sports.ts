@@ -12,7 +12,8 @@ const MATCH_TITLE = /\b.+\s(?:vs\.?|v\.?|@)\s.+|\b.+\sat\s.+/i;
 const HIGHLIGHT =
   /\b(highlights?|replay|replays|extended highlights|match of the day)\b/i;
 
-const SCORE = /\b\d{1,3}\s*[-–:]\s*\d{1,3}\b/g;
+/** Scores use a dash. A colon is left alone so clock times stay readable. */
+const SCORE = /(?<![\d:])\d{1,3}\s*[-–]\s*\d{1,3}(?![\d:])/g;
 
 export interface SportsChannelHint {
   id: string;
@@ -72,7 +73,6 @@ export function isSportsProgramme(
     return true;
   if (channel && isSportsChannel(channel) && MATCH_TITLE.test(programme.title))
     return true;
-  if (channel && isSportsChannel(channel)) return true;
   return false;
 }
 

@@ -19,11 +19,9 @@ import { useSession } from '@/lib/jellyfin/session';
 import { useKey, useLiveTvView } from '@/lib/jellyfin/queries';
 import { settings, useSetting } from '@/lib/settings';
 import {
-  FAVOURITES,
   caughtUp,
   endOf,
   startOf,
-  useChannelPages,
   useGuideRange,
   useNow,
 } from '@/features/live-tv/live-tv';
@@ -154,14 +152,13 @@ function EventRow({
             key={`${event.key}:${event.start}`}
             event={event}
             hideScores={hideScores}
-            onOpen={() =>
-              navigate(
-                to.sportsGame(
-                  event.programmes[0]?.id ?? '',
-                  event.channelIds[0]
-                )
-              )
-            }
+            onOpen={() => {
+              const channelId = event.channelIds[0];
+              const programme =
+                event.programmes.find((item) => item.channelId === channelId) ??
+                event.programmes[0];
+              navigate(to.sportsGame(programme?.id ?? '', programme?.channelId));
+            }}
           />
         ))}
       </div>
@@ -183,7 +180,6 @@ export function SportsPage({
   const { prefs } = useLineupPrefs();
   const clean = useCleanChannelNames();
   const all = useAllChannels(!!view.data);
-  const favourites = useChannelPages(FAVOURITES);
   const [teams, setTeams] = useSetting(settings.interface.sportsTeams);
   const [hideScores, setHideScores] = useSetting(
     settings.interface.hideSportsScores
@@ -210,16 +206,16 @@ export function SportsPage({
       genres: channel.Genres ?? undefined,
     })
   );
-  const scan = sportsChannels.length ? sportsChannels : channels.slice(0, 200);
+  const scan = channels;
   const programmes = useDayProgrammes(
     scan.map((c) => c.Id!).filter(Boolean),
     dayStart,
     dayStart + DAY_MS
   );
   const favouriteIds = new Set(
-    (favourites.data?.pages.flatMap((p) => p.Items ?? []) ?? []).map(
-      (c) => c.Id!
-    )
+    channels
+      .filter((channel) => channel.UserData?.IsFavorite)
+      .map((channel) => channel.Id!)
   );
   const events = React.useMemo(() => {
     const grouped = groupSportsEvents(
@@ -508,14 +504,19 @@ export function SportsGamePage({
   const clean = useCleanChannelNames();
   const all = useAllChannels();
   const picker = useVersionPicker();
+  const range = useGuideRange().data;
   const window = React.useMemo(() => {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
+    const today = start.getTime();
     return {
-      from: start.getTime() - 2 * 86_400_000,
-      to: start.getTime() + 8 * 86_400_000,
+      from:
+        range && Number.isFinite(range.from)
+          ? range.from
+          : today - 7 * 86_400_000,
+      to: range && Number.isFinite(range.to) ? range.to : today + 8 * 86_400_000,
     };
-  }, []);
+  }, [range]);
   const ids = React.useMemo(() => {
     const allIds = all.channels.map((channel) => channel.Id!).filter(Boolean);
     return channelId && allIds.includes(channelId)

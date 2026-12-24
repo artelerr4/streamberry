@@ -24,7 +24,7 @@ export const EMPTY_LINEUP: LineupPrefs = {
   groups: [],
 };
 
-const MAX_IDS = 8_000;
+const MAX_IDS = 50_000;
 const MAX_NAME = 80;
 const MAX_GROUPS = 80;
 const MAX_GROUP_NAME = 40;
@@ -141,21 +141,29 @@ export function applyLineup<T extends LineupChannel>(
   });
 }
 
-/** Move `id` by `delta` places in the current visible order. */
+/**
+ * Move `id` by `delta` places among `visibleIds`, swapping inside the full
+ * lineup so channels outside a search stay where they were.
+ */
 export function moveChannel(
   order: string[],
   visibleIds: string[],
   id: string,
   delta: number
 ): string[] {
-  const list = visibleIds.length ? [...visibleIds] : [...order];
-  const from = list.indexOf(id);
-  if (from < 0) return list;
-  const to = Math.max(0, Math.min(list.length - 1, from + delta));
-  if (to === from) return list;
-  list.splice(from, 1);
-  list.splice(to, 0, id);
-  return list;
+  const full = [...(order.length ? order : visibleIds)];
+  for (const visible of visibleIds) {
+    if (!full.includes(visible)) full.push(visible);
+  }
+  const visible = visibleIds.filter((item) => full.includes(item));
+  const at = visible.indexOf(id);
+  const swapWith = visible[at + delta];
+  if (at < 0 || !swapWith) return full;
+  const from = full.indexOf(id);
+  const to = full.indexOf(swapWith);
+  full[from] = swapWith;
+  full[to] = id;
+  return full;
 }
 
 export function displayChannelName(

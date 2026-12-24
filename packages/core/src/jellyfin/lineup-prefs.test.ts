@@ -93,6 +93,22 @@ describe('lineup prefs', () => {
     ]);
   });
 
+  it('moves a filtered channel without dropping the rest of the lineup', () => {
+    assert.deepEqual(moveChannel(['a', 'b', 'c', 'd'], ['b', 'd'], 'd', -1), [
+      'a',
+      'd',
+      'c',
+      'b',
+    ]);
+  });
+
+  it('keeps an order longer than a short playlist page', () => {
+    const order = Array.from({ length: 9000 }, (_, i) =>
+      i.toString(16).padStart(32, '0')
+    );
+    assert.equal(parseLineupPrefs({ order }).order.length, 9000);
+  });
+
   it('uses a custom name ahead of cleanup, and cleanup ahead of the source', () => {
     const prefs = parseLineupPrefs({ names: { a: 'BBC One' } });
     assert.equal(

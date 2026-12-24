@@ -53,11 +53,15 @@ export function OrganizeChannelsPage() {
   const [renameTo, setRenameTo] = React.useState('');
   const words = searchWords(query);
 
+  const organized = React.useMemo(
+    () =>
+      organizeChannels(all.channels, prefs, {
+        clean,
+        includeHidden: true,
+      }),
+    [all.channels, prefs, clean]
+  );
   const listed = React.useMemo(() => {
-    const organized = organizeChannels(all.channels, prefs, {
-      clean,
-      includeHidden: true,
-    });
     if (!words.length) return organized;
     return organized.filter((channel) => {
       const hay = foldName(
@@ -65,12 +69,15 @@ export function OrganizeChannelsPage() {
       );
       return words.every((word) => hay.includes(word));
     });
-  }, [all.channels, prefs, clean, words]);
+  }, [organized, words]);
 
   const visibleIds = listed.map((c) => c.Id!).filter(Boolean);
+  const fullIds = organized.map((c) => c.Id!).filter(Boolean);
   const hidden = new Set(prefs.hidden);
+  const locked = prefsLoading || all.isLoading;
 
-  const update = (next: LineupPrefs) => {
+  const update = (next: (current: LineupPrefs) => LineupPrefs) => {
+    if (locked) return;
     void save(next);
   };
 
@@ -122,30 +129,30 @@ export function OrganizeChannelsPage() {
               e.preventDefault();
               const name = groupName.trim();
               if (!name) return;
-              update({
-                ...prefs,
+              update((current) => ({
+                ...current,
                 groups: [
-                  ...prefs.groups,
+                  ...current.groups,
                   { id: newGroupId(), name, channels: [] },
                 ],
-              });
+              }));
               setGroupName('');
             }}
           />
           <Button
             intent="white"
             className="rounded-full"
-            disabled={!groupName.trim()}
+            disabled={locked || !groupName.trim()}
             onClick={() => {
               const name = groupName.trim();
               if (!name) return;
-              update({
-                ...prefs,
+              update((current) => ({
+                ...current,
                 groups: [
-                  ...prefs.groups,
+                  ...current.groups,
                   { id: newGroupId(), name, channels: [] },
                 ],
-              });
+              }));
               setGroupName('');
             }}
           >
@@ -165,10 +172,10 @@ export function OrganizeChannelsPage() {
                 type="button"
                 className="text-[--muted] hover:text-white"
                 onClick={() =>
-                  update({
-                    ...prefs,
-                    groups: prefs.groups.filter((g) => g.id !== group.id),
-                  })
+                  update((current) => ({
+                    ...current,
+                    groups: current.groups.filter((g) => g.id !== group.id),
+                  }))
                 }
               >
                 <Trans>Remove</Trans>
@@ -209,12 +216,17 @@ export function OrganizeChannelsPage() {
                 className="rounded-full"
                 icon={<BiChevronUp />}
                 aria-label={t`Move up`}
-                disabled={index === 0}
+                disabled={locked || index === 0}
                 onClick={() =>
-                  update({
-                    ...prefs,
-                    order: moveChannel(prefs.order, visibleIds, id, -1),
-                  })
+                  update((current) => ({
+                    ...current,
+                    order: moveChannel(
+                      current.order.length ? current.order : fullIds,
+                      visibleIds,
+                      id,
+                      -1
+                    ),
+                  }))
                 }
               />
               <IconButton
@@ -222,12 +234,17 @@ export function OrganizeChannelsPage() {
                 className="rounded-full"
                 icon={<BiChevronDown />}
                 aria-label={t`Move down`}
-                disabled={index === listed.length - 1}
+                disabled={locked || index === listed.length - 1}
                 onClick={() =>
-                  update({
-                    ...prefs,
-                    order: moveChannel(prefs.order, visibleIds, id, 1),
-                  })
+                  update((current) => ({
+                    ...current,
+                    order: moveChannel(
+                      current.order.length ? current.order : fullIds,
+                      visibleIds,
+                      id,
+                      1
+                    ),
+                  }))
                 }
               />
               <IconButton
@@ -235,13 +252,14 @@ export function OrganizeChannelsPage() {
                 className="rounded-full"
                 icon={isHidden ? <BiShow /> : <BiHide />}
                 aria-label={isHidden ? t`Show channel` : t`Hide channel`}
+                disabled={locked}
                 onClick={() =>
-                  update({
-                    ...prefs,
-                    hidden: isHidden
-                      ? prefs.hidden.filter((item) => item !== id)
-                      : [...prefs.hidden, id],
-                  })
+                  update((current) => ({
+                    ...current,
+                    hidden: current.hidden.includes(id)
+                      ? current.hidden.filter((item) => item !== id)
+                      : [...current.hidden, id],
+                  }))
                 }
               />
               <Button
@@ -263,20 +281,21 @@ export function OrganizeChannelsPage() {
                     size="sm"
                     intent={inGroup ? 'white' : 'gray-subtle'}
                     className="rounded-full"
+                    disabled={locked}
                     onClick={() =>
-                      update({
-                        ...prefs,
-                        groups: prefs.groups.map((g) =>
+                      update((current) => ({
+                        ...current,
+                        groups: current.groups.map((g) =>
                           g.id !== group.id
                             ? g
                             : {
                                 ...g,
-                                channels: inGroup
+                                channels: g.channels.includes(id)
                                   ? g.channels.filter((item) => item !== id)
                                   : [...g.channels, id],
                               }
                         ),
-                      })
+                      }))
                     }
                   >
                     {group.name}
@@ -300,10 +319,13 @@ export function OrganizeChannelsPage() {
             if (e.key !== 'Enter' || !renaming?.Id) return;
             e.preventDefault();
             const name = renameTo.trim();
-            const names = { ...prefs.names };
-            if (name) names[renaming.Id] = name;
-            else delete names[renaming.Id];
-            update({ ...prefs, names });
+            const channelId = renaming.Id;
+            update((current) => {
+              const names = { ...current.names };
+              if (name) names[channelId] = name;
+              else delete names[channelId];
+              return { ...current, names };
+            });
             setRenaming(null);
           }}
         />
@@ -313,9 +335,12 @@ export function OrganizeChannelsPage() {
             className="rounded-full"
             onClick={() => {
               if (!renaming?.Id) return;
-              const names = { ...prefs.names };
-              delete names[renaming.Id];
-              update({ ...prefs, names });
+              const channelId = renaming.Id;
+              update((current) => {
+                const names = { ...current.names };
+                delete names[channelId];
+                return { ...current, names };
+              });
               setRenaming(null);
             }}
           >
@@ -327,10 +352,13 @@ export function OrganizeChannelsPage() {
             onClick={() => {
               if (!renaming?.Id) return;
               const name = renameTo.trim();
-              const names = { ...prefs.names };
-              if (name) names[renaming.Id] = name;
-              else delete names[renaming.Id];
-              update({ ...prefs, names });
+              const channelId = renaming.Id;
+              update((current) => {
+                const names = { ...current.names };
+                if (name) names[channelId] = name;
+                else delete names[channelId];
+                return { ...current, names };
+              });
               setRenaming(null);
             }}
           >

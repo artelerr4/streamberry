@@ -44,6 +44,21 @@ describe('sports guide', () => {
       ),
       true
     );
+    assert.equal(
+      isSportsProgramme(
+        {
+          id: 'studio',
+          title: 'Evening News',
+          start: now,
+          end: now + 1,
+          channelId: '1',
+          channelName: 'ESPN',
+          genres: ['News'],
+        },
+        { id: '1', name: 'ESPN' }
+      ),
+      false
+    );
   });
 
   it('groups the same game and puts a favourite channel first', () => {
@@ -111,6 +126,9 @@ describe('sports guide', () => {
 
   it('hides score-like numbers and spots highlight titles without inventing scores', () => {
     assert.equal(hideScoreText('Texas 24-17 Michigan'), 'Texas – Michigan');
+    assert.equal(hideScoreText('Kickoff 19:30'), 'Kickoff 19:30');
+    assert.equal(hideScoreText('Live 19:30 - 21:30'), 'Live 19:30 - 21:30');
+    assert.equal(hideScoreText('Game 7:30-9:30 PM'), 'Game 7:30-9:30 PM');
     assert.equal(isHighlightTitle('Match Highlights'), true);
     assert.equal(isHighlightTitle('W Michigan at Texas'), false);
   });

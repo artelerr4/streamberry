@@ -128,18 +128,28 @@ export function useLineupPrefs() {
     staleTime: 30_000,
   });
   const prefs = query.data ?? EMPTY_LINEUP;
+  const ready = query.isSuccess;
+  const latest = React.useRef(prefs);
+  if (query.data) latest.current = query.data;
   const save = React.useCallback(
-    async (next: LineupPrefs) => {
-      const parsed = parseLineupPrefs(next);
+    async (
+      next: LineupPrefs | ((current: LineupPrefs) => LineupPrefs)
+    ): Promise<void> => {
+      if (!ready) return;
+      const current = latest.current;
+      const parsed = parseLineupPrefs(
+        typeof next === 'function' ? next(current) : next
+      );
+      latest.current = parsed;
       queryClient.setQueryData([...key, 'live-lineup'], parsed);
       await writePrefs(client, user.Id!, parsed);
     },
-    [client, key, queryClient, user.Id]
+    [client, key, queryClient, ready, user.Id]
   );
   return {
     prefs,
     save,
-    isLoading: query.isLoading,
+    isLoading: query.isLoading || !ready,
     custom: lineupIsCustom(prefs),
   };
 }
