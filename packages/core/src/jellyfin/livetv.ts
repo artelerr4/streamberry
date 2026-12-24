@@ -298,6 +298,31 @@ export async function listChannels(
   return { channels, total: complete ? offset : Math.max(offset, end) + 1 };
 }
 
+/** How far a full-lineup read walks, matching the channel search cap. */
+const ALL_CHANNELS = 20_000;
+const ALL_CHANNELS_PAGE = 500;
+
+/**
+ * Every listed channel, read through to the end of the lineup. Sports uses
+ * this so a prepared day still sees programmes on channels that are not
+ * sports channels.
+ */
+export async function listAllChannels(
+  engine: AIOStreams,
+  scope: string
+): Promise<ListedChannel[]> {
+  const channels: ListedChannel[] = [];
+  while (channels.length < ALL_CHANNELS) {
+    const page = await listChannels(engine, scope, {
+      startIndex: channels.length,
+      limit: ALL_CHANNELS_PAGE,
+    });
+    channels.push(...page.channels);
+    if (!page.channels.length || channels.length >= page.total) break;
+  }
+  return channels;
+}
+
 /** How far a search reads the channel list, which it holds an hour. */
 const SEARCHED = 5_000;
 

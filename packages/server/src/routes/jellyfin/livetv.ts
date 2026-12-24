@@ -7,19 +7,26 @@ import {
   guideDaysBack,
   listChannels,
   liveCatalogs,
+  loadSportsGuide,
+  peekSportsGuide,
   programmesFor,
+  rememberSportsGuideWindow,
+  sportsGuideNeedsRefresh,
   stripInternal,
   type JellyfinItem,
   type MetaPreview,
+  type SportsGuideSnapshot,
 } from '@aiostreams/core';
 import { jf, param, qb, qi, qlist, qs } from './context.js';
 import type { JellyfinRequestContext } from './context.js';
 import {
+  attachUserData,
   channelListItems,
   decodeForRequest,
   itemFromDescriptor,
 } from './items.js';
 import { send } from './library.js';
+import { rememberSportsGuideSession } from './sports-guide.js';
 
 /*
  * Live TV over the user's live catalogs. Recordings, timers, tuners and
@@ -274,6 +281,59 @@ async function programmeItems(
     startIndex,
   };
 }
+
+async function sportsGuideItems(
+  ctx: JellyfinRequestContext,
+  snapshot: SportsGuideSnapshot
+): Promise<{ channels: JellyfinItem[]; programmes: JellyfinItem[] }> {
+  const channels = await attachUserData(
+    ctx,
+    snapshot.channels.map(({ meta, number }) =>
+      buildChannelItem(ctx.build, meta, { number })
+    )
+  );
+  const byKey = new Map(
+    snapshot.channels.map((listed, i) => [
+      `${listed.meta.type}|${listed.meta.id}`,
+      channels[i],
+    ])
+  );
+  const programmes: JellyfinItem[] = [];
+  for (const entry of snapshot.programmes) {
+    const channel = byKey.get(`${entry.channel.type}|${entry.channel.id}`);
+    if (!channel) continue;
+    programmes.push(
+      buildProgramItem(ctx.build, entry.channelMeta, entry.programme, channel)
+    );
+  }
+  return { channels, programmes };
+}
+
+router.get(
+  '/LiveTv/SportsGuide',
+  jf(async (req, res, ctx) => {
+    const now = Date.now();
+    const from = time(req, 'MinEndDate') ?? time(req, 'From') ?? now;
+    const to = time(req, 'MaxStartDate') ?? time(req, 'To') ?? from + DAY_MS;
+    const engine = await ctx.engine();
+    const scope = ctx.scope();
+    rememberSportsGuideSession(ctx.uuid, ctx.userData, scope);
+    rememberSportsGuideWindow(scope, from, to);
+    const cached = await peekSportsGuide(scope, from, to);
+    if (cached && sportsGuideNeedsRefresh(cached))
+      void loadSportsGuide(engine, scope, from, to, { refresh: true });
+    const snapshot = cached ?? (await loadSportsGuide(engine, scope, from, to));
+    const { channels, programmes } = await sportsGuideItems(ctx, snapshot);
+    res.json({
+      Channels: channels.map(stripInternal),
+      Programmes: programmes.map(stripInternal),
+      Partial: snapshot.partial,
+      From: new Date(snapshot.from).toISOString(),
+      To: new Date(snapshot.to).toISOString(),
+      BuiltAt: new Date(snapshot.builtAt).toISOString(),
+    });
+  })
+);
 
 router.all(
   '/LiveTv/Programs',

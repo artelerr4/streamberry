@@ -1,0 +1,387 @@
+/**
+ * A day's Sports guide, prepared once per configuration and kept ready.
+ * The Sports page reads this list instead of walking every channel itself.
+ * Every channel is still checked, so a sports programme on a news channel
+ * and a favourite channel used by My Sports stay in the result.
+ */
+
+import type { MetaPreview } from '../db/schemas.js';
+import type { AIOStreams } from '../main/index.js';
+import { Cache } from '../utils/cache.js';
+import { createLogger } from '../logging/logger.js';
+import { genresFrom } from './enrichment.js';
+import {
+  caughtUp,
+  listAllChannels,
+  programmesFor,
+  type ChannelGuide,
+  type ListedChannel,
+  type Programme,
+} from './livetv.js';
+import {
+  isSportsProgramme,
+  type SportsChannelHint,
+  type SportsProgrammeHint,
+} from './sports.js';
+
+const logger = createLogger('jellyfin');
+
+/** Addon catalog and meta default to 300s; refresh before that expires. */
+export const SPORTS_GUIDE_REFRESH_MS = 180_000;
+/** Keep a prepared day long enough to serve it while a refresh runs. */
+export const SPORTS_GUIDE_TTL = 15 * 60;
+/** Drop a remembered window after this long without a Sports request. */
+export const SPORTS_GUIDE_KEEP_MS = 6 * 60 * 60_000;
+const PROGRAMME_BATCH = 40;
+/** Modest: two guide batches at a time, below the Live TV page's three. */
+const PROGRAMME_CONCURRENCY = 2;
+const MAX_REFRESH_PER_RUN = 2;
+
+export interface SportsGuideProgramme {
+  channel: MetaPreview;
+  channelMeta: MetaPreview;
+  programme: Programme;
+  catchup: boolean;
+}
+
+export interface SportsGuideSnapshot {
+  from: number;
+  to: number;
+  builtAt: number;
+  partial: boolean;
+  channels: ListedChannel[];
+  programmes: SportsGuideProgramme[];
+}
+
+export interface SportsGuideWindow {
+  scope: string;
+  from: number;
+  to: number;
+  lastAccess: number;
+}
+
+const snapshots = Cache.getInstance<string, SportsGuideSnapshot>(
+  'jellyfin-sports-guide',
+  2_000,
+  'memory',
+  { clone: false }
+);
+
+const building = new Map<string, Promise<SportsGuideSnapshot>>();
+const windows = new Map<string, SportsGuideWindow>();
+
+export const sportsGuideKey = (scope: string, from: number, to: number) =>
+  `${scope}|${from}|${to}`;
+
+const windowKey = (scope: string, from: number, to: number) =>
+  sportsGuideKey(scope, from, to);
+
+export function sportsGuideFresh(
+  snapshot: SportsGuideSnapshot | undefined,
+  now = Date.now()
+): boolean {
+  return !!snapshot && now - snapshot.builtAt < SPORTS_GUIDE_REFRESH_MS;
+}
+
+export function sportsGuideNeedsRefresh(
+  snapshot: SportsGuideSnapshot | undefined,
+  now = Date.now()
+): boolean {
+  return !snapshot || now - snapshot.builtAt >= SPORTS_GUIDE_REFRESH_MS;
+}
+
+export function rememberSportsGuideWindow(
+  scope: string,
+  from: number,
+  to: number,
+  now = Date.now()
+): void {
+  windows.set(windowKey(scope, from, to), {
+    scope,
+    from,
+    to,
+    lastAccess: now,
+  });
+}
+
+export function rememberedSportsGuideWindows(
+  now = Date.now()
+): SportsGuideWindow[] {
+  const kept: SportsGuideWindow[] = [];
+  for (const [key, window] of windows) {
+    if (now - window.lastAccess > SPORTS_GUIDE_KEEP_MS) {
+      windows.delete(key);
+      continue;
+    }
+    kept.push(window);
+  }
+  return kept.sort((a, b) => a.lastAccess - b.lastAccess);
+}
+
+export async function peekSportsGuide(
+  scope: string,
+  from: number,
+  to: number
+): Promise<SportsGuideSnapshot | undefined> {
+  return snapshots.get(sportsGuideKey(scope, from, to)).catch(() => undefined);
+}
+
+const channelHint = (meta: MetaPreview): SportsChannelHint => ({
+  id: `${meta.type}|${meta.id}`,
+  name: meta.name ?? '',
+  genres: genresFrom(meta),
+});
+
+const programmeHint = (
+  programme: Programme,
+  channel: MetaPreview,
+  channelMeta: MetaPreview
+): SportsProgrammeHint => ({
+  id: programme.id,
+  title: programme.title,
+  start: programme.start,
+  end: programme.end,
+  genres: programme.genres,
+  overview: programme.overview,
+  channelId: `${channel.type}|${channel.id}`,
+  channelName: channelMeta.name ?? channel.name ?? '',
+  sportsFlag: programme.genres.some((g) => /\bsports?\b/i.test(g)),
+});
+
+/** Sports programmes from every channel's guide, including non-sports channels. */
+export function sportsProgrammesOf(
+  channels: ListedChannel[],
+  guide: Map<string, ChannelGuide>
+): SportsGuideProgramme[] {
+  const out: SportsGuideProgramme[] = [];
+  for (const { meta } of channels) {
+    const found = guide.get(`${meta.type}|${meta.id}`);
+    const channelMeta = { ...meta, ...found?.meta };
+    const hint = channelHint({ ...meta, name: meta.name ?? channelMeta.name });
+    for (const programme of found?.programmes ?? []) {
+      if (!isSportsProgramme(programmeHint(programme, meta, channelMeta), hint))
+        continue;
+      out.push({
+        channel: meta,
+        channelMeta,
+        programme,
+        catchup: caughtUp(channelMeta, programme.start),
+      });
+    }
+  }
+  return out;
+}
+
+async function readProgrammes(
+  engine: AIOStreams,
+  scope: string,
+  channels: ListedChannel[],
+  from: number,
+  to: number
+): Promise<{ guide: Map<string, ChannelGuide>; partial: boolean }> {
+  const guide = new Map<string, ChannelGuide>();
+  const batches: ListedChannel[][] = [];
+  for (let i = 0; i < channels.length; i += PROGRAMME_BATCH)
+    batches.push(channels.slice(i, i + PROGRAMME_BATCH));
+  let failed = 0;
+  for (let i = 0; i < batches.length; i += PROGRAMME_CONCURRENCY) {
+    const slice = batches.slice(i, i + PROGRAMME_CONCURRENCY);
+    const pages = await Promise.all(
+      slice.map((batch) =>
+        programmesFor(
+          engine,
+          scope,
+          batch.map((c) => c.meta),
+          from,
+          to
+        ).catch(() => {
+          failed += 1;
+          return new Map<string, ChannelGuide>();
+        })
+      )
+    );
+    for (const page of pages)
+      for (const [key, value] of page) guide.set(key, value);
+  }
+  if (batches.length && failed === batches.length) throw new Error('guide');
+  return { guide, partial: failed > 0 };
+}
+
+export async function buildSportsGuide(
+  engine: AIOStreams,
+  scope: string,
+  from: number,
+  to: number
+): Promise<SportsGuideSnapshot> {
+  const started = Date.now();
+  const channels = await listAllChannels(engine, scope);
+  const { guide, partial } = await readProgrammes(
+    engine,
+    scope,
+    channels,
+    from,
+    to
+  );
+  const snapshot: SportsGuideSnapshot = {
+    from,
+    to,
+    builtAt: Date.now(),
+    partial,
+    channels,
+    programmes: sportsProgrammesOf(channels, guide),
+  };
+  logger.info(
+    {
+      scope,
+      channels: channels.length,
+      programmes: snapshot.programmes.length,
+      ms: snapshot.builtAt - started,
+      partial,
+    },
+    'prepared sports guide'
+  );
+  return snapshot;
+}
+
+async function storeSportsGuide(
+  snapshot: SportsGuideSnapshot,
+  scope: string
+): Promise<void> {
+  await snapshots
+    .set(
+      sportsGuideKey(scope, snapshot.from, snapshot.to),
+      snapshot,
+      SPORTS_GUIDE_TTL
+    )
+    .catch(() => undefined);
+}
+
+/**
+ * The prepared day, building it when none is stored. A stale list is returned
+ * as-is; the caller refreshes it in the background.
+ */
+export async function loadSportsGuide(
+  engine: AIOStreams,
+  scope: string,
+  from: number,
+  to: number,
+  opts: { refresh?: boolean } = {}
+): Promise<SportsGuideSnapshot> {
+  rememberSportsGuideWindow(scope, from, to);
+  const key = sportsGuideKey(scope, from, to);
+  const cached = await peekSportsGuide(scope, from, to);
+  if (cached && !opts.refresh) return cached;
+
+  let pending = building.get(key);
+  if (!pending) {
+    pending = buildSportsGuide(engine, scope, from, to)
+      .then(async (snapshot) => {
+        await storeSportsGuide(snapshot, scope);
+        return snapshot;
+      })
+      .finally(() => building.delete(key));
+    building.set(key, pending);
+  }
+  if (cached && opts.refresh) {
+    void pending.catch((error) =>
+      logger.warn(
+        {
+          scope,
+          err: error instanceof Error ? error.message : String(error),
+        },
+        'sports guide refresh failed'
+      )
+    );
+    return cached;
+  }
+  return pending;
+}
+
+/** Rebuild a remembered day and wait for the new list. */
+export async function rebuildSportsGuide(
+  engine: AIOStreams,
+  scope: string,
+  from: number,
+  to: number
+): Promise<SportsGuideSnapshot> {
+  const key = sportsGuideKey(scope, from, to);
+  let pending = building.get(key);
+  if (!pending) {
+    pending = buildSportsGuide(engine, scope, from, to)
+      .then(async (snapshot) => {
+        await storeSportsGuide(snapshot, scope);
+        return snapshot;
+      })
+      .finally(() => building.delete(key));
+    building.set(key, pending);
+  }
+  return pending;
+}
+
+export function sportsGuideBuildInFlight(
+  scope: string,
+  from: number,
+  to: number
+): boolean {
+  return building.has(sportsGuideKey(scope, from, to));
+}
+
+/**
+ * Rebuild remembered windows that are due, a couple at a time, so the
+ * background pass stays modest.
+ */
+export async function refreshSportsGuides(
+  engineFor: (
+    window: SportsGuideWindow
+  ) => Promise<{ engine: AIOStreams; scope: string } | null>,
+  now = Date.now()
+): Promise<{ refreshed: number; skipped: number }> {
+  let refreshed = 0;
+  let skipped = 0;
+  for (const window of rememberedSportsGuideWindows(now)) {
+    if (refreshed >= MAX_REFRESH_PER_RUN) {
+      skipped += 1;
+      continue;
+    }
+    const cached = await peekSportsGuide(window.scope, window.from, window.to);
+    if (!sportsGuideNeedsRefresh(cached, now)) {
+      skipped += 1;
+      continue;
+    }
+    if (sportsGuideBuildInFlight(window.scope, window.from, window.to)) {
+      skipped += 1;
+      continue;
+    }
+    const ready = await engineFor(window).catch(() => null);
+    if (!ready) {
+      skipped += 1;
+      continue;
+    }
+    try {
+      await rebuildSportsGuide(
+        ready.engine,
+        ready.scope,
+        window.from,
+        window.to
+      );
+      refreshed += 1;
+    } catch (error) {
+      skipped += 1;
+      logger.warn(
+        {
+          scope: window.scope,
+          err: error instanceof Error ? error.message : String(error),
+        },
+        'sports guide refresh failed'
+      );
+    }
+  }
+  return { refreshed, skipped };
+}
+
+/** Test helper: drop stored lists and remembered windows. */
+export async function resetSportsGuideState(): Promise<void> {
+  windows.clear();
+  building.clear();
+  await snapshots.clear().catch(() => undefined);
+}

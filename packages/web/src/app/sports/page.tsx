@@ -66,6 +66,28 @@ function dayName(offset: number, dayStart: number): string {
   return dayLabel(new Date(dayStart).toISOString());
 }
 
+interface SportsGuideResult {
+  Channels?: BaseItemDto[];
+  Programmes?: BaseItemDto[];
+  Partial?: boolean;
+}
+
+function usePreparedSportsGuide(from: number, to: number, enabled: boolean) {
+  const { client, user } = useSession();
+  const key = useKey();
+  return useQuery({
+    queryKey: [...key, 'sports-guide', from, to],
+    enabled,
+    staleTime: 60_000,
+    queryFn: () =>
+      client.get<SportsGuideResult>('/LiveTv/SportsGuide', {
+        UserId: user.Id,
+        MinEndDate: new Date(from).toISOString(),
+        MaxStartDate: new Date(to).toISOString(),
+      }),
+  });
+}
+
 function useDayProgrammes(channelIds: string[], from: number, to: number) {
   const { client, user } = useSession();
   const key = useKey();
@@ -195,7 +217,6 @@ export function SportsPage({
   const range = useGuideRange().data;
   const { prefs } = useLineupPrefs();
   const clean = useCleanChannelNames();
-  const all = useAllChannels(!!view.data);
   const [teams, setTeams] = useSetting(settings.interface.sportsTeams);
   const [hideScores, setHideScores] = useSetting(
     settings.interface.hideSportsScores
@@ -208,12 +229,23 @@ export function SportsPage({
   const dayOffset = Number(requestedDay);
   const offset = Number.isFinite(dayOffset) ? dayOffset : 0;
   const dayStart = new Date(today).setDate(new Date(today).getDate() + offset);
+  const prepared = usePreparedSportsGuide(
+    dayStart,
+    dayStart + DAY_MS,
+    !!view.data
+  );
+  const fallback = prepared.isError;
+  const all = useAllChannels(!!view.data && fallback);
+  const sourceChannels = fallback
+    ? all.channels
+    : (prepared.data?.Channels ?? []);
+  const channelsLoading = fallback ? all.isLoading : prepared.isPending;
   const channels = React.useMemo(
     () =>
-      organizeChannels(all.channels, prefs, { clean }).map((channel) => ({
+      organizeChannels(sourceChannels, prefs, { clean }).map((channel) => ({
         ...channel,
       })),
-    [all.channels, prefs, clean]
+    [sourceChannels, prefs, clean]
   );
   const sportsChannels = channels.filter((channel) =>
     isSportsChannel({
@@ -234,29 +266,44 @@ export function SportsPage({
     return [...first, ...rest].map((channel) => channel.Id!).filter(Boolean);
   }, [channels, sportsChannels]);
   const scan = channels;
-  const programmes = useDayProgrammes(scanIds, dayStart, dayStart + DAY_MS);
+  const fallbackProgrammes = useDayProgrammes(
+    fallback ? scanIds : [],
+    dayStart,
+    dayStart + DAY_MS
+  );
+  const programmes = fallback
+    ? fallbackProgrammes
+    : {
+        items: prepared.data?.Programmes ?? [],
+        loading: prepared.isPending,
+        failed: false,
+        partial: !!prepared.data?.Partial,
+      };
   const favouriteIds = new Set(
     channels
       .filter((channel) => channel.UserData?.IsFavorite)
       .map((channel) => channel.Id!)
   );
   const events = React.useMemo(() => {
+    const visible = new Set(channels.map((channel) => channel.Id));
     const grouped = groupSportsEvents(
-      programmes.items.map((item) => ({
-        id: item.Id ?? '',
-        title: item.Name ?? '',
-        start: startOf(item),
-        end: endOf(item),
-        genres: item.Genres ?? undefined,
-        overview: item.Overview ?? undefined,
-        channelId: item.ChannelId ?? '',
-        channelName:
-          scan.find((channel) => channel.Id === item.ChannelId)?.Name ??
-          item.ChannelName ??
-          '',
-        catchup: caughtUp(item),
-        sportsFlag: !!item.IsSports,
-      })),
+      programmes.items
+        .filter((item) => visible.has(item.ChannelId ?? ''))
+        .map((item) => ({
+          id: item.Id ?? '',
+          title: item.Name ?? '',
+          start: startOf(item),
+          end: endOf(item),
+          genres: item.Genres ?? undefined,
+          overview: item.Overview ?? undefined,
+          channelId: item.ChannelId ?? '',
+          channelName:
+            scan.find((channel) => channel.Id === item.ChannelId)?.Name ??
+            item.ChannelName ??
+            '',
+          catchup: caughtUp(item),
+          sportsFlag: !!item.IsSports,
+        })),
       scan.map((channel) => ({
         id: channel.Id ?? '',
         name: channel.OriginalTitle || channel.Name || '',
@@ -268,7 +315,7 @@ export function SportsPage({
     return filter === 'mine'
       ? filterMySports(grouped, teams, favouriteIds)
       : grouped;
-  }, [programmes.items, scan, favouriteIds, now, filter, teams]);
+  }, [programmes.items, scan, channels, favouriteIds, now, filter, teams]);
 
   const playback = titleOf(usePlayback());
   const docked = !!playback?.mini;
@@ -459,7 +506,7 @@ export function SportsPage({
               </button>
             ))}
           </div>
-          {!sportsChannels.length && !all.isLoading && (
+          {!sportsChannels.length && !channelsLoading && (
             <p className="text-[--muted]">
               <Trans>
                 No sports channels stood out in the lineup. All Events still
@@ -470,7 +517,7 @@ export function SportsPage({
         </section>
       ) : (
         <>
-          {(all.isLoading || programmes.loading) && (
+          {(channelsLoading || programmes.loading) && (
             <p className="text-[--muted]">
               <Trans>Loading the guide…</Trans>
             </p>
@@ -490,12 +537,12 @@ export function SportsPage({
             events={events.filter((e) => e.phase === 'finished')}
             hideScores={hideScores}
           />
-          {!all.isLoading && !programmes.loading && programmes.failed && (
+          {!channelsLoading && !programmes.loading && programmes.failed && (
             <p className="text-[--muted]">
               <Trans>Could not load the guide for this day.</Trans>
             </p>
           )}
-          {!all.isLoading &&
+          {!channelsLoading &&
             !programmes.loading &&
             !programmes.failed &&
             !events.length && (
