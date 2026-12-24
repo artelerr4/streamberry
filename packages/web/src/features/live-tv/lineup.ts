@@ -128,7 +128,7 @@ export function useLineupPrefs() {
     staleTime: 30_000,
   });
   const prefs = query.data ?? EMPTY_LINEUP;
-  const ready = query.isSuccess;
+  const ready = !!query.data;
   const latest = React.useRef(prefs);
   if (query.data) latest.current = query.data;
   const save = React.useCallback(
@@ -150,7 +150,7 @@ export function useLineupPrefs() {
     prefs,
     save,
     isLoading: query.isPending,
-    isError: query.isError,
+    isError: query.isError && !query.data,
     custom: lineupIsCustom(prefs),
   };
 }

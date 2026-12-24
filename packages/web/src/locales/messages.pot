@@ -1453,8 +1453,16 @@ msgstr ""
 msgid "Could not load the episodes."
 msgstr ""
 
+#: src/app/sports/page.tsx
+msgid "Could not load the guide for this day."
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Could not load the history"
+msgstr ""
+
+#: src/app/live-tv/organize.tsx
+msgid "Could not load the lineup"
 msgstr ""
 
 #: src/features/playlists/playlists.tsx
@@ -5202,6 +5210,10 @@ msgstr ""
 
 #: src/app/settings/theme.tsx
 msgid "Solid"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Some channels did not return a guide."
 msgstr ""
 
 #: src/lib/party/actions.ts

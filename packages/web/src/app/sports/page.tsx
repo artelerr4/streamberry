@@ -78,25 +78,37 @@ function useDayProgrammes(channelIds: string[], from: number, to: number) {
       const batches: string[][] = [];
       for (let i = 0; i < channelIds.length; i += BATCH)
         batches.push(channelIds.slice(i, i + BATCH));
+      let failed = 0;
       for (let i = 0; i < batches.length; i += 3) {
         const pages = await Promise.all(
           batches.slice(i, i + 3).map((ids) =>
-            client.post<BaseItemDtoQueryResult>('/LiveTv/Programs', {
-              UserId: user.Id,
-              ChannelIds: ids,
-              MinEndDate: new Date(from).toISOString(),
-              MaxStartDate: new Date(to).toISOString(),
-              SortBy: ['StartDate'],
-              Fields: ['Overview', 'Genres'],
-            })
+            client
+              .post<BaseItemDtoQueryResult>('/LiveTv/Programs', {
+                UserId: user.Id,
+                ChannelIds: ids,
+                MinEndDate: new Date(from).toISOString(),
+                MaxStartDate: new Date(to).toISOString(),
+                SortBy: ['StartDate'],
+                Fields: ['Overview', 'Genres'],
+              })
+              .catch(() => {
+                failed += 1;
+                return { Items: [] } as BaseItemDtoQueryResult;
+              })
           )
         );
         for (const page of pages) items.push(...(page.Items ?? []));
       }
-      return items;
+      if (failed === batches.length) throw new Error('guide');
+      return { items, partial: failed > 0 };
     },
   });
-  return { items: query.data ?? [], loading: query.isPending };
+  return {
+    items: query.data?.items ?? [],
+    loading: channelIds.length > 0 && query.isPending,
+    failed: query.isError && !query.data,
+    partial: !!query.data?.partial,
+  };
 }
 
 function EventCard({
@@ -478,9 +490,22 @@ export function SportsPage({
             events={events.filter((e) => e.phase === 'finished')}
             hideScores={hideScores}
           />
-          {!all.isLoading && !programmes.loading && !events.length && (
+          {!all.isLoading && !programmes.loading && programmes.failed && (
             <p className="text-[--muted]">
-              <Trans>No sports programmes in the guide for this day.</Trans>
+              <Trans>Could not load the guide for this day.</Trans>
+            </p>
+          )}
+          {!all.isLoading &&
+            !programmes.loading &&
+            !programmes.failed &&
+            !events.length && (
+              <p className="text-[--muted]">
+                <Trans>No sports programmes in the guide for this day.</Trans>
+              </p>
+            )}
+          {programmes.partial && (
+            <p className="text-sm text-[--muted]">
+              <Trans>Some channels did not return a guide.</Trans>
             </p>
           )}
           {events.some((e) =>
@@ -542,24 +567,31 @@ export function SportsGamePage({
         queryKey: [...key, 'sports-game', programId, ids.join(), window.from],
         queryFn: async () => {
           const found: BaseItemDto[] = [];
+          let failed = 0;
           for (let i = 0; i < ids.length; i += 40) {
             const batch = ids.slice(i, i + 40);
-            const page = await client.post<BaseItemDtoQueryResult>(
-              '/LiveTv/Programs',
-              {
-                UserId: user.Id,
-                ChannelIds: batch,
-                MinEndDate: new Date(window.from).toISOString(),
-                MaxStartDate: new Date(window.to).toISOString(),
-                SortBy: ['StartDate'],
-                Fields: ['Overview', 'Genres'],
-              }
-            );
-            found.push(...(page.Items ?? []));
+            try {
+              const page = await client.post<BaseItemDtoQueryResult>(
+                '/LiveTv/Programs',
+                {
+                  UserId: user.Id,
+                  ChannelIds: batch,
+                  MinEndDate: new Date(window.from).toISOString(),
+                  MaxStartDate: new Date(window.to).toISOString(),
+                  SortBy: ['StartDate'],
+                  Fields: ['Overview', 'Genres'],
+                }
+              );
+              found.push(...(page.Items ?? []));
+            } catch {
+              failed += 1;
+            }
             const hit = found.find((item) => item.Id === programId);
             if (hit) return hit;
           }
-          return found.find((item) => item.Id === programId) ?? null;
+          const hit = found.find((item) => item.Id === programId) ?? null;
+          if (!hit && failed) throw new Error('guide');
+          return hit;
         },
         enabled:
           !!programId &&
@@ -585,6 +617,7 @@ export function SportsGamePage({
 
   if (
     programme.isError ||
+    (!all.isLoading && !ids.length) ||
     ((guideRange.isFetched || guideRange.isError) &&
       programme.isFetched &&
       !item)

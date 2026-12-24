@@ -1458,9 +1458,17 @@ msgstr "Could not load the calendar"
 msgid "Could not load the episodes."
 msgstr "Could not load the episodes."
 
+#: src/app/sports/page.tsx
+msgid "Could not load the guide for this day."
+msgstr "Could not load the guide for this day."
+
 #: src/app/history/page.tsx
 msgid "Could not load the history"
 msgstr "Could not load the history"
+
+#: src/app/live-tv/organize.tsx
+msgid "Could not load the lineup"
+msgstr "Could not load the lineup"
 
 #: src/features/playlists/playlists.tsx
 msgid "Could not load the playlists."
@@ -5216,6 +5224,10 @@ msgstr "Smaller subtitles"
 #: src/app/settings/theme.tsx
 msgid "Solid"
 msgstr "Solid"
+
+#: src/app/sports/page.tsx
+msgid "Some channels did not return a guide."
+msgstr "Some channels did not return a guide."
 
 #: src/lib/party/actions.ts
 #: src/lib/party/party.ts
