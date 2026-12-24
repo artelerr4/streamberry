@@ -6,6 +6,8 @@ import {
   rememberSportsGuideWindow,
   rememberedSportsGuideWindows,
   resetSportsGuideState,
+  keepExistingSportsGuide,
+  sportsChannelName,
   sportsGuideFresh,
   sportsGuideKey,
   sportsGuideNeedsRefresh,
@@ -70,6 +72,55 @@ describe('prepared sports guide', () => {
       kept.find((item) => item.programme.id === 'match')?.channel.id,
       'bbc'
     );
+  });
+
+  it('classifies a match from the same source name the Sports page uses', () => {
+    const listed = {
+      id: 'ch1',
+      type: 'tv',
+      name: 'Channel 1',
+      originalTitle: 'ESPN',
+    } as MetaPreview;
+    assert.equal(sportsChannelName(listed), 'ESPN');
+    const unnamed = { id: 'espn-2', type: 'tv' } as MetaPreview;
+    assert.equal(sportsChannelName(unnamed), 'espn-2');
+    const kept = sportsProgrammesOf(
+      [{ meta: listed }],
+      new Map([
+        ['tv|ch1', { programmes: [programme('game', 'W Michigan at Texas')] }],
+      ])
+    );
+    assert.deepEqual(
+      kept.map((item) => item.programme.id),
+      ['game']
+    );
+  });
+
+  it('keeps a complete prepared day when a rebuild comes back partial', () => {
+    const complete = {
+      from: now,
+      to: now + 1,
+      builtAt: now,
+      partial: false,
+      channels: [],
+      programmes: [
+        {
+          channel: channel('espn', 'ESPN'),
+          channelMeta: channel('espn', 'ESPN'),
+          programme: programme('studio', 'SportsCenter', ['Sports']),
+          catchup: false,
+        },
+      ],
+    } satisfies SportsGuideSnapshot;
+    const partial = {
+      ...complete,
+      builtAt: now + 1,
+      partial: true,
+      programmes: [],
+    } satisfies SportsGuideSnapshot;
+    assert.equal(keepExistingSportsGuide(complete, partial), true);
+    assert.equal(keepExistingSportsGuide(partial, complete), false);
+    assert.equal(keepExistingSportsGuide(undefined, partial), false);
   });
 
   it('treats a prepared day as fresh until the refresh window, then due', () => {

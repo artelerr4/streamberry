@@ -9,7 +9,7 @@ import type { MetaPreview } from '../db/schemas.js';
 import type { AIOStreams } from '../main/index.js';
 import { Cache } from '../utils/cache.js';
 import { createLogger } from '../logging/logger.js';
-import { genresFrom } from './enrichment.js';
+import { genresFrom, readEnrichment } from './enrichment.js';
 import {
   caughtUp,
   listAllChannels,
@@ -126,9 +126,14 @@ export async function peekSportsGuide(
   return snapshots.get(sportsGuideKey(scope, from, to)).catch(() => undefined);
 }
 
+/** Same source name the Sports page classifies: OriginalTitle, then Name, then id. */
+export function sportsChannelName(meta: MetaPreview): string {
+  return readEnrichment(meta).originalTitle || meta.name || meta.id;
+}
+
 const channelHint = (meta: MetaPreview): SportsChannelHint => ({
   id: `${meta.type}|${meta.id}`,
-  name: meta.name ?? '',
+  name: sportsChannelName(meta),
   genres: genresFrom(meta),
 });
 
@@ -144,7 +149,7 @@ const programmeHint = (
   genres: programme.genres,
   overview: programme.overview,
   channelId: `${channel.type}|${channel.id}`,
-  channelName: channelMeta.name ?? channel.name ?? '',
+  channelName: sportsChannelName(channelMeta),
   sportsFlag: programme.genres.some((g) => /\bsports?\b/i.test(g)),
 });
 
@@ -157,7 +162,7 @@ export function sportsProgrammesOf(
   for (const { meta } of channels) {
     const found = guide.get(`${meta.type}|${meta.id}`);
     const channelMeta = { ...meta, ...found?.meta };
-    const hint = channelHint({ ...meta, name: meta.name ?? channelMeta.name });
+    const hint = channelHint(meta);
     for (const programme of found?.programmes ?? []) {
       if (!isSportsProgramme(programmeHint(programme, meta, channelMeta), hint))
         continue;
@@ -187,23 +192,35 @@ async function readProgrammes(
   for (let i = 0; i < batches.length; i += PROGRAMME_CONCURRENCY) {
     const slice = batches.slice(i, i + PROGRAMME_CONCURRENCY);
     const pages = await Promise.all(
-      slice.map((batch) =>
-        programmesFor(
+      slice.map((batch) => {
+        let readFailed = false;
+        return programmesFor(
           engine,
           scope,
           batch.map((c) => c.meta),
           from,
-          to
-        ).catch(() => {
-          failed += 1;
-          return new Map<string, ChannelGuide>();
-        })
-      )
+          to,
+          {
+            onFailure: () => {
+              readFailed = true;
+            },
+          }
+        )
+          .then((page) => {
+            if (readFailed) failed += 1;
+            return page;
+          })
+          .catch(() => {
+            failed += 1;
+            return new Map<string, ChannelGuide>();
+          });
+      })
     );
     for (const page of pages)
       for (const [key, value] of page) guide.set(key, value);
   }
-  if (batches.length && failed === batches.length) throw new Error('guide');
+  if (batches.length && failed === batches.length && guide.size === 0)
+    throw new Error('guide');
   return { guide, partial: failed > 0 };
 }
 
@@ -243,10 +260,26 @@ export async function buildSportsGuide(
   return snapshot;
 }
 
+/** A partial rebuild must not replace a complete list the page is already serving. */
+export function keepExistingSportsGuide(
+  existing: SportsGuideSnapshot | undefined,
+  next: SportsGuideSnapshot
+): boolean {
+  if (!existing) return false;
+  if (!existing.partial && next.partial) return true;
+  return (
+    existing.partial &&
+    next.partial &&
+    next.programmes.length < existing.programmes.length
+  );
+}
+
 async function storeSportsGuide(
   snapshot: SportsGuideSnapshot,
   scope: string
-): Promise<void> {
+): Promise<SportsGuideSnapshot> {
+  const existing = await peekSportsGuide(scope, snapshot.from, snapshot.to);
+  if (keepExistingSportsGuide(existing, snapshot) && existing) return existing;
   await snapshots
     .set(
       sportsGuideKey(scope, snapshot.from, snapshot.to),
@@ -254,6 +287,7 @@ async function storeSportsGuide(
       SPORTS_GUIDE_TTL
     )
     .catch(() => undefined);
+  return snapshot;
 }
 
 /**
@@ -275,10 +309,7 @@ export async function loadSportsGuide(
   let pending = building.get(key);
   if (!pending) {
     pending = buildSportsGuide(engine, scope, from, to)
-      .then(async (snapshot) => {
-        await storeSportsGuide(snapshot, scope);
-        return snapshot;
-      })
+      .then((snapshot) => storeSportsGuide(snapshot, scope))
       .finally(() => building.delete(key));
     building.set(key, pending);
   }
@@ -308,10 +339,7 @@ export async function rebuildSportsGuide(
   let pending = building.get(key);
   if (!pending) {
     pending = buildSportsGuide(engine, scope, from, to)
-      .then(async (snapshot) => {
-        await storeSportsGuide(snapshot, scope);
-        return snapshot;
-      })
+      .then((snapshot) => storeSportsGuide(snapshot, scope))
       .finally(() => building.delete(key));
     building.set(key, pending);
   }
