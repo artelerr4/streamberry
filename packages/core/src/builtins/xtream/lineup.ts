@@ -7,6 +7,7 @@ import type {
   XtreamStream,
 } from './api.js';
 import { TieredStore, deltas, searchWords, sums } from '../livetv/index.js';
+import { channelNameMatches } from '../../jellyfin/channel-name.js';
 
 const logger = createLogger('xtream');
 
@@ -69,8 +70,7 @@ export function searchLineup(
     }
   for (let i = 0; i < count && found.length < limit; i++) {
     if (i === numbered) continue;
-    const name = nameOf(lineup, i).toLowerCase();
-    if (words.every((w) => name.includes(w))) found.push(i);
+    if (channelNameMatches(nameOf(lineup, i), words)) found.push(i);
   }
   return found;
 }

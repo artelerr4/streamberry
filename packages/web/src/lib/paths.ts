@@ -22,6 +22,20 @@ export const to = {
     const query = params.toString();
     return `/live${query ? `?${query}` : ''}`;
   },
+  organize: () => '/live/organize',
+  sports: (opts: { day?: string; filter?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (opts.day) params.set('day', opts.day);
+    if (opts.filter) params.set('filter', opts.filter);
+    const query = params.toString();
+    return `/sports${query ? `?${query}` : ''}`;
+  },
+  sportsGame: (programId: string, channelId?: string) => {
+    const params = new URLSearchParams();
+    if (channelId) params.set('channel', channelId);
+    const query = params.toString();
+    return `/sports/${programId}${query ? `?${query}` : ''}`;
+  },
   /** `who` is a user id, or everyone's, whose settings to show instead of this device's. */
   settings: (tab?: string, who?: string) => {
     const params = new URLSearchParams();
