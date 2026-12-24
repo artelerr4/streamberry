@@ -85,9 +85,7 @@ export class AIOStreams {
 
   private checkInitialised() {
     if (!this.ctx.isInitialised) {
-      throw new Error(
-        'Thiatro is not initialised. Call initialise() first.'
-      );
+      throw new Error('Thiatro is not initialised. Call initialise() first.');
     }
   }
 
@@ -225,13 +223,15 @@ export class AIOStreams {
       await cache.set(
         key,
         { count: 0, lastAt: now },
-        Math.ceil(cooldownMs / 1000)
+        Math.ceil(cooldownMs / 1000),
+        true
       );
     } else {
       await cache.set(
         key,
         { count: nextCount, lastAt: now },
-        Math.ceil(cooldownMs / 1000)
+        Math.ceil(cooldownMs / 1000),
+        true
       );
     }
     logger.debug(

@@ -1087,20 +1087,23 @@ export const fileInfoStore = () => {
  */
 export const PLAYBACK_FALLBACK_PLACEHOLDER = '-';
 
-export function generatePlaybackUrl(
+export async function generatePlaybackUrl(
   encryptedStoreAuth: string,
   metadataId: string,
   fileInfo: FileInfo,
   filename?: string
-): string {
+): Promise<string> {
   const fileInfoCache = fileInfoStore();
   let fileInfoStr: string = toUrlSafeBase64(JSON.stringify(fileInfo));
   if (fileInfoCache && fileInfoStr.length > 500) {
     fileInfoStr = getSimpleTextHash(JSON.stringify(fileInfo));
-    fileInfoCache.set(
+    // SQL and Redis buffer writes and cannot read that buffer, so the URL is
+    // only resolvable after a forced write.
+    await fileInfoCache.set(
       fileInfoStr,
       fileInfo,
-      appConfig.builtins.debrid.playbackLinkValidity
+      appConfig.builtins.debrid.playbackLinkValidity,
+      true
     );
   }
   // The fallback-key segment lives right after the store auth so the failover

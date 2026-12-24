@@ -812,11 +812,11 @@ export abstract class BaseDebridAddon<T extends BaseDebridConfig> {
     return searchMetadata;
   }
 
-  protected _createStream(
+  protected async _createStream(
     torrentOrNzb: TorrentWithSelectedFile | NZBWithSelectedFile,
     metadataId: string,
     encryptedStoreAuths: Record<BuiltinServiceId, string | string[]>
-  ): Stream {
+  ): Promise<Stream> {
     // Handle debrid streaming
     const encryptedStoreAuth = torrentOrNzb.service
       ? encryptedStoreAuths?.[torrentOrNzb.service?.id]
@@ -885,7 +885,7 @@ export abstract class BaseDebridAddon<T extends BaseDebridConfig> {
     return {
       url:
         torrentOrNzb.service && torrentOrNzb.service.id != 'nntp'
-          ? generatePlaybackUrl(
+          ? await generatePlaybackUrl(
               encryptedStoreAuth! as string,
               metadataId!,
               fileInfo!,
