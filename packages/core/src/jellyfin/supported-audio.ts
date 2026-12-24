@@ -32,9 +32,12 @@ function releaseTexts(stream: ParsedStream): string[] {
   ];
 }
 
-/** Languages marked on the release name or already parsed onto the stream. */
+/**
+ * Languages marked on the release name. `parsedFile.languages` is not used:
+ * title matching can infer a language onto a stream whose name marked none.
+ */
 export function markedAudioLanguages(stream: ParsedStream): string[] {
-  const found = new Set<string>(stream.parsedFile?.languages ?? []);
+  const found = new Set<string>();
   for (const text of releaseTexts(stream)) {
     for (const language of FileParser.parse(text).languages) {
       found.add(language);

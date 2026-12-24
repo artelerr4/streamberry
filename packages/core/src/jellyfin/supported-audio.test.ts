@@ -92,6 +92,12 @@ describe('supported audio languages', () => {
     assert.deepEqual(kept, []);
   });
 
+  it('keeps an untagged name even when title matching inferred a language', () => {
+    const untagged = stream('The.Awakening.2026.1080p.WEB-DL.x264-GROUP');
+    untagged.parsedFile!.languages = ['German'];
+    assert.equal(streamHasSupportedAudio(untagged), true);
+  });
+
   it('lists only supported or untagged releases from a mixed set', () => {
     const mixed = [
       stream(UNSUPPORTED[0]),
