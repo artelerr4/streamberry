@@ -83,7 +83,6 @@ import { HistoryButtons } from './history-buttons';
 import { ConnectionNote } from './unreachable';
 import { Logo, onBar } from './nav/common';
 import { SidebarAccount } from './nav/account';
-import { FlutedBackground } from '@aiostreams/ui/shared/fluted-background';
 import { MobileNav } from './nav/mobile-nav';
 import { TouchRail } from './nav/touch-rail';
 import { TvRail } from './nav/tv-rail';
@@ -105,7 +104,6 @@ export function PageBackground({ router }: { router: AnyRouter }) {
   const shown = pages.includes(artPageOf(pathname));
   const playing = !!usePlayback();
   React.useEffect(() => setWashPaused(playing), [playing]);
-  const [fluted] = useSetting(settings.theme.flutedBackground);
   React.useLayoutEffect(() => setWashVisible(shown), [shown]);
   React.useEffect(() => {
     const root = document.documentElement;
@@ -120,9 +118,6 @@ export function PageBackground({ router }: { router: AnyRouter }) {
       className="page-background pointer-events-none fixed inset-x-0 top-0 -z-10 h-screen bg-[--background]"
     >
       {pages.length > 0 && <ArtWash className={cn(!shown && 'hidden')} />}
-      {fluted && (
-        <FlutedBackground className="absolute inset-0 h-full w-full" />
-      )}
     </div>
   );
 }

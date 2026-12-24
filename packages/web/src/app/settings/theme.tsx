@@ -57,9 +57,6 @@ export function ThemeSection() {
     settings.theme.artBackground
   );
   const [artGlass, setArtGlass] = useSetting(settings.theme.artGlass);
-  const [flutedBackground, setFlutedBackground] = useSetting(
-    settings.theme.flutedBackground
-  );
   const [surface, setSurface] = useSetting(settings.theme.glassSurface);
   const server = useServerInfo();
   const [draft, setDraft] = React.useState(css);
@@ -210,13 +207,6 @@ export function ThemeSection() {
             onValueChange={setArtGlass}
           />
         )}
-        <Switch
-          side="right"
-          label={t`Animated glass background`}
-          help={t`A dark, slowly flowing fluted-glass wave behind the pages. Hidden while a video plays.`}
-          value={flutedBackground}
-          onValueChange={setFlutedBackground}
-        />
       </SettingsCard>
       <SettingsCard name="css" title="CSS" holds="profile">
         {server.css && (

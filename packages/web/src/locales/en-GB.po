@@ -424,10 +424,6 @@ msgstr "A badge shows on each version whose text matches its pattern: the name a
 msgid "A code is looked up on the relay picked above."
 msgstr "A code is looked up on the relay picked above."
 
-#: src/app/settings/theme.tsx
-msgid "A dark, slowly flowing fluted-glass wave behind the pages. Hidden while a video plays."
-msgstr "A dark, slowly flowing fluted-glass wave behind the pages. Hidden while a video plays."
-
 #: src/app/settings/cache.tsx
 msgid "A day"
 msgstr "A day"
@@ -725,10 +721,6 @@ msgstr "Android app"
 #: src/app/settings/player.tsx
 msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
 msgstr "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
-
-#: src/app/settings/theme.tsx
-msgid "Animated glass background"
-msgstr "Animated glass background"
 
 #: src/app/settings/player.tsx
 #: src/lib/input/actions.ts
