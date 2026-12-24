@@ -266,13 +266,15 @@ async function resolveUncached(
   if (!target) return null;
 
   const engine = await ctx.engine();
+  // Catch-up programmes resolve as episodes, so channel detection cannot
+  // depend on `d.k === 'movie'`. `isChannel` covers type, isLive, and a schedule.
+  const playbackMeta = await getMeta(
+    ctx,
+    d.t,
+    d.k === 'movie' ? (d.p ?? d.i) : d.i
+  ).catch(() => null);
   // A channel's programme plays from its archive, which is not live.
-  const liveContent =
-    d.k === 'movie' &&
-    isChannel(
-      target.type,
-      await getMeta(ctx, d.t, d.p ?? d.i).catch(() => null)
-    );
+  const liveContent = d.k === 'movie' && isChannel(target.type, playbackMeta);
   /* Copied, not marked in place: the pipeline result is cached and shared. */
   const asLive = (stream: ParsedStream): ParsedStream =>
     liveContent && stream.type !== 'live'
@@ -282,8 +284,7 @@ async function resolveUncached(
   const ownPlayable = inline.filter((s) => isPlayable(s, FULL_SUPPORT));
   // Channel and programme playback is Live TV, including catch-up. Country
   // prefixes on those names are not VOD audio tags.
-  const channelPlayback =
-    liveContent || target.type === 'tv' || target.type === 'channel';
+  const channelPlayback = isChannel(target.type, playbackMeta);
   const keepSupportedAudio = (streams: ParsedStream[]) =>
     channelPlayback ? streams : streamsWithSupportedAudio(streams);
   let streamsRes = ownPlayable.length
