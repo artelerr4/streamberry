@@ -20,7 +20,8 @@ import { FavouritesPage } from './app/favourites/page';
 import { CalendarPage } from './app/calendar/page';
 import { LiveTvPage } from './app/live-tv/page';
 import { OrganizeChannelsPage } from './app/live-tv/organize';
-import { SportsGamePage, SportsPage } from './app/sports/page';
+import { rememberGroup, useChannelGroups } from './features/live-tv/live-tv';
+import { CUSTOM_GROUP, useLineupPrefs } from './features/live-tv/lineup';
 import { SearchPage } from './app/search/page';
 import { ItemPage } from './app/item/page';
 import { PersonPage } from './app/person/page';
@@ -100,29 +101,34 @@ const organizeRoute = createRoute({
 const sportsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/sports',
-  validateSearch: (search: Record<string, unknown>) => ({
-    day: search.day == null ? undefined : String(search.day),
-    filter: search.filter == null ? undefined : String(search.filter),
-  }),
-  staticData: {
-    page: ({ search }) => (
-      <SportsPage day={search.day} filter={search.filter} />
-    ),
-  },
+  staticData: { page: () => <SportsRedirect /> },
 });
 
 const sportsGameRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/sports/$programId',
-  validateSearch: (search: Record<string, unknown>) => ({
-    channel: search.channel == null ? undefined : String(search.channel),
-  }),
-  staticData: {
-    page: ({ params, search }) => (
-      <SportsGamePage programId={params.programId} channelId={search.channel} />
-    ),
-  },
+  staticData: { page: () => <SportsRedirect /> },
 });
+
+/** Old Sports hub links open Live TV, on the Sports group when the lineup has one. */
+function SportsRedirect(): null {
+  const { groups, isLoading } = useChannelGroups();
+  const { prefs, isLoading: prefsLoading } = useLineupPrefs();
+  React.useEffect(() => {
+    if (isLoading || prefsLoading) return;
+    const named = [
+      ...prefs.groups.map((g) => ({
+        id: `${CUSTOM_GROUP}${g.id}`,
+        name: g.name,
+      })),
+      ...groups,
+    ];
+    const sports = named.find((g) => /^sports?$/i.test(g.name.trim()));
+    if (sports) rememberGroup(sports.id);
+    navigate(to.live(sports ? { group: sports.id } : {}), { replace: true });
+  }, [groups, isLoading, prefs.groups, prefsLoading]);
+  return null;
+}
 
 const calendarRoute = createRoute({
   getParentRoute: () => shellRoute,
