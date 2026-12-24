@@ -43,7 +43,12 @@ function newGroupId() {
 }
 
 export function OrganizeChannelsPage() {
-  const { prefs, save, isLoading: prefsLoading } = useLineupPrefs();
+  const {
+    prefs,
+    save,
+    isLoading: prefsLoading,
+    isError: prefsError,
+  } = useLineupPrefs();
   const clean = useCleanChannelNames();
   const [, setClean] = useSetting(settings.interface.cleanChannelNames);
   const all = useAllChannels();
@@ -81,10 +86,32 @@ export function OrganizeChannelsPage() {
     void save(next);
   };
 
-  if (all.isError)
+  const visibleIdsFor = (current: LineupPrefs) => {
+    const lineup = organizeChannels(all.channels, current, {
+      clean,
+      includeHidden: true,
+    });
+    const shown = words.length
+      ? lineup.filter((channel) => {
+          const hay = foldName(
+            [channel.Name, sourceName(channel), channel.ChannelNumber].join(' ')
+          );
+          return words.every((word) => hay.includes(word));
+        })
+      : lineup;
+    return shown.map((channel) => channel.Id!).filter(Boolean);
+  };
+
+  if (all.isError || prefsError)
     return (
       <PageMessage>
-        <LuffyError title={t`Could not load channels`} />
+        <LuffyError
+          title={
+            prefsError
+              ? t`Could not load the lineup`
+              : t`Could not load channels`
+          }
+        />
       </PageMessage>
     );
 
@@ -220,12 +247,7 @@ export function OrganizeChannelsPage() {
                 onClick={() =>
                   update((current) => ({
                     ...current,
-                    order: moveChannel(
-                      current.order.length ? current.order : fullIds,
-                      visibleIds,
-                      id,
-                      -1
-                    ),
+                    order: moveChannel(fullIds, visibleIdsFor(current), id, -1),
                   }))
                 }
               />
@@ -238,12 +260,7 @@ export function OrganizeChannelsPage() {
                 onClick={() =>
                   update((current) => ({
                     ...current,
-                    order: moveChannel(
-                      current.order.length ? current.order : fullIds,
-                      visibleIds,
-                      id,
-                      1
-                    ),
+                    order: moveChannel(fullIds, visibleIdsFor(current), id, 1),
                   }))
                 }
               />

@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { useQueries } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { Button } from '@aiostreams/ui/button';
 import { Switch } from '@aiostreams/ui/switch';
 import { TextInput } from '@aiostreams/ui/text-input';
@@ -69,32 +69,34 @@ function dayName(offset: number, dayStart: number): string {
 function useDayProgrammes(channelIds: string[], from: number, to: number) {
   const { client, user } = useSession();
   const key = useKey();
-  const batches = React.useMemo(() => {
-    const out: string[][] = [];
-    for (let i = 0; i < channelIds.length; i += BATCH)
-      out.push(channelIds.slice(i, i + BATCH));
-    return out;
-  }, [channelIds]);
-  return useQueries({
-    queries: batches.map((ids) => ({
-      queryKey: [...key, 'sports-programmes', ids.join(), from, to],
-      queryFn: () =>
-        client.post<BaseItemDtoQueryResult>('/LiveTv/Programs', {
-          UserId: user.Id,
-          ChannelIds: ids,
-          MinEndDate: new Date(from).toISOString(),
-          MaxStartDate: new Date(to).toISOString(),
-          SortBy: ['StartDate'],
-          Fields: ['Overview', 'Genres'],
-        }),
-      enabled: ids.length > 0,
-      staleTime: 5 * 60_000,
-    })),
-    combine: (results) => ({
-      items: results.flatMap((r) => r.data?.Items ?? []),
-      loading: results.some((r) => r.isPending),
-    }),
+  const query = useQuery({
+    queryKey: [...key, 'sports-programmes', channelIds.join(), from, to],
+    enabled: channelIds.length > 0,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const items: BaseItemDto[] = [];
+      const batches: string[][] = [];
+      for (let i = 0; i < channelIds.length; i += BATCH)
+        batches.push(channelIds.slice(i, i + BATCH));
+      for (let i = 0; i < batches.length; i += 3) {
+        const pages = await Promise.all(
+          batches.slice(i, i + 3).map((ids) =>
+            client.post<BaseItemDtoQueryResult>('/LiveTv/Programs', {
+              UserId: user.Id,
+              ChannelIds: ids,
+              MinEndDate: new Date(from).toISOString(),
+              MaxStartDate: new Date(to).toISOString(),
+              SortBy: ['StartDate'],
+              Fields: ['Overview', 'Genres'],
+            })
+          )
+        );
+        for (const page of pages) items.push(...(page.Items ?? []));
+      }
+      return items;
+    },
   });
+  return { items: query.data ?? [], loading: query.isPending };
 }
 
 function EventCard({
@@ -157,7 +159,9 @@ function EventRow({
               const programme =
                 event.programmes.find((item) => item.channelId === channelId) ??
                 event.programmes[0];
-              navigate(to.sportsGame(programme?.id ?? '', programme?.channelId));
+              navigate(
+                to.sportsGame(programme?.id ?? '', programme?.channelId)
+              );
             }}
           />
         ))}
@@ -206,12 +210,19 @@ export function SportsPage({
       genres: channel.Genres ?? undefined,
     })
   );
+  const scanIds = React.useMemo(() => {
+    const sports = new Set(sportsChannels.map((channel) => channel.Id));
+    const first = channels.filter(
+      (channel) =>
+        sports.has(channel.Id) ||
+        channel.UserData?.IsFavorite ||
+        channel.CurrentProgram?.IsSports
+    );
+    const rest = channels.filter((channel) => !first.includes(channel));
+    return [...first, ...rest].map((channel) => channel.Id!).filter(Boolean);
+  }, [channels, sportsChannels]);
   const scan = channels;
-  const programmes = useDayProgrammes(
-    scan.map((c) => c.Id!).filter(Boolean),
-    dayStart,
-    dayStart + DAY_MS
-  );
+  const programmes = useDayProgrammes(scanIds, dayStart, dayStart + DAY_MS);
   const favouriteIds = new Set(
     channels
       .filter((channel) => channel.UserData?.IsFavorite)
@@ -504,7 +515,8 @@ export function SportsGamePage({
   const clean = useCleanChannelNames();
   const all = useAllChannels();
   const picker = useVersionPicker();
-  const range = useGuideRange().data;
+  const guideRange = useGuideRange();
+  const range = guideRange.data;
   const window = React.useMemo(() => {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
@@ -514,7 +526,8 @@ export function SportsGamePage({
         range && Number.isFinite(range.from)
           ? range.from
           : today - 7 * 86_400_000,
-      to: range && Number.isFinite(range.to) ? range.to : today + 8 * 86_400_000,
+      to:
+        range && Number.isFinite(range.to) ? range.to : today + 8 * 86_400_000,
     };
   }, [range]);
   const ids = React.useMemo(() => {
@@ -548,7 +561,10 @@ export function SportsGamePage({
           }
           return found.find((item) => item.Id === programId) ?? null;
         },
-        enabled: !!programId && ids.length > 0,
+        enabled:
+          !!programId &&
+          ids.length > 0 &&
+          (guideRange.isFetched || guideRange.isError),
       },
     ],
     combine: (results) => results[0],
@@ -567,7 +583,12 @@ export function SportsGamePage({
   const playback = titleOf(usePlayback());
   const docked = !!playback?.mini;
 
-  if (programme.isError || (programme.isFetched && !item))
+  if (
+    programme.isError ||
+    ((guideRange.isFetched || guideRange.isError) &&
+      programme.isFetched &&
+      !item)
+  )
     return (
       <PageMessage>
         <LuffyError title={t`Could not load this game`} />

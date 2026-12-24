@@ -6,6 +6,7 @@ describe('cleanChannelName', () => {
   it('strips a country prefix and a quality tag', () => {
     assert.equal(cleanChannelName('UK: BBC ONE HD'), 'BBC ONE');
     assert.equal(cleanChannelName('|US| ESPN FHD'), 'ESPN');
+    assert.equal(cleanChannelName('UK BBC ONE HD'), 'BBC ONE');
     assert.equal(cleanChannelName('[FR] CANAL+ 4K'), 'CANAL+');
   });
 
@@ -27,6 +28,7 @@ describe('cleanChannelName', () => {
     assert.equal(cleanChannelName('USA Network'), 'USA Network');
     assert.equal(cleanChannelName('UK Gold'), 'UK Gold');
     assert.equal(cleanChannelName('US OPEN'), 'US OPEN');
+    assert.equal(cleanChannelName('US OPEN - Final'), 'US OPEN Final');
   });
 
   it('leaves the source name available for search', () => {

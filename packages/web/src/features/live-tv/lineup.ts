@@ -149,7 +149,8 @@ export function useLineupPrefs() {
   return {
     prefs,
     save,
-    isLoading: query.isLoading || !ready,
+    isLoading: query.isPending,
+    isError: query.isError,
     custom: lineupIsCustom(prefs),
   };
 }

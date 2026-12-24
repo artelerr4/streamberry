@@ -152,10 +152,13 @@ export function moveChannel(
   delta: number
 ): string[] {
   const full = [...(order.length ? order : visibleIds)];
+  const seen = new Set(full);
   for (const visible of visibleIds) {
-    if (!full.includes(visible)) full.push(visible);
+    if (seen.has(visible)) continue;
+    seen.add(visible);
+    full.push(visible);
   }
-  const visible = visibleIds.filter((item) => full.includes(item));
+  const visible = visibleIds.filter((item) => seen.has(item));
   const at = visible.indexOf(id);
   const swapWith = visible[at + delta];
   if (at < 0 || !swapWith) return full;
