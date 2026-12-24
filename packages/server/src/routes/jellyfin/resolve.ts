@@ -18,6 +18,7 @@ import {
   noticeRecordFrom,
   parseRuntimeMs,
   playableSources,
+  streamsWithSupportedAudio,
   rememberShowEpisodes,
   requestTitleMetadata,
   labelFrom,
@@ -282,9 +283,12 @@ async function resolveUncached(
   const streamsRes = ownPlayable.length
     ? undefined
     : await engine.getStreams(target.videoId, target.type);
-  const all = (
+  const fetched = (
     ownPlayable.length ? inline : (streamsRes?.data?.streams ?? [])
   ) as ParsedStream[];
+  // Drop releases whose names mark audio other than English or Spanish.
+  // Untagged names stay: many English releases never say English.
+  const all = streamsWithSupportedAudio(fetched);
   const playable = all.filter((s) => isPlayable(s, FULL_SUPPORT));
   const addonSubtitles: SubtitleTrack[] = [];
 
