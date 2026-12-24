@@ -118,6 +118,18 @@ async function writePrefs(
   );
 }
 
+/** Serialize full-lineup writes so an earlier snapshot cannot finish last. */
+let lineupWriteChain: Promise<void> = Promise.resolve();
+
+function enqueueLineupWrite(write: () => Promise<void>): Promise<void> {
+  const run = lineupWriteChain.then(write, write);
+  lineupWriteChain = run.then(
+    () => undefined,
+    () => undefined
+  );
+  return run;
+}
+
 export function useLineupPrefs() {
   const { client, user } = useSession();
   const key = useKey();
@@ -142,7 +154,7 @@ export function useLineupPrefs() {
       );
       latest.current = parsed;
       queryClient.setQueryData([...key, 'live-lineup'], parsed);
-      await writePrefs(client, user.Id!, parsed);
+      await enqueueLineupWrite(() => writePrefs(client, user.Id!, parsed));
     },
     [client, key, queryClient, ready, user.Id]
   );
