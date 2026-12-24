@@ -1,0 +1,64 @@
+import type { ParsedStream } from '../db/schemas.js';
+import FileParser from '../parser/file.js';
+
+/** Audio languages this Thiatro server will list and play. */
+const SUPPORTED_AUDIO = new Set(['English', 'Spanish', 'Latino']);
+
+/**
+ * Tags that do not name a spoken language. A Multi release is kept only when
+ * English or Spanish is also marked; Multi alone is treated as untagged.
+ */
+const NON_SPECIFIC_LANGUAGE = new Set([
+  'Multi',
+  'Dual Audio',
+  'Dubbed',
+  'Unknown',
+  'Original',
+]);
+
+const NL_SUBS_TAG = /(?<![^\s\[(_\-.,])nl[.\-_]?subs?(?=[\s\[(\)\]_.\-,]|$)/i;
+
+function releaseTexts(stream: ParsedStream): string[] {
+  const firstDescriptionLine = stream.originalDescription?.split('\n')[0];
+  return [
+    ...new Set(
+      [
+        stream.filename,
+        stream.folderName,
+        stream.originalName,
+        firstDescriptionLine,
+      ].filter((text): text is string => !!text?.trim())
+    ),
+  ];
+}
+
+/** Languages marked on the release name or already parsed onto the stream. */
+export function markedAudioLanguages(stream: ParsedStream): string[] {
+  const found = new Set<string>(stream.parsedFile?.languages ?? []);
+  for (const text of releaseTexts(stream)) {
+    for (const language of FileParser.parse(text).languages) {
+      found.add(language);
+    }
+    if (NL_SUBS_TAG.test(text)) found.add('Dutch');
+  }
+  return [...found];
+}
+
+/**
+ * Keep a release when its name does not mark a language, or when it marks
+ * English or Spanish (including Multi releases that also name one of those).
+ * A release marked only with other languages is skipped.
+ */
+export function streamHasSupportedAudio(stream: ParsedStream): boolean {
+  const specific = markedAudioLanguages(stream).filter(
+    (language) => !NON_SPECIFIC_LANGUAGE.has(language)
+  );
+  if (!specific.length) return true;
+  return specific.some((language) => SUPPORTED_AUDIO.has(language));
+}
+
+export function streamsWithSupportedAudio(
+  streams: ParsedStream[]
+): ParsedStream[] {
+  return streams.filter(streamHasSupportedAudio);
+}
