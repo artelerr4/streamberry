@@ -80,8 +80,22 @@ export function OrganizeChannelsPage() {
   const locked = prefsLoading || all.isLoading;
 
   const update = (next: (current: LineupPrefs) => LineupPrefs) => {
-    if (locked) return;
+    if (locked) return false;
     void save(next);
+    return true;
+  };
+
+  const addGroup = () => {
+    const name = groupName.trim();
+    if (!name) return;
+    if (
+      !update((current) => ({
+        ...current,
+        groups: [...current.groups, { id: newGroupId(), name, channels: [] }],
+      }))
+    )
+      return;
+    setGroupName('');
   };
 
   const lineupIdsFor = (current: LineupPrefs) => {
@@ -155,34 +169,14 @@ export function OrganizeChannelsPage() {
             onKeyDown={(e) => {
               if (e.key !== 'Enter') return;
               e.preventDefault();
-              const name = groupName.trim();
-              if (!name) return;
-              update((current) => ({
-                ...current,
-                groups: [
-                  ...current.groups,
-                  { id: newGroupId(), name, channels: [] },
-                ],
-              }));
-              setGroupName('');
+              addGroup();
             }}
           />
           <Button
             intent="white"
             className="rounded-full"
             disabled={locked || !groupName.trim()}
-            onClick={() => {
-              const name = groupName.trim();
-              if (!name) return;
-              update((current) => ({
-                ...current,
-                groups: [
-                  ...current.groups,
-                  { id: newGroupId(), name, channels: [] },
-                ],
-              }));
-              setGroupName('');
-            }}
+            onClick={addGroup}
           >
             <Trans>Add group</Trans>
           </Button>
