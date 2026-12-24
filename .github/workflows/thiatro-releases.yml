@@ -5,6 +5,7 @@ name: Thiatro Releases
 #
 # Included, because these build with public toolchains on GitHub-hosted runners:
 # - Android phone and Android TV / Nvidia Shield: signed release APK for arm64-v8a
+# - 32-bit Android TV sticks such as Walmart Onn: signed release APK for armeabi-v7a
 # - Windows, macOS, and Linux desktop apps
 # - Samsung Tizen: unsigned web widget (WGT) and native package (TPK)
 # - LG webOS: web IPK and native IPK
@@ -16,9 +17,8 @@ name: Thiatro Releases
 # - LG webOS store signing and Seller Office submission. The IPKs here are the
 #   sideload packages; store signing needs an LG seller account.
 # - iPhone, iPad, and Apple TV. The monorepo has no client package for those.
-# - 32-bit Android (armeabi-v7a) and x86_64 Android. The requested release
-#   artifact is arm64-v8a. The release build still produces the other ABI APKs
-#   when the Android job runs; only arm64-v8a is uploaded.
+# - x86_64 Android. The release build still produces that ABI APK when the
+#   Android job runs; only arm64-v8a and armeabi-v7a are uploaded.
 
 on:
   workflow_dispatch:
@@ -92,7 +92,7 @@ jobs:
           umask 077
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/thiatro-release.keystore"
           echo "ANDROID_KEYSTORE=$RUNNER_TEMP/thiatro-release.keystore" >> "$GITHUB_ENV"
-      - name: Build the signed arm64 release APK
+      - name: Build the signed arm64 and armeabi-v7a release APKs
         working-directory: packages/android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -105,20 +105,26 @@ jobs:
           version_name="0.22.$(( ${{ github.run_number }} + 10 ))"
           echo "versionCode=$version_code versionName=$version_name"
           ./gradlew :app:assembleRelease "-Paiostreams.versionCode=$version_code" "-Paiostreams.version=$version_name"
-      - name: Keep the arm64 APK and check its signature
+      - name: Keep the arm64 and armeabi-v7a APKs and check their signatures
         run: |
-          apk=$(find packages/android/app/build/outputs/apk/release -name '*arm64-v8a*release*.apk' ! -name '*unsigned*' | head -1)
-          test -n "$apk"
-          echo "Release APK: $apk"
-          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          # Newer apksigner labels signers per scheme, e.g. "V2 Signer: certificate DN: ...".
-          certs=$("$bt/apksigner" verify --verbose --print-certs "$apk")
-          printf '%s\n' "$certs" | grep -E '^(Verifies|Verified using v[0-9.]+ scheme|.*certificate DN|.*certificate SHA-256)'
-          printf '%s\n' "$certs" | grep -Eq 'certificate DN: .*CN=(Streamberry|Thiatro)'
-          if printf '%s\n' "$certs" | grep -q 'CN=Android Debug'; then echo "APK is debug-signed"; exit 1; fi
-          "$bt/aapt2" dump badging "$apk" | grep -E "^(package:|application-label:)"
           mkdir -p out
-          cp "$apk" out/thiatro-android-arm64-v8a.apk
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          keep() {
+            abi="$1"
+            dest="$2"
+            apk=$(find packages/android/app/build/outputs/apk/release -name "*${abi}*release*.apk" ! -name '*unsigned*' | head -1)
+            test -n "$apk"
+            echo "Release APK ($abi): $apk"
+            # Newer apksigner labels signers per scheme, e.g. "V2 Signer: certificate DN: ...".
+            certs=$("$bt/apksigner" verify --verbose --print-certs "$apk")
+            printf '%s\n' "$certs" | grep -E '^(Verifies|Verified using v[0-9.]+ scheme|.*certificate DN|.*certificate SHA-256)'
+            printf '%s\n' "$certs" | grep -Eq 'certificate DN: .*CN=(Streamberry|Thiatro)'
+            if printf '%s\n' "$certs" | grep -q 'CN=Android Debug'; then echo "APK is debug-signed"; exit 1; fi
+            "$bt/aapt2" dump badging "$apk" | grep -E "^(package:|application-label:|native-code:|launchable-activity:|leanback-launchable-activity:)"
+            cp "$apk" "out/$dest"
+          }
+          keep arm64-v8a thiatro-android-arm64-v8a.apk
+          keep armeabi-v7a thiatro-android-armeabi-v7a.apk
       - name: Remove the keystore from the runner
         if: always()
         run: rm -f "$RUNNER_TEMP/thiatro-release.keystore"
@@ -126,6 +132,11 @@ jobs:
         with:
           name: thiatro-android-arm64-v8a
           path: out/thiatro-android-arm64-v8a.apk
+          compression-level: 0
+      - uses: actions/upload-artifact@v7
+        with:
+          name: thiatro-android-armeabi-v7a
+          path: out/thiatro-android-armeabi-v7a.apk
           compression-level: 0
 
   windows:
