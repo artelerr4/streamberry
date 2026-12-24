@@ -290,12 +290,32 @@ export function keepExistingSportsGuide(
   );
 }
 
+/** Keep serving the stored day, and wait the normal interval before trying again. */
+export function deferredSportsGuideSnapshot(
+  snapshot: SportsGuideSnapshot,
+  now = Date.now()
+): SportsGuideSnapshot {
+  return { ...snapshot, builtAt: now };
+}
+
+async function deferSportsGuideRefresh(
+  existing: SportsGuideSnapshot,
+  scope: string
+): Promise<SportsGuideSnapshot> {
+  const kept = deferredSportsGuideSnapshot(existing);
+  await snapshots
+    .set(sportsGuideKey(scope, kept.from, kept.to), kept, SPORTS_GUIDE_TTL)
+    .catch(() => undefined);
+  return kept;
+}
+
 async function storeSportsGuide(
   snapshot: SportsGuideSnapshot,
   scope: string
 ): Promise<SportsGuideSnapshot> {
   const existing = await peekSportsGuide(scope, snapshot.from, snapshot.to);
-  if (keepExistingSportsGuide(existing, snapshot) && existing) return existing;
+  if (keepExistingSportsGuide(existing, snapshot) && existing)
+    return deferSportsGuideRefresh(existing, scope);
   await snapshots
     .set(
       sportsGuideKey(scope, snapshot.from, snapshot.to),
@@ -304,6 +324,15 @@ async function storeSportsGuide(
     )
     .catch(() => undefined);
   return snapshot;
+}
+
+async function deferFailedSportsGuideRefresh(
+  scope: string,
+  from: number,
+  to: number
+): Promise<void> {
+  const existing = await peekSportsGuide(scope, from, to);
+  if (existing) await deferSportsGuideRefresh(existing, scope);
 }
 
 /**
@@ -326,6 +355,10 @@ export async function loadSportsGuide(
   if (!pending) {
     pending = buildSportsGuide(engine, scope, from, to)
       .then((snapshot) => storeSportsGuide(snapshot, scope))
+      .catch(async (error) => {
+        await deferFailedSportsGuideRefresh(scope, from, to);
+        throw error;
+      })
       .finally(() => building.delete(key));
     building.set(key, pending);
   }
@@ -356,6 +389,10 @@ export async function rebuildSportsGuide(
   if (!pending) {
     pending = buildSportsGuide(engine, scope, from, to)
       .then((snapshot) => storeSportsGuide(snapshot, scope))
+      .catch(async (error) => {
+        await deferFailedSportsGuideRefresh(scope, from, to);
+        throw error;
+      })
       .finally(() => building.delete(key));
     building.set(key, pending);
   }

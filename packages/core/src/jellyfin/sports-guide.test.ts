@@ -6,6 +6,7 @@ import {
   rememberSportsGuideWindow,
   rememberedSportsGuideWindows,
   resetSportsGuideState,
+  deferredSportsGuideSnapshot,
   keepExistingSportsGuide,
   sportsChannelName,
   sportsGuideFresh,
@@ -123,6 +124,14 @@ describe('prepared sports guide', () => {
     assert.equal(keepExistingSportsGuide(complete, partial), true);
     assert.equal(keepExistingSportsGuide(partial, complete), false);
     assert.equal(keepExistingSportsGuide(undefined, partial), false);
+    const deferred = deferredSportsGuideSnapshot(
+      complete,
+      now + SPORTS_GUIDE_REFRESH_MS
+    );
+    assert.equal(
+      sportsGuideNeedsRefresh(deferred, now + SPORTS_GUIDE_REFRESH_MS),
+      false
+    );
   });
 
   it('treats a prepared day as fresh until the refresh window, then due', () => {
