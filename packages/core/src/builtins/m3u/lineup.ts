@@ -9,6 +9,7 @@ import { TieredStore, searchWords } from '../livetv/index.js';
 import { download, linesOf, textOf } from './fetch.js';
 import { type Catchup, parsePlaylist } from './playlist.js';
 import { type Wants, idKeys, nameKey } from './guide.js';
+import { channelNameMatches } from '../../jellyfin/channel-name.js';
 
 const logger = createLogger('m3u');
 
@@ -247,8 +248,7 @@ export function searchLineup(
   if (numbered >= 0) found.push(numbered);
   for (let i = 0; i < lineup.channels.length && found.length < limit; i++) {
     if (i === numbered) continue;
-    const name = lineup.channels[i].name.toLowerCase();
-    if (words.every((w) => name.includes(w))) found.push(i);
+    if (channelNameMatches(lineup.channels[i].name, words)) found.push(i);
   }
   return found;
 }

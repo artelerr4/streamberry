@@ -13,13 +13,13 @@ import {
 import { Stream } from '../../db/schemas.js';
 
 /** Creates a playback stream for a library item file. */
-export function createLibraryStream(
+export async function createLibraryStream(
   item: DebridDownload,
   service: { id: BuiltinServiceId; credential: string },
   itemType: 'torrent' | 'usenet',
   fileIndex: number | undefined,
   file: DebridFile | undefined
-): Stream {
+): Promise<Stream> {
   const serviceMeta = constants.SERVICE_DETAILS[service.id];
   const encryptedStoreAuth =
     encryptString(
@@ -51,7 +51,7 @@ export function createLibraryStream(
 
   const fileName = file?.name ?? item.name ?? 'unknown';
 
-  const url = generatePlaybackUrl(
+  const url = await generatePlaybackUrl(
     encryptedStoreAuth,
     metadataId,
     fileInfo,

@@ -32,7 +32,9 @@ export async function proxyNzbs(nzbs: NZB[], auth: string): Promise<void> {
     false // don't encrypt NZB URLs to make sure the URLs stay the same.
   );
   if (!proxiedUrls || 'error' in proxiedUrls) {
-    throw new Error('Failed to proxy NZBs: ' + proxiedUrls?.error || '');
+    throw new Error(
+      'Failed to proxy NZBs: ' + (proxiedUrls?.error || 'unknown error')
+    );
   }
   for (let i = 0; i < nzbs.length; i++) {
     nzbs[i].nzb = proxiedUrls[i];
@@ -186,8 +188,7 @@ export function getTitleLanguagesForUrl(
   addonId?: string
 ): string[] {
   const config = appConfig.builtins.scrape.titleLanguages as
-    | Record<string, string[]>
-    | undefined;
+    Record<string, string[]> | undefined;
 
   let hostname: string;
   try {

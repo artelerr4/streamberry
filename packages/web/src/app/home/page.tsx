@@ -39,6 +39,11 @@ import { MediaRow } from '@/components/media/media-row';
 import { ItemsRow, ROW_PAGE } from '@/components/media/items-row';
 import { ChannelCard } from '@/features/live-tv/channel-card';
 import {
+  organizeChannels,
+  useCleanChannelNames,
+  useLineupPrefs,
+} from '@/features/live-tv/lineup';
+import {
   FAVOURITES,
   RECENT,
   useChannelPages,
@@ -214,7 +219,10 @@ export function HomePage() {
         className={cn(
           heroItems.length || heroLoading
             ? 'relative z-[1] space-y-10 px-4 pt-2 lg:ps-[var(--page-start,0px)] lg:pe-10'
-            : ['relative z-[1] space-y-10 px-4 lg:ps-[var(--page-start,0px)] lg:pe-10', PAGE_TOP],
+            : [
+                'relative z-[1] space-y-10 px-4 lg:ps-[var(--page-start,0px)] lg:pe-10',
+                PAGE_TOP,
+              ],
           noCatalogs && 'flex flex-1 flex-col'
         )}
       >
@@ -338,13 +346,18 @@ function LiveRow() {
     enabled,
   });
   const recent = useChannelPages(RECENT, { enabled });
+  const { prefs } = useLineupPrefs();
+  const clean = useCleanChannelNames();
   const channels = React.useMemo(() => {
     const seen = new Set<string>();
-    return [favourites.data, recent.data]
+    const listed = [favourites.data, recent.data]
       .flatMap((data) => data?.pages.flatMap((p) => p.Items ?? []) ?? [])
-      .filter((c) => !seen.has(c.Id!) && !!seen.add(c.Id!))
-      .slice(0, ROW_PAGE);
-  }, [favourites.data, recent.data]);
+      .filter((c) => !seen.has(c.Id!) && !!seen.add(c.Id!));
+    return organizeChannels(listed, prefs, {
+      clean,
+      includeHidden: true,
+    }).slice(0, ROW_PAGE);
+  }, [favourites.data, recent.data, prefs, clean]);
   const schedules = useSchedules([channels.map((c) => c.Id!)]);
   const now = useNow();
   if (!enabled) return null;

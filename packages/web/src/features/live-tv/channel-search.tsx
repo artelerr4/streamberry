@@ -71,10 +71,14 @@ export function useChannelSearch(
     fetchNextPage: () => Promise<unknown>;
   },
   now: number,
-  groupName?: string
+  groupName?: string,
+  query?: string,
+  setQuery?: (value: string) => void
 ) {
-  const [query, setQuery] = React.useState('');
-  const words = React.useMemo(() => searchWords(query), [query]);
+  const [inner, setInner] = React.useState('');
+  const value = query ?? inner;
+  const change = setQuery ?? setInner;
+  const words = React.useMemo(() => searchWords(value), [value]);
   const searching = words.length > 0;
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = pages;
   React.useEffect(() => {
@@ -98,7 +102,7 @@ export function useChannelSearch(
   );
   const loading =
     searching && (hasNextPage || isFetchingNextPage || schedules.pending);
-  return { query, setQuery, searching, results, loading };
+  return { query: value, setQuery: change, searching, results, loading };
 }
 
 /** The search field on the Live TV screen, with a clear button once typed in. */

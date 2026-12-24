@@ -9,6 +9,7 @@ import {
 import {
   BiCalendar,
   BiTv,
+  BiFootball,
   BiGroup,
   BiDownload,
   BiCompass,
@@ -82,9 +83,6 @@ import { HistoryButtons } from './history-buttons';
 import { ConnectionNote } from './unreachable';
 import { Logo, onBar } from './nav/common';
 import { SidebarAccount } from './nav/account';
-import {
-  FlutedBackground,
-} from '@aiostreams/ui/shared/fluted-background';
 import { MobileNav } from './nav/mobile-nav';
 import { TouchRail } from './nav/touch-rail';
 import { TvRail } from './nav/tv-rail';
@@ -106,7 +104,6 @@ export function PageBackground({ router }: { router: AnyRouter }) {
   const shown = pages.includes(artPageOf(pathname));
   const playing = !!usePlayback();
   React.useEffect(() => setWashPaused(playing), [playing]);
-  const [fluted] = useSetting(settings.theme.flutedBackground);
   React.useLayoutEffect(() => setWashVisible(shown), [shown]);
   React.useEffect(() => {
     const root = document.documentElement;
@@ -121,9 +118,6 @@ export function PageBackground({ router }: { router: AnyRouter }) {
       className="page-background pointer-events-none fixed inset-x-0 top-0 -z-10 h-screen bg-[--background]"
     >
       {pages.length > 0 && <ArtWash className={cn(!shown && 'hidden')} />}
-      {fluted && (
-        <FlutedBackground className="absolute inset-0 h-full w-full" />
-      )}
     </div>
   );
 }
@@ -224,6 +218,15 @@ export function WebLayout() {
         onClick: go(to.live()),
       }
     : null;
+  const sports: SidebarItem | null = live
+    ? {
+        id: 'sports',
+        name: t`Sports`,
+        iconType: BiFootball,
+        isCurrent: pathname.startsWith('/sports'),
+        onClick: go(to.sports()),
+      }
+    : null;
   const calendar: SidebarItem = {
     id: 'calendar',
     name: t`Calendar`,
@@ -275,6 +278,7 @@ export function WebLayout() {
       onClick: go(to.favourites()),
     },
     ...(live ? [live] : []),
+    ...(sports ? [sports] : []),
     calendar,
     activity,
     playlists,
@@ -462,6 +466,7 @@ export function WebLayout() {
               items={items}
               places={[
                 ...(live ? [live] : []),
+                ...(sports ? [sports] : []),
                 ...(downloads ? [downloads] : []),
                 activity,
                 calendar,

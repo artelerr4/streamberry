@@ -78,6 +78,13 @@ import {
   NoChannelMatches,
   useChannelSearch,
 } from '@/features/live-tv/channel-search';
+import {
+  CUSTOM_GROUP,
+  isCustomGroup,
+  useLineupPrefs,
+  useOrganizedChannels,
+} from '@/features/live-tv/lineup';
+import { Button } from '@aiostreams/ui/button';
 
 const WIDE = '(min-width: 1024px)';
 const OWN_GROUPS = new Set([FAVOURITES, RECENT, ALL]);
@@ -147,7 +154,19 @@ export function LiveTvPage({
   view?: string;
 }) {
   const view = useLiveTvView();
-  const { groups, isLoading: groupsLoading } = useChannelGroups();
+  const { groups: serverGroups, isLoading: groupsLoading } = useChannelGroups();
+  const { prefs } = useLineupPrefs();
+  const groups = React.useMemo(
+    () => [
+      ...serverGroups.filter((g) => OWN_GROUPS.has(g.id)),
+      ...prefs.groups.map((g) => ({
+        id: `${CUSTOM_GROUP}${g.id}`,
+        name: g.name,
+      })),
+      ...serverGroups.filter((g) => !OWN_GROUPS.has(g.id)),
+    ],
+    [serverGroups, prefs.groups]
+  );
   const wanted = requested ?? lastGroup();
   const group = groups.some((g) => g.id === wanted)
     ? wanted
@@ -162,17 +181,25 @@ export function LiveTvPage({
     groups.some((g) => g.id === group)
   )
     setAddonGroup(group);
-  const pages = useChannelPages(group, { enabled: !!view.data });
+  const pages = useChannelPages(isCustomGroup(group) ? ALL : group, {
+    enabled: !!view.data,
+  });
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = pages;
-  const channels = React.useMemo(
-    () => pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [],
-    [pages.data]
-  );
-  const total = pages.data?.pages.at(-1)?.TotalRecordCount ?? channels.length;
+  const [query, setQuery] = React.useState('');
+  const organized = useOrganizedChannels(group, pages, query.trim().length > 0);
+  const channels = organized.channels;
+  const total = channels.length;
   React.useEffect(() => setLineup(channels), [channels]);
   const now = useNow();
   const groupName = groups.find((g) => g.id === group)?.name;
-  const search = useChannelSearch(channels, pages, now, groupName);
+  const search = useChannelSearch(
+    channels,
+    pages,
+    now,
+    groupName,
+    query,
+    setQuery
+  );
   // What the list and the guide show: the group's channels, or those matching the search.
   const listed = search.results;
   const playback = titleOf(usePlayback());
@@ -453,7 +480,7 @@ export function LiveTvPage({
       </PageMessage>
     );
 
-  const loading = pages.isLoading || view.isLoading;
+  const loading = pages.isLoading || view.isLoading || organized.loading;
   const days = dayOffsets(today, guideRange).map((offset) => ({
     value: offset,
     label: dayName(
@@ -461,8 +488,12 @@ export function LiveTvPage({
       new Date(today).setDate(new Date(today).getDate() + offset)
     ),
   }));
-  const ownGroups = groups.filter((g) => OWN_GROUPS.has(g.id));
-  const addonGroups = groups.filter((g) => !OWN_GROUPS.has(g.id));
+  const ownGroups = groups.filter(
+    (g) => OWN_GROUPS.has(g.id) || g.id.startsWith(CUSTOM_GROUP)
+  );
+  const addonGroups = groups.filter(
+    (g) => !OWN_GROUPS.has(g.id) && !g.id.startsWith(CUSTOM_GROUP)
+  );
   // Many groups go in a searchable picker, after the app's own.
   const picked = !fitsAsPills(addonGroups.map((g) => g.name));
   const chooseGroup = (next: string) => {
@@ -494,59 +525,82 @@ export function LiveTvPage({
       <PageHeader
         title={<Trans>Live TV</Trans>}
         actions={
-          (picked || guide) && (
-            <>
-              {picked && (
-                <Combobox
-                  data-ui="live-group-picker"
-                  aria-label={t`Group`}
-                  placeholder={t`Groups`}
-                  emptyMessage={t`Nothing matches.`}
-                  keepOpenOnSelect={false}
-                  className="rounded-full"
-                  fieldClass="sm:w-64"
-                  options={addonGroups.map((g) => ({
-                    value: g.id,
-                    label: g.name,
-                    textValue: g.name,
-                  }))}
-                  value={addonGroups.some((g) => g.id === group) ? [group] : []}
-                  onValueChange={(next) => next[0] && chooseGroup(next[0])}
-                  {...pickOnFocus(
-                    addonGroup && addonGroup !== group
-                      ? () => chooseGroup(addonGroup)
-                      : undefined
-                  )}
-                />
-              )}
-              {guide && (
-                <DayPicker
-                  days={days}
-                  value={dayOffset}
-                  onChange={(offset) => {
-                    setDayOffset(offset);
-                    // Another day opens at the same time of day.
-                    place(
-                      active,
-                      new Date(now).setDate(new Date(now).getDate() + offset)
-                    );
-                  }}
-                />
-              )}
-            </>
-          )
+          <>
+            <Button
+              data-ui="live-organize"
+              intent="gray-subtle"
+              className="rounded-full"
+              onClick={() => navigate(to.organize())}
+            >
+              <Trans>Organize</Trans>
+            </Button>
+            <Button
+              data-ui="live-sports"
+              intent="gray-subtle"
+              className="rounded-full"
+              onClick={() => navigate(to.sports())}
+            >
+              <Trans>Sports</Trans>
+            </Button>
+            {(picked || guide) && (
+              <>
+                {picked && (
+                  <Combobox
+                    data-ui="live-group-picker"
+                    aria-label={t`Group`}
+                    placeholder={t`Groups`}
+                    emptyMessage={t`Nothing matches.`}
+                    keepOpenOnSelect={false}
+                    className="rounded-full"
+                    fieldClass="sm:w-64"
+                    options={addonGroups.map((g) => ({
+                      value: g.id,
+                      label: g.name,
+                      textValue: g.name,
+                    }))}
+                    value={
+                      addonGroups.some((g) => g.id === group) ? [group] : []
+                    }
+                    onValueChange={(next) => next[0] && chooseGroup(next[0])}
+                    {...pickOnFocus(
+                      addonGroup && addonGroup !== group
+                        ? () => chooseGroup(addonGroup)
+                        : undefined
+                    )}
+                  />
+                )}
+                {guide && (
+                  <DayPicker
+                    days={days}
+                    value={dayOffset}
+                    onChange={(offset) => {
+                      setDayOffset(offset);
+                      // Another day opens at the same time of day.
+                      place(
+                        active,
+                        new Date(now).setDate(new Date(now).getDate() + offset)
+                      );
+                    }}
+                  />
+                )}
+              </>
+            )}
+          </>
         }
       />
       <div data-ui="live-controls" className="flex flex-col gap-3">
-        <div data-ui="live-filters" className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <div
+          data-ui="live-filters"
+          className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
+        >
           <ChannelSearch value={search.query} onChange={search.setQuery} />
           <PillTabs
             name="live-group"
-          options={(picked ? ownGroups : groups).map((g) => ({
-            value: g.id,
-            label: g.name,
-          }))}
-          value={group}
+            options={(picked ? ownGroups : groups).map((g) => ({
+              value: g.id,
+              label: g.name,
+            }))}
+            value={group}
             onChange={chooseGroup}
           />
         </div>
@@ -652,9 +706,7 @@ export function LiveTvPage({
         className="min-h-0 flex-1"
         channels={listed}
         total={
-          search.searching
-            ? listed.length
-            : Math.max(total, channels.length)
+          search.searching ? listed.length : Math.max(total, channels.length)
         }
         schedules={schedules}
         now={now}

@@ -21,7 +21,7 @@ const addon = Object.assign(Object.create(BaseDebridAddon.prototype), {
     result: SelectedFile,
     metadataId: string,
     encryptedStoreAuths: {}
-  ) => Stream;
+  ) => Promise<Stream>;
 };
 const parser = Object.create(StreamParser.prototype) as {
   getSeeders: (stream: Stream, parsed: ParsedStream) => number | undefined;
@@ -38,8 +38,11 @@ function makeTorrent(): TorrentWithSelectedFile {
   };
 }
 
-function assertSeeders(result: SelectedFile, expected: number | undefined) {
-  const stream = addon._createStream(result, 'tt0000001', {});
+async function assertSeeders(
+  result: SelectedFile,
+  expected: number | undefined
+) {
+  const stream = await addon._createStream(result, 'tt0000001', {});
   assert.equal(parser.getSeeders(stream, {} as ParsedStream), expected);
   if (expected === undefined) {
     assert.doesNotMatch(stream.description ?? '', /👤/u);
@@ -49,24 +52,24 @@ function assertSeeders(result: SelectedFile, expected: number | undefined) {
 }
 
 describe('BaseDebridAddon seeder metadata', () => {
-  it('preserves an explicitly reported zero through stream parsing', () => {
-    assertSeeders({ ...makeTorrent(), seeders: 0 }, 0);
+  it('preserves an explicitly reported zero through stream parsing', async () => {
+    await assertSeeders({ ...makeTorrent(), seeders: 0 }, 0);
   });
 
-  it('preserves a positive seeder count through stream parsing', () => {
-    assertSeeders({ ...makeTorrent(), seeders: 42 }, 42);
+  it('preserves a positive seeder count through stream parsing', async () => {
+    await assertSeeders({ ...makeTorrent(), seeders: 42 }, 42);
   });
 
-  it('does not invent a zero when the seeder property is absent', () => {
-    assertSeeders(makeTorrent(), undefined);
+  it('does not invent a zero when the seeder property is absent', async () => {
+    await assertSeeders(makeTorrent(), undefined);
   });
 
-  it('omits an explicitly undefined seeder count', () => {
-    assertSeeders({ ...makeTorrent(), seeders: undefined }, undefined);
+  it('omits an explicitly undefined seeder count', async () => {
+    await assertSeeders({ ...makeTorrent(), seeders: undefined }, undefined);
   });
 
-  it('does not add seeder metadata to a Usenet result without it', () => {
-    assertSeeders(
+  it('does not add seeder metadata to a Usenet result without it', async () => {
+    await assertSeeders(
       {
         type: 'usenet',
         title: 'Test.1080p.WEB-DL',

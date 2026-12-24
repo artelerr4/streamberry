@@ -77,6 +77,8 @@ function observationsFromLive(
       transferring,
       currentBytesPerSec: transferring ? speed : null,
       baselineBytesPerSec: baselines.get(p.id) ?? null,
+      lastDialErrorAt: p.lastDialError?.at ?? null,
+      lastDialOkAt: p.lastDialOkAt ?? null,
     };
   });
 }

@@ -18,6 +18,7 @@ import {
   noticeRecordFrom,
   parseRuntimeMs,
   playableSources,
+  streamsWithSupportedAudio,
   rememberShowEpisodes,
   requestTitleMetadata,
   labelFrom,
@@ -265,13 +266,15 @@ async function resolveUncached(
   if (!target) return null;
 
   const engine = await ctx.engine();
+  // Catch-up programmes resolve as episodes, so channel detection cannot
+  // depend on `d.k === 'movie'`. `isChannel` covers type, isLive, and a schedule.
+  const playbackMeta = await getMeta(
+    ctx,
+    d.t,
+    d.k === 'movie' ? (d.p ?? d.i) : d.i
+  ).catch(() => null);
   // A channel's programme plays from its archive, which is not live.
-  const liveContent =
-    d.k === 'movie' &&
-    isChannel(
-      target.type,
-      await getMeta(ctx, d.t, d.p ?? d.i).catch(() => null)
-    );
+  const liveContent = d.k === 'movie' && isChannel(target.type, playbackMeta);
   /* Copied, not marked in place: the pipeline result is cached and shared. */
   const asLive = (stream: ParsedStream): ParsedStream =>
     liveContent && stream.type !== 'live'
@@ -279,12 +282,31 @@ async function resolveUncached(
       : stream;
   const inline = (target.streams ?? []) as ParsedStream[];
   const ownPlayable = inline.filter((s) => isPlayable(s, FULL_SUPPORT));
-  const streamsRes = ownPlayable.length
+  // Channel and programme playback is Live TV, including catch-up. Country
+  // prefixes on those names are not VOD audio tags.
+  const channelPlayback = isChannel(target.type, playbackMeta);
+  const keepSupportedAudio = (streams: ParsedStream[]) =>
+    channelPlayback ? streams : streamsWithSupportedAudio(streams);
+  let streamsRes = ownPlayable.length
     ? undefined
     : await engine.getStreams(target.videoId, target.type);
-  const all = (
+  let fetched = (
     ownPlayable.length ? inline : (streamsRes?.data?.streams ?? [])
   ) as ParsedStream[];
+  // Drop releases whose names mark audio other than English or Spanish.
+  // Untagged names stay: many English releases never say English.
+  let all = keepSupportedAudio(fetched);
+  // Inline meta streams can all be unsupported while addon search still has
+  // English or Spanish releases. Search then, instead of returning nothing.
+  if (
+    !channelPlayback &&
+    ownPlayable.length &&
+    !all.some((s) => isPlayable(s, FULL_SUPPORT))
+  ) {
+    streamsRes = await engine.getStreams(target.videoId, target.type);
+    fetched = (streamsRes?.data?.streams ?? []) as ParsedStream[];
+    all = keepSupportedAudio(fetched);
+  }
   const playable = all.filter((s) => isPlayable(s, FULL_SUPPORT));
   const addonSubtitles: SubtitleTrack[] = [];
 

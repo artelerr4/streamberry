@@ -72,6 +72,9 @@ export function matchMultiplePatterns(
     .map(([tag]) => tag);
 }
 
+/** `NLsubs` / `NL.subs` mark a Dutch release; the Dutch regex skips subtitle tags. */
+const NL_SUBS_TAG = /(?<![^\s\[(_\-.,])nl[.\-_]?subs?(?=[\s\[(\)\]_.\-,]|$)/i;
+
 /** Within a request nearly every release parses to the same title. */
 const titleRegexes = new Map<string, RegExp>();
 const TITLE_REGEX_MAX = 2000;
@@ -132,6 +135,10 @@ class FileParser {
         ...(parsed.languages || [])
           .map(mapParsedLanguageToKnown)
           .filter((lang): lang is string => !!lang),
+        // Language regexes ignore *subs tags, so NLsubs would otherwise look untagged.
+        ...(NL_SUBS_TAG.test(filenameForLangParsing)
+          ? (['Dutch'] as const)
+          : []),
       ]),
     ];
 

@@ -21,6 +21,7 @@ import {
   limitedCatalog,
   supportsExtra,
 } from './library.js';
+import { channelNameMatches } from './channel-name.js';
 import { msToTicks } from './media.js';
 import type {
   ContentDescriptor,
@@ -339,10 +340,9 @@ export async function searchChannels(
       .filter((c) => supportsExtra(c, 'search'))
       .map((c) => searchCatalog(engine, scope, c, term)),
   ]);
-  const named = channels.filter(({ meta }) => {
-    const name = (meta.name ?? '').toLowerCase();
-    return words.every((w) => name.includes(w));
-  });
+  const named = channels.filter(({ meta }) =>
+    channelNameMatches(meta.name, words)
+  );
   const seen = new Set(named.map(({ meta }) => `${meta.type}|${meta.id}`));
   for (const found of searched.flat()) {
     const key = `${found.meta.type}|${found.meta.id}`;

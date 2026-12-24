@@ -56,6 +56,12 @@ export const DOWNLOAD_PLATFORMS: DownloadPlatform[] = [
     file: 'thiatro-android-arm64-v8a.apk',
   },
   {
+    id: 'android-tv-armeabi-v7a',
+    group: 'android-tv',
+    label: 'Android TV · 32-bit Onn / armeabi-v7a APK',
+    file: 'thiatro-android-armeabi-v7a.apk',
+  },
+  {
     id: 'tizen-native',
     group: 'samsung',
     label: 'Samsung TV · Tizen Native',

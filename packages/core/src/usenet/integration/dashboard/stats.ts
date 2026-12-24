@@ -324,7 +324,7 @@ export async function getUsenetStatsOverview(
       isBackup: cfg?.isBackup ?? info?.isBackup ?? false,
       priority: cfg?.priority ?? 0,
       live: {
-        state: info?.state ?? (cfg ? 'offline' : 'disabled'),
+        state: info?.state ?? (cfg ? 'idle' : 'disabled'),
         active: info?.acquired ?? 0,
         idle: info?.idle ?? 0,
         total: info?.total ?? 0,

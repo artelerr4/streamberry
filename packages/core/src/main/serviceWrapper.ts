@@ -429,7 +429,7 @@ async function buildDebridStreams(
         encryptedStoreAuth &&
         fileInfo
       ) {
-        url = generatePlaybackUrl(
+        url = await generatePlaybackUrl(
           encryptedStoreAuth as string,
           metadataId,
           fileInfo,

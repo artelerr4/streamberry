@@ -338,7 +338,13 @@ export class LibraryAddon extends BaseDebridAddon<LibraryAddonConfig> {
     }
 
     const streams = [
-      createLibraryStream(item, service, narrowedItemType, fileIndex, file),
+      await createLibraryStream(
+        item,
+        service,
+        narrowedItemType,
+        fileIndex,
+        file
+      ),
     ];
 
     await fileInfoStore()?.flush();
@@ -449,7 +455,7 @@ export class LibraryAddon extends BaseDebridAddon<LibraryAddonConfig> {
       };
 
       const fileName = torrent.title ?? 'unknown';
-      const url = generatePlaybackUrl(
+      const url = await generatePlaybackUrl(
         encryptedStoreAuth,
         metadataId,
         fileInfo,
@@ -489,7 +495,7 @@ export class LibraryAddon extends BaseDebridAddon<LibraryAddonConfig> {
       };
 
       const fileName = nzb.title ?? 'unknown';
-      const url = generatePlaybackUrl(
+      const url = await generatePlaybackUrl(
         encryptedStoreAuth,
         metadataId,
         fileInfo,

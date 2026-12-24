@@ -30,6 +30,9 @@ export function nextVersions(
 ): SourceInfo[] {
   const tried = failed.get(itemId);
   const at = versions.findIndex((v) => v.Id === source.Id);
+  // slice(-1 + 1) is the whole list, so a missing current version would fail
+  // over to an earlier release instead of stopping.
+  if (at < 0) return [];
   return versions
     .slice(at + 1)
     .filter((v) => v.Id !== source.Id && !tried?.has(v.Id!));

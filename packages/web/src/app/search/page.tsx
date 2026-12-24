@@ -31,6 +31,11 @@ import {
   useNow,
   useSchedules,
 } from '@/features/live-tv/live-tv';
+import {
+  organizeChannels,
+  useCleanChannelNames,
+  useLineupPrefs,
+} from '@/features/live-tv/lineup';
 import { settings, useSetting } from '@/lib/settings';
 import { linkProblem, parseLink, type PlayLink } from '@/lib/playback/links';
 import { useSearchHistory } from './search-history';
@@ -152,9 +157,14 @@ export function SearchPage({ initialTerm }: { initialTerm: string }) {
       }))}
     />
   );
+  const { prefs } = useLineupPrefs();
+  const clean = useCleanChannelNames();
   const channelItems = channels.isPlaceholderData
     ? []
-    : (channels.data?.Items ?? []);
+    : organizeChannels(channels.data?.Items ?? [], prefs, {
+        clean,
+        includeHidden: true,
+      });
   const loading =
     (combine ? mixed.isLoading : moviesLoading || showsLoading) ||
     people.isLoading ||

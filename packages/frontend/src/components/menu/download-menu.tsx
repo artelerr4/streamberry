@@ -76,7 +76,7 @@ const GROUPS: {
   {
     id: 'android-tv',
     label: 'Android TV & Fire TV',
-    sub: 'TV APK',
+    sub: 'arm64 & 32-bit',
     icon: SiAndroid,
     color: '#3ddc84',
   },
@@ -634,6 +634,13 @@ function DownloadMenuModal({
               refresh={refresh}
             />
           ))}
+          {group === 'android-tv' && (
+            <p className="text-[11px] text-gray-500">
+              Use the arm64 APK on NVIDIA Shield and other 64-bit TVs. Use the
+              32-bit Onn / armeabi-v7a APK on Walmart Onn and other TVs that
+              reject the arm64 package.
+            </p>
+          )}
           {(group === 'samsung' || group === 'lg') && (
             <p className="text-[11px] text-gray-500">
               Native is the full app with its own player. Web is the lighter
