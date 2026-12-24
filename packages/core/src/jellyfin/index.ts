@@ -18,3 +18,6 @@ export * from './season-ids.js';
 export * from './tmdb-titles.js';
 export * from './suggestions/index.js';
 export * from './livetv.js';
+export * from './channel-name.js';
+export * from './lineup-prefs.js';
+export * from './sports.js';

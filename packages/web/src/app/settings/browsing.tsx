@@ -39,6 +39,9 @@ function HomeCard() {
     settings.interface.mergeNextUp
   );
   const [liveTv, setLiveTv] = useSetting(settings.interface.liveTv);
+  const [cleanChannelNames, setCleanChannelNames] = useSetting(
+    settings.interface.cleanChannelNames
+  );
   const hasLiveTv = !!useLiveTvView().data;
 
   const featuredOptions = [
@@ -127,6 +130,15 @@ function HomeCard() {
           ]}
           value={liveTv}
           onValueChange={(value) => setLiveTv(value as LiveTvPlace)}
+        />
+      )}
+      {hasLiveTv && (
+        <Switch
+          side="right"
+          label={t`Clean channel names`}
+          help={t`Shows shorter Live TV names without country prefixes, quality tags and provider junk. Search still finds the original name.`}
+          value={cleanChannelNames}
+          onValueChange={setCleanChannelNames}
         />
       )}
     </SettingsCard>

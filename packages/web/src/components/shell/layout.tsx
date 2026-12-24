@@ -9,6 +9,7 @@ import {
 import {
   BiCalendar,
   BiTv,
+  BiFootball,
   BiGroup,
   BiDownload,
   BiCompass,
@@ -82,9 +83,7 @@ import { HistoryButtons } from './history-buttons';
 import { ConnectionNote } from './unreachable';
 import { Logo, onBar } from './nav/common';
 import { SidebarAccount } from './nav/account';
-import {
-  FlutedBackground,
-} from '@aiostreams/ui/shared/fluted-background';
+import { FlutedBackground } from '@aiostreams/ui/shared/fluted-background';
 import { MobileNav } from './nav/mobile-nav';
 import { TouchRail } from './nav/touch-rail';
 import { TvRail } from './nav/tv-rail';
@@ -224,6 +223,15 @@ export function WebLayout() {
         onClick: go(to.live()),
       }
     : null;
+  const sports: SidebarItem | null = live
+    ? {
+        id: 'sports',
+        name: t`Sports`,
+        iconType: BiFootball,
+        isCurrent: pathname.startsWith('/sports'),
+        onClick: go(to.sports()),
+      }
+    : null;
   const calendar: SidebarItem = {
     id: 'calendar',
     name: t`Calendar`,
@@ -275,6 +283,7 @@ export function WebLayout() {
       onClick: go(to.favourites()),
     },
     ...(live ? [live] : []),
+    ...(sports ? [sports] : []),
     calendar,
     activity,
     playlists,
@@ -462,6 +471,7 @@ export function WebLayout() {
               items={items}
               places={[
                 ...(live ? [live] : []),
+                ...(sports ? [sports] : []),
                 ...(downloads ? [downloads] : []),
                 activity,
                 calendar,

@@ -49,6 +49,7 @@ export function channelMatches(
   const haystack = fold(
     [
       channel.Name,
+      channel.OriginalTitle,
       channel.ChannelNumber,
       ...(channel.Genres ?? []),
       groupName,
@@ -60,4 +61,3 @@ export function channelMatches(
   );
   return words.every((word) => haystack.includes(word));
 }
-
