@@ -11,7 +11,9 @@ import {
   sportsGuideFresh,
   sportsGuideKey,
   sportsGuideNeedsRefresh,
+  sportsGuideWindow,
   sportsProgrammesOf,
+  SPORTS_GUIDE_MAX_SPAN_MS,
   SPORTS_GUIDE_REFRESH_MS,
   type SportsGuideSnapshot,
 } from '../index.js';
@@ -143,6 +145,18 @@ describe('prepared sports guide', () => {
     );
     assert.equal(sportsGuideNeedsRefresh(undefined, now), true);
     assert.equal(SPORTS_GUIDE_REFRESH_MS < 300_000, true);
+  });
+
+  it('accepts one Sports day and rejects an unbounded guide window', () => {
+    assert.deepEqual(sportsGuideWindow(now, now + 86_400_000), {
+      from: now,
+      to: now + 86_400_000,
+    });
+    assert.equal(sportsGuideWindow(now, now), null);
+    assert.equal(
+      sportsGuideWindow(now, now + SPORTS_GUIDE_MAX_SPAN_MS + 1),
+      null
+    );
   });
 
   it('keys a prepared day by configuration scope and the requested window', () => {

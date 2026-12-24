@@ -12,6 +12,7 @@ import {
   programmesFor,
   rememberSportsGuideWindow,
   sportsGuideNeedsRefresh,
+  sportsGuideWindow,
   stripInternal,
   type JellyfinItem,
   type MetaPreview,
@@ -315,14 +316,22 @@ router.get(
     const now = Date.now();
     const from = time(req, 'MinEndDate') ?? time(req, 'From') ?? now;
     const to = time(req, 'MaxStartDate') ?? time(req, 'To') ?? from + DAY_MS;
+    const window = sportsGuideWindow(from, to);
+    if (!window) {
+      res.status(400).json({ Message: 'Sports guide window is too large' });
+      return;
+    }
     const engine = await ctx.engine();
     const scope = ctx.scope();
     rememberSportsGuideSession(ctx.uuid, ctx.userData, scope);
-    rememberSportsGuideWindow(scope, from, to);
-    const cached = await peekSportsGuide(scope, from, to);
+    rememberSportsGuideWindow(scope, window.from, window.to);
+    const cached = await peekSportsGuide(scope, window.from, window.to);
     if (cached && sportsGuideNeedsRefresh(cached))
-      void loadSportsGuide(engine, scope, from, to, { refresh: true });
-    const snapshot = cached ?? (await loadSportsGuide(engine, scope, from, to));
+      void loadSportsGuide(engine, scope, window.from, window.to, {
+        refresh: true,
+      });
+    const snapshot =
+      cached ?? (await loadSportsGuide(engine, scope, window.from, window.to));
     const { channels, programmes } = await sportsGuideItems(ctx, snapshot);
     res.json({
       Channels: channels.map(stripInternal),

@@ -32,6 +32,22 @@ export const SPORTS_GUIDE_REFRESH_MS = 180_000;
 export const SPORTS_GUIDE_TTL = 15 * 60;
 /** Drop a remembered window after this long without a Sports request. */
 export const SPORTS_GUIDE_KEEP_MS = 6 * 60 * 60_000;
+/**
+ * One local day can span two UTC days, and a DST day can last 25 hours.
+ * Two days is enough for the Sports page and keeps a request from walking
+ * an unbounded guide window.
+ */
+export const SPORTS_GUIDE_MAX_SPAN_MS = 2 * 86_400_000;
+
+/** A Sports request may ask for one day, not an open-ended guide range. */
+export function sportsGuideWindow(
+  from: number,
+  to: number
+): { from: number; to: number } | null {
+  if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) return null;
+  if (to - from > SPORTS_GUIDE_MAX_SPAN_MS) return null;
+  return { from, to };
+}
 const PROGRAMME_BATCH = 40;
 /** Modest: two guide batches at a time, below the Live TV page's three. */
 const PROGRAMME_CONCURRENCY = 2;
