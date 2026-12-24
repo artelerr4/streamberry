@@ -18,6 +18,10 @@ const NON_SPECIFIC_LANGUAGE = new Set([
 
 const NL_SUBS_TAG = /(?<![^\s\[(_\-.,])nl[.\-_]?subs?(?=[\s\[(\)\]_.\-,]|$)/i;
 
+/** Stream URLs are not release names; a `.nl` or `.pl` host would look Dutch or Polish. */
+const STREAM_URL =
+  /^(?:[a-z][a-z0-9+.-]*:\/\/\S+|(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?\/\S*)$/i;
+
 function releaseTexts(stream: ParsedStream): string[] {
   const firstDescriptionLine = stream.originalDescription?.split('\n')[0];
   return [
@@ -27,7 +31,10 @@ function releaseTexts(stream: ParsedStream): string[] {
         stream.folderName,
         stream.originalName,
         firstDescriptionLine,
-      ].filter((text): text is string => !!text?.trim())
+      ].filter(
+        (text): text is string =>
+          !!text?.trim() && !STREAM_URL.test(text.trim())
+      )
     ),
   ];
 }
@@ -53,6 +60,9 @@ export function markedAudioLanguages(stream: ParsedStream): string[] {
  * A release marked only with other languages is skipped.
  */
 export function streamHasSupportedAudio(stream: ParsedStream): boolean {
+  // Live TV names use country prefixes such as `FR:` and `NL:`; those are not
+  // VOD audio tags, and dropping the channel would make it unplayable.
+  if (stream.type === 'live') return true;
   const specific = markedAudioLanguages(stream).filter(
     (language) => !NON_SPECIFIC_LANGUAGE.has(language)
   );

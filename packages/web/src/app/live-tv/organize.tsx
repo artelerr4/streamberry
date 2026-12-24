@@ -76,8 +76,6 @@ export function OrganizeChannelsPage() {
     });
   }, [organized, words]);
 
-  const visibleIds = listed.map((c) => c.Id!).filter(Boolean);
-  const fullIds = organized.map((c) => c.Id!).filter(Boolean);
   const hidden = new Set(prefs.hidden);
   const locked = prefsLoading || all.isLoading;
 
@@ -86,7 +84,7 @@ export function OrganizeChannelsPage() {
     void save(next);
   };
 
-  const visibleIdsFor = (current: LineupPrefs) => {
+  const lineupIdsFor = (current: LineupPrefs) => {
     const lineup = organizeChannels(all.channels, current, {
       clean,
       includeHidden: true,
@@ -99,7 +97,10 @@ export function OrganizeChannelsPage() {
           return words.every((word) => hay.includes(word));
         })
       : lineup;
-    return shown.map((channel) => channel.Id!).filter(Boolean);
+    return {
+      full: lineup.map((channel) => channel.Id!).filter(Boolean),
+      visible: shown.map((channel) => channel.Id!).filter(Boolean),
+    };
   };
 
   if (all.isError || prefsError)
@@ -245,10 +246,13 @@ export function OrganizeChannelsPage() {
                 aria-label={t`Move up`}
                 disabled={locked || index === 0}
                 onClick={() =>
-                  update((current) => ({
-                    ...current,
-                    order: moveChannel(fullIds, visibleIdsFor(current), id, -1),
-                  }))
+                  update((current) => {
+                    const { full, visible } = lineupIdsFor(current);
+                    return {
+                      ...current,
+                      order: moveChannel(full, visible, id, -1),
+                    };
+                  })
                 }
               />
               <IconButton
@@ -258,10 +262,13 @@ export function OrganizeChannelsPage() {
                 aria-label={t`Move down`}
                 disabled={locked || index === listed.length - 1}
                 onClick={() =>
-                  update((current) => ({
-                    ...current,
-                    order: moveChannel(fullIds, visibleIdsFor(current), id, 1),
-                  }))
+                  update((current) => {
+                    const { full, visible } = lineupIdsFor(current);
+                    return {
+                      ...current,
+                      order: moveChannel(full, visible, id, 1),
+                    };
+                  })
                 }
               />
               <IconButton

@@ -98,6 +98,22 @@ describe('supported audio languages', () => {
     assert.equal(streamHasSupportedAudio(untagged), true);
   });
 
+  it('keeps live channels whose names use a country prefix', () => {
+    for (const name of ['FR: Canal+', 'NL: Ziggo', 'PL: Polsat', 'NPO 1 NL']) {
+      const live = stream(name);
+      live.type = 'live';
+      live.originalName = name;
+      assert.equal(streamHasSupportedAudio(live), true, name);
+    }
+  });
+
+  it('does not treat a stream URL host as a language tag', () => {
+    const hosted = stream('Movie.2026.1080p.WEB-DL.x264-GROUP');
+    hosted.filename = 'https://cdn.example.nl/movie.mkv';
+    hosted.originalName = 'cdn.example.pl/stream.mkv';
+    assert.equal(streamHasSupportedAudio(hosted), true);
+  });
+
   it('lists only supported or untagged releases from a mixed set', () => {
     const mixed = [
       stream(UNSUPPORTED[0]),
