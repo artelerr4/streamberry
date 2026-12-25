@@ -524,7 +524,7 @@ export function LiveTvPage({
     <header className="flex flex-none flex-col gap-6">
       <PageHeader
         title={<Trans>Live TV</Trans>}
-        actions={
+        bar={
           <>
             <Button
               data-ui="live-organize"

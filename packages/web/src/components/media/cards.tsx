@@ -402,6 +402,8 @@ export interface PosterCardProps {
   /** Episodes left to watch, for a show. */
   unwatched?: number;
   progress?: number | null;
+  rating?: number | null;
+  quality?: string | null;
   className?: string;
   /** Played over the poster while the card is hovered or focused. */
   animated?: string;
@@ -484,6 +486,20 @@ export function PosterCard(props: PosterCardProps) {
           </span>
         )}
         {progress != null && progress > 0 && <ProgressBar percent={progress} />}
+        {(props.rating != null || props.quality) && (
+          <span className="absolute start-2 top-2 z-[2] flex gap-1">
+            {props.rating != null && (
+              <span className="rounded-md bg-black/70 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white">
+                IMDb {props.rating.toFixed(1)}
+              </span>
+            )}
+            {props.quality && (
+              <span className="rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                {props.quality}
+              </span>
+            )}
+          </span>
+        )}
       </div>
       {(showTitle || showSubtitle) && (
         <div data-ui="poster-card-text" className="min-w-0 px-0.5">

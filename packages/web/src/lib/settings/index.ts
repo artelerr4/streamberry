@@ -489,6 +489,26 @@ export const settings = {
     heroMode: syncedChoice<HeroMode>('heroMode', HERO_MODES, 'rotate'),
     heroSeconds: syncedChoice<number>('heroSeconds', HERO_SECONDS, 9),
     liveTv: syncedChoice<LiveTvPlace>('liveTv', LIVE_TV_PLACES, 'home'),
+    /** Clean IPTV channel names for display; search still uses the source name. */
+    cleanChannelNames: syncedFlag('cleanChannelNames', true),
+    hideSportsScores: syncedFlag('hideSportsScores'),
+    sportsTeams: synced<string[]>(
+      'sportsTeams',
+      (raw) => {
+        try {
+          const list: unknown = raw && JSON.parse(raw);
+          if (!Array.isArray(list)) return [];
+          return list
+            .filter((v): v is string => typeof v === 'string')
+            .map((v) => v.trim())
+            .filter(Boolean)
+            .slice(0, 40);
+        } catch {
+          return [];
+        }
+      },
+      (value) => (value.length ? JSON.stringify(value) : undefined)
+    ),
     episodeLayout: device<EpisodeLayout>(
       'aiostreams-web-interface-episode-layout',
       'auto',

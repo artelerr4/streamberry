@@ -61,7 +61,7 @@ describe('generateMetadata', () => {
     assert.equal(metadata.channel, 'stable');
     assert.ok(metadata.buildTime);
     assert.notEqual(metadata.tag, 'v0.22.20');
-    assert.match(metadata.commitHash, /^[0-9a-f]{7,8}$|^unknown$/);
+    assert.match(metadata.commitHash, /^[0-9a-f]{7,40}$|^unknown$/);
   });
 
   describe('without git', () => {

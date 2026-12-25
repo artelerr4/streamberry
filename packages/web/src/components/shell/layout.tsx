@@ -362,8 +362,8 @@ export function WebLayout() {
                 items={items}
                 footerItems={[themesItem, settingsItem]}
                 you={you}
-                open={named}
-                overlay
+                names={railNames}
+                floating
               />
             )}
             {shape === 'floating' &&
