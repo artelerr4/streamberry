@@ -40,10 +40,10 @@ function buildCommit(): string {
         'utf8'
       )
     ) as { commitHash?: string; commitTime?: string };
-    if (commitHash && commitHash !== 'unknown')
-      return commitTime
-        ? `${commitHash} (${commitTime.slice(0, 10)})`
-        : commitHash;
+    if (commitHash && commitHash !== 'unknown') {
+      if (!commitTime || Number.isNaN(Date.parse(commitTime))) return commitHash;
+      return `${commitHash} (${commitTime.slice(0, 10)})`;
+    }
   } catch {}
   return 'unknown';
 }

@@ -23,7 +23,7 @@ All commands run from the repo root. The repo is a pnpm workspace with packages 
 - Single test file: `pnpm -F <pkg> exec vitest run path/to/file.test.ts` (or add `-t "<name>"` for a single test).
 - `pnpm format` — Prettier across all `*.ts`/`*.tsx`.
 - `pnpm gen:env-docs` — regenerate env-var documentation from the config schema (run after changing `packages/core/src/config/schema`).
-- `pnpm metadata` — regenerate addon metadata (`scripts/generateMetadata.cjs`).
+- `pnpm metadata` — regenerate addon metadata (`scripts/generateMetadata.cjs`). `pnpm build` runs this first so `resources/metadata.json` always carries the server `package.json` version.
 - Docs site: `pnpm docs:dev` / `pnpm docs:build`.
 
 The frontend uses rsbuild (not Vite/webpack directly) — `pnpm -F frontend dev` / `build` / `preview`.
