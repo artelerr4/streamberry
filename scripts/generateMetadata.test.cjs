@@ -156,5 +156,68 @@ describe('generateMetadata', () => {
       assert.equal(metadata.commitHash, '1234abcd');
       assert.equal(metadata.commitTime, '2026-12-25T10:16:00.000Z');
     });
+
+    it('keeps commitTime unknown when only a commit hash override is supplied', () => {
+      const result = runGenerator({
+        cwd: tempRoot,
+        git: false,
+        env: { GIT_COMMIT: 'abcdef1234567890' },
+      });
+      assert.equal(result.status, 0, result.stderr || result.stdout);
+      const metadata = readMetadata(tempRoot);
+      assert.equal(metadata.commitHash, 'abcdef12');
+      assert.equal(metadata.commitTime, 'unknown');
+    });
+  });
+
+  it('selects a server nightly tag and ignores client-app nightly tags', () => {
+    const tempRoot = mkdtempSync(path.join(os.tmpdir(), 'thiatro-nightly-'));
+    try {
+      mkdirSync(path.join(tempRoot, 'scripts'));
+      mkdirSync(path.join(tempRoot, 'resources'));
+      cpSync(
+        path.join(repoRoot, 'scripts', 'generateMetadata.cjs'),
+        path.join(tempRoot, 'scripts', 'generateMetadata.cjs')
+      );
+      writeFileSync(
+        path.join(tempRoot, 'package.json'),
+        JSON.stringify(
+          {
+            name: 'aiostreams',
+            version: packageJson.version,
+            description: packageJson.description,
+          },
+          null,
+          2
+        )
+      );
+      const git = (args) => {
+        const result = spawnSync('git', args, {
+          cwd: tempRoot,
+          encoding: 'utf8',
+        });
+        assert.equal(result.status, 0, result.stderr || result.stdout);
+      };
+      git(['init']);
+      git(['config', 'user.email', 'metadata@example.com']);
+      git(['config', 'user.name', 'Metadata Test']);
+      writeFileSync(path.join(tempRoot, 'README'), 'nightly\n');
+      git(['add', 'README']);
+      git(['commit', '-m', 'init']);
+      git(['tag', 'desktop-nightly']);
+      git(['tag', 'android-nightly']);
+      git(['tag', '2026.12.25.1016-nightly']);
+
+      const result = runGenerator({
+        cwd: tempRoot,
+        args: ['--channel=nightly'],
+      });
+      assert.equal(result.status, 0, result.stderr || result.stdout);
+      const metadata = readMetadata(tempRoot);
+      assert.equal(metadata.channel, 'nightly');
+      assert.equal(metadata.tag, '2026.12.25.1016-nightly');
+    } finally {
+      rmSync(tempRoot, { recursive: true, force: true });
+    }
   });
 });

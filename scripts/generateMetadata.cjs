@@ -56,8 +56,11 @@ let tag;
 if (tagOverride) {
   tag = tagOverride;
 } else if (channel === 'nightly') {
+  // Server nightlies start with a digit, e.g. 2026.12.25.1016-nightly.
+  // Client tags such as desktop-nightly and android-nightly must not match.
   tag =
-    git('describe', '--tags', '--abbrev=0', '--match', '*nightly') || packageTag;
+    git('describe', '--tags', '--abbrev=0', '--match', '[0-9]*-nightly') ||
+    packageTag;
 } else {
   // Stable (and untagged dev) server builds follow package.json. Client-app
   // tags such as v0.22.20 live in the same repo and must not become the
