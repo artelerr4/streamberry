@@ -21,7 +21,7 @@ export const playLink = (server: string, itemId: string, startMs: number) =>
   `thiatro://play/${itemId}?server=${encodeURIComponent(server)}${startMs > 0 ? `&start=${startMs}` : ''}`;
 
 export const itemLink = (server: string, itemId: string) =>
-  `aiostreams://item/${itemId}?server=${encodeURIComponent(server)}`;
+  `thiatro://item/${itemId}?server=${encodeURIComponent(server)}`;
 
 function decode(value: string): string | null {
   try {

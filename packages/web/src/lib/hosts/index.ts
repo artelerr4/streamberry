@@ -229,7 +229,7 @@ export interface Host {
   };
   /** What the app ships besides the page. */
   licenses?(): Promise<LicenseList | null>;
-  /** The system opens `aiostreams://` links in the app, so a player can bring the user back. */
+  /** The system opens `thiatro://` links in the app, so a player can bring the user back. */
   returnLinks?: boolean;
   /** Focusing a field can open the system's keyboard. */
   focusOpensKeyboard?: boolean;
