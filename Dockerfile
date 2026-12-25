@@ -48,8 +48,19 @@ COPY packages/web ./packages/web
 COPY scripts ./scripts
 COPY resources ./resources
 
+# Bake version metadata into the image. `.git` is excluded from the Docker
+# context, so version/tag come from package.json (`v<version>`) unless these
+# optional build args override commit, tag, or channel.
+ARG GIT_COMMIT=
+ARG COMMIT_TIME=
+ARG TAG=
+ARG CHANNEL=stable
+ENV GIT_COMMIT=$GIT_COMMIT \
+    COMMIT_TIME=$COMMIT_TIME \
+    TAG=$TAG \
+    CHANNEL=$CHANNEL
 
-# Build the project.
+# Build the project. `pnpm run build` writes resources/metadata.json first.
 RUN pnpm run build
 
 # Remove development dependencies.
