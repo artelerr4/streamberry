@@ -1,84 +1,32 @@
-import { t } from '@lingui/core/macro';
 import React from 'react';
-import {
-  settings,
-  onSettingsChange,
-  type UpdateChannelSetting,
-} from '@/lib/settings';
+import { settings, onSettingsChange } from '@/lib/settings';
 import { useLatest } from '@/hooks/use-latest';
 import type { Host } from '..';
 import { androidHost, setupAndroid } from './android';
 import {
   appBridge,
-  appKind,
+  appPlayer,
   ask,
   bridgeStore,
   type ShellAnswer,
 } from './bridge';
 import { desktopHost, setupDesktop } from './desktop';
+import { iosHost, setupIos } from './ios';
 import { tizenAppHost, webosAppHost } from './tv';
+import { tvosHost } from './tvos';
 import { playerSettings } from './player';
-import { readCredentials, onCredentialsChange } from '@/lib/jellyfin/credentials';
-import { currentServer } from '@/lib/jellyfin/servers';
-import { apiBase } from '@/lib/jellyfin/client';
 import { engineSettings } from './streams';
 import { onUpscalingChange } from '@/lib/playback/upscaling';
-
-export type UpdateState = ShellAnswer<'update-state'>;
-
-export const useUpdateState = bridgeStore('update-state').use;
-
-export function checkForUpdates(channel: UpdateChannelSetting): void {
-  appBridge()?.send({
-    type: 'update-check',
-    channel: channel === 'installed' ? null : channel,
-  });
-}
-
-export function applyUpdate(): void {
-  appBridge()?.send({ type: 'update-apply' });
-}
-
-export const applyLabel = () =>
-  appBridge()?.platform === 'android' ? t`Install` : t`Restart now`;
-
-export function updateStatus(update: UpdateState | null): string {
-  const android = appBridge()?.platform === 'android';
-  switch (update?.state) {
-    case undefined:
-      return t`Not checked yet.`;
-    case 'off':
-      return t`This copy does not update itself.`;
-    case 'checking':
-      return t`Checking…`;
-    case 'downloading': {
-      const version = update.version ?? '';
-      return t`Downloading version ${version}…`;
-    }
-    case 'ready': {
-      const version = update.version ?? '';
-      return android
-        ? t`Version ${version} is ready to install.`
-        : t`Version ${version} installs on the next start.`;
-    }
-    case 'signed-out':
-      return t`Sign in to check for updates.`;
-    case 'current':
-      return t`Up to date.`;
-    case 'error': {
-      const error = update.error ?? '';
-      return t`Could not check: ${error}`;
-    }
-  }
-}
 
 /** Keeps the app's player in step with this device's settings and checks for updates. */
 export function ShellSetup() {
   React.useEffect(() => {
     const shell = appBridge();
-    if (!shell) return;
+    const host = shellHost();
+    if (!shell || !host) return;
     // A page that loaded again doesn't know the mini player was open.
-    if (shell.miniPlayer) shell.send({ type: 'player-frame', frame: null });
+    if (appPlayer().features.includes('miniPlayer'))
+      shell.send({ type: 'player-frame', frame: null });
     const { updateChannel } = settings.app;
     let channel = updateChannel.read();
     let sent = '';
@@ -98,44 +46,24 @@ export function ShellSetup() {
       }
       if (updateChannel.read() !== channel) {
         channel = updateChannel.read();
-        checkForUpdates(channel);
+        host.updates?.check(channel);
       }
     };
     apply();
-    // The Android app checks its update feed on the connected server, which
-    // only answers a signed-in player, so it is told the player's sign-in.
-    const kind = appKind();
-    let sentAuth: string | undefined;
-    const sendAuth = () => {
-      if (kind !== 'android' && kind !== 'android-tv') return;
-      const base = currentServer() ?? apiBase();
-      const auth = base ? readCredentials(base) : null;
-      const next = JSON.stringify([base, auth?.token ?? null]);
-      if (next === sentAuth) return;
-      sentAuth = next;
-      shell.send({
-        type: 'update-auth',
-        server: auth ? base : null,
-        token: auth?.token ?? null,
-      });
-    };
-    sendAuth();
-    const unsubscribeAuth = onCredentialsChange(sendAuth);
-    checkForUpdates(channel);
-    const unsubscribeSettings = onSettingsChange(() => {
-      apply();
-      sendAuth();
-    });
+    host.updates?.check(channel);
+    const unsubscribeSettings = onSettingsChange(apply);
     const unsubscribeUpscaling = onUpscalingChange(apply);
-    const teardown = kind?.startsWith('android')
-      ? setupAndroid()
-      : kind === 'desktop'
-        ? setupDesktop()
-        : () => {};
+    const teardown =
+      host === androidHost
+        ? setupAndroid()
+        : host === desktopHost
+          ? setupDesktop()
+          : host === iosHost
+            ? setupIos()
+            : () => {};
     shell.send({ type: 'player-sync' });
     return () => {
       unsubscribeSettings();
-      unsubscribeAuth();
       unsubscribeUpscaling();
       teardown();
     };
@@ -148,11 +76,12 @@ export type ExternalPlayers = ShellAnswer<'external-players'>['players'];
 const externalPlayers = bridgeStore('external-players');
 
 /** The players the desktop app can start, and where it found each. */
-export function useExternalPlayers(): ExternalPlayers | null {
+export function useExternalPlayers(canLaunch: boolean): ExternalPlayers | null {
+  const found = externalPlayers.use();
   React.useEffect(() => {
-    appBridge()?.send({ type: 'external-players' });
-  }, []);
-  return externalPlayers.use()?.players ?? null;
+    if (canLaunch) appBridge()?.send({ type: 'external-players' });
+  }, [canLaunch]);
+  return canLaunch ? (found?.players ?? null) : null;
 }
 
 export function chooseExternalPlayer(id: string): void {
@@ -175,63 +104,25 @@ export function useShellInfo(): ShellInfo | null {
   return info;
 }
 
-export function chooseRenderer(own: boolean): void {
-  appBridge()?.send({ type: 'renderer', own });
-}
-
-/** The `thiatro://` links the app is opened with, including the one that started it. */
+/** The `aiostreams://` links the app is opened with, including the one that started it. */
 export function useShellLinks(onLink: (url: string) => void): void {
   const latest = useLatest(onLink);
   React.useEffect(() => {
     const shell = appBridge();
     if (!shell) return;
     const unsubscribe = shell.subscribe((m) => {
-      if (m.type === 'link') latest.current(m.url);
+      if (m.type !== 'link') return;
+      // A menu left open would keep the keys.
+      if (document.activeElement instanceof HTMLElement)
+        document.activeElement.blur();
+      latest.current(m.url);
     });
     shell.send({ type: 'links-ready' });
     return unsubscribe;
   }, [latest]);
 }
 
-export function openLogs(): void {
-  appBridge()?.send({ type: 'open-logs' });
-}
-
-/** Versions, paths and the recent log, for a bug report. */
-export function requestDiagnostics(server: string | null): Promise<string> {
-  return ask(
-    { type: 'diagnostics', web: __APP_COMMIT__, server },
-    'diagnostics',
-    { timeoutMs: 5000 }
-  ).then((m) => m.text);
-}
-
-export interface CrashReport {
-  at: number;
-  /** What fits on a screen, for a photo. */
-  summary: string;
-  details: string;
-  /** Only the page restarted; the app stayed open. */
-  page?: boolean;
-}
-
-/** How the app's last run ended, if it crashed or was closed while in use and nobody has seen it yet. */
-export function requestCrashReport(): Promise<CrashReport | null> {
-  const platform = appBridge()?.platform;
-  if (platform !== 'android' && platform !== 'tizen' && platform !== 'webos')
-    return Promise.resolve(null);
-  return ask({ type: 'crash-report' }, 'crash-report', {
-    timeoutMs: 15000,
-  }).then(({ at, summary, details, page }) =>
-    at && summary ? { at, summary, details: details ?? summary, page } : null
-  );
-}
-
-export function crashReportSeen(at: number): void {
-  appBridge()?.send({ type: 'crash-seen', at });
-}
-
-/** The Thiatro apps. */
+/** The AIOStreams apps. */
 export function shellHost(): Host | null {
   const bridge = appBridge();
   if (bridge?.protocol !== 2) return null;
@@ -242,6 +133,10 @@ export function shellHost(): Host | null {
       return tizenAppHost;
     case 'webos':
       return webosAppHost;
+    case 'tvos':
+      return tvosHost;
+    case 'ios':
+      return iosHost;
     default:
       return desktopHost;
   }

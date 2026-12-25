@@ -1,7 +1,8 @@
 import { HEADER_PRESETS } from '@aiostreams/core/src/utils/http/header-presets';
+import { touchScreen, tvLayout } from '@/lib/device';
 import { storage } from '@/lib/storage';
 import { CACHE_CATEGORIES } from '@/lib/cache/store';
-import { appBridge } from '@/lib/hosts/shell/bridge';
+import { currentHost } from '@/lib/hosts';
 import {
   readQuickFilterSettings,
   type QuickFilterSettings,
@@ -91,6 +92,9 @@ export const START_PAGES = [
   'downloads',
 ] as const;
 export type StartPage = (typeof START_PAGES)[number];
+
+export const TV_LAYOUTS = ['auto', 'on', 'off'] as const;
+export type TvLayout = (typeof TV_LAYOUTS)[number];
 
 export const TV_NAVIGATIONS = ['rail', 'top'] as const;
 export type TvNavigation = (typeof TV_NAVIGATIONS)[number];
@@ -276,9 +280,6 @@ export const PARTY_REACTIONS = ['👍', '😂', '😮', '😢', '❤️', '🔥'
 export const CACHE_SIZES = ['auto', '128', '256', '512', '1000'] as const;
 export type CacheSize = (typeof CACHE_SIZES)[number];
 
-export const onPhone = () =>
-  appBridge()?.platform === 'android' && !appBridge()?.tv;
-
 export const P2P_UPLOADS = [
   0, 250_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000, -1,
 ] as const;
@@ -355,8 +356,6 @@ const parseFeatured = (raw = 'auto'): Featured =>
       ? []
       : raw.split(',').filter(Boolean).slice(0, MAX_FEATURED);
 
-const onTv = () => document.documentElement.hasAttribute('data-tv');
-
 const subtitleLook = {
   size: syncedChoice<SubtitleSize>('subtitleSize', SUBTITLE_SIZES, 'normal', [
     'aiostreams-web-subtitle-size',
@@ -395,7 +394,7 @@ const subtitleLook = {
   // TVs draw subtitles over HDR video well above the picture's white.
   hdrBrightness: device<number>(
     'aiostreams-web-subtitle-hdr-brightness',
-    () => (onTv() ? 80 : 100),
+    () => (currentHost().tv ? 80 : 100),
     HDR_SUBTITLE_BRIGHTNESSES
   ),
 };
@@ -410,7 +409,7 @@ const segment = record(SEGMENT_TYPES, (type) =>
 const trailer = record(TRAILER_SPOTS, (spot) =>
   device<boolean>(
     `aiostreams-web-interface-trailers-${spot}`,
-    () => onTv() || matchMedia('(hover: hover) and (pointer: fine)').matches
+    () => tvLayout() || matchMedia('(hover: hover) and (pointer: fine)').matches
   )
 );
 
@@ -490,26 +489,6 @@ export const settings = {
     heroMode: syncedChoice<HeroMode>('heroMode', HERO_MODES, 'rotate'),
     heroSeconds: syncedChoice<number>('heroSeconds', HERO_SECONDS, 9),
     liveTv: syncedChoice<LiveTvPlace>('liveTv', LIVE_TV_PLACES, 'home'),
-    /** Clean IPTV channel names for display; search still uses the source name. */
-    cleanChannelNames: syncedFlag('cleanChannelNames', true),
-    hideSportsScores: syncedFlag('hideSportsScores'),
-    sportsTeams: synced<string[]>(
-      'sportsTeams',
-      (raw) => {
-        try {
-          const list: unknown = raw && JSON.parse(raw);
-          if (!Array.isArray(list)) return [];
-          return list
-            .filter((v): v is string => typeof v === 'string')
-            .map((v) => v.trim())
-            .filter(Boolean)
-            .slice(0, 40);
-        } catch {
-          return [];
-        }
-      },
-      (value) => (value.length ? JSON.stringify(value) : undefined)
-    ),
     episodeLayout: device<EpisodeLayout>(
       'aiostreams-web-interface-episode-layout',
       'auto',
@@ -531,7 +510,7 @@ export const settings = {
     trailers: group(trailer),
     trailerSound: device<boolean>(
       'aiostreams-web-interface-trailer-sound',
-      onTv
+      tvLayout
     ),
     startPage: device<StartPage>(
       'aiostreams-web-interface-start-page',
@@ -545,10 +524,15 @@ export const settings = {
       TOUCH_NAVIGATIONS,
       ['aiostreams-web-touch-navigation']
     ),
-    /** How a TV shows the navigation. */
+    tvLayout: device<TvLayout>(
+      'aiostreams-web-interface-tv-layout',
+      'auto',
+      TV_LAYOUTS
+    ),
+    /** How the TV layout shows the navigation. */
     tvNavigation: device<TvNavigation>(
       'aiostreams-web-interface-tv-navigation',
-      'top',
+      'rail',
       TV_NAVIGATIONS,
       ['aiostreams-web-tv-navigation']
     ),
@@ -770,7 +754,7 @@ export const settings = {
     /** Bytes a second sent to peers; -1 has no cap. */
     upload: device<number>(
       'aiostreams-web-p2p-upload',
-      () => (appBridge()?.tv ? 0 : onPhone() ? 250_000 : 2_000_000),
+      () => (currentHost().tv ? 0 : touchScreen() ? 250_000 : 2_000_000),
       P2P_UPLOADS
     ),
     incoming: local(device<boolean>('aiostreams-web-p2p-incoming', false)),
@@ -788,7 +772,7 @@ export const settings = {
     /** Bytes of what was played kept on disk, torrent and usenet versions together. */
     cache: device<number>(
       'aiostreams-web-engine-cache',
-      () => (onPhone() ? 2_000_000_000 : 5_000_000_000),
+      () => (touchScreen() ? 2_000_000_000 : 5_000_000_000),
       ENGINE_CACHES
     ),
     vpn: local(device<VpnKind>('aiostreams-web-vpn', 'off', VPN_KINDS)),
@@ -859,7 +843,10 @@ export const settings = {
     ),
     passthrough: device<Passthrough>(
       'aiostreams-web-audio-passthrough',
-      appBridge()?.platform === 'android' ? 'auto' : 'off',
+      () =>
+        currentHost().playerOptions?.includes('passthrough-auto')
+          ? 'auto'
+          : 'off',
       PASSTHROUGH,
       [
         'aiostreams-android-passthrough',
@@ -897,6 +884,7 @@ export const settings = {
       undefined,
       ['aiostreams-app-ac3-encode']
     ),
+    objectAudio: device<boolean>('aiostreams-web-audio-objects', false),
   },
   subtitle: {
     ...subtitleLook,
@@ -945,7 +933,7 @@ export const settings = {
     maxSizeMb: local(
       device<number>(
         'aiostreams-web-cache-size',
-        () => (onTv() ? 50 : 500),
+        () => (currentHost().tv ? 50 : 500),
         CACHE_SIZES_MB
       )
     ),

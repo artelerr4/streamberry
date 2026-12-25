@@ -2,31 +2,18 @@ import { useQuery } from '@tanstack/react-query';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { Button } from '@aiostreams/ui/button';
-import { Switch } from '@aiostreams/ui/switch';
+import { Switch } from '@/components/switch';
 import { useSession } from '@/lib/jellyfin/session';
 import { settings, useSetting } from '@/lib/settings';
 import { chooseUsageStats, usageStatsOffered } from '@/lib/usage-stats';
 import { usageStatsText } from '@/components/shell/usage-stats';
+import { currentHost } from '@/lib/hosts';
 import { useShellInfo, type ShellInfo } from '@/lib/hosts/shell';
-import { appKind } from '@/lib/hosts/shell/bridge';
 import { serverAddress } from '@/lib/jellyfin/servers';
+import { openLink } from '@/lib/links';
 import { useServerInfo } from '@/lib/jellyfin/server-info';
 import { LicensesSetting } from './_components/licenses';
 import { SettingsCard, SettingsRow } from './_components/settings-card';
-
-function appLabel(): string {
-  switch (appKind()) {
-    case 'android':
-    case 'android-tv':
-      return t`Android app`;
-    case 'tizen':
-      return t`Samsung TV app`;
-    case 'webos':
-      return t`LG TV app`;
-    default:
-      return t`Desktop app`;
-  }
-}
 
 export function AboutSection() {
   const { client } = useSession();
@@ -53,7 +40,7 @@ export function AboutSection() {
     [t`Web app`, __APP_COMMIT__],
     ...(shell
       ? ([
-          [appLabel(), shell.app],
+          [currentHost().app?.label ?? shell.platform, shell.app],
           ...(shell.player && !shell.mpv
             ? [[t`Player`, shell.player]]
             : [
@@ -106,7 +93,7 @@ export function AboutSection() {
             <Button
               intent="gray-outline"
               className="w-full rounded-full sm:w-auto"
-              onClick={() => window.open(credit.url, '_blank', 'noopener')}
+              onClick={() => openLink(credit.url)}
             >
               <Trans>Visit</Trans>
             </Button>
@@ -157,7 +144,7 @@ function credits(
           },
         ]
       : []),
-    ...(shell?.platform === 'macos'
+    ...(currentHost().app?.system === 'macos'
       ? [
           {
             name: 'MPVKit',
