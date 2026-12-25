@@ -298,6 +298,30 @@ export async function listChannels(
   return { channels, total: complete ? offset : Math.max(offset, end) + 1 };
 }
 
+const ALL_CHANNELS_PAGE = 500;
+
+/**
+ * Every listed channel, read through to the end of the lineup. Sports uses
+ * this so a prepared day still sees programmes on channels that are not
+ * sports channels.
+ */
+export async function listAllChannels(
+  engine: AIOStreams,
+  scope: string
+): Promise<ListedChannel[]> {
+  const channels: ListedChannel[] = [];
+  for (;;) {
+    const page = await listChannels(engine, scope, {
+      startIndex: channels.length,
+      limit: ALL_CHANNELS_PAGE,
+    });
+    if (!page.channels.length) break;
+    channels.push(...page.channels);
+    if (channels.length >= page.total) break;
+  }
+  return channels;
+}
+
 /** How far a search reads the channel list, which it holds an hour. */
 const SEARCHED = 5_000;
 
@@ -394,7 +418,8 @@ export async function programmesFor(
   scope: string,
   channels: { type: string; id: string }[],
   from: number,
-  to: number
+  to: number,
+  opts: { onFailure?: () => void } = {}
 ): Promise<Map<string, ChannelGuide>> {
   const catalogs = new Map(liveCatalogs(engine).map((c) => [catalogKey(c), c]));
   const reads = new Map<string, GuideRead>();
@@ -452,7 +477,10 @@ export async function programmesFor(
         read.genre,
         read.day,
         ids
-      ).catch(() => []);
+      ).catch(() => {
+        opts.onFailure?.();
+        return [];
+      });
       for (const meta of metas) {
         const key = `${meta.type}|${meta.id}`;
         if (read.wanted.has(key)) add(key, meta);
@@ -462,7 +490,10 @@ export async function programmesFor(
       const meta = await engine
         .getMeta(channel.type, channel.id)
         .then((res) => res.data)
-        .catch(() => null);
+        .catch(() => {
+          opts.onFailure?.();
+          return null;
+        });
       add(`${channel.type}|${channel.id}`, meta);
     }),
   ]);
