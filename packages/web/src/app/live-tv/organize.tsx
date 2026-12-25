@@ -134,7 +134,7 @@ export function OrganizeChannelsPage() {
     <div data-ui="live-organize" className={PAGE}>
       <PageHeader
         title={<Trans>Organize channels</Trans>}
-        actions={
+        bar={
           <Button
             intent="gray-subtle"
             className="rounded-full"

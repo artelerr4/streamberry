@@ -8,6 +8,7 @@ import {
   TaskManager,
   WatchStateRepository,
 } from '@aiostreams/core';
+import { refreshRememberedSportsGuides } from './sports-guide.js';
 
 const ID_MAP_MAX_AGE_MS = 180 * 24 * 3600 * 1000;
 const DAY_MS = 24 * 3600 * 1000;
@@ -85,6 +86,28 @@ export function registerJellyfinTasks(): void {
       return {
         ok: true,
         message: `read ${sinks} addon(s): ${items} in progress, ${watched} watched, ${removed} no longer reported`,
+      };
+    },
+  });
+
+  TaskManager.register({
+    id: 'jellyfin-sports-guide',
+    label: 'Refresh prepared Sports guides',
+    description:
+      'Rebuilds the Sports list for configurations that recently opened Sports, before the saved guide data expires. At most two day windows are rebuilt in one run, and a window nobody has opened for six hours is left alone.',
+    category: 'jellyfin',
+    kind: 'scheduled',
+    intervalMs: 60_000,
+    enabled: true,
+    destructive: false,
+    multiReplica: 'all',
+    run: async () => {
+      const { refreshed, skipped } = await refreshRememberedSportsGuides();
+      return {
+        ok: true,
+        message: refreshed
+          ? `refreshed ${refreshed} sports guide(s), skipped ${skipped}`
+          : 'no sports guide needed a refresh',
       };
     },
   });

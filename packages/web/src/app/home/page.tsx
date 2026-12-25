@@ -6,6 +6,7 @@ import { Button } from '@aiostreams/ui/button';
 import { Badge } from '@aiostreams/ui/badge';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { cn } from '@aiostreams/ui/core/styling';
+import { tvLayout } from '@/lib/device';
 import { useSession } from '@/lib/jellyfin/session';
 import {
   libraryTypes,
@@ -39,11 +40,6 @@ import { MediaRow } from '@/components/media/media-row';
 import { ItemsRow, ROW_PAGE } from '@/components/media/items-row';
 import { ChannelCard } from '@/features/live-tv/channel-card';
 import {
-  organizeChannels,
-  useCleanChannelNames,
-  useLineupPrefs,
-} from '@/features/live-tv/lineup';
-import {
   FAVOURITES,
   RECENT,
   useChannelPages,
@@ -60,7 +56,6 @@ import {
 import { NoCatalogs } from '@/components/media/no-catalogs';
 import { FILL_WINDOW, PAGE_TOP } from '@/components/shell/page';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
-import { currentHost } from '@/lib/hosts';
 
 const HERO_ITEMS = 8;
 const HERO_MAX = 10;
@@ -149,7 +144,7 @@ export function HomePage() {
   const pointer = useMediaQuery(
     '(min-width: 1024px) and (hover: hover) and (pointer: fine)'
   );
-  const canFollow = pointer || !!currentHost().tv;
+  const canFollow = pointer || tvLayout();
   const follow = heroMode !== 'rotate' && canFollow;
 
   const rows = (
@@ -205,7 +200,8 @@ export function HomePage() {
       >
         <div
           data-ui="home-rows"
-          className="space-y-10 px-4 pb-16 pt-8 lg:ps-[var(--page-start,0px)] lg:pe-10"
+          data-nav-start
+          className="space-y-10 px-4 pb-16 pt-8 lg:ps-0 lg:pe-10"
         >
           {rows}
         </div>
@@ -216,13 +212,11 @@ export function HomePage() {
       <Hero items={heroItems} loading={heroLoading} />
       <div
         data-ui="home-rows"
+        data-nav-start
         className={cn(
           heroItems.length || heroLoading
-            ? 'relative z-[1] space-y-10 px-4 pt-2 lg:ps-[var(--page-start,0px)] lg:pe-10'
-            : [
-                'relative z-[1] space-y-10 px-4 lg:ps-[var(--page-start,0px)] lg:pe-10',
-                PAGE_TOP,
-              ],
+            ? 'relative z-[1] space-y-10 px-4 pt-2 lg:ps-0 lg:pe-10'
+            : ['relative z-[1] space-y-10 px-4 lg:ps-0 lg:pe-10', PAGE_TOP],
           noCatalogs && 'flex flex-1 flex-col'
         )}
       >
@@ -264,7 +258,8 @@ function EpisodeRow({
       action={action}
     >
       {items?.map((item) => {
-        const left = remainingMs(item);
+        const progress = progressOf(item);
+        const left = progress ? duration(remainingMs(item)) : '';
         return (
           <ItemMenu key={item.Id} item={item} offerDrop={nextUp.has(item.Id!)}>
             <WideCard
@@ -278,10 +273,8 @@ function EpisodeRow({
               }
               title={itemTitle(item)}
               subtitle={itemSubtitle(item)}
-              meta={
-                left && progressOf(item) ? `${duration(left)} left` : undefined
-              }
-              progress={progressOf(item)}
+              meta={left ? t`${left} left` : undefined}
+              progress={progress}
             />
           </ItemMenu>
         );
@@ -346,18 +339,13 @@ function LiveRow() {
     enabled,
   });
   const recent = useChannelPages(RECENT, { enabled });
-  const { prefs } = useLineupPrefs();
-  const clean = useCleanChannelNames();
   const channels = React.useMemo(() => {
     const seen = new Set<string>();
-    const listed = [favourites.data, recent.data]
+    return [favourites.data, recent.data]
       .flatMap((data) => data?.pages.flatMap((p) => p.Items ?? []) ?? [])
-      .filter((c) => !seen.has(c.Id!) && !!seen.add(c.Id!));
-    return organizeChannels(listed, prefs, {
-      clean,
-      includeHidden: true,
-    }).slice(0, ROW_PAGE);
-  }, [favourites.data, recent.data, prefs, clean]);
+      .filter((c) => !seen.has(c.Id!) && !!seen.add(c.Id!))
+      .slice(0, ROW_PAGE);
+  }, [favourites.data, recent.data]);
   const schedules = useSchedules([channels.map((c) => c.Id!)]);
   const now = useNow();
   if (!enabled) return null;

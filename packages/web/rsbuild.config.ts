@@ -11,6 +11,7 @@ import {
   type RsbuildPlugin,
 } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
+import { pluginBridge } from './bridge-plugin';
 import { LICENSES_FILE, pluginLicenses } from './licenses-plugin';
 
 const { parsed } = loadEnv({ prefixes: ['PUBLIC_'] });
@@ -40,10 +41,10 @@ function buildCommit(): string {
         'utf8'
       )
     ) as { commitHash?: string; commitTime?: string };
-    if (commitHash && commitHash !== 'unknown')
-      return commitTime
-        ? `${commitHash} (${commitTime.slice(0, 10)})`
-        : commitHash;
+    if (commitHash && commitHash !== 'unknown') {
+      if (!commitTime || Number.isNaN(Date.parse(commitTime))) return commitHash;
+      return `${commitHash} (${commitTime.slice(0, 10)})`;
+    }
   } catch {}
   return 'unknown';
 }
@@ -213,6 +214,7 @@ export default defineConfig(async ({ envMode }) => {
         pluginReact(),
         pluginLicenses(hasEngine ? [engine.root] : []),
         pluginLeaveOut(),
+        pluginBridge(),
       ],
       source,
       tools,

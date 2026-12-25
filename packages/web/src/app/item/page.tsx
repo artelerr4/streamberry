@@ -18,6 +18,7 @@ import { NoDetails } from './_components/no-details';
 import { CastAndCrew } from '@/components/media/people';
 import { Comments } from '@/components/media/comments';
 import { PickOnArrival } from '@/features/versions/version-picker';
+import { EpisodeChoiceProvider } from '@/features/downloads/choose-episodes';
 import { useTrailersAllowed } from '@/features/trailers/preview';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { useExternalReturn } from '@/lib/playback/external-return';
@@ -131,24 +132,26 @@ export function ItemPage({
           <HeaderSkeleton />
         ) : (
           <ItemTrailerContext.Provider value={trailer.context}>
-            <Header item={data} season={season} hero={hero} />
-            {data.Type === 'BoxSet' && <Collection parent={data} />}
-            <AfterHeader>
-              {data.Type === 'Series' && (
-                <Seasons
-                  series={data}
-                  initialSeasonId={seasonId}
-                  focusEpisodeId={episodeId}
-                  onSeason={setSeason}
-                />
-              )}
-              <CastAndCrew people={data.People} />
-              <Comments item={data} season={season} />
-              <Details item={data} />
-              {(data.Type === 'Movie' || data.Type === 'Series') && (
-                <Similar itemId={data.Id!} />
-              )}
-            </AfterHeader>
+            <EpisodeChoiceProvider series={data}>
+              <Header item={data} season={season} hero={hero} />
+              {data.Type === 'BoxSet' && <Collection parent={data} />}
+              <AfterHeader loading={item.isPlaceholderData}>
+                {data.Type === 'Series' && (
+                  <Seasons
+                    series={data}
+                    initialSeasonId={seasonId}
+                    focusEpisodeId={episodeId}
+                    onSeason={setSeason}
+                  />
+                )}
+                <CastAndCrew people={data.People} />
+                <Comments item={data} season={season} />
+                <Details item={data} />
+                {(data.Type === 'Movie' || data.Type === 'Series') && (
+                  <Similar itemId={data.Id!} />
+                )}
+              </AfterHeader>
+            </EpisodeChoiceProvider>
           </ItemTrailerContext.Provider>
         )}
       </div>

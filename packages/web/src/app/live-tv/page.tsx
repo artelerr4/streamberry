@@ -524,7 +524,7 @@ export function LiveTvPage({
     <header className="flex flex-none flex-col gap-6">
       <PageHeader
         title={<Trans>Live TV</Trans>}
-        actions={
+        bar={
           <>
             <Button
               data-ui="live-organize"
@@ -533,14 +533,6 @@ export function LiveTvPage({
               onClick={() => navigate(to.organize())}
             >
               <Trans>Organize</Trans>
-            </Button>
-            <Button
-              data-ui="live-sports"
-              intent="gray-subtle"
-              className="rounded-full"
-              onClick={() => navigate(to.sports())}
-            >
-              <Trans>Sports</Trans>
             </Button>
             {(picked || guide) && (
               <>

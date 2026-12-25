@@ -22,3 +22,4 @@ export * from './livetv.js';
 export * from './channel-name.js';
 export * from './lineup-prefs.js';
 export * from './sports.js';
+export * from './sports-guide.js';
