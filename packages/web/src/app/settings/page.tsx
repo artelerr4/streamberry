@@ -542,7 +542,7 @@ function NarrowSettings({
 }
 
 const WIDE_PAGE = cn(
-  'relative z-[1] flex flex-col gap-6 px-4 pb-6 lg:ps-0 lg:pe-10',
+  'relative z-[1] flex flex-col gap-6 px-4 pb-6 lg:ps-[var(--page-start,0px)] lg:pe-10',
   PAGE_TOP,
   FIT_WINDOW
 );

@@ -1,7 +1,9 @@
 import { drift, glideBy, glideTo, headedTo } from './glide';
 import { noteMove } from './pace';
 import { tvLayout } from '@/lib/device';
-import { pageRtl } from '@/lib/direction';
+import { navSide, navigationBack } from './nav-back';
+
+export { navSide, navigationBack };
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
@@ -928,19 +930,6 @@ export function backOut(): boolean {
  * From a page the navigation leads to, its entry there, which Back moves onto
  * first; `data-nav-back` marks the way it lies from the page.
  */
-export function navigationBack(): {
-  entry: HTMLElement;
-  dir: Direction;
-} | null {
-  const nav = document.querySelector<HTMLElement>('[data-nav-back]');
-  // Narrow windows hide some navigations, and bars some of their entries.
-  const entry = [
-    ...(nav?.querySelectorAll<HTMLElement>('[aria-current=page]') ?? []),
-  ].find((el) => el.getClientRects().length);
-  if (!nav || !entry || nav.contains(document.activeElement)) return null;
-  return { entry, dir: navSide(nav.dataset.navBack)! };
-}
-
 /** From further down a page, the way into its `data-nav-top` box, which Back moves onto before the navigation. */
 export function pageTop(): HTMLElement | null {
   const from = document.activeElement;
@@ -951,13 +940,6 @@ export function pageTop(): HTMLElement | null {
   if (!top || top.contains(from)) return null;
   const to = firstIn(top);
   return to && entry(to, from);
-}
-
-/** A side a `data-nav-*` mark names; `start` and `end` follow the page's direction. */
-export function navSide(value: string | undefined): Direction | undefined {
-  if (value === 'start') return pageRtl() ? 'right' : 'left';
-  if (value === 'end') return pageRtl() ? 'left' : 'right';
-  return value as Direction | undefined;
 }
 
 /** Moves focus to the nearest thing that way; nothing focused starts at the first. */
@@ -1042,6 +1024,18 @@ export function moveTo(
   // Into such a box, only its exit leads back.
   lastMove = { from, to, dir: exit ? OPPOSITE[exit] : dir };
   focusOn(to);
+}
+
+/**
+ * A remote's Left (or the matching start side) from the page's first column
+ * moves onto the side navigation when spatial search cannot, as when a rail
+ * overlaps the posters or a desktop sidebar sits beside them.
+ */
+export function focusNavToward(dir: Direction): boolean {
+  const back = navigationBack();
+  if (!back || back.dir !== dir) return false;
+  moveTo(back.entry, back.dir);
+  return true;
 }
 
 const quiet = new WeakSet<Event>();
