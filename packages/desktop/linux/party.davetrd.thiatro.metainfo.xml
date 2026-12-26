@@ -16,8 +16,8 @@
     </p>
   </description>
   <launchable type="desktop-id">party.davetrd.thiatro.desktop</launchable>
-  <url type="homepage">https://thiatro.davetrd.party</url>
-  <url type="bugtracker">https://thiatro.davetrd.party</url>
+  <url type="homepage">https://github.com/artelerr4/streamberry</url>
+  <url type="bugtracker">https://github.com/artelerr4/streamberry/issues</url>
   <content_rating type="oars-1.1" />
   <supports>
     <control>pointing</control>

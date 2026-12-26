@@ -73,7 +73,7 @@ export function ArtsiteGallery({ embedded = false }: { embedded?: boolean }) {
           }
         >
           The art gallery is not connected on this server. Default Obsidian
-          stays on until Thiatro Plugins (thiatro-plugins.davetrd.party) is configured.
+          stays on until Thiatro Plugins is configured.
         </p>
         <button
           type="button"
@@ -102,7 +102,7 @@ export function ArtsiteGallery({ embedded = false }: { embedded?: boolean }) {
                 : 'mt-1 text-sm text-[--muted]'
             }
           >
-            Live from Thiatro Plugins (thiatro-plugins.davetrd.party)
+            Live from Thiatro Plugins
             {catalog.updatedAt ? ` · ${catalog.updatedAt}` : ''}
           </p>
         </div>

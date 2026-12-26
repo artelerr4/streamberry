@@ -124,7 +124,7 @@ export class ChillLinkTransformer {
     const {
       errorTitle = `[❌] ${appConfig.branding.addonName}`,
       errorDescription = 'Unknown error',
-      errorUrl = 'https://thiatro.davetrd.party',
+      errorUrl = appConfig.bootstrap.baseUrl,
     } = options;
     return {
       id: `${appConfig.branding.addonId}.error.${Math.random().toString(36).slice(2, 10)}`,

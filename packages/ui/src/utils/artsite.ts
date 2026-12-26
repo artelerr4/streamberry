@@ -6,7 +6,7 @@ const SLUG = /^[a-z0-9-]+$/;
 const AVATAR_ID = /^[a-zA-Z0-9_-]+$/;
 
 /** Where the native apps look when no Thiatro server has been picked yet. */
-export const DEFAULT_ARTSITE_ORIGIN = 'https://thiatro.davetrd.party';
+export const DEFAULT_ARTSITE_ORIGIN = 'https://thiatro.example.com';
 /** Written by packages/web's standalone build: the server it is signed in to. */
 const CONNECTED_SERVER_KEY = 'aiostreams-web-server';
 

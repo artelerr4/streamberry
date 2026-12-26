@@ -6,13 +6,12 @@ import { useUserData } from '@/context/userData';
 import { Button } from '@aiostreams/ui/button';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { watchStateTrackersQuery } from '@/lib/queries';
-import { DOCS_BASE_URL } from '@/lib/changelog';
 import { relativeTime } from '@aiostreams/ui/core/format';
 import type { TrackerExchange, WatchStateTracker } from '@/lib/api';
 import { profileLabel } from '@/lib/audiences';
 import { profilesOf } from '../../../../../core/src/utils/profiles';
 
-const RESOURCE_DOCS_URL = DOCS_BASE_URL;
+const RESOURCE_DOCS_URL = 'https://github.com/artelerr4/streamberry';
 
 const NAME_LIST = new Intl.ListFormat('en', { type: 'conjunction' });
 

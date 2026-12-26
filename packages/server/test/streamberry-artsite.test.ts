@@ -70,11 +70,11 @@ describe('streamberry artsite proxy', () => {
               author: 'David',
               featured: true,
               updatedAt: '2026-12-20T06:37:28Z',
-              previewUrl: 'https://art.davetrd.party/media/preview/apple.webp',
+              previewUrl: 'https://example.com/media/preview/apple.webp',
               previewThumbUrl:
-                'https://art.davetrd.party/media/preview/apple-t.webp',
+                'https://example.com/media/preview/apple-t.webp',
               cssUrl:
-                'https://art.davetrd.party/api/streamberry/theme/apple-tv.css',
+                'https://example.com/api/streamberry/theme/apple-tv.css',
             },
           ],
           avatars: [
@@ -82,7 +82,7 @@ describe('streamberry artsite proxy', () => {
               id: '4',
               slug: 'totoses',
               name: 'Totoses',
-              imageUrl: 'https://art.davetrd.party/api/streamberry/avatar/4',
+              imageUrl: 'https://example.com/api/streamberry/avatar/4',
             },
           ],
         }),

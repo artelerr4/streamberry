@@ -205,7 +205,7 @@ export class AIOStreamsPreset extends Preset {
     return {
       ID: 'aiostreams',
       NAME: 'Thiatro',
-      LOGO: 'https://thiatro.davetrd.party/logo.png',
+      LOGO: `${(appConfig.bootstrap.baseUrl || '').replace(/\/+$/, '')}/logo.png`,
       URL: [],
       TIMEOUT: appConfig.presets.defaultTimeout,
       USER_AGENT: appConfig.http.aiostreamsUserAgent,

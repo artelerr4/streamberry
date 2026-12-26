@@ -1,7 +1,7 @@
 import { hasConfigSessionCookie } from './api';
 
-export const DOCS_BASE_URL = 'https://thiatro.davetrd.party';
-export const DOCS_CHANGELOG_URL = DOCS_BASE_URL;
+export const DOCS_BASE_URL = '';
+export const DOCS_CHANGELOG_URL = 'https://github.com/artelerr4/streamberry';
 
 export type ReleaseChannel = 'stable' | 'nightly' | 'dev';
 

@@ -45,7 +45,7 @@ import { PackList } from './pack-list';
 import { BadgeChip, BADGE_PACKS } from '@/features/versions/version-badges';
 import { QUICK_FILTER_PACKS } from '@/features/versions/quick-filters';
 
-const DOCS = 'https://thiatro.davetrd.party';
+const DOCS = 'https://github.com/artelerr4/streamberry';
 
 const names = (list: string[]) =>
   new Intl.ListFormat(formatLocale(), { type: 'conjunction' }).format(list);

@@ -141,7 +141,7 @@ export function AppPreview() {
           <Download className="h-3 w-3" />
         </button>
         <a
-          href="https://thiatro-plugins.davetrd.party"
+          href="https://github.com/artelerr4/streamberry"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 text-xs text-[--brand] hover:underline"

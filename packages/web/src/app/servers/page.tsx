@@ -63,7 +63,7 @@ function AddServer({
   onAdded(server: SavedServer): void;
   onBack?: () => void;
 }) {
-  const [address, setAddress] = React.useState(initial || 'https://thiatro.davetrd.party');
+  const [address, setAddress] = React.useState(initial || '');
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [scope, shake] = useShake<HTMLFormElement>();
@@ -101,7 +101,7 @@ function AddServer({
       </div>
       <TextInput
         label={t`Server address`}
-        placeholder="https://thiatro.davetrd.party"
+        placeholder="https://thiatro.example.com"
         value={address}
         onValueChange={setAddress}
         autoComplete="url"

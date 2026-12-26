@@ -56,7 +56,7 @@ export function Resources() {
       </h3>
       <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
         <ResourceRow
-          href="https://thiatro-plugins.davetrd.party"
+          href="https://github.com/artelerr4/streamberry"
           icon={<PaletteIcon className="h-4 w-4" />}
           label="Thiatro Plugins"
           hint="Themes, avatars, formatters, badges & filters"

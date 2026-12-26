@@ -81,12 +81,12 @@ cat >"$root/DEBIAN/control" <<EOF
 Package: aiostreams-desktop
 Version: $version
 Architecture: $(dpkg --print-architecture)
-Maintainer: Thiatro <thiatro@davetrd.party>
+Maintainer: Thiatro <noreply@users.noreply.github.com>
 Installed-Size: $(du -sk --exclude=DEBIAN "$root" | cut -f1)
 Depends: $depends, ca-certificates
 Section: video
 Priority: optional
-Homepage: https://thiatro.davetrd.party
+Homepage: https://github.com/artelerr4/streamberry
 Description: Thiatro in a native window, playing through mpv
  The Thiatro app as a desktop app: browse your servers and libraries and
  play them with libmpv, with hardware decoding through VA-API or NVDEC.
