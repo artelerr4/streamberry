@@ -96,7 +96,8 @@ msgstr "تم تنزيل {downloaded}"
 msgid "{episodeCount, plural, one {# episode watched} other {# episodes watched}}"
 msgstr "{episodeCount, plural, zero {لم تتم مشاهدة أي حلقة} one {تمت مشاهدة حلقة واحدة} two {تمت مشاهدة حلقتين} few {تمت مشاهدة # حلقات} many {تمت مشاهدة # حلقة} other {تمت مشاهدة # حلقة}}"
 
-#: src/app/downloads/page.tsx src/app/history/page.tsx
+#: src/app/downloads/page.tsx
+#: src/app/history/page.tsx
 #: src/app/item/_components/seasons.tsx
 #: src/features/downloads/choose-episodes.tsx
 msgid "{episodeCount, plural, one {# episode} other {# episodes}}"
@@ -169,9 +170,11 @@ msgstr "{key} مستخدم بالفعل في {taken}"
 msgid "{label}: {shown}"
 msgstr "الآن: {shown}"
 
-#: src/app/downloads/page.tsx src/app/home/page.tsx
+#: src/app/downloads/page.tsx
+#: src/app/home/page.tsx
 #: src/app/live-tv/_components/channel-details.tsx
-#: src/components/media/card-preview.tsx src/components/media/episodes.tsx
+#: src/components/media/card-preview.tsx
+#: src/components/media/episodes.tsx
 msgid "{left} left"
 msgstr "المتبقي {left}"
 
@@ -318,11 +321,13 @@ msgstr ""
 msgid "{source} · version {next} is out"
 msgstr ""
 
-#: src/features/player/controls.tsx src/features/player/picture-in-picture.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/picture-in-picture.tsx
 msgid "{stepSeconds, plural, one {Back # second} other {Back # seconds}}"
 msgstr "{stepSeconds, plural, zero {رجوع # ثانية} one {رجوع ثانية واحدة} two {رجوع ثانيتين} few {رجوع # ثوانٍ} many {رجوع # ثانية} other {رجوع # ثانية}}"
 
-#: src/features/player/controls.tsx src/features/player/picture-in-picture.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/picture-in-picture.tsx
 msgid "{stepSeconds, plural, one {Forward # second} other {Forward # seconds}}"
 msgstr "{stepSeconds, plural, zero {تقديم # ثانية} one {تقديم ثانية واحدة} two {تقديم ثانيتين} few {تقديم # ثوانٍ} many {تقديم # ثانية} other {تقديم # ثانية}}"
 
@@ -383,6 +388,10 @@ msgstr "استأنف {who} التشغيل"
 #: src/features/party/party-layer.tsx
 msgid "{who} started {title}"
 msgstr "بدأ {who} تشغيل {title}"
+
+#: src/components/media/hero.tsx
+msgid "+ Watchlist"
+msgstr ""
 
 #: src/lib/playback/sound.ts
 msgid "+{amount} ms"
@@ -516,7 +525,8 @@ msgstr "اللون المميز"
 msgid "Accept incoming connections"
 msgstr ""
 
-#: src/app/settings/page.tsx src/components/shell/layout.tsx
+#: src/app/settings/page.tsx
+#: src/components/shell/layout.tsx
 #: src/components/shell/nav/mobile-nav.tsx
 #: src/components/shell/nav/top-account-menu.tsx
 #: src/components/shell/nav/top-tabs.tsx
@@ -531,14 +541,18 @@ msgstr "الحساب والخادم"
 msgid "Actions"
 msgstr "الإجراءات"
 
-#: src/app/history/page.tsx src/app/home/page.tsx src/app/settings/apps.tsx
-#: src/app/settings/cache.tsx src/app/settings/interface.tsx
+#: src/app/history/page.tsx
+#: src/app/home/page.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/cache.tsx
+#: src/app/settings/interface.tsx
 #: src/components/shell/layout.tsx
 msgid "Activity"
 msgstr "النشاط"
 
 #: src/app/settings/_components/css-items.tsx
-#: src/app/settings/_components/pack-list.tsx src/app/settings/streaming.tsx
+#: src/app/settings/_components/pack-list.tsx
+#: src/app/settings/streaming.tsx
 #: src/features/community/browser.tsx
 msgid "Add"
 msgstr "إضافة"
@@ -568,7 +582,8 @@ msgstr "إضافة مفتاح لـ {label}"
 msgid "Add a language"
 msgstr "إضافة لغة"
 
-#: src/app.tsx src/app/servers/page.tsx
+#: src/app.tsx
+#: src/app/servers/page.tsx
 msgid "Add a server"
 msgstr "إضافة خادم"
 
@@ -594,7 +609,12 @@ msgstr "إضافة إلى المفضلة"
 msgid "Add from Continue watching"
 msgstr "إضافة من متابعة المشاهدة"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/live-tv/organize.tsx
+msgid "Add group"
+msgstr ""
+
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Add to playlist"
 msgstr "إضافة إلى قائمة التشغيل"
@@ -603,7 +623,8 @@ msgstr "إضافة إلى قائمة التشغيل"
 msgid "Add to this playlist"
 msgstr "إضافة إلى قائمة التشغيل هذه"
 
-#: src/features/community/browser.tsx src/features/player/options.tsx
+#: src/features/community/browser.tsx
+#: src/features/player/options.tsx
 msgid "Added"
 msgstr ""
 
@@ -611,7 +632,8 @@ msgstr ""
 msgid "Added {name}"
 msgstr "تمت إضافة {name}"
 
-#: src/app/player/page.tsx src/features/playlists/playlists.tsx
+#: src/app/player/page.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Added to {name}"
 msgstr "تمت الإضافة إلى {name}"
 
@@ -645,10 +667,6 @@ msgstr ""
 msgid "Ahead"
 msgstr ""
 
-#: src/lib/i18n.ts
-msgid "Thiatro is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
-msgstr "Thiatro مشروع فردي أبنيه وأصونه بنفسي في وقت فراغي. إذا وجدته مفيدًا، فأرجو أن تفكر في دعم عملي. تبرعك يساعدني على إبقاء المشروع حيًا وتحسينه للجميع!"
-
 #: src/app/item/_components/details.tsx
 msgid "Airs"
 msgstr "موعد العرض"
@@ -657,12 +675,15 @@ msgstr "موعد العرض"
 msgid "Airs {day} · {until}"
 msgstr "يُعرض {day} · {until}"
 
-#: src/app/discover/page.tsx src/app/favourites/page.tsx
-#: src/components/media/kind-tabs.tsx src/features/versions/version-list.tsx
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+#: src/components/media/kind-tabs.tsx
+#: src/features/versions/version-list.tsx
 msgid "All"
 msgstr "الكل"
 
-#: src/app/home/page.tsx src/features/live-tv/live-tv.ts
+#: src/app/home/page.tsx
+#: src/features/live-tv/live-tv.ts
 msgid "All channels"
 msgstr "كل القنوات"
 
@@ -702,7 +723,8 @@ msgstr "وأيضًا عند العودة إليه بعد نصف ساعة. يتا
 msgid "Alt"
 msgstr "Alt"
 
-#: src/app/settings/audio.tsx src/app/settings/interface.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/interface.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Always"
 msgstr "دائمًا"
@@ -716,7 +738,8 @@ msgstr "تُعرض الترجمة دائمًا، بلغتك عندما تتوف�
 msgid "An audio track you pick plays again the next time you watch that title, and in a show's other episodes. Picking what the settings above would play forgets it."
 msgstr "المسار الصوتي الذي تختاره أثناء مشاهدة مسلسل يحدد اللغة لبقية حلقاته. اختيار ما ستشغّله الإعدادات أعلاه ينسيه."
 
-#: src/lib/hosts/jellyfin-android.ts src/lib/hosts/shell/android.ts
+#: src/lib/hosts/jellyfin-android.ts
+#: src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "تطبيق أندرويد"
 
@@ -724,7 +747,8 @@ msgstr "تطبيق أندرويد"
 msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
 msgstr "مشغّل أندرويد نفسه، ويستهلك بطارية أقل: تعرض الشاشة الفيديو كما يفك الجهاز ترميزه، بمعدل إطارات الفيديو. يشغّل الفيديو الذي يستطيع الجهاز فك ترميزه. تبدو الترجمة المنسّقة كما تبدو في mpv."
 
-#: src/app/settings/player.tsx src/lib/input/actions.ts
+#: src/app/settings/player.tsx
+#: src/lib/input/actions.ts
 msgid "Anime upscaling"
 msgstr "تحسين دقة الأنمي"
 
@@ -744,7 +768,8 @@ msgstr "خادم جلسات آخر"
 msgid "Anyone with the invite can join, from any server."
 msgstr "يمكن لأي شخص لديه الدعوة الانضمام، من أي خادم."
 
-#: src/app/settings/page.tsx src/lib/hosts/native-shell.ts
+#: src/app/settings/page.tsx
+#: src/lib/hosts/native-shell.ts
 msgid "App"
 msgstr "التطبيق"
 
@@ -832,7 +857,8 @@ msgstr "اسأل عند فتح التطبيق"
 msgid "At 0% there is no background."
 msgstr "عند 0% لا توجد خلفية."
 
-#: src/app/settings/page.tsx src/features/player/options.tsx
+#: src/app/settings/page.tsx
+#: src/features/player/options.tsx
 #: src/features/remote/remote-sheet.tsx
 msgid "Audio"
 msgstr "الصوت"
@@ -857,8 +883,10 @@ msgstr "الصوت: {label}"
 msgid "Auto-play the first version"
 msgstr "تشغيل أول نسخة تلقائيًا"
 
-#: src/app/settings/audio.tsx src/app/settings/browsing.tsx
-#: src/app/settings/interface.tsx src/app/settings/player.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/interface.tsx
+#: src/app/settings/player.tsx
 msgid "Automatic"
 msgstr "تلقائي"
 
@@ -866,12 +894,19 @@ msgstr "تلقائي"
 msgid "Automatic lists episodes on narrow screens and puts them in a row on wide ones."
 msgstr "يعرض الوضع التلقائي الحلقات في قائمة على الشاشات الضيقة وفي صف واحد على الشاشات العريضة."
 
-#: src/app/link/page.tsx src/app/player/page.tsx src/app/servers/page.tsx
-#: src/app/settings/_components/licenses.tsx src/app/sign-in/page.tsx
-#: src/app/trailer/page.tsx src/components/back-button.tsx
-#: src/components/shell/history-buttons.tsx src/features/party/not-in-party.tsx
-#: src/features/player/controls.tsx src/features/player/failure.tsx
-#: src/features/player/next-episode.tsx src/lib/input/actions.ts
+#: src/app/link/page.tsx
+#: src/app/player/page.tsx
+#: src/app/servers/page.tsx
+#: src/app/settings/_components/licenses.tsx
+#: src/app/sign-in/page.tsx
+#: src/app/trailer/page.tsx
+#: src/components/back-button.tsx
+#: src/components/shell/history-buttons.tsx
+#: src/features/party/not-in-party.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/failure.tsx
+#: src/features/player/next-episode.tsx
+#: src/lib/input/actions.ts
 msgid "Back"
 msgstr "رجوع"
 
@@ -883,8 +918,13 @@ msgstr "زر الرجوع"
 msgid "Back in the player"
 msgstr "العودة إلى المشغّل"
 
+#: src/app/live-tv/organize.tsx
+msgid "Back to Live TV"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
-#: src/app/settings/subtitles.tsx src/app/settings/theme.tsx
+#: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
 msgid "Background"
 msgstr "الخلفية"
 
@@ -916,7 +956,8 @@ msgstr "قبل النهاية"
 msgid "Below zero plays the sound earlier, as for wireless headphones that lag behind the picture."
 msgstr "القيمة الأقل من الصفر تشغّل الصوت أبكر، كما في سماعات الرأس اللاسلكية التي يتأخر صوتها عن الصورة."
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Bigger subtitles"
 msgstr "ترجمة أكبر"
 
@@ -1002,7 +1043,8 @@ msgstr "الصفحة الرئيسية للمتصفح"
 msgid "Browser Search"
 msgstr "بحث المتصفح"
 
-#: src/app/settings/page.tsx src/lib/discord.ts
+#: src/app/settings/page.tsx
+#: src/lib/discord.ts
 msgid "Browsing"
 msgstr "التصفح"
 
@@ -1026,7 +1068,8 @@ msgstr "الأزرار وأشرطة التقدم والتمييز."
 msgid "Bytes already played were wrong"
 msgstr ""
 
-#: src/app/settings/page.tsx src/lib/hosts/shell/player.ts
+#: src/app/settings/page.tsx
+#: src/lib/hosts/shell/player.ts
 msgid "Cache"
 msgstr "ذاكرة التخزين المؤقت"
 
@@ -1034,16 +1077,21 @@ msgstr "ذاكرة التخزين المؤقت"
 msgid "Cache size"
 msgstr "حجم ذاكرة التخزين المؤقت"
 
-#: src/app/calendar/page.tsx src/app/home/page.tsx src/app/settings/apps.tsx
-#: src/app/settings/interface.tsx src/components/shell/layout.tsx
+#: src/app/calendar/page.tsx
+#: src/app/home/page.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
 msgid "Calendar"
 msgstr "التقويم"
 
-#: src/app/servers/page.tsx src/app/sign-in/page.tsx
+#: src/app/servers/page.tsx
+#: src/app/sign-in/page.tsx
 msgid "Can’t reach"
 msgstr "تعذّر الوصول"
 
-#: src/app/sign-in/page.tsx src/components/shell/unreachable.tsx
+#: src/app/sign-in/page.tsx
+#: src/components/shell/unreachable.tsx
 #: src/lib/jellyfin/client.ts
 msgid "Can't reach the server"
 msgstr "تعذّر الوصول إلى الخادم"
@@ -1052,9 +1100,12 @@ msgstr "تعذّر الوصول إلى الخادم"
 msgid "Can’t reach the server"
 msgstr "تعذّر الوصول إلى الخادم"
 
-#: src/app/downloads/page.tsx src/app/settings/_components/version-settings.tsx
-#: src/app/settings/streaming.tsx src/components/send-report.tsx
-#: src/features/playlists/playlists.tsx src/lib/i18n.ts
+#: src/app/downloads/page.tsx
+#: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/streaming.tsx
+#: src/components/send-report.tsx
+#: src/features/playlists/playlists.tsx
+#: src/lib/i18n.ts
 msgid "Cancel"
 msgstr "إلغاء"
 
@@ -1086,7 +1137,8 @@ msgstr "تغيير المجلد"
 msgid "Change reactions"
 msgstr "تغيير التفاعلات"
 
-#: src/app/settings/account.tsx src/app/sign-in/page.tsx
+#: src/app/settings/account.tsx
+#: src/app/sign-in/page.tsx
 #: src/components/media/no-catalogs.tsx
 msgid "Change server"
 msgstr "تغيير الخادم"
@@ -1111,13 +1163,21 @@ msgstr "القناة"
 msgid "Channel down"
 msgstr "القناة السابقة"
 
+#: src/app/live-tv/organize.tsx
+msgid "Channel name"
+msgstr ""
+
 #: src/lib/input/keys.ts
 msgid "Channel up"
 msgstr "القناة التالية"
 
-#: src/app/favourites/page.tsx src/app/live-tv/page.tsx src/app/search/page.tsx
-#: src/app/settings/audio.tsx src/features/live-tv/channel-list.tsx
-#: src/features/player/live.tsx src/features/player/options.tsx
+#: src/app/favourites/page.tsx
+#: src/app/live-tv/page.tsx
+#: src/app/search/page.tsx
+#: src/app/settings/audio.tsx
+#: src/features/live-tv/channel-list.tsx
+#: src/features/player/live.tsx
+#: src/features/player/options.tsx
 msgid "Channels"
 msgstr "القنوات"
 
@@ -1125,11 +1185,13 @@ msgstr "القنوات"
 msgid "Channels show here once your setup has an addon with live TV."
 msgstr "تظهر القنوات هنا بمجرد أن يحتوي إعدادك على إضافة تقدّم البث التلفزيوني المباشر."
 
-#: src/features/player/chapters.tsx src/features/player/keys.ts
+#: src/features/player/chapters.tsx
+#: src/features/player/keys.ts
 msgid "Chapter {number}"
 msgstr "الفصل {number}"
 
-#: src/features/player/chapters.tsx src/features/player/options.tsx
+#: src/features/player/chapters.tsx
+#: src/features/player/options.tsx
 msgid "Chapters"
 msgstr "الفصول"
 
@@ -1141,7 +1203,8 @@ msgstr "الدردشة"
 msgid "Check now"
 msgstr "تحقق الآن"
 
-#: src/app/settings/apps.tsx src/lib/hosts/shell/updates.ts
+#: src/app/settings/apps.tsx
+#: src/lib/hosts/shell/updates.ts
 msgid "Checking…"
 msgstr "جارٍ التحقق…"
 
@@ -1173,7 +1236,13 @@ msgstr "اختر نسخة"
 msgid "Choose episodes"
 msgstr "إظهار الحلقات"
 
-#: src/app/settings/cache.tsx src/app/settings/streaming.tsx
+#: src/app/live-tv/organize.tsx
+#: src/app/settings/browsing.tsx
+msgid "Clean channel names"
+msgstr ""
+
+#: src/app/settings/cache.tsx
+#: src/app/settings/streaming.tsx
 msgid "Clear"
 msgstr "مسح"
 
@@ -1189,12 +1258,17 @@ msgstr "مسح كل شيء"
 msgid "Clear rating"
 msgstr "مسح التقييم"
 
+#: src/features/live-tv/channel-search.tsx
+msgid "Clear search"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Clear selection"
 msgstr "مسح التحديد"
 
 #: src/components/shell/crash-report.tsx
-#: src/components/shell/window-controls.tsx src/features/player/mini-player.tsx
+#: src/components/shell/window-controls.tsx
+#: src/features/player/mini-player.tsx
 #: src/features/player/picture-in-picture.tsx
 msgid "Close"
 msgstr "إغلاق"
@@ -1211,8 +1285,10 @@ msgstr "تم نسخ الرمز"
 msgid "Code or invite link"
 msgstr "رمز أو رابط دعوة"
 
-#: src/app/discover/page.tsx src/app/item/_components/collection.tsx
-#: src/app/search/page.tsx src/lib/format.ts
+#: src/app/discover/page.tsx
+#: src/app/item/_components/collection.tsx
+#: src/app/search/page.tsx
+#: src/lib/format.ts
 msgid "Collections"
 msgstr "المجموعات"
 
@@ -1234,7 +1310,8 @@ msgstr "الألوان وCSS مخصص"
 msgid "Combine movie and show results"
 msgstr "دمج نتائج الأفلام والمسلسلات"
 
-#: src/app/settings/audio.tsx src/lib/playback/controller.ts
+#: src/app/settings/audio.tsx
+#: src/lib/playback/controller.ts
 msgid "Commentary"
 msgstr "التعليق"
 
@@ -1263,7 +1340,8 @@ msgstr "تُستثنى معرّفات التهيئة من نسختها أيضً�
 msgid "Configuration password"
 msgstr "كلمة مرور التهيئة"
 
-#: src/app/item/_components/no-details.tsx src/components/media/no-catalogs.tsx
+#: src/app/item/_components/no-details.tsx
+#: src/components/media/no-catalogs.tsx
 msgid "Configure"
 msgstr "ضبط"
 
@@ -1298,12 +1376,15 @@ msgstr "انقطع الاتصال"
 msgid "Connections"
 msgstr "انقطع الاتصال"
 
-#: src/app.tsx src/app/sign-in/page.tsx
+#: src/app.tsx
+#: src/app/sign-in/page.tsx
 msgid "Continue"
 msgstr "متابعة"
 
-#: src/app/home/page.tsx src/app/settings/browsing.tsx
-#: src/components/shell/watch-next.tsx src/features/player/next-episode.tsx
+#: src/app/home/page.tsx
+#: src/app/settings/browsing.tsx
+#: src/components/shell/watch-next.tsx
+#: src/features/player/next-episode.tsx
 msgid "Continue watching"
 msgstr "متابعة المشاهدة"
 
@@ -1320,7 +1401,8 @@ msgstr "عناصر التحكم"
 msgid "Copied as JSON"
 msgstr "تم النسخ بصيغة JSON"
 
-#: src/app/settings/apps.tsx src/components/shell/crash-report.tsx
+#: src/app/settings/apps.tsx
+#: src/components/shell/crash-report.tsx
 msgid "Copy"
 msgstr "نسخ"
 
@@ -1332,7 +1414,8 @@ msgstr "نسخ بصيغة JSON"
 msgid "Copy code"
 msgstr "نسخ الرمز"
 
-#: src/app/player/page.tsx src/features/party/in-party.tsx
+#: src/app/player/page.tsx
+#: src/features/party/in-party.tsx
 msgid "Copy link"
 msgstr "نسخ الرابط"
 
@@ -1344,7 +1427,8 @@ msgstr "نسخ رابط البث"
 msgid "Corner button"
 msgstr "زر الزاوية"
 
-#: src/app/player/page.tsx src/features/playlists/playlists.tsx
+#: src/app/player/page.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Could not add to {name}"
 msgstr "تعذّرت الإضافة إلى {name}"
 
@@ -1368,11 +1452,13 @@ msgstr "تعذّر نسخ الرمز"
 msgid "Could not copy the invite link"
 msgstr "تعذّر نسخ رابط الدعوة"
 
-#: src/app/player/page.tsx src/features/versions/version-list.tsx
+#: src/app/player/page.tsx
+#: src/features/versions/version-list.tsx
 msgid "Could not copy the link"
 msgstr "تعذّر نسخ الرابط"
 
-#: src/app/settings/_components/version-settings.tsx src/app/settings/apps.tsx
+#: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/apps.tsx
 msgid "Could not copy them"
 msgstr "تعذّر نسخها"
 
@@ -1397,6 +1483,10 @@ msgstr "تعذّر الانضمام"
 msgid "Could not list the episodes"
 msgstr "تعذّر عرض قائمة الحلقات"
 
+#: src/app/live-tv/organize.tsx
+msgid "Could not load channels"
+msgstr ""
+
 #: src/app/live-tv/page.tsx
 msgid "Could not load Live TV"
 msgstr "تعذّر تحميل البث المباشر"
@@ -1412,6 +1502,10 @@ msgstr "تعذّر تحميل الحلقات."
 #: src/app/history/page.tsx
 msgid "Could not load the history"
 msgstr "تعذّر تحميل السجل"
+
+#: src/app/live-tv/organize.tsx
+msgid "Could not load the lineup"
+msgstr ""
 
 #: src/features/playlists/playlists.tsx
 msgid "Could not load the playlists."
@@ -1601,7 +1695,9 @@ msgstr "بنفسجي داكن"
 
 #. No colour of its own
 #: src/app/settings/_components/version-settings.tsx
-#: src/app/settings/subtitles.tsx src/app/settings/theme.tsx src/lib/i18n.ts
+#: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
+#: src/lib/i18n.ts
 msgid "Default"
 msgstr "افتراضي"
 
@@ -1613,7 +1709,8 @@ msgstr "التأخير"
 msgid "Delay: {delayLabel}"
 msgstr "التأخير: {delayLabel}"
 
-#: src/app/downloads/page.tsx src/features/playlists/playlists.tsx
+#: src/app/downloads/page.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Delete"
 msgstr "حذف"
 
@@ -1637,11 +1734,12 @@ msgstr "تنازلي"
 msgid "Desert"
 msgstr "صحراوي"
 
-#: src/app/settings/about.tsx src/lib/hosts/shell/desktop.ts
+#: src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "تطبيق سطح المكتب"
 
-#: src/app/item/_components/details.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/details.tsx
+#: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
 msgid "Details"
 msgstr "التفاصيل"
@@ -1694,12 +1792,15 @@ msgstr "ديسكورد غير قيد التشغيل على هذا الحاسوب
 msgid "Discord refused the status: {message}"
 msgstr "رفض ديسكورد الحالة: {message}"
 
-#: src/app/discover/page.tsx src/app/settings/apps.tsx
-#: src/app/settings/interface.tsx src/components/shell/layout.tsx
+#: src/app/discover/page.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
 msgid "Discover"
 msgstr "استكشاف"
 
-#: src/components/shell/unreachable.tsx src/features/live-tv/live-reminders.tsx
+#: src/components/shell/unreachable.tsx
+#: src/features/live-tv/live-reminders.tsx
 msgid "Dismiss"
 msgstr "تجاهل"
 
@@ -1714,10 +1815,6 @@ msgstr "مثبّت"
 #: src/app/settings/interface.tsx
 msgid "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
 msgstr "خيار «مثبّت» يبقيها في عمود خاص بها. وخيار «عائم» يجعلها تطفو فوق الصفحة، بعيدًا قليلًا عن الحافة. وخيار «زر الزاوية» يقلّصها إلى زر الصفحة الحالية في الزاوية العلوية، الذي ينفتح إلى القائمة كاملة."
-
-#: src/app/settings/about.tsx
-msgid "Documentation"
-msgstr "الوثائق"
 
 #: src/features/player/options.tsx
 msgid "Doesn't match the video's own subtitles"
@@ -1742,7 +1839,8 @@ msgstr "تبرّع لي"
 #: src/app/settings/_components/gesture-settings.tsx
 #: src/app/settings/_components/reaction-setting.tsx
 #: src/app/settings/_components/version-settings.tsx
-#: src/components/send-report.tsx src/features/player/subtitle-sync.tsx
+#: src/components/send-report.tsx
+#: src/features/player/subtitle-sync.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Done"
 msgstr "تم"
@@ -1755,11 +1853,12 @@ msgstr ""
 msgid "Down"
 msgstr "أسفل"
 
-#: src/app/item/_components/actions.tsx src/app/settings/about.tsx
+#: src/app/item/_components/actions.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/downloads/choose-episodes.tsx
 #: src/features/downloads/download-button.tsx
-#: src/features/versions/version-list.tsx src/lib/streams/index.ts
+#: src/features/versions/version-list.tsx
+#: src/lib/streams/index.ts
 msgid "Download"
 msgstr "تنزيل"
 
@@ -1779,11 +1878,13 @@ msgstr "التنزيل متوقف مؤقتًا"
 msgid "Download the show"
 msgstr "تنزيل المسلسل"
 
-#: src/app/downloads/page.tsx src/features/downloads/download-button.tsx
+#: src/app/downloads/page.tsx
+#: src/features/downloads/download-button.tsx
 msgid "Downloaded"
 msgstr "تم التنزيل"
 
-#: src/app/downloads/page.tsx src/features/downloads/download-button.tsx
+#: src/app/downloads/page.tsx
+#: src/features/downloads/download-button.tsx
 msgid "Downloading"
 msgstr "جارٍ التنزيل"
 
@@ -1800,8 +1901,10 @@ msgstr "جارٍ تنزيل النسخة {version}…"
 msgid "Downloading, {percent}%"
 msgstr "جارٍ التنزيل، {percent}%"
 
-#: src/app/downloads/page.tsx src/app/settings/interface.tsx
-#: src/app/settings/page.tsx src/components/shell/layout.tsx
+#: src/app/downloads/page.tsx
+#: src/app/settings/interface.tsx
+#: src/app/settings/page.tsx
+#: src/components/shell/layout.tsx
 #: src/components/shell/unreachable.tsx
 msgid "Downloads"
 msgstr "التنزيلات"
@@ -1830,7 +1933,8 @@ msgstr ""
 msgid "Drop"
 msgstr "إسقاط"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 msgid "Drop show"
 msgstr "إسقاط المسلسل"
 
@@ -1900,7 +2004,8 @@ msgstr "أدخل هذا الرمز ضمن الاتصال السريع في تط�
 msgid "Enter your password."
 msgstr "أدخل كلمة المرور."
 
-#: src/components/media/episodes.tsx src/features/player/pause-screen.tsx
+#: src/components/media/episodes.tsx
+#: src/features/player/pause-screen.tsx
 msgid "Episode {number}"
 msgstr "الحلقة {number}"
 
@@ -1912,8 +2017,10 @@ msgstr "تفاصيل الحلقة"
 msgid "Episode layout"
 msgstr "تخطيط الحلقات"
 
-#: src/app/item/_components/seasons.tsx src/app/search/page.tsx
-#: src/app/settings/browsing.tsx src/features/player/episodes.tsx
+#: src/app/item/_components/seasons.tsx
+#: src/app/search/page.tsx
+#: src/app/settings/browsing.tsx
+#: src/features/player/episodes.tsx
 #: src/features/player/options.tsx
 msgid "Episodes"
 msgstr "الحلقات"
@@ -1942,7 +2049,8 @@ msgstr "كل {list}"
 msgid "Every {list} at {time}"
 msgstr "كل {list} الساعة {time}"
 
-#: src/app/history/page.tsx src/app/settings/page.tsx
+#: src/app/history/page.tsx
+#: src/app/settings/page.tsx
 msgid "Everyone"
 msgstr "الجميع"
 
@@ -1954,7 +2062,8 @@ msgstr "كل شيء"
 msgid "Everything unwatched"
 msgstr "كل ما لم تتم مشاهدته"
 
-#: src/components/shell/window-controls.tsx src/features/player/options.tsx
+#: src/components/shell/window-controls.tsx
+#: src/features/player/options.tsx
 msgid "Exit full screen"
 msgstr "الخروج من ملء الشاشة"
 
@@ -1978,11 +2087,13 @@ msgstr ""
 msgid "Fade"
 msgstr "تلاشٍ"
 
-#: src/app/downloads/page.tsx src/lib/streams/index.ts
+#: src/app/downloads/page.tsx
+#: src/lib/streams/index.ts
 msgid "Failed"
 msgstr "فشل"
 
-#: src/features/remote/remote-sheet.tsx src/lib/input/keys.ts
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/keys.ts
 msgid "Fast forward"
 msgstr "تقديم سريع"
 
@@ -1990,13 +2101,17 @@ msgstr "تقديم سريع"
 msgid "Faster"
 msgstr "أسرع"
 
-#: src/app/item/_components/actions.tsx src/features/live-tv/channel-list.tsx
+#: src/app/item/_components/actions.tsx
+#: src/features/live-tv/channel-list.tsx
 msgid "Favourite"
 msgstr "مفضلة"
 
-#: src/app/discover/page.tsx src/app/favourites/page.tsx
-#: src/app/settings/apps.tsx src/app/settings/interface.tsx
-#: src/components/shell/layout.tsx src/features/live-tv/live-tv.ts
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
+#: src/features/live-tv/live-tv.ts
 msgid "Favourites"
 msgstr "المفضلة"
 
@@ -2036,7 +2151,8 @@ msgstr "البحث عن النسخ عند فتح عنوان"
 msgid "Finding a version to download"
 msgstr "جارٍ البحث عن نسخة للتنزيل"
 
-#: src/app/downloads/page.tsx src/app/player/page.tsx
+#: src/app/downloads/page.tsx
+#: src/app/player/page.tsx
 #: src/features/versions/version-picker.tsx
 msgid "Finding a version…"
 msgstr "جارٍ البحث عن نسخة…"
@@ -2128,7 +2244,8 @@ msgstr "توقيتات الإطارات"
 msgid "From the cache"
 msgstr "من البداية"
 
-#: src/app/live-tv/_components/channel-details.tsx src/features/player/live.tsx
+#: src/app/live-tv/_components/channel-details.tsx
+#: src/features/player/live.tsx
 #: src/features/versions/version-list.tsx
 msgid "From the start"
 msgstr "من البداية"
@@ -2142,7 +2259,8 @@ msgid "Full"
 msgstr "كامل"
 
 #: src/app/live-tv/_components/channel-details.tsx
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Full screen"
 msgstr "ملء الشاشة"
 
@@ -2198,7 +2316,8 @@ msgstr "أخضر"
 msgid "Grey"
 msgstr "رمادي"
 
-#: src/app/live-tv/page.tsx src/app/settings/_components/version-settings.tsx
+#: src/app/live-tv/page.tsx
+#: src/app/settings/_components/version-settings.tsx
 msgid "Group"
 msgstr "مجموعة"
 
@@ -2210,7 +2329,8 @@ msgstr "تجميع حسب اليوم"
 msgid "Groups"
 msgstr "المجموعات"
 
-#: src/app/live-tv/_components/guide.tsx src/app/live-tv/page.tsx
+#: src/app/live-tv/_components/guide.tsx
+#: src/app/live-tv/page.tsx
 msgid "Guide"
 msgstr "الدليل"
 
@@ -2266,7 +2386,8 @@ msgstr "هنا"
 msgid "Hero"
 msgstr "اللافتة الرئيسية"
 
-#: src/app/settings/browsing.tsx src/app/settings/interface.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/interface.tsx
 msgid "Hidden"
 msgstr "مخفي"
 
@@ -2278,6 +2399,10 @@ msgstr ""
 msgid "Hide"
 msgstr "إخفاء"
 
+#: src/app/live-tv/organize.tsx
+msgid "Hide channel"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Hide episodes"
 msgstr "إخفاء الحلقات"
@@ -2285,6 +2410,10 @@ msgstr "إخفاء الحلقات"
 #: src/features/party/in-party.tsx
 msgid "Hide QR code"
 msgstr "إخفاء رمز QR"
+
+#: src/app/live-tv/organize.tsx
+msgid "Hide, reorder, rename and group channels for this profile only. Other people on this server keep their own lineup."
+msgstr ""
 
 #. Holding the next key down, as in Hold + Enter
 #: src/lib/input/keys.ts
@@ -2296,8 +2425,10 @@ msgstr "ضغط مطوّل"
 msgid "Hold to speed up"
 msgstr "سرعة الضغط المطوّل"
 
-#: src/app/settings/apps.tsx src/app/settings/browsing.tsx
-#: src/app/settings/interface.tsx src/components/shell/layout.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Home"
 msgstr "الرئيسية"
@@ -2363,10 +2494,6 @@ msgstr "طريقة وضع علامات التبويب فوق الصفحة: كح�
 msgid "How these work"
 msgstr "كيف تعمل هذه"
 
-#: src/app/settings/about.tsx
-msgid "How to use the app and what each setting does."
-msgstr "كيفية استخدام التطبيق وما يفعله كل إعداد."
-
 #: src/lib/subtitles/style.ts
 msgid "Huge"
 msgstr "ضخم"
@@ -2404,11 +2531,13 @@ msgstr "في المفضلة"
 msgid "In progress"
 msgstr "قيد المشاهدة"
 
-#: src/lib/playback/sound.ts src/lib/subtitles/delay.ts
+#: src/lib/playback/sound.ts
+#: src/lib/subtitles/delay.ts
 msgid "In sync"
 msgstr "متزامن"
 
-#: src/app/downloads/page.tsx src/features/downloads/download-button.tsx
+#: src/app/downloads/page.tsx
+#: src/features/downloads/download-button.tsx
 msgid "In the app's downloads"
 msgstr "في تنزيلات التطبيق"
 
@@ -2419,6 +2548,10 @@ msgstr ""
 #: src/app/item/_components/collection.tsx
 msgid "In this collection"
 msgstr "في هذه المجموعة"
+
+#: src/components/media/hero.tsx
+msgid "In Watchlist"
+msgstr ""
 
 #: src/lib/hosts/shell/updates.ts
 msgid "Install"
@@ -2485,7 +2618,8 @@ msgstr "واجهة جيليفين البرمجية (API)"
 msgid "Join"
 msgstr "انضمام"
 
-#: src/features/party/not-in-party.tsx src/features/party/party-sheet.tsx
+#: src/features/party/not-in-party.tsx
+#: src/features/party/party-sheet.tsx
 msgid "Join a party"
 msgstr "الانضمام إلى جلسة مشاهدة"
 
@@ -2542,7 +2676,8 @@ msgstr "محفوظ على هذا الجهاز."
 msgid "Kept on this device. Select + and press a key to add it; a remote, a gamepad or the scroll wheel works too."
 msgstr "محفوظ على هذا الجهاز. اختر + واضغط مفتاحًا لإضافته؛ ويعمل جهاز التحكم أو وحدة الألعاب أو عجلة التمرير أيضًا."
 
-#: src/components/shell/input-setup.tsx src/lib/input/actions.ts
+#: src/components/shell/input-setup.tsx
+#: src/lib/input/actions.ts
 msgid "Keyboard shortcuts"
 msgstr "اختصارات لوحة المفاتيح"
 
@@ -2554,8 +2689,10 @@ msgstr "المفاتيح وأجهزة التحكم ووحدات الألعاب"
 msgid "Label"
 msgstr "التسمية"
 
-#: src/app/settings/audio.tsx src/app/settings/interface.tsx
-#: src/app/settings/page.tsx src/app/settings/subtitles.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/interface.tsx
+#: src/app/settings/page.tsx
+#: src/app/settings/subtitles.tsx
 msgid "Language"
 msgstr "اللغة"
 
@@ -2572,7 +2709,8 @@ msgstr "اللغة والخرج"
 msgid "Language and output"
 msgstr "اللغة والخرج"
 
-#: src/app/settings/browsing.tsx src/lib/subtitles/style.ts
+#: src/app/settings/browsing.tsx
+#: src/lib/subtitles/style.ts
 msgid "Large"
 msgstr "كبير"
 
@@ -2683,17 +2821,26 @@ msgstr ""
 msgid "Live"
 msgstr "مباشر"
 
-#: src/app/home/page.tsx src/app/live-tv/page.tsx src/app/settings/browsing.tsx
-#: src/app/settings/interface.tsx src/components/shell/layout.tsx
+#: src/app/home/page.tsx
+#: src/app/live-tv/page.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Live TV"
 msgstr "البث المباشر"
 
-#: src/components/media/media-row/loading.tsx src/features/party/in-party.tsx
+#: src/components/media/media-row/loading.tsx
+#: src/features/party/in-party.tsx
 msgid "Loading"
 msgstr "جارٍ التحميل"
 
-#: src/app/settings/_components/pack-list.tsx src/app/settings/streaming.tsx
+#: src/app/live-tv/organize.tsx
+msgid "Loading channels…"
+msgstr ""
+
+#: src/app/settings/_components/pack-list.tsx
+#: src/app/settings/streaming.tsx
 msgid "Loading…"
 msgstr "جارٍ التحميل…"
 
@@ -2721,7 +2868,8 @@ msgstr "يبحث عن النسخ بمجرد فتح صفحة العنوان، ف�
 msgid "Lost the connection to {relay}. Reconnecting… Your player carries on, and gets back in step once it's back."
 msgstr "انقطع الاتصال بـ {relay}. جارٍ إعادة الاتصال… يواصل مشغّلك العمل، ويعود إلى التزامن بمجرد عودته."
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Lower subtitles"
 msgstr "خفض الترجمة"
 
@@ -2754,12 +2902,14 @@ msgstr "وضع علامة مشاهد"
 msgid "Mark unaired episodes"
 msgstr "وضع علامة على الحلقات غير المعروضة"
 
-#: src/app/history/page.tsx src/app/item/_components/actions.tsx
+#: src/app/history/page.tsx
+#: src/app/item/_components/actions.tsx
 #: src/components/media/item-menu.tsx
 msgid "Mark unwatched"
 msgstr "وضع علامة غير مشاهد"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 msgid "Mark watched"
 msgstr "وضع علامة مشاهد"
 
@@ -2832,9 +2982,12 @@ msgstr "مفقود"
 msgid "Monospace"
 msgstr "خط أحادي المسافة"
 
-#: src/app/downloads/page.tsx src/app/item/_components/header.tsx
-#: src/components/media/episodes.tsx src/components/media/overview.tsx
-#: src/features/playlists/playlists.tsx src/features/versions/version-list.tsx
+#: src/app/downloads/page.tsx
+#: src/app/item/_components/header.tsx
+#: src/components/media/episodes.tsx
+#: src/components/media/overview.tsx
+#: src/features/playlists/playlists.tsx
+#: src/features/versions/version-list.tsx
 msgid "More"
 msgstr "المزيد"
 
@@ -2866,11 +3019,13 @@ msgstr "نقل {name} لأسفل"
 msgid "Move {name} up"
 msgstr "نقل {name} لأعلى"
 
+#: src/app/live-tv/organize.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Move down"
 msgstr "نقل لأسفل"
 
+#: src/app/live-tv/organize.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Move up"
@@ -2880,9 +3035,12 @@ msgstr "نقل لأعلى"
 msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
 msgstr "ينتقل بين العناصر المعروضة على الشاشة، وإلى البحث والرئيسية. وتتحرك أيضًا لوحة الاتجاهات في وحدة الألعاب وعصاها اليسرى."
 
-#: src/app/discover/page.tsx src/app/favourites/page.tsx
-#: src/app/search/page.tsx src/components/media/kind-tabs.tsx
-#: src/components/media/random-pick.tsx src/lib/format.ts
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+#: src/app/search/page.tsx
+#: src/components/media/kind-tabs.tsx
+#: src/components/media/random-pick.tsx
+#: src/lib/format.ts
 msgid "Movies"
 msgstr "الأفلام"
 
@@ -2912,7 +3070,8 @@ msgstr "mpv داخل هذه النافذة، بعناصر تحكم هذا الت
 msgid "mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv."
 msgstr "تنطبق الملفات mpv.conf وinput.conf والسكربتات والشيدرات الموجودة في هذا المجلد على mpv المدمج."
 
-#: src/features/player/picture-in-picture.tsx src/features/player/volume.tsx
+#: src/features/player/picture-in-picture.tsx
+#: src/features/player/volume.tsx
 #: src/lib/input/actions.ts
 msgid "Mute"
 msgstr "كتم الصوت"
@@ -2922,7 +3081,8 @@ msgid "Mute key"
 msgstr "مفتاح كتم الصوت"
 
 #: src/app/settings/_components/version-settings.tsx
-#: src/components/media/sort-picker.tsx src/features/playlists/playlists.tsx
+#: src/components/media/sort-picker.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Name"
 msgstr "الاسم"
 
@@ -2952,11 +3112,16 @@ msgstr "أبدًا"
 msgid "New code"
 msgstr "رمز جديد"
 
+#: src/app/live-tv/organize.tsx
+msgid "New group"
+msgstr ""
+
 #: src/features/playlists/playlists.tsx
 msgid "New playlist"
 msgstr "قائمة تشغيل جديدة"
 
-#: src/features/player/controls.tsx src/features/remote/remote-sheet.tsx
+#: src/features/player/controls.tsx
+#: src/features/remote/remote-sheet.tsx
 #: src/lib/i18n.ts
 msgid "Next"
 msgstr "التالي"
@@ -2965,7 +3130,8 @@ msgstr "التالي"
 msgid "Next audio track"
 msgstr "المسار الصوتي التالي"
 
-#: src/app/player/page.tsx src/features/player/controls.tsx
+#: src/app/player/page.tsx
+#: src/features/player/controls.tsx
 #: src/lib/input/actions.ts
 msgid "Next channel"
 msgstr "القناة التالية"
@@ -2974,8 +3140,10 @@ msgstr "القناة التالية"
 msgid "Next chapter"
 msgstr "الفصل التالي"
 
-#: src/app/settings/playback.tsx src/features/player/controls.tsx
-#: src/features/player/next-episode.tsx src/lib/input/actions.ts
+#: src/app/settings/playback.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/next-episode.tsx
+#: src/lib/input/actions.ts
 msgid "Next episode"
 msgstr "الحلقة التالية"
 
@@ -2995,16 +3163,19 @@ msgstr "الترجمة التالية"
 msgid "Next track"
 msgstr "المسار التالي"
 
-#: src/app/trailer/page.tsx src/features/player/controls.tsx
+#: src/app/trailer/page.tsx
+#: src/features/player/controls.tsx
 msgid "Next trailer"
 msgstr "الإعلان التشويقي التالي"
 
-#: src/app/home/page.tsx src/app/settings/browsing.tsx
+#: src/app/home/page.tsx
+#: src/app/settings/browsing.tsx
 #: src/components/shell/watch-next.tsx
 msgid "Next up"
 msgstr "التالي"
 
-#: src/app/settings/audio.tsx src/features/player/options.tsx
+#: src/app/settings/audio.tsx
+#: src/features/player/options.tsx
 msgid "Night mode"
 msgstr "الوضع الليلي"
 
@@ -3032,6 +3203,10 @@ msgstr "لا توجد قناة {typed}"
 msgid "No channels in this group."
 msgstr "لا توجد قنوات في هذه المجموعة."
 
+#: src/features/live-tv/channel-search.tsx
+msgid "No channels match “{query}”."
+msgstr ""
+
 #: src/app/item/_components/no-details.tsx
 msgid "No details for this title"
 msgstr "لا توجد تفاصيل لهذا العنوان"
@@ -3048,7 +3223,8 @@ msgstr "لا توجد حلقات للتنزيل هناك"
 msgid "No favourite channels yet."
 msgstr "لا توجد قنوات مفضلة بعد."
 
-#: src/app/settings/cache.tsx src/app/settings/streaming.tsx
+#: src/app/settings/cache.tsx
+#: src/app/settings/streaming.tsx
 msgid "No limit"
 msgstr "بلا حد"
 
@@ -3128,7 +3304,8 @@ msgstr "لا توجد نسخ مطابقة."
 msgid "No versions were found."
 msgstr "لم يُعثر على أي نسخ."
 
-#: src/app/settings/audio.tsx src/app/settings/subtitles.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/subtitles.tsx
 msgid "None"
 msgstr "بلا"
 
@@ -3140,12 +3317,14 @@ msgstr "لا تحتوي أي من إضافاتك على تفاصيل لـ {id}. 
 msgid "None yet, so traffic waits until one is added."
 msgstr ""
 
-#: src/app/settings/subtitles.tsx src/features/player/keys.ts
+#: src/app/settings/subtitles.tsx
+#: src/features/player/keys.ts
 #: src/lib/subtitles/style.ts
 msgid "Normal"
 msgstr "عادي"
 
-#: src/features/player/keys.ts src/lib/input/actions.ts
+#: src/features/player/keys.ts
+#: src/lib/input/actions.ts
 msgid "Normal speed"
 msgstr "السرعة العادية"
 
@@ -3174,7 +3353,8 @@ msgstr "ليس الآن"
 msgid "Not sent. Try again"
 msgstr "لم تُرسل. حاول مرة أخرى"
 
-#: src/app/settings/browsing.tsx src/app/settings/streaming.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/streaming.tsx
 msgid "Nothing"
 msgstr "لا شيء"
 
@@ -3202,7 +3382,8 @@ msgstr ""
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "لا شيء هنا بعد. أضف عناوين من قائمتها، أو من الاقتراحات أدناه."
 
-#: src/app/discover/page.tsx src/app/item/_components/collection.tsx
+#: src/app/discover/page.tsx
+#: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "لا شيء هنا."
 
@@ -3210,13 +3391,17 @@ msgstr "لا شيء هنا."
 msgid "Nothing is playing there."
 msgstr "لا شيء يُشغَّل هناك."
 
-#: src/app/favourites/page.tsx src/components/media/random-pick.tsx
+#: src/app/favourites/page.tsx
+#: src/components/media/random-pick.tsx
 msgid "Nothing marked as a favourite yet."
 msgstr "لم يُوضع شيء في المفضلة بعد."
 
+#: src/app/live-tv/page.tsx
 #: src/app/settings/_components/licenses.tsx
-#: src/app/settings/_components/version-settings.tsx src/app/settings/audio.tsx
-#: src/app/settings/browsing.tsx src/app/settings/theme.tsx
+#: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/theme.tsx
 #: src/components/option-menu.tsx
 msgid "Nothing matches."
 msgstr "لا شيء مطابق."
@@ -3261,7 +3446,8 @@ msgstr "اضغط الآن على «شوهد» عند ظهور ذلك السطر.
 msgid "Now: {shown}"
 msgstr "الآن: {shown}"
 
-#: src/app/settings/browsing.tsx src/app/settings/theme.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/theme.tsx
 msgid "Nowhere"
 msgstr "لا مكان"
 
@@ -3282,9 +3468,12 @@ msgstr ""
 msgid "Ocean"
 msgstr "محيطي"
 
-#: src/app/settings/audio.tsx src/app/settings/interface.tsx
-#: src/app/settings/streaming.tsx src/app/settings/subtitles.tsx
-#: src/features/player/options.tsx src/features/remote/remote-sheet.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/interface.tsx
+#: src/app/settings/streaming.tsx
+#: src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx
+#: src/features/remote/remote-sheet.tsx
 #: src/lib/playback/sound.ts
 msgid "Off"
 msgstr "متوقف"
@@ -3305,7 +3494,8 @@ msgstr "عند إيقافه، يظل الإعلان التشويقي يُشغَ�
 msgid "Off, the video jumps instead."
 msgstr "عند إيقافه، يقفز الفيديو بدلًا من ذلك."
 
-#: src/components/shell/new-app-notice.tsx src/components/shell/usage-stats.tsx
+#: src/components/shell/new-app-notice.tsx
+#: src/components/shell/usage-stats.tsx
 msgid "OK"
 msgstr "موافق"
 
@@ -3416,13 +3606,17 @@ msgstr "عذرًا!"
 msgid "Opacity: {backgroundOpacity}%"
 msgstr "العتامة: {backgroundOpacity}%"
 
-#: src/app/history/page.tsx src/app/settings/account.tsx
-#: src/app/settings/apps.tsx src/app/settings/downloads.tsx
-#: src/components/media/item-menu.tsx src/components/media/random-pick.tsx
+#: src/app/history/page.tsx
+#: src/app/settings/account.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/downloads.tsx
+#: src/components/media/item-menu.tsx
+#: src/components/media/random-pick.tsx
 msgid "Open"
 msgstr "فتح"
 
-#: src/app/downloads/page.tsx src/app/settings/apps.tsx
+#: src/app/downloads/page.tsx
+#: src/app/settings/apps.tsx
 #: src/app/settings/player.tsx
 msgid "Open folder"
 msgstr "فتح المجلد"
@@ -3508,6 +3702,14 @@ msgstr "خيارات يحتفظ بها التطبيق لنفسه."
 #: src/app/settings/_components/reaction-setting.tsx
 msgid "Or type one"
 msgstr "أو اكتب واحدًا"
+
+#: src/app/live-tv/page.tsx
+msgid "Organize"
+msgstr ""
+
+#: src/app/live-tv/organize.tsx
+msgid "Organize channels"
+msgstr ""
 
 #: src/lib/playback/quality.ts
 msgid "Original"
@@ -3632,10 +3834,12 @@ msgstr ""
 msgid "Pattern"
 msgstr "النمط"
 
-#: src/app/downloads/page.tsx src/features/player/controls.tsx
+#: src/app/downloads/page.tsx
+#: src/features/player/controls.tsx
 #: src/features/player/mini-player.tsx
 #: src/features/player/picture-in-picture.tsx
-#: src/features/remote/remote-sheet.tsx src/lib/input/actions.ts
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/actions.ts
 #: src/lib/input/keys.ts
 msgid "Pause"
 msgstr "إيقاف مؤقت"
@@ -3712,7 +3916,8 @@ msgstr ""
 msgid "Pick where to stop"
 msgstr ""
 
-#: src/app/settings/player.tsx src/features/player/options.tsx
+#: src/app/settings/player.tsx
+#: src/features/player/options.tsx
 #: src/lib/input/actions.ts
 msgid "Picture-in-picture"
 msgstr "صورة داخل صورة"
@@ -3755,14 +3960,18 @@ msgstr "الخروج من ملء الشاشة"
 msgid "Pink"
 msgstr "وردي"
 
-#: src/app/item/_components/header.tsx src/app/item/_components/no-details.tsx
+#: src/app/item/_components/header.tsx
+#: src/app/item/_components/no-details.tsx
 #: src/app/live-tv/_components/channel-details.tsx
-#: src/components/media/hero.tsx src/components/media/item-menu.tsx
-#: src/components/media/random-pick.tsx src/features/player/controls.tsx
+#: src/components/media/item-menu.tsx
+#: src/components/media/random-pick.tsx
+#: src/features/player/controls.tsx
 #: src/features/player/mini-player.tsx
 #: src/features/player/picture-in-picture.tsx
-#: src/features/playlists/playlists.tsx src/features/remote/remote-sheet.tsx
-#: src/lib/input/actions.ts src/lib/input/keys.ts
+#: src/features/playlists/playlists.tsx
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/actions.ts
+#: src/lib/input/keys.ts
 msgid "Play"
 msgstr "تشغيل"
 
@@ -3795,6 +4004,10 @@ msgstr "التشغيل بعد {seconds} ث"
 msgid "Play in the background"
 msgstr "التشغيل في الخلفية"
 
+#: src/components/media/hero.tsx
+msgid "Play Instant"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Play it automatically"
 msgstr "تشغيله تلقائيًا"
@@ -3816,7 +4029,8 @@ msgstr "التشغيل الآن"
 msgid "Play on"
 msgstr "التشغيل على"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 #: src/features/remote/remote-sheet.tsx
 msgid "Play on another device"
 msgstr "التشغيل على جهاز آخر"
@@ -3888,8 +4102,10 @@ msgstr "التشغيل باستخدام mpv"
 msgid "Play/Pause"
 msgstr "تشغيل/إيقاف مؤقت"
 
-#: src/app/settings/page.tsx src/lib/hosts/shell/player-stats.ts
-#: src/lib/hosts/shell/player.ts src/lib/playback/webgpu.ts
+#: src/app/settings/page.tsx
+#: src/lib/hosts/shell/player-stats.ts
+#: src/lib/hosts/shell/player.ts
+#: src/lib/playback/webgpu.ts
 msgid "Playback"
 msgstr "التشغيل"
 
@@ -3901,7 +4117,8 @@ msgstr "عناصر التحكم بالتشغيل"
 msgid "Playback failed"
 msgstr "فشل التشغيل"
 
-#: src/app/link/page.tsx src/app/player/page.tsx
+#: src/app/link/page.tsx
+#: src/app/player/page.tsx
 msgid "Playback failed: {failure}"
 msgstr "فشل التشغيل: {failure}"
 
@@ -3909,8 +4126,10 @@ msgstr "فشل التشغيل: {failure}"
 msgid "Played here"
 msgstr "شُغِّل هنا"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/app/settings/player.tsx src/lib/input/actions.ts
+#: src/app/settings/about.tsx
+#: src/app/settings/page.tsx
+#: src/app/settings/player.tsx
+#: src/lib/input/actions.ts
 msgid "Player"
 msgstr "المشغّل"
 
@@ -3923,9 +4142,12 @@ msgid "Player window"
 msgstr "نافذة المشغّل"
 
 #: src/app/history/_components/sessions.tsx
-#: src/app/item/_components/trailer.tsx src/features/party/in-party.tsx
-#: src/features/player/chapters.tsx src/features/player/episodes.tsx
-#: src/features/playlists/playlists.tsx src/features/versions/version-list.tsx
+#: src/app/item/_components/trailer.tsx
+#: src/features/party/in-party.tsx
+#: src/features/player/chapters.tsx
+#: src/features/player/episodes.tsx
+#: src/features/playlists/playlists.tsx
+#: src/features/versions/version-list.tsx
 msgid "Playing"
 msgstr "قيد التشغيل"
 
@@ -3953,12 +4175,14 @@ msgstr "يُشغَّل على {name}"
 msgid "Playing on and the next and previous buttons pass over episodes marked as filler. You can still play one yourself."
 msgstr "يتجاوز التشغيل المتتابع وزرا التالي والسابق الحلقات المصنّفة كحلقات حشو. ويمكنك مع ذلك تشغيل إحداها بنفسك."
 
-#: src/app/item/_components/actions.tsx src/features/player/options.tsx
+#: src/app/item/_components/actions.tsx
+#: src/features/player/options.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Playlist"
 msgstr "قائمة التشغيل"
 
-#: src/components/shell/layout.tsx src/features/playlists/playlists.tsx
+#: src/components/shell/layout.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Playlists"
 msgstr "قوائم التشغيل"
 
@@ -4034,13 +4258,16 @@ msgctxt "Episode segments showing the next episode"
 msgid "Previews"
 msgstr "المعاينات"
 
-#: src/features/player/controls.tsx src/features/remote/remote-sheet.tsx
+#: src/features/player/controls.tsx
+#: src/features/remote/remote-sheet.tsx
 #: src/lib/i18n.ts
 msgid "Previous"
 msgstr "السابق"
 
-#: src/app/player/page.tsx src/features/player/controls.tsx
-#: src/features/player/live.tsx src/lib/input/actions.ts
+#: src/app/player/page.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/live.tsx
+#: src/lib/input/actions.ts
 msgid "Previous channel"
 msgstr "القناة السابقة"
 
@@ -4048,7 +4275,8 @@ msgstr "القناة السابقة"
 msgid "Previous chapter"
 msgstr "الفصل السابق"
 
-#: src/features/player/controls.tsx src/lib/input/actions.ts
+#: src/features/player/controls.tsx
+#: src/lib/input/actions.ts
 msgid "Previous episode"
 msgstr "الحلقة السابقة"
 
@@ -4060,7 +4288,8 @@ msgstr "الشهر السابق"
 msgid "Previous track"
 msgstr "المسار السابق"
 
-#: src/app/trailer/page.tsx src/features/player/controls.tsx
+#: src/app/trailer/page.tsx
+#: src/features/player/controls.tsx
 msgid "Previous trailer"
 msgstr "الإعلان التشويقي السابق"
 
@@ -4098,11 +4327,13 @@ msgstr "مشاركة الدعوة"
 msgid "QR code of the page with the new app"
 msgstr ""
 
-#: src/app/settings/player.tsx src/features/player/options.tsx
+#: src/app/settings/player.tsx
+#: src/features/player/options.tsx
 msgid "Quality"
 msgstr "الجودة"
 
-#: src/app/settings/account.tsx src/app/sign-in/page.tsx
+#: src/app/settings/account.tsx
+#: src/app/sign-in/page.tsx
 msgid "Quick Connect"
 msgstr "الاتصال السريع"
 
@@ -4127,7 +4358,8 @@ msgstr "شريط ضيق"
 msgid "Rainforest"
 msgstr "غابة مطيرة"
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Raise subtitles"
 msgstr "رفع الترجمة"
 
@@ -4139,7 +4371,8 @@ msgstr "يرفع القناة المركزية، حيث يضع الصوت الم
 msgid "Random"
 msgstr "عشوائي"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 #: src/components/media/random-pick.tsx
 msgid "Random episode"
 msgstr "حلقة عشوائية"
@@ -4152,7 +4385,8 @@ msgstr "مفضلة عشوائية"
 msgid "Random pick"
 msgstr "اختيار عشوائي"
 
-#: src/app/item/_components/actions.tsx src/app/item/_components/rating.tsx
+#: src/app/item/_components/actions.tsx
+#: src/app/item/_components/rating.tsx
 msgid "Rate"
 msgstr "تقييم"
 
@@ -4160,7 +4394,8 @@ msgstr "تقييم"
 msgid "Rate season"
 msgstr "تقييم الموسم"
 
-#: src/components/media/scores.tsx src/components/media/sort-picker.tsx
+#: src/components/media/scores.tsx
+#: src/components/media/sort-picker.tsx
 msgid "Rating"
 msgstr "التقييم"
 
@@ -4205,7 +4440,8 @@ msgstr "عمليات البحث الأخيرة"
 msgid "Reconnecting to the party…"
 msgstr "جارٍ إعادة الاتصال بجلسة المشاهدة…"
 
-#: src/components/shell/unreachable.tsx src/features/player/controls.tsx
+#: src/components/shell/unreachable.tsx
+#: src/features/player/controls.tsx
 #: src/features/player/picture-in-picture.tsx
 msgid "Reconnecting…"
 msgstr "جارٍ إعادة الاتصال…"
@@ -4214,7 +4450,8 @@ msgstr "جارٍ إعادة الاتصال…"
 msgid "Red"
 msgstr "أحمر"
 
-#: src/app/item/_components/no-details.tsx src/components/media/no-catalogs.tsx
+#: src/app/item/_components/no-details.tsx
+#: src/components/media/no-catalogs.tsx
 msgid "Refresh"
 msgstr "تحديث"
 
@@ -4238,7 +4475,8 @@ msgstr "تاريخ الإصدار"
 msgid "Released"
 msgstr "صدر"
 
-#: src/app/settings/audio.tsx src/app/settings/subtitles.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/subtitles.tsx
 #, fuzzy
 msgid "Remember picks"
 msgstr "تذكّر الاختيارات لكل مسلسل"
@@ -4259,7 +4497,9 @@ msgstr "تمت إزالة التذكير"
 msgid "Reminder set"
 msgstr "تم ضبط التذكير"
 
-#: src/app/search/page.tsx src/app/servers/page.tsx
+#: src/app/live-tv/organize.tsx
+#: src/app/search/page.tsx
+#: src/app/servers/page.tsx
 #: src/app/settings/_components/common.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/streaming.tsx
@@ -4270,7 +4510,8 @@ msgstr "إزالة"
 msgid "Remove {key}"
 msgstr "إزالة {key}"
 
-#: src/app/settings/_components/common.tsx src/features/party/in-party.tsx
+#: src/app/settings/_components/common.tsx
+#: src/features/party/in-party.tsx
 msgid "Remove {name}"
 msgstr "إزالة {name}"
 
@@ -4312,9 +4553,14 @@ msgstr "إزالة الخادم"
 msgid "Removed from history"
 msgstr "تمت الإزالة من السجل"
 
+#: src/app/live-tv/organize.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Rename"
 msgstr "إعادة تسمية"
+
+#: src/app/live-tv/organize.tsx
+msgid "Rename channel"
+msgstr ""
 
 #: src/features/playlists/playlists.tsx
 msgid "Repeat"
@@ -4336,7 +4582,8 @@ msgstr "تم نسخ التقرير"
 msgid "Request failed ({status})"
 msgstr "فشل الطلب ({status})"
 
-#: src/app/history/page.tsx src/app/settings/_components/reaction-setting.tsx
+#: src/app/history/page.tsx
+#: src/app/settings/_components/reaction-setting.tsx
 #: src/features/player/options.tsx
 msgid "Reset"
 msgstr "إعادة ضبط"
@@ -4389,7 +4636,8 @@ msgstr "استعادة"
 msgid "Results of what you searched for."
 msgstr "نتائج ما بحثت عنه."
 
-#: src/app/downloads/page.tsx src/components/media/item-menu.tsx
+#: src/app/downloads/page.tsx
+#: src/components/media/item-menu.tsx
 #: src/components/media/random-pick.tsx
 msgid "Resume"
 msgstr "استئناف"
@@ -4402,7 +4650,8 @@ msgstr "استئناف {code}"
 msgid "Resume all"
 msgstr "استئناف الكل"
 
-#: src/app/item/_components/header.tsx src/features/versions/version-list.tsx
+#: src/app/item/_components/header.tsx
+#: src/features/versions/version-list.tsx
 #: src/lib/playback/use-player.ts
 msgid "Resume from {resumeAt}"
 msgstr "الاستئناف من {resumeAt}"
@@ -4415,7 +4664,8 @@ msgstr "يُعاد ضبط توقيتها وتُزامَن تلقائيًا"
 msgid "Retry"
 msgstr "إعادة المحاولة"
 
-#: src/features/remote/remote-sheet.tsx src/lib/input/keys.ts
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/keys.ts
 msgid "Rewind"
 msgstr "إرجاع"
 
@@ -4464,8 +4714,10 @@ msgstr ""
 msgid "Sans serif"
 msgstr "خط بلا زوائد"
 
+#: src/app/live-tv/organize.tsx
 #: src/app/settings/_components/version-settings.tsx
-#: src/app/settings/player.tsx src/app/settings/streaming.tsx
+#: src/app/settings/player.tsx
+#: src/app/settings/streaming.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Save"
 msgstr "حفظ"
@@ -4564,10 +4816,14 @@ msgstr "SDH"
 msgid "SDH, with sounds described"
 msgstr "SDH، مع وصف الأصوات"
 
-#: src/app/search/page.tsx src/app/settings/_components/licenses.tsx
-#: src/app/settings/_components/version-settings.tsx src/app/settings/apps.tsx
-#: src/components/option-menu.tsx src/components/shell/layout.tsx
-#: src/features/community/browser.tsx src/lib/input/actions.ts
+#: src/app/search/page.tsx
+#: src/app/settings/_components/licenses.tsx
+#: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/apps.tsx
+#: src/components/option-menu.tsx
+#: src/components/shell/layout.tsx
+#: src/features/community/browser.tsx
+#: src/lib/input/actions.ts
 msgid "Search"
 msgstr "بحث"
 
@@ -4578,6 +4834,14 @@ msgstr "البحث مرة أخرى"
 #: src/app/search/page.tsx
 msgid "Search by voice"
 msgstr "البحث بالصوت"
+
+#: src/features/live-tv/channel-search.tsx
+msgid "Search channels or shows"
+msgstr ""
+
+#: src/features/live-tv/channel-search.tsx
+msgid "Search channels or shows..."
+msgstr ""
 
 #: src/features/community/browser.tsx
 msgid "Search names, summaries and authors"
@@ -4600,7 +4864,8 @@ msgstr "عمليات البحث"
 msgid "Searching"
 msgstr "يبحث"
 
-#: src/features/player/pause-screen.tsx src/lib/format.ts
+#: src/features/player/pause-screen.tsx
+#: src/lib/format.ts
 msgid "Season {season}"
 msgstr "الموسم {season}"
 
@@ -4629,7 +4894,9 @@ msgstr "الانتقال"
 msgid "Seek bar previews"
 msgstr "معاينات شريط التقدم"
 
-#: src/app/history/page.tsx src/lib/i18n.ts src/lib/input/actions.ts
+#: src/app/history/page.tsx
+#: src/lib/i18n.ts
+#: src/lib/input/actions.ts
 msgid "Select"
 msgstr "تحديد"
 
@@ -4637,7 +4904,8 @@ msgstr "تحديد"
 msgid "Select all"
 msgstr "تحديد الكل"
 
-#: src/components/send-report.tsx src/features/party/chat.tsx
+#: src/components/send-report.tsx
+#: src/features/party/chat.tsx
 msgid "Send"
 msgstr "إرسال"
 
@@ -4645,7 +4913,8 @@ msgstr "إرسال"
 msgid "Send a report"
 msgstr "إرسال تقرير"
 
-#: src/app/settings/apps.tsx src/components/shell/crash-report.tsx
+#: src/app/settings/apps.tsx
+#: src/components/shell/crash-report.tsx
 msgid "Send report"
 msgstr "إرسال التقرير"
 
@@ -4689,7 +4958,8 @@ msgstr ""
 msgid "Serif"
 msgstr "خط بزوائد"
 
-#: src/app/settings/about.tsx src/app/settings/account.tsx
+#: src/app/settings/about.tsx
+#: src/app/settings/account.tsx
 msgid "Server"
 msgstr "الخادم"
 
@@ -4705,7 +4975,8 @@ msgstr "خطأ في الخادم"
 msgid "Set by hand"
 msgstr "يُضبط يدويًا"
 
-#: src/app/settings/page.tsx src/components/shell/layout.tsx
+#: src/app/settings/page.tsx
+#: src/components/shell/layout.tsx
 msgid "Settings"
 msgstr "الإعدادات"
 
@@ -4754,6 +5025,10 @@ msgstr "عرض {name}"
 #: src/app/settings/playback.tsx
 msgid "Show a skip button"
 msgstr "إظهار زر التخطي"
+
+#: src/app/live-tv/organize.tsx
+msgid "Show channel"
+msgstr ""
 
 #: src/app/history/page.tsx
 msgid "Show episodes"
@@ -4812,15 +5087,22 @@ msgstr "عرض الصفحات المحفوظة"
 msgid "Shown"
 msgstr "ظاهر"
 
-#: src/app/discover/page.tsx src/app/favourites/page.tsx
-#: src/app/search/page.tsx src/components/media/kind-tabs.tsx
-#: src/components/media/random-pick.tsx src/lib/format.ts
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+#: src/app/search/page.tsx
+#: src/components/media/kind-tabs.tsx
+#: src/components/media/random-pick.tsx
+#: src/lib/format.ts
 msgid "Shows"
 msgstr "المسلسلات"
 
 #: src/app/settings/player.tsx
 msgid "Shows a picture of the video where you point, drag or skip to on the seek bar. Each one loads a little data, so turn them off to save it."
 msgstr "يعرض صورة من الفيديو حيث تشير أو تسحب أو تنتقل على شريط التقدم. تحمّل كل واحدة قدرًا بسيطًا من البيانات، فأوقفها لتوفيرها."
+
+#: src/app/live-tv/organize.tsx
+msgid "Shows a shorter name. Search still finds the original IPTV name."
+msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "Shows HDR video in HDR on a screen that can show it, instead of converting it to SDR. Leave it off on a screen without HDR."
@@ -4833,6 +5115,10 @@ msgstr "يعرض الحلقات التالية في صف متابعة المشا
 #: src/app/settings/browsing.tsx
 msgid "Shows search results in one grid instead of a row each for movies and shows."
 msgstr "يعرض نتائج البحث في شبكة واحدة بدلًا من صف لكل من الأفلام والمسلسلات."
+
+#: src/app/settings/browsing.tsx
+msgid "Shows shorter Live TV names without country prefixes, quality tags and provider junk. Search still finds the original name."
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Shows subtitles in your language unless the audio already is."
@@ -4874,7 +5160,8 @@ msgstr "فشل تسجيل الدخول"
 msgid "Sign in there, then you can delete this app."
 msgstr ""
 
-#: src/app/servers/page.tsx src/app/settings/account.tsx
+#: src/app/servers/page.tsx
+#: src/app/settings/account.tsx
 msgid "Sign out"
 msgstr "تسجيل الخروج"
 
@@ -4894,11 +5181,13 @@ msgstr "هل تريد تسجيل الخروج من هذا الخادم؟"
 msgid "Signed out"
 msgstr "تم تسجيل الخروج"
 
-#: src/app/settings/subtitles.tsx src/lib/playback/controller.ts
+#: src/app/settings/subtitles.tsx
+#: src/lib/playback/controller.ts
 msgid "Signs and songs"
 msgstr "اللافتات والأغاني"
 
-#: src/app/settings/subtitles.tsx src/features/player/options.tsx
+#: src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx
 msgid "Size"
 msgstr "الحجم"
 
@@ -4994,7 +5283,8 @@ msgstr "الخانة {n}: {emoji}"
 msgid "Slower"
 msgstr "أبطأ"
 
-#: src/app/settings/browsing.tsx src/lib/subtitles/style.ts
+#: src/app/settings/browsing.tsx
+#: src/lib/subtitles/style.ts
 msgid "Small"
 msgstr "صغير"
 
@@ -5002,7 +5292,8 @@ msgstr "صغير"
 msgid "Small labels on each version for what it has, from packs you link or badges you make."
 msgstr "تسميات صغيرة على كل نسخة بحسب ما تحتويه، من حزم تربطها أو شارات تنشئها."
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Smaller subtitles"
 msgstr "ترجمة أصغر"
 
@@ -5010,7 +5301,8 @@ msgstr "ترجمة أصغر"
 msgid "Solid"
 msgstr "مصمت"
 
-#: src/lib/party/actions.ts src/lib/party/party.ts
+#: src/lib/party/actions.ts
+#: src/lib/party/party.ts
 msgid "Someone"
 msgstr "شخص ما"
 
@@ -5026,7 +5318,8 @@ msgstr "شيء لا يستطيع هذا الجهاز قراءته"
 msgid "Sort by"
 msgstr "الترتيب حسب"
 
-#: src/app/settings/audio.tsx src/app/settings/browsing.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/browsing.tsx
 #: src/features/player/options.tsx
 msgid "Sound"
 msgstr "الصوتيات"
@@ -5034,10 +5327,6 @@ msgstr "الصوتيات"
 #: src/app/history/page.tsx
 msgid "Source"
 msgstr "المصدر"
-
-#: src/app/settings/about.tsx
-msgid "Source code"
-msgstr "الشيفرة المصدرية"
 
 #: src/lib/input/keys.ts
 msgid "Space"
@@ -5047,7 +5336,8 @@ msgstr "Space"
 msgid "Space to use"
 msgstr "المساحة المسموح باستخدامها"
 
-#: src/features/player/pause-screen.tsx src/lib/format.ts
+#: src/features/player/pause-screen.tsx
+#: src/lib/format.ts
 msgid "Specials"
 msgstr "الحلقات الخاصة"
 
@@ -5103,11 +5393,13 @@ msgstr "يبدأ بلا ترجمة."
 msgid "State"
 msgstr "الحالة"
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Statistics"
 msgstr "الإحصاءات"
 
-#: src/app/history/page.tsx src/app/settings/apps.tsx
+#: src/app/history/page.tsx
+#: src/app/settings/apps.tsx
 msgid "Status"
 msgstr "الحالة"
 
@@ -5115,7 +5407,8 @@ msgstr "الحالة"
 msgid "Stereo"
 msgstr "ستيريو"
 
-#: src/features/remote/remote-sheet.tsx src/lib/input/actions.ts
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/actions.ts
 #: src/lib/input/keys.ts
 msgid "Stop"
 msgstr "إيقاف"
@@ -5133,12 +5426,14 @@ msgstr "إيقاف الاستماع"
 msgid "Stops playing"
 msgstr "يتوقف التشغيل"
 
-#: src/app/settings/about.tsx src/lib/playback/use-player.ts
+#: src/app/settings/about.tsx
+#: src/lib/playback/use-player.ts
 #, fuzzy
 msgid "Stream engine"
 msgstr "تم نسخ رابط البث"
 
-#: src/app/player/page.tsx src/features/versions/version-list.tsx
+#: src/app/player/page.tsx
+#: src/features/versions/version-list.tsx
 msgid "Stream link copied"
 msgstr "تم نسخ رابط البث"
 
@@ -5159,7 +5454,8 @@ msgstr "تمديد"
 msgid "Studios"
 msgstr "الاستوديوهات"
 
-#: src/app/settings/interface.tsx src/features/player/options.tsx
+#: src/app/settings/interface.tsx
+#: src/features/player/options.tsx
 msgid "Style"
 msgstr "النمط"
 
@@ -5188,8 +5484,10 @@ msgstr "حجم الترجمة: {label}"
 msgid "Subtitle types"
 msgstr "أنواع الترجمة"
 
-#: src/app/settings/page.tsx src/app/settings/subtitles.tsx
-#: src/features/player/options.tsx src/features/remote/remote-sheet.tsx
+#: src/app/settings/page.tsx
+#: src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx
+#: src/features/remote/remote-sheet.tsx
 msgid "Subtitles"
 msgstr "الترجمة"
 
@@ -5279,7 +5577,8 @@ msgstr ""
 msgid "Switch"
 msgstr "تبديل"
 
-#: src/app/settings/account.tsx src/components/media/no-catalogs.tsx
+#: src/app/settings/account.tsx
+#: src/components/media/no-catalogs.tsx
 #: src/components/shell/layout.tsx
 #, fuzzy
 msgid "Switch profile"
@@ -5297,7 +5596,8 @@ msgstr "يبدّل التلفزيون إلى معدل تحديث يناسب كل
 msgid "Sync automatically"
 msgstr "المزامنة تلقائيًا"
 
-#: src/features/player/subtitle-sync.tsx src/lib/input/actions.ts
+#: src/features/player/subtitle-sync.tsx
+#: src/lib/input/actions.ts
 msgid "Sync by ear"
 msgstr "المزامنة بالسمع"
 
@@ -5380,7 +5680,8 @@ msgstr "لم يتطابق ذلك. حاول مرة أخرى."
 msgid "That file is not a font"
 msgstr "ذلك الملف كبير جدًا"
 
-#: src/lib/subtitles/files.ts src/lib/subtitles/font-file.ts
+#: src/lib/subtitles/files.ts
+#: src/lib/subtitles/font-file.ts
 msgid "That file is too big"
 msgstr "ذلك الملف كبير جدًا"
 
@@ -5701,6 +6002,10 @@ msgstr "المسلسل كاملًا"
 msgid "Theme"
 msgstr "السمة"
 
+#: src/app/settings/about.tsx
+msgid "Themes, avatars, formatters, badges & filters"
+msgstr ""
+
 #: src/features/versions/version-badges.tsx
 msgid "There are no badges this app can read at that address."
 msgstr "لا توجد شارات يستطيع هذا التطبيق قراءتها في ذلك العنوان."
@@ -5734,6 +6039,14 @@ msgstr "تعمل هذه الترجمة بسرعة مختلفة عن الفيدي
 #: src/features/player/subtitle-sync.tsx
 msgid "These subtitles' lines could not be read."
 msgstr "تعذّرت قراءة أسطر هذه الترجمة."
+
+#: src/lib/i18n.ts
+msgid "Thiatro is a self-hosted streaming app. If you find it useful, please consider supporting the work that keeps it running."
+msgstr ""
+
+#: src/app/settings/about.tsx
+msgid "Thiatro Plugins"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Thick"
@@ -5887,13 +6200,10 @@ msgstr "لم يُحمَّل هذا الفيديو."
 msgid "This version is no longer available."
 msgstr "هذه النسخة لم تعد متاحة."
 
-#: src/app/link/page.tsx src/app/player/page.tsx
+#: src/app/link/page.tsx
+#: src/app/player/page.tsx
 msgid "This video didn't load."
 msgstr "لم يُحمَّل هذا الفيديو."
-
-#: src/app/settings/about.tsx
-msgid "This web app with a player of its own, which plays what a browser can't, on Windows, Mac and Linux."
-msgstr "تطبيق الويب هذا مع مشغّل خاص به، يشغّل ما لا يستطيعه المتصفح، على ويندوز وماك ولينكس."
 
 #: src/features/player/subtitle-sync.tsx
 msgid "Those were too far apart to be one line. Try another line."
@@ -5919,12 +6229,15 @@ msgstr "التوقيت"
 msgid "Tiny"
 msgstr ""
 
-#: src/app/history/page.tsx src/app/settings/browsing.tsx
+#: src/app/history/page.tsx
+#: src/app/settings/browsing.tsx
 msgid "Title"
 msgstr "العنوان"
 
-#: src/app/settings/apps.tsx src/app/settings/browsing.tsx
-#: src/app/settings/cache.tsx src/app/settings/theme.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/cache.tsx
+#: src/app/settings/theme.tsx
 msgid "Title pages"
 msgstr "صفحات العناوين"
 
@@ -5932,7 +6245,8 @@ msgstr "صفحات العناوين"
 msgid "Titles, synopses and version names stay in the language the server sends."
 msgstr "تبقى العناوين والملخصات وأسماء النسخ باللغة التي يرسلها الخادم."
 
-#: src/app/calendar/page.tsx src/app/live-tv/page.tsx
+#: src/app/calendar/page.tsx
+#: src/app/live-tv/page.tsx
 msgid "Today"
 msgstr "اليوم"
 
@@ -5976,12 +6290,14 @@ msgstr "المسارات"
 msgid "Traffic only leaves through this network adapter, such as a VPN app's. While it isn't connected, nothing leaves."
 msgstr ""
 
-#: src/app/item/_components/actions.tsx src/features/trailers/preview.tsx
+#: src/app/item/_components/actions.tsx
+#: src/features/trailers/preview.tsx
 #: src/lib/playback/trailers.ts
 msgid "Trailer"
 msgstr "إعلان تشويقي"
 
-#: src/app/item/_components/trailers.tsx src/app/settings/browsing.tsx
+#: src/app/item/_components/trailers.tsx
+#: src/app/settings/browsing.tsx
 msgid "Trailers"
 msgstr "الإعلانات التشويقية"
 
@@ -5989,14 +6305,19 @@ msgstr "الإعلانات التشويقية"
 msgid "Tried in order for the subtitles the setting below shows."
 msgstr "تُجرَّب بالترتيب للترجمة التي يعرضها الإعداد أدناه."
 
-#: src/app/settings/apps.tsx src/app/settings/page.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/page.tsx
 msgid "Troubleshooting"
 msgstr "استكشاف الأخطاء وإصلاحها"
 
-#: src/app/downloads/page.tsx src/app/sign-in/page.tsx
-#: src/components/media/random-pick.tsx src/features/party/not-in-party.tsx
-#: src/features/versions/version-list.tsx src/lib/playback/failover.ts
-#: src/lib/playback/transcoding.ts src/lib/playback/use-player.ts
+#: src/app/downloads/page.tsx
+#: src/app/sign-in/page.tsx
+#: src/components/media/random-pick.tsx
+#: src/features/party/not-in-party.tsx
+#: src/features/versions/version-list.tsx
+#: src/lib/playback/failover.ts
+#: src/lib/playback/transcoding.ts
+#: src/lib/playback/use-player.ts
 msgid "Try again"
 msgstr "حاول مرة أخرى"
 
@@ -6059,7 +6380,8 @@ msgstr "اكتب اسم إصدار لترى الشارات التي يحصل ع�
 msgid "Typewriter"
 msgstr "آلة كاتبة"
 
-#: src/components/media/episodes.tsx src/lib/format.ts
+#: src/components/media/episodes.tsx
+#: src/lib/format.ts
 msgid "Unaired"
 msgstr "غير معروض"
 
@@ -6075,11 +6397,13 @@ msgstr "التراجع عن إسقاط المسلسل"
 msgid "Unfinished"
 msgstr "غير مكتمل"
 
-#: src/features/player/options.tsx src/lib/playback/controller.ts
+#: src/features/player/options.tsx
+#: src/lib/playback/controller.ts
 msgid "Unknown language"
 msgstr "لغة غير معروفة"
 
-#: src/features/player/picture-in-picture.tsx src/features/player/volume.tsx
+#: src/features/player/picture-in-picture.tsx
+#: src/features/player/volume.tsx
 msgid "Unmute"
 msgstr "إلغاء كتم الصوت"
 
@@ -6159,7 +6483,8 @@ msgstr ""
 msgid "Upload while playing"
 msgstr "قيد التشغيل الآن"
 
-#: src/app/settings/about.tsx src/components/shell/usage-stats.tsx
+#: src/app/settings/about.tsx
+#: src/components/shell/usage-stats.tsx
 msgid "Usage statistics"
 msgstr "إحصاءات الاستخدام"
 
@@ -6170,6 +6495,10 @@ msgstr "اسم المستخدم"
 
 #: src/app/settings/subtitles.tsx
 msgid "Use another font"
+msgstr ""
+
+#: src/app/live-tv/organize.tsx
+msgid "Use original"
 msgstr ""
 
 #: src/app/sign-in/page.tsx
@@ -6241,7 +6570,8 @@ msgstr "الإصدار {version} جاهز للتثبيت."
 msgid "Version searches at once"
 msgstr "عمليات البحث عن النسخ المتزامنة"
 
-#: src/app/settings/playback.tsx src/features/player/options.tsx
+#: src/app/settings/playback.tsx
+#: src/features/player/options.tsx
 #: src/features/versions/version-picker.tsx
 msgid "Versions"
 msgstr "النسخ"
@@ -6291,7 +6621,8 @@ msgstr "خرج الفيديو"
 msgid "View"
 msgstr "عرض"
 
-#: src/app/settings/_components/licenses.tsx src/app/settings/about.tsx
+#: src/app/settings/_components/licenses.tsx
+#: src/app/settings/about.tsx
 msgid "Visit"
 msgstr "زيارة"
 
@@ -6303,7 +6634,8 @@ msgstr "فشل البحث الصوتي"
 msgid "Volume"
 msgstr "مستوى الصوت"
 
-#: src/features/player/gestures.ts src/features/player/keys.ts
+#: src/features/player/gestures.ts
+#: src/features/player/keys.ts
 msgid "Volume {percent}%"
 msgstr "مستوى الصوت {percent}%"
 
@@ -6380,18 +6712,23 @@ msgstr "شاهد بصفتك شخصًا آخر على هذه التهيئة. يح
 msgid "Watch parties"
 msgstr "جلسات المشاهدة"
 
-#: src/app/item/_components/actions.tsx src/components/shell/layout.tsx
-#: src/features/party/party-sheet.tsx src/features/player/options.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/shell/layout.tsx
+#: src/features/party/party-sheet.tsx
+#: src/features/player/options.tsx
 msgid "Watch party"
 msgstr "جلسة مشاهدة"
 
-#: src/app/item/_components/actions.tsx src/components/shell/layout.tsx
-#: src/features/party/in-party.tsx src/features/party/party-sheet.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/shell/layout.tsx
+#: src/features/party/in-party.tsx
+#: src/features/party/party-sheet.tsx
 #: src/features/player/options.tsx
 msgid "Watch together"
 msgstr "المشاهدة معًا"
 
-#: src/app/discover/page.tsx src/app/history/page.tsx
+#: src/app/discover/page.tsx
+#: src/app/history/page.tsx
 #: src/app/item/_components/actions.tsx
 msgid "Watched"
 msgstr "تمت مشاهدته"
@@ -6404,7 +6741,8 @@ msgstr "شوهد ×{playCount}"
 msgid "Watched marks and resume points are removed from this server. Favourites stay. Titles a tracker still lists come back when it next syncs."
 msgstr "تُزال علامات المشاهدة ونقاط الاستئناف من هذا الخادم. وتبقى المفضلة. وتعود العناوين التي لا يزال أحد المتتبّعات يدرجها عند مزامنته التالية."
 
-#: src/app/settings/page.tsx src/features/party/in-party.tsx
+#: src/app/settings/page.tsx
+#: src/features/party/in-party.tsx
 msgid "Watching"
 msgstr "يشاهد"
 
@@ -6521,10 +6859,6 @@ msgstr "عندما يفك التلفزيون أو جهاز الاستقبال ت
 msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
 msgstr "حيث يسمّي الملف فصول مقدمته أو شارات نهايته أو ملخصه أو معاينته، يستخدمها التخطي بدلًا من أوقات الخادم، لأنها تناسب ذلك الملف تمامًا. أما الباقي فيأتي من الخادم."
 
-#: src/app/settings/about.tsx
-msgid "Where the app is made, and where to report a problem."
-msgstr "أين يُصنع التطبيق، وأين يُبلَّغ عن مشكلة."
-
 #: src/app/settings/interface.tsx
 msgid "Where the navigation goes when the screen is wide enough for a sidebar, such as a tablet held sideways."
 msgstr "مكان التنقل عندما تكون الشاشة عريضة بما يكفي لشريط جانبي، مثل جهاز لوحي مُمسَك بالعرض."
@@ -6626,11 +6960,13 @@ msgstr "أصفر"
 msgid "Yesterday"
 msgstr "أمس"
 
-#: src/app/settings/page.tsx src/components/shell/nav/account.tsx
+#: src/app/settings/page.tsx
+#: src/components/shell/nav/account.tsx
 #: src/components/shell/nav/corner-menu.tsx
 #: src/components/shell/nav/mobile-nav.tsx
 #: src/components/shell/nav/top-account-menu.tsx
-#: src/components/shell/nav/touch-rail.tsx src/components/shell/nav/tv-rail.tsx
+#: src/components/shell/nav/touch-rail.tsx
+#: src/components/shell/nav/tv-rail.tsx
 msgid "You"
 msgstr "أنت"
 
@@ -6694,20 +7030,3 @@ msgstr "سجل مشاهدتك وإجمالياتها."
 #: src/lib/playback/links.ts
 msgid "YouTube video"
 msgstr ""
-
-#: src/features/live-tv/channel-search.tsx
-msgid "Clear search"
-msgstr ""
-
-#: src/features/live-tv/channel-search.tsx
-msgid "No channels match “{query}”."
-msgstr ""
-
-#: src/features/live-tv/channel-search.tsx
-msgid "Search channels or shows"
-msgstr ""
-
-#: src/features/live-tv/channel-search.tsx
-msgid "Search channels or shows..."
-msgstr ""
-

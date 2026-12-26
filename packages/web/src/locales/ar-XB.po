@@ -374,6 +374,10 @@ msgstr ""
 msgid "{who} started {title}"
 msgstr ""
 
+#: src/components/media/hero.tsx
+msgid "+ Watchlist"
+msgstr ""
+
 #: src/lib/playback/sound.ts
 msgid "+{amount} ms"
 msgstr ""
@@ -589,6 +593,10 @@ msgstr ""
 msgid "Add from Continue watching"
 msgstr ""
 
+#: src/app/live-tv/organize.tsx
+msgid "Add group"
+msgstr ""
+
 #: src/app/item/_components/actions.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/playlists/playlists.tsx
@@ -639,10 +647,6 @@ msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Ahead"
-msgstr ""
-
-#: src/lib/i18n.ts
-msgid "AIOStreams is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
 msgstr ""
 
 #: src/app/item/_components/details.tsx
@@ -895,6 +899,10 @@ msgstr ""
 msgid "Back in the player"
 msgstr ""
 
+#: src/app/live-tv/organize.tsx
+msgid "Back to Live TV"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/subtitles.tsx
 #: src/app/settings/theme.tsx
@@ -1135,6 +1143,10 @@ msgstr ""
 msgid "Channel down"
 msgstr ""
 
+#: src/app/live-tv/organize.tsx
+msgid "Channel name"
+msgstr ""
+
 #: src/lib/input/keys.ts
 msgid "Channel up"
 msgstr ""
@@ -1201,6 +1213,11 @@ msgstr ""
 msgid "Choose episodes"
 msgstr ""
 
+#: src/app/live-tv/organize.tsx
+#: src/app/settings/browsing.tsx
+msgid "Clean channel names"
+msgstr ""
+
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
 msgid "Clear"
@@ -1216,6 +1233,10 @@ msgstr ""
 
 #: src/app/item/_components/rating.tsx
 msgid "Clear rating"
+msgstr ""
+
+#: src/features/live-tv/channel-search.tsx
+msgid "Clear search"
 msgstr ""
 
 #: src/app/history/page.tsx
@@ -1432,6 +1453,10 @@ msgstr ""
 msgid "Could not list the episodes"
 msgstr ""
 
+#: src/app/live-tv/organize.tsx
+msgid "Could not load channels"
+msgstr ""
+
 #: src/app/live-tv/page.tsx
 msgid "Could not load Live TV"
 msgstr ""
@@ -1446,6 +1471,10 @@ msgstr ""
 
 #: src/app/history/page.tsx
 msgid "Could not load the history"
+msgstr ""
+
+#: src/app/live-tv/organize.tsx
+msgid "Could not load the lineup"
 msgstr ""
 
 #: src/features/playlists/playlists.tsx
@@ -1674,7 +1703,6 @@ msgstr ""
 msgid "Desert"
 msgstr ""
 
-#: src/app/settings/about.tsx
 #: src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr ""
@@ -1757,10 +1785,6 @@ msgstr ""
 msgid "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
 msgstr ""
 
-#: src/app/settings/about.tsx
-msgid "Documentation"
-msgstr ""
-
 #: src/features/player/options.tsx
 msgid "Doesn't match the video's own subtitles"
 msgstr ""
@@ -1799,7 +1823,6 @@ msgid "Down"
 msgstr ""
 
 #: src/app/item/_components/actions.tsx
-#: src/app/settings/about.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/downloads/choose-episodes.tsx
 #: src/features/downloads/download-button.tsx
@@ -2340,12 +2363,20 @@ msgstr ""
 msgid "Hide"
 msgstr ""
 
+#: src/app/live-tv/organize.tsx
+msgid "Hide channel"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Hide episodes"
 msgstr ""
 
 #: src/features/party/in-party.tsx
 msgid "Hide QR code"
+msgstr ""
+
+#: src/app/live-tv/organize.tsx
+msgid "Hide, reorder, rename and group channels for this profile only. Other people on this server keep their own lineup."
 msgstr ""
 
 #. Holding the next key down, as in Hold + Enter
@@ -2425,10 +2456,6 @@ msgstr ""
 msgid "How these work"
 msgstr ""
 
-#: src/app/settings/about.tsx
-msgid "How to use the app and what each setting does."
-msgstr ""
-
 #: src/lib/subtitles/style.ts
 msgid "Huge"
 msgstr ""
@@ -2481,6 +2508,10 @@ msgstr ""
 
 #: src/app/item/_components/collection.tsx
 msgid "In this collection"
+msgstr ""
+
+#: src/components/media/hero.tsx
+msgid "In Watchlist"
 msgstr ""
 
 #: src/lib/hosts/shell/updates.ts
@@ -2762,6 +2793,10 @@ msgstr ""
 msgid "Loading"
 msgstr ""
 
+#: src/app/live-tv/organize.tsx
+msgid "Loading channels…"
+msgstr ""
+
 #: src/app/settings/_components/pack-list.tsx
 #: src/app/settings/streaming.tsx
 msgid "Loading…"
@@ -2940,11 +2975,13 @@ msgstr ""
 msgid "Move {name} up"
 msgstr ""
 
+#: src/app/live-tv/organize.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Move down"
 msgstr ""
 
+#: src/app/live-tv/organize.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Move up"
@@ -3025,6 +3062,10 @@ msgstr ""
 
 #: src/app/sign-in/page.tsx
 msgid "New code"
+msgstr ""
+
+#: src/app/live-tv/organize.tsx
+msgid "New group"
 msgstr ""
 
 #: src/features/playlists/playlists.tsx
@@ -3112,6 +3153,10 @@ msgstr ""
 
 #: src/app/live-tv/page.tsx
 msgid "No channels in this group."
+msgstr ""
+
+#: src/features/live-tv/channel-search.tsx
+msgid "No channels match “{query}”."
 msgstr ""
 
 #: src/app/item/_components/no-details.tsx
@@ -3299,6 +3344,7 @@ msgstr ""
 msgid "Nothing marked as a favourite yet."
 msgstr ""
 
+#: src/app/live-tv/page.tsx
 #: src/app/settings/_components/licenses.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/audio.tsx
@@ -3599,6 +3645,14 @@ msgstr ""
 msgid "Or type one"
 msgstr ""
 
+#: src/app/live-tv/page.tsx
+msgid "Organize"
+msgstr ""
+
+#: src/app/live-tv/organize.tsx
+msgid "Organize channels"
+msgstr ""
+
 #: src/lib/playback/quality.ts
 msgid "Original"
 msgstr ""
@@ -3847,7 +3901,6 @@ msgstr ""
 #: src/app/item/_components/header.tsx
 #: src/app/item/_components/no-details.tsx
 #: src/app/live-tv/_components/channel-details.tsx
-#: src/components/media/hero.tsx
 #: src/components/media/item-menu.tsx
 #: src/components/media/random-pick.tsx
 #: src/features/player/controls.tsx
@@ -3886,6 +3939,10 @@ msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "Play in the background"
+msgstr ""
+
+#: src/components/media/hero.tsx
+msgid "Play Instant"
 msgstr ""
 
 #: src/app/settings/playback.tsx
@@ -4368,6 +4425,7 @@ msgstr ""
 msgid "Reminder set"
 msgstr ""
 
+#: src/app/live-tv/organize.tsx
 #: src/app/search/page.tsx
 #: src/app/servers/page.tsx
 #: src/app/settings/_components/common.tsx
@@ -4423,8 +4481,13 @@ msgstr ""
 msgid "Removed from history"
 msgstr ""
 
+#: src/app/live-tv/organize.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Rename"
+msgstr ""
+
+#: src/app/live-tv/organize.tsx
+msgid "Rename channel"
 msgstr ""
 
 #: src/features/playlists/playlists.tsx
@@ -4579,6 +4642,7 @@ msgstr ""
 msgid "Sans serif"
 msgstr ""
 
+#: src/app/live-tv/organize.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/player.tsx
 #: src/app/settings/streaming.tsx
@@ -4695,6 +4759,14 @@ msgstr ""
 
 #: src/app/search/page.tsx
 msgid "Search by voice"
+msgstr ""
+
+#: src/features/live-tv/channel-search.tsx
+msgid "Search channels or shows"
+msgstr ""
+
+#: src/features/live-tv/channel-search.tsx
+msgid "Search channels or shows..."
 msgstr ""
 
 #: src/features/community/browser.tsx
@@ -4877,6 +4949,10 @@ msgstr ""
 msgid "Show a skip button"
 msgstr ""
 
+#: src/app/live-tv/organize.tsx
+msgid "Show channel"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Show episodes"
 msgstr ""
@@ -4946,6 +5022,10 @@ msgstr ""
 msgid "Shows a picture of the video where you point, drag or skip to on the seek bar. Each one loads a little data, so turn them off to save it."
 msgstr ""
 
+#: src/app/live-tv/organize.tsx
+msgid "Shows a shorter name. Search still finds the original IPTV name."
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "Shows HDR video in HDR on a screen that can show it, instead of converting it to SDR. Leave it off on a screen without HDR."
 msgstr ""
@@ -4956,6 +5036,10 @@ msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Shows search results in one grid instead of a row each for movies and shows."
+msgstr ""
+
+#: src/app/settings/browsing.tsx
+msgid "Shows shorter Live TV names without country prefixes, quality tags and provider junk. Search still finds the original name."
 msgstr ""
 
 #: src/app/settings/subtitles.tsx
@@ -5164,10 +5248,6 @@ msgstr ""
 
 #: src/app/history/page.tsx
 msgid "Source"
-msgstr ""
-
-#: src/app/settings/about.tsx
-msgid "Source code"
 msgstr ""
 
 #: src/lib/input/keys.ts
@@ -5390,7 +5470,7 @@ msgid "Super resolution"
 msgstr ""
 
 #: src/lib/i18n.ts
-msgid "Support AIOStreams"
+msgid "Support Thiatro"
 msgstr ""
 
 #: src/app/settings/_components/gesture-settings.tsx
@@ -5576,7 +5656,7 @@ msgid "The address must start with http:// or https://."
 msgstr ""
 
 #: src/app/servers/page.tsx
-msgid "The address of the AIOStreams instance where you set up your addon. Other Jellyfin servers work too."
+msgid "The address of the Thiatro instance where you set up your addon. Other Jellyfin servers work too."
 msgstr ""
 
 #: src/app/settings/about.tsx
@@ -5829,6 +5909,10 @@ msgstr ""
 msgid "Theme"
 msgstr ""
 
+#: src/app/settings/about.tsx
+msgid "Themes, avatars, formatters, badges & filters"
+msgstr ""
+
 #: src/features/versions/version-badges.tsx
 msgid "There are no badges this app can read at that address."
 msgstr ""
@@ -5859,6 +5943,14 @@ msgstr ""
 
 #: src/features/player/subtitle-sync.tsx
 msgid "These subtitles' lines could not be read."
+msgstr ""
+
+#: src/lib/i18n.ts
+msgid "Thiatro is a self-hosted streaming app. If you find it useful, please consider supporting the work that keeps it running."
+msgstr ""
+
+#: src/app/settings/about.tsx
+msgid "Thiatro Plugins"
 msgstr ""
 
 #: src/app/settings/subtitles.tsx
@@ -6009,10 +6101,6 @@ msgstr ""
 #: src/app/link/page.tsx
 #: src/app/player/page.tsx
 msgid "This video didn't load."
-msgstr ""
-
-#: src/app/settings/about.tsx
-msgid "This web app with a player of its own, which plays what a browser can't, on Windows, Mac and Linux."
 msgstr ""
 
 #: src/features/player/subtitle-sync.tsx
@@ -6297,6 +6385,10 @@ msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Use another font"
+msgstr ""
+
+#: src/app/live-tv/organize.tsx
+msgid "Use original"
 msgstr ""
 
 #: src/app/sign-in/page.tsx
@@ -6648,10 +6740,6 @@ msgstr ""
 
 #: src/app/settings/playback.tsx
 msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
-msgstr ""
-
-#: src/app/settings/about.tsx
-msgid "Where the app is made, and where to report a problem."
 msgstr ""
 
 #: src/app/settings/interface.tsx

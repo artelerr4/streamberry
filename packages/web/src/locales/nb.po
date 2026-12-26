@@ -96,7 +96,8 @@ msgstr "{downloaded} lastet ned"
 msgid "{episodeCount, plural, one {# episode watched} other {# episodes watched}}"
 msgstr "{episodeCount, plural, one {# episode sett} other {# episoder sett}}"
 
-#: src/app/downloads/page.tsx src/app/history/page.tsx
+#: src/app/downloads/page.tsx
+#: src/app/history/page.tsx
 #: src/app/item/_components/seasons.tsx
 #: src/features/downloads/choose-episodes.tsx
 msgid "{episodeCount, plural, one {# episode} other {# episodes}}"
@@ -169,9 +170,11 @@ msgstr "{key} er allerede brukt av {taken}"
 msgid "{label}: {shown}"
 msgstr "Nå: {shown}"
 
-#: src/app/downloads/page.tsx src/app/home/page.tsx
+#: src/app/downloads/page.tsx
+#: src/app/home/page.tsx
 #: src/app/live-tv/_components/channel-details.tsx
-#: src/components/media/card-preview.tsx src/components/media/episodes.tsx
+#: src/components/media/card-preview.tsx
+#: src/components/media/episodes.tsx
 msgid "{left} left"
 msgstr "{left} igjen"
 
@@ -318,11 +321,13 @@ msgstr ""
 msgid "{source} · version {next} is out"
 msgstr ""
 
-#: src/features/player/controls.tsx src/features/player/picture-in-picture.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/picture-in-picture.tsx
 msgid "{stepSeconds, plural, one {Back # second} other {Back # seconds}}"
 msgstr "{stepSeconds, plural, one {Tilbake # sekund} other {Tilbake # sekunder}}"
 
-#: src/features/player/controls.tsx src/features/player/picture-in-picture.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/picture-in-picture.tsx
 msgid "{stepSeconds, plural, one {Forward # second} other {Forward # seconds}}"
 msgstr "{stepSeconds, plural, one {Fremover # sekund} other {Fremover # sekunder}}"
 
@@ -383,6 +388,10 @@ msgstr "{who} fortsatte"
 #: src/features/party/party-layer.tsx
 msgid "{who} started {title}"
 msgstr "{who} startet {title}"
+
+#: src/components/media/hero.tsx
+msgid "+ Watchlist"
+msgstr ""
 
 #: src/lib/playback/sound.ts
 msgid "+{amount} ms"
@@ -516,7 +525,8 @@ msgstr "Aksentfarge"
 msgid "Accept incoming connections"
 msgstr ""
 
-#: src/app/settings/page.tsx src/components/shell/layout.tsx
+#: src/app/settings/page.tsx
+#: src/components/shell/layout.tsx
 #: src/components/shell/nav/mobile-nav.tsx
 #: src/components/shell/nav/top-account-menu.tsx
 #: src/components/shell/nav/top-tabs.tsx
@@ -531,14 +541,18 @@ msgstr "Konto og server"
 msgid "Actions"
 msgstr "Handlinger"
 
-#: src/app/history/page.tsx src/app/home/page.tsx src/app/settings/apps.tsx
-#: src/app/settings/cache.tsx src/app/settings/interface.tsx
+#: src/app/history/page.tsx
+#: src/app/home/page.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/cache.tsx
+#: src/app/settings/interface.tsx
 #: src/components/shell/layout.tsx
 msgid "Activity"
 msgstr "Aktivitet"
 
 #: src/app/settings/_components/css-items.tsx
-#: src/app/settings/_components/pack-list.tsx src/app/settings/streaming.tsx
+#: src/app/settings/_components/pack-list.tsx
+#: src/app/settings/streaming.tsx
 #: src/features/community/browser.tsx
 msgid "Add"
 msgstr "Legg til"
@@ -568,7 +582,8 @@ msgstr "Legg til en tast for {label}"
 msgid "Add a language"
 msgstr "Legg til et språk"
 
-#: src/app.tsx src/app/servers/page.tsx
+#: src/app.tsx
+#: src/app/servers/page.tsx
 msgid "Add a server"
 msgstr "Legg til en server"
 
@@ -594,7 +609,12 @@ msgstr "Legg til favoritt"
 msgid "Add from Continue watching"
 msgstr "Legg til fra Fortsett å se"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/live-tv/organize.tsx
+msgid "Add group"
+msgstr ""
+
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Add to playlist"
 msgstr "Legg til i spilleliste"
@@ -603,7 +623,8 @@ msgstr "Legg til i spilleliste"
 msgid "Add to this playlist"
 msgstr "Legg til i denne spillelisten"
 
-#: src/features/community/browser.tsx src/features/player/options.tsx
+#: src/features/community/browser.tsx
+#: src/features/player/options.tsx
 msgid "Added"
 msgstr ""
 
@@ -611,7 +632,8 @@ msgstr ""
 msgid "Added {name}"
 msgstr "La til {name}"
 
-#: src/app/player/page.tsx src/features/playlists/playlists.tsx
+#: src/app/player/page.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Added to {name}"
 msgstr "Lagt til i {name}"
 
@@ -644,10 +666,6 @@ msgstr ""
 msgid "Ahead"
 msgstr ""
 
-#: src/lib/i18n.ts
-msgid "Thiatro is a solo project built and maintained by me in my free time. If you find it useful, please consider supporting my work. Your donation helps me keep the project alive and improve it for everyone!"
-msgstr "Thiatro er et enmannsprosjekt som jeg bygger og vedlikeholder på fritiden. Hvis du synes det er nyttig, kan du vurdere å støtte arbeidet mitt. Donasjonen din hjelper meg å holde prosjektet i live og gjøre det bedre for alle!"
-
 #: src/app/item/_components/details.tsx
 msgid "Airs"
 msgstr "Sendes"
@@ -656,12 +674,15 @@ msgstr "Sendes"
 msgid "Airs {day} · {until}"
 msgstr "Sendes {day} · {until}"
 
-#: src/app/discover/page.tsx src/app/favourites/page.tsx
-#: src/components/media/kind-tabs.tsx src/features/versions/version-list.tsx
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+#: src/components/media/kind-tabs.tsx
+#: src/features/versions/version-list.tsx
 msgid "All"
 msgstr "Alle"
 
-#: src/app/home/page.tsx src/features/live-tv/live-tv.ts
+#: src/app/home/page.tsx
+#: src/features/live-tv/live-tv.ts
 msgid "All channels"
 msgstr "Alle kanaler"
 
@@ -701,7 +722,8 @@ msgstr "Også når du kommer tilbake etter en halvtime. Den som så på, fortset
 msgid "Alt"
 msgstr "Alt"
 
-#: src/app/settings/audio.tsx src/app/settings/interface.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/interface.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Always"
 msgstr "Alltid"
@@ -715,7 +737,8 @@ msgstr "Viser alltid undertekster, på ditt språk når versjonen har det."
 msgid "An audio track you pick plays again the next time you watch that title, and in a show's other episodes. Picking what the settings above would play forgets it."
 msgstr "Et lydspor du velger mens du ser en serie, bestemmer språket for de andre episodene. Velger du det innstillingene over ville spilt, glemmes valget."
 
-#: src/lib/hosts/jellyfin-android.ts src/lib/hosts/shell/android.ts
+#: src/lib/hosts/jellyfin-android.ts
+#: src/lib/hosts/shell/android.ts
 msgid "Android app"
 msgstr "Android-app"
 
@@ -723,7 +746,8 @@ msgstr "Android-app"
 msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
 msgstr "Androids egen spiller, som bruker mindre batteri: skjermen viser videoen slik enheten dekoder den, i videoens bildefrekvens. Spiller video enheten kan dekode. Stiliserte undertekster ser ut som i mpv."
 
-#: src/app/settings/player.tsx src/lib/input/actions.ts
+#: src/app/settings/player.tsx
+#: src/lib/input/actions.ts
 msgid "Anime upscaling"
 msgstr "Anime-oppskalering"
 
@@ -743,7 +767,8 @@ msgstr "Et annet relé"
 msgid "Anyone with the invite can join, from any server."
 msgstr "Alle med invitasjonen kan bli med, fra hvilken som helst server."
 
-#: src/app/settings/page.tsx src/lib/hosts/native-shell.ts
+#: src/app/settings/page.tsx
+#: src/lib/hosts/native-shell.ts
 msgid "App"
 msgstr "App"
 
@@ -831,7 +856,8 @@ msgstr "Spør når appen åpnes"
 msgid "At 0% there is no background."
 msgstr "Ved 0 % er det ingen bakgrunn."
 
-#: src/app/settings/page.tsx src/features/player/options.tsx
+#: src/app/settings/page.tsx
+#: src/features/player/options.tsx
 #: src/features/remote/remote-sheet.tsx
 msgid "Audio"
 msgstr "Lyd"
@@ -856,8 +882,10 @@ msgstr "Lyd: {label}"
 msgid "Auto-play the first version"
 msgstr "Spill av første versjon automatisk"
 
-#: src/app/settings/audio.tsx src/app/settings/browsing.tsx
-#: src/app/settings/interface.tsx src/app/settings/player.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/interface.tsx
+#: src/app/settings/player.tsx
 msgid "Automatic"
 msgstr "Automatisk"
 
@@ -865,12 +893,19 @@ msgstr "Automatisk"
 msgid "Automatic lists episodes on narrow screens and puts them in a row on wide ones."
 msgstr "Automatisk lister episoder på smale skjermer og legger dem på en rad på brede."
 
-#: src/app/link/page.tsx src/app/player/page.tsx src/app/servers/page.tsx
-#: src/app/settings/_components/licenses.tsx src/app/sign-in/page.tsx
-#: src/app/trailer/page.tsx src/components/back-button.tsx
-#: src/components/shell/history-buttons.tsx src/features/party/not-in-party.tsx
-#: src/features/player/controls.tsx src/features/player/failure.tsx
-#: src/features/player/next-episode.tsx src/lib/input/actions.ts
+#: src/app/link/page.tsx
+#: src/app/player/page.tsx
+#: src/app/servers/page.tsx
+#: src/app/settings/_components/licenses.tsx
+#: src/app/sign-in/page.tsx
+#: src/app/trailer/page.tsx
+#: src/components/back-button.tsx
+#: src/components/shell/history-buttons.tsx
+#: src/features/party/not-in-party.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/failure.tsx
+#: src/features/player/next-episode.tsx
+#: src/lib/input/actions.ts
 msgid "Back"
 msgstr "Tilbake"
 
@@ -882,8 +917,13 @@ msgstr "Tilbake-knapp"
 msgid "Back in the player"
 msgstr "Tilbake i spilleren"
 
+#: src/app/live-tv/organize.tsx
+msgid "Back to Live TV"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
-#: src/app/settings/subtitles.tsx src/app/settings/theme.tsx
+#: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
 msgid "Background"
 msgstr "Bakgrunn"
 
@@ -915,7 +955,8 @@ msgstr "Før slutten"
 msgid "Below zero plays the sound earlier, as for wireless headphones that lag behind the picture."
 msgstr "Under null spilles lyden tidligere, for eksempel for trådløse hodetelefoner som henger etter bildet."
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Bigger subtitles"
 msgstr "Større undertekster"
 
@@ -1001,7 +1042,8 @@ msgstr "Nettleser hjem"
 msgid "Browser Search"
 msgstr "Nettleser søk"
 
-#: src/app/settings/page.tsx src/lib/discord.ts
+#: src/app/settings/page.tsx
+#: src/lib/discord.ts
 msgid "Browsing"
 msgstr "Utforsker"
 
@@ -1025,7 +1067,8 @@ msgstr "Knapper, fremdriftslinjer og uthevinger."
 msgid "Bytes already played were wrong"
 msgstr ""
 
-#: src/app/settings/page.tsx src/lib/hosts/shell/player.ts
+#: src/app/settings/page.tsx
+#: src/lib/hosts/shell/player.ts
 msgid "Cache"
 msgstr "Hurtigbuffer"
 
@@ -1033,16 +1076,21 @@ msgstr "Hurtigbuffer"
 msgid "Cache size"
 msgstr "Størrelse på hurtigbuffer"
 
-#: src/app/calendar/page.tsx src/app/home/page.tsx src/app/settings/apps.tsx
-#: src/app/settings/interface.tsx src/components/shell/layout.tsx
+#: src/app/calendar/page.tsx
+#: src/app/home/page.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
 msgid "Calendar"
 msgstr "Kalender"
 
-#: src/app/servers/page.tsx src/app/sign-in/page.tsx
+#: src/app/servers/page.tsx
+#: src/app/sign-in/page.tsx
 msgid "Can’t reach"
 msgstr "Får ikke kontakt"
 
-#: src/app/sign-in/page.tsx src/components/shell/unreachable.tsx
+#: src/app/sign-in/page.tsx
+#: src/components/shell/unreachable.tsx
 #: src/lib/jellyfin/client.ts
 msgid "Can't reach the server"
 msgstr "Får ikke kontakt med serveren"
@@ -1051,9 +1099,12 @@ msgstr "Får ikke kontakt med serveren"
 msgid "Can’t reach the server"
 msgstr "Får ikke kontakt med serveren"
 
-#: src/app/downloads/page.tsx src/app/settings/_components/version-settings.tsx
-#: src/app/settings/streaming.tsx src/components/send-report.tsx
-#: src/features/playlists/playlists.tsx src/lib/i18n.ts
+#: src/app/downloads/page.tsx
+#: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/streaming.tsx
+#: src/components/send-report.tsx
+#: src/features/playlists/playlists.tsx
+#: src/lib/i18n.ts
 msgid "Cancel"
 msgstr "Avbryt"
 
@@ -1085,7 +1136,8 @@ msgstr "Endre mappe"
 msgid "Change reactions"
 msgstr "Endre reaksjoner"
 
-#: src/app/settings/account.tsx src/app/sign-in/page.tsx
+#: src/app/settings/account.tsx
+#: src/app/sign-in/page.tsx
 #: src/components/media/no-catalogs.tsx
 msgid "Change server"
 msgstr "Bytt server"
@@ -1110,13 +1162,21 @@ msgstr "Kanal"
 msgid "Channel down"
 msgstr "Kanal ned"
 
+#: src/app/live-tv/organize.tsx
+msgid "Channel name"
+msgstr ""
+
 #: src/lib/input/keys.ts
 msgid "Channel up"
 msgstr "Kanal opp"
 
-#: src/app/favourites/page.tsx src/app/live-tv/page.tsx src/app/search/page.tsx
-#: src/app/settings/audio.tsx src/features/live-tv/channel-list.tsx
-#: src/features/player/live.tsx src/features/player/options.tsx
+#: src/app/favourites/page.tsx
+#: src/app/live-tv/page.tsx
+#: src/app/search/page.tsx
+#: src/app/settings/audio.tsx
+#: src/features/live-tv/channel-list.tsx
+#: src/features/player/live.tsx
+#: src/features/player/options.tsx
 msgid "Channels"
 msgstr "Kanaler"
 
@@ -1124,11 +1184,13 @@ msgstr "Kanaler"
 msgid "Channels show here once your setup has an addon with live TV."
 msgstr "Kanaler vises her når oppsettet ditt har en addon med direkte-TV."
 
-#: src/features/player/chapters.tsx src/features/player/keys.ts
+#: src/features/player/chapters.tsx
+#: src/features/player/keys.ts
 msgid "Chapter {number}"
 msgstr "Kapittel {number}"
 
-#: src/features/player/chapters.tsx src/features/player/options.tsx
+#: src/features/player/chapters.tsx
+#: src/features/player/options.tsx
 msgid "Chapters"
 msgstr "Kapitler"
 
@@ -1140,7 +1202,8 @@ msgstr "Chat"
 msgid "Check now"
 msgstr "Sjekk nå"
 
-#: src/app/settings/apps.tsx src/lib/hosts/shell/updates.ts
+#: src/app/settings/apps.tsx
+#: src/lib/hosts/shell/updates.ts
 msgid "Checking…"
 msgstr "Sjekker …"
 
@@ -1172,7 +1235,13 @@ msgstr "Velg en versjon"
 msgid "Choose episodes"
 msgstr "Vis episoder"
 
-#: src/app/settings/cache.tsx src/app/settings/streaming.tsx
+#: src/app/live-tv/organize.tsx
+#: src/app/settings/browsing.tsx
+msgid "Clean channel names"
+msgstr ""
+
+#: src/app/settings/cache.tsx
+#: src/app/settings/streaming.tsx
 msgid "Clear"
 msgstr "Tøm"
 
@@ -1188,12 +1257,17 @@ msgstr "Fjern alt"
 msgid "Clear rating"
 msgstr "Fjern vurdering"
 
+#: src/features/live-tv/channel-search.tsx
+msgid "Clear search"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Clear selection"
 msgstr "Fjern utvalg"
 
 #: src/components/shell/crash-report.tsx
-#: src/components/shell/window-controls.tsx src/features/player/mini-player.tsx
+#: src/components/shell/window-controls.tsx
+#: src/features/player/mini-player.tsx
 #: src/features/player/picture-in-picture.tsx
 msgid "Close"
 msgstr "Lukk"
@@ -1210,8 +1284,10 @@ msgstr "Koden er kopiert"
 msgid "Code or invite link"
 msgstr "Kode eller invitasjonslenke"
 
-#: src/app/discover/page.tsx src/app/item/_components/collection.tsx
-#: src/app/search/page.tsx src/lib/format.ts
+#: src/app/discover/page.tsx
+#: src/app/item/_components/collection.tsx
+#: src/app/search/page.tsx
+#: src/lib/format.ts
 msgid "Collections"
 msgstr "Samlinger"
 
@@ -1231,7 +1307,8 @@ msgstr "Farger, glass og egen CSS"
 msgid "Combine movie and show results"
 msgstr "Kombiner film- og serieresultater"
 
-#: src/app/settings/audio.tsx src/lib/playback/controller.ts
+#: src/app/settings/audio.tsx
+#: src/lib/playback/controller.ts
 msgid "Commentary"
 msgstr "Kommentarspor"
 
@@ -1260,7 +1337,8 @@ msgstr "Konfigurasjons-ID-er utelates også fra kopien."
 msgid "Configuration password"
 msgstr "Konfigurasjonspassord"
 
-#: src/app/item/_components/no-details.tsx src/components/media/no-catalogs.tsx
+#: src/app/item/_components/no-details.tsx
+#: src/components/media/no-catalogs.tsx
 msgid "Configure"
 msgstr "Konfigurer"
 
@@ -1295,12 +1373,15 @@ msgstr "Mistet forbindelsen"
 msgid "Connections"
 msgstr "Mistet forbindelsen"
 
-#: src/app.tsx src/app/sign-in/page.tsx
+#: src/app.tsx
+#: src/app/sign-in/page.tsx
 msgid "Continue"
 msgstr "Fortsett"
 
-#: src/app/home/page.tsx src/app/settings/browsing.tsx
-#: src/components/shell/watch-next.tsx src/features/player/next-episode.tsx
+#: src/app/home/page.tsx
+#: src/app/settings/browsing.tsx
+#: src/components/shell/watch-next.tsx
+#: src/features/player/next-episode.tsx
 msgid "Continue watching"
 msgstr "Fortsett å se"
 
@@ -1317,7 +1398,8 @@ msgstr "Kontroller"
 msgid "Copied as JSON"
 msgstr "Kopiert som JSON"
 
-#: src/app/settings/apps.tsx src/components/shell/crash-report.tsx
+#: src/app/settings/apps.tsx
+#: src/components/shell/crash-report.tsx
 msgid "Copy"
 msgstr "Kopier"
 
@@ -1329,7 +1411,8 @@ msgstr "Kopier som JSON"
 msgid "Copy code"
 msgstr "Kopier kode"
 
-#: src/app/player/page.tsx src/features/party/in-party.tsx
+#: src/app/player/page.tsx
+#: src/features/party/in-party.tsx
 msgid "Copy link"
 msgstr "Kopier lenke"
 
@@ -1341,7 +1424,8 @@ msgstr "Kopier strømmelenke"
 msgid "Corner button"
 msgstr "Hjørneknapp"
 
-#: src/app/player/page.tsx src/features/playlists/playlists.tsx
+#: src/app/player/page.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Could not add to {name}"
 msgstr "Kunne ikke legge til i {name}"
 
@@ -1365,11 +1449,13 @@ msgstr "Kunne ikke kopiere koden"
 msgid "Could not copy the invite link"
 msgstr "Kunne ikke kopiere invitasjonslenken"
 
-#: src/app/player/page.tsx src/features/versions/version-list.tsx
+#: src/app/player/page.tsx
+#: src/features/versions/version-list.tsx
 msgid "Could not copy the link"
 msgstr "Kunne ikke kopiere lenken"
 
-#: src/app/settings/_components/version-settings.tsx src/app/settings/apps.tsx
+#: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/apps.tsx
 msgid "Could not copy them"
 msgstr "Kunne ikke kopiere dem"
 
@@ -1394,6 +1480,10 @@ msgstr "Kunne ikke bli med"
 msgid "Could not list the episodes"
 msgstr "Kunne ikke liste episodene"
 
+#: src/app/live-tv/organize.tsx
+msgid "Could not load channels"
+msgstr ""
+
 #: src/app/live-tv/page.tsx
 msgid "Could not load Live TV"
 msgstr "Kunne ikke laste direkte-TV"
@@ -1409,6 +1499,10 @@ msgstr "Kunne ikke laste episodene."
 #: src/app/history/page.tsx
 msgid "Could not load the history"
 msgstr "Kunne ikke laste historikken"
+
+#: src/app/live-tv/organize.tsx
+msgid "Could not load the lineup"
+msgstr ""
 
 #: src/features/playlists/playlists.tsx
 msgid "Could not load the playlists."
@@ -1597,7 +1691,9 @@ msgstr "Dyp lilla"
 
 #. No colour of its own
 #: src/app/settings/_components/version-settings.tsx
-#: src/app/settings/subtitles.tsx src/app/settings/theme.tsx src/lib/i18n.ts
+#: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
+#: src/lib/i18n.ts
 msgid "Default"
 msgstr "Standard"
 
@@ -1609,7 +1705,8 @@ msgstr "Forsinkelse"
 msgid "Delay: {delayLabel}"
 msgstr "Forsinkelse: {delayLabel}"
 
-#: src/app/downloads/page.tsx src/features/playlists/playlists.tsx
+#: src/app/downloads/page.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Delete"
 msgstr "Slett"
 
@@ -1633,11 +1730,12 @@ msgstr "Synkende"
 msgid "Desert"
 msgstr "Ørken"
 
-#: src/app/settings/about.tsx src/lib/hosts/shell/desktop.ts
+#: src/lib/hosts/shell/desktop.ts
 msgid "Desktop app"
 msgstr "Skrivebordsapp"
 
-#: src/app/item/_components/details.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/details.tsx
+#: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
 msgid "Details"
 msgstr "Detaljer"
@@ -1690,12 +1788,15 @@ msgstr "Discord kjører ikke på denne datamaskinen."
 msgid "Discord refused the status: {message}"
 msgstr "Discord avviste statusen: {message}"
 
-#: src/app/discover/page.tsx src/app/settings/apps.tsx
-#: src/app/settings/interface.tsx src/components/shell/layout.tsx
+#: src/app/discover/page.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
 msgid "Discover"
 msgstr "Utforsk"
 
-#: src/components/shell/unreachable.tsx src/features/live-tv/live-reminders.tsx
+#: src/components/shell/unreachable.tsx
+#: src/features/live-tv/live-reminders.tsx
 msgid "Dismiss"
 msgstr "Lukk"
 
@@ -1710,10 +1811,6 @@ msgstr "Forankret"
 #: src/app/settings/interface.tsx
 msgid "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
 msgstr "Forankret holder den i en egen kolonne. Flytende svever over siden, litt inn fra kanten. Hjørneknapp krymper den til knappen for gjeldende side i det øverste hjørnet, som åpner hele menyen."
-
-#: src/app/settings/about.tsx
-msgid "Documentation"
-msgstr "Dokumentasjon"
 
 #: src/features/player/options.tsx
 msgid "Doesn't match the video's own subtitles"
@@ -1738,7 +1835,8 @@ msgstr "Doner til meg"
 #: src/app/settings/_components/gesture-settings.tsx
 #: src/app/settings/_components/reaction-setting.tsx
 #: src/app/settings/_components/version-settings.tsx
-#: src/components/send-report.tsx src/features/player/subtitle-sync.tsx
+#: src/components/send-report.tsx
+#: src/features/player/subtitle-sync.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Done"
 msgstr "Ferdig"
@@ -1751,11 +1849,12 @@ msgstr "Dobbelttrykk for å hoppe"
 msgid "Down"
 msgstr "Ned"
 
-#: src/app/item/_components/actions.tsx src/app/settings/about.tsx
+#: src/app/item/_components/actions.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/downloads/choose-episodes.tsx
 #: src/features/downloads/download-button.tsx
-#: src/features/versions/version-list.tsx src/lib/streams/index.ts
+#: src/features/versions/version-list.tsx
+#: src/lib/streams/index.ts
 msgid "Download"
 msgstr "Last ned"
 
@@ -1775,11 +1874,13 @@ msgstr "Nedlasting satt på pause"
 msgid "Download the show"
 msgstr "Last ned serien"
 
-#: src/app/downloads/page.tsx src/features/downloads/download-button.tsx
+#: src/app/downloads/page.tsx
+#: src/features/downloads/download-button.tsx
 msgid "Downloaded"
 msgstr "Lastet ned"
 
-#: src/app/downloads/page.tsx src/features/downloads/download-button.tsx
+#: src/app/downloads/page.tsx
+#: src/features/downloads/download-button.tsx
 msgid "Downloading"
 msgstr "Laster ned"
 
@@ -1796,8 +1897,10 @@ msgstr "Laster ned versjon {version} …"
 msgid "Downloading, {percent}%"
 msgstr "Laster ned, {percent} %"
 
-#: src/app/downloads/page.tsx src/app/settings/interface.tsx
-#: src/app/settings/page.tsx src/components/shell/layout.tsx
+#: src/app/downloads/page.tsx
+#: src/app/settings/interface.tsx
+#: src/app/settings/page.tsx
+#: src/components/shell/layout.tsx
 #: src/components/shell/unreachable.tsx
 msgid "Downloads"
 msgstr "Nedlastinger"
@@ -1826,7 +1929,8 @@ msgstr ""
 msgid "Drop"
 msgstr "Dropp"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 msgid "Drop show"
 msgstr "Dropp serien"
 
@@ -1896,7 +2000,8 @@ msgstr "Skriv inn denne koden under Quick Connect i en app som allerede er logge
 msgid "Enter your password."
 msgstr "Skriv inn passordet ditt."
 
-#: src/components/media/episodes.tsx src/features/player/pause-screen.tsx
+#: src/components/media/episodes.tsx
+#: src/features/player/pause-screen.tsx
 msgid "Episode {number}"
 msgstr "Episode {number}"
 
@@ -1908,8 +2013,10 @@ msgstr "Episodedetaljer"
 msgid "Episode layout"
 msgstr "Episodeoppsett"
 
-#: src/app/item/_components/seasons.tsx src/app/search/page.tsx
-#: src/app/settings/browsing.tsx src/features/player/episodes.tsx
+#: src/app/item/_components/seasons.tsx
+#: src/app/search/page.tsx
+#: src/app/settings/browsing.tsx
+#: src/features/player/episodes.tsx
 #: src/features/player/options.tsx
 msgid "Episodes"
 msgstr "Episoder"
@@ -1938,7 +2045,8 @@ msgstr "Hver {list}"
 msgid "Every {list} at {time}"
 msgstr "Hver {list} kl. {time}"
 
-#: src/app/history/page.tsx src/app/settings/page.tsx
+#: src/app/history/page.tsx
+#: src/app/settings/page.tsx
 msgid "Everyone"
 msgstr "Alle"
 
@@ -1950,7 +2058,8 @@ msgstr "Alt"
 msgid "Everything unwatched"
 msgstr "Alt som ikke er sett"
 
-#: src/components/shell/window-controls.tsx src/features/player/options.tsx
+#: src/components/shell/window-controls.tsx
+#: src/features/player/options.tsx
 msgid "Exit full screen"
 msgstr "Avslutt fullskjerm"
 
@@ -1974,11 +2083,13 @@ msgstr ""
 msgid "Fade"
 msgstr "Toning"
 
-#: src/app/downloads/page.tsx src/lib/streams/index.ts
+#: src/app/downloads/page.tsx
+#: src/lib/streams/index.ts
 msgid "Failed"
 msgstr "Mislyktes"
 
-#: src/features/remote/remote-sheet.tsx src/lib/input/keys.ts
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/keys.ts
 msgid "Fast forward"
 msgstr "Spol fremover"
 
@@ -1986,13 +2097,17 @@ msgstr "Spol fremover"
 msgid "Faster"
 msgstr "Raskere"
 
-#: src/app/item/_components/actions.tsx src/features/live-tv/channel-list.tsx
+#: src/app/item/_components/actions.tsx
+#: src/features/live-tv/channel-list.tsx
 msgid "Favourite"
 msgstr "Favoritt"
 
-#: src/app/discover/page.tsx src/app/favourites/page.tsx
-#: src/app/settings/apps.tsx src/app/settings/interface.tsx
-#: src/components/shell/layout.tsx src/features/live-tv/live-tv.ts
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
+#: src/features/live-tv/live-tv.ts
 msgid "Favourites"
 msgstr "Favoritter"
 
@@ -2032,7 +2147,8 @@ msgstr "Finn versjoner når en tittel åpnes"
 msgid "Finding a version to download"
 msgstr "Finner en versjon å laste ned"
 
-#: src/app/downloads/page.tsx src/app/player/page.tsx
+#: src/app/downloads/page.tsx
+#: src/app/player/page.tsx
 #: src/features/versions/version-picker.tsx
 msgid "Finding a version…"
 msgstr "Finner en versjon …"
@@ -2124,7 +2240,8 @@ msgstr "Bildetiming"
 msgid "From the cache"
 msgstr "Fra starten"
 
-#: src/app/live-tv/_components/channel-details.tsx src/features/player/live.tsx
+#: src/app/live-tv/_components/channel-details.tsx
+#: src/features/player/live.tsx
 #: src/features/versions/version-list.tsx
 msgid "From the start"
 msgstr "Fra starten"
@@ -2138,7 +2255,8 @@ msgid "Full"
 msgstr "Full"
 
 #: src/app/live-tv/_components/channel-details.tsx
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Full screen"
 msgstr "Fullskjerm"
 
@@ -2194,7 +2312,8 @@ msgstr "Grønn"
 msgid "Grey"
 msgstr "Grå"
 
-#: src/app/live-tv/page.tsx src/app/settings/_components/version-settings.tsx
+#: src/app/live-tv/page.tsx
+#: src/app/settings/_components/version-settings.tsx
 msgid "Group"
 msgstr "Gruppe"
 
@@ -2206,7 +2325,8 @@ msgstr "Grupper etter dag"
 msgid "Groups"
 msgstr "Grupper"
 
-#: src/app/live-tv/_components/guide.tsx src/app/live-tv/page.tsx
+#: src/app/live-tv/_components/guide.tsx
+#: src/app/live-tv/page.tsx
 msgid "Guide"
 msgstr "Guide"
 
@@ -2262,7 +2382,8 @@ msgstr "Her"
 msgid "Hero"
 msgstr "Hero"
 
-#: src/app/settings/browsing.tsx src/app/settings/interface.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/interface.tsx
 msgid "Hidden"
 msgstr "Skjult"
 
@@ -2274,6 +2395,10 @@ msgstr "Når de er skjult, forsvinner kanalene også fra søk og favoritter."
 msgid "Hide"
 msgstr "Skjul"
 
+#: src/app/live-tv/organize.tsx
+msgid "Hide channel"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Hide episodes"
 msgstr "Skjul episoder"
@@ -2281,6 +2406,10 @@ msgstr "Skjul episoder"
 #: src/features/party/in-party.tsx
 msgid "Hide QR code"
 msgstr "Skjul QR-kode"
+
+#: src/app/live-tv/organize.tsx
+msgid "Hide, reorder, rename and group channels for this profile only. Other people on this server keep their own lineup."
+msgstr ""
 
 #. Holding the next key down, as in Hold + Enter
 #: src/lib/input/keys.ts
@@ -2291,8 +2420,10 @@ msgstr "Hold"
 msgid "Hold to speed up"
 msgstr "Hold for å spole raskere"
 
-#: src/app/settings/apps.tsx src/app/settings/browsing.tsx
-#: src/app/settings/interface.tsx src/components/shell/layout.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Home"
 msgstr "Hjem"
@@ -2357,10 +2488,6 @@ msgstr "Hvordan fanene ligger over siden: som flytende piller, på en linje over
 msgid "How these work"
 msgstr "Slik fungerer de"
 
-#: src/app/settings/about.tsx
-msgid "How to use the app and what each setting does."
-msgstr "Hvordan du bruker appen og hva hver innstilling gjør."
-
 #: src/lib/subtitles/style.ts
 msgid "Huge"
 msgstr "Enorm"
@@ -2398,11 +2525,13 @@ msgstr "I Favoritter"
 msgid "In progress"
 msgstr "Pågår"
 
-#: src/lib/playback/sound.ts src/lib/subtitles/delay.ts
+#: src/lib/playback/sound.ts
+#: src/lib/subtitles/delay.ts
 msgid "In sync"
 msgstr "Synkronisert"
 
-#: src/app/downloads/page.tsx src/features/downloads/download-button.tsx
+#: src/app/downloads/page.tsx
+#: src/features/downloads/download-button.tsx
 msgid "In the app's downloads"
 msgstr "I appens nedlastinger"
 
@@ -2413,6 +2542,10 @@ msgstr "Bare i navigasjonen"
 #: src/app/item/_components/collection.tsx
 msgid "In this collection"
 msgstr "I denne samlingen"
+
+#: src/components/media/hero.tsx
+msgid "In Watchlist"
+msgstr ""
 
 #: src/lib/hosts/shell/updates.ts
 msgid "Install"
@@ -2479,7 +2612,8 @@ msgstr "Jellyfin-API"
 msgid "Join"
 msgstr "Bli med"
 
-#: src/features/party/not-in-party.tsx src/features/party/party-sheet.tsx
+#: src/features/party/not-in-party.tsx
+#: src/features/party/party-sheet.tsx
 msgid "Join a party"
 msgstr "Bli med i en fest"
 
@@ -2536,7 +2670,8 @@ msgstr "Lagres på denne enheten."
 msgid "Kept on this device. Select + and press a key to add it; a remote, a gamepad or the scroll wheel works too."
 msgstr "Lagres på denne enheten. Velg + og trykk på en tast for å legge den til; en fjernkontroll, en spillkontroll eller rullehjulet fungerer også."
 
-#: src/components/shell/input-setup.tsx src/lib/input/actions.ts
+#: src/components/shell/input-setup.tsx
+#: src/lib/input/actions.ts
 msgid "Keyboard shortcuts"
 msgstr "Hurtigtaster"
 
@@ -2548,8 +2683,10 @@ msgstr "Taster, fjernkontroller og spillkontroller"
 msgid "Label"
 msgstr "Etikett"
 
-#: src/app/settings/audio.tsx src/app/settings/interface.tsx
-#: src/app/settings/page.tsx src/app/settings/subtitles.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/interface.tsx
+#: src/app/settings/page.tsx
+#: src/app/settings/subtitles.tsx
 msgid "Language"
 msgstr "Språk"
 
@@ -2565,7 +2702,8 @@ msgstr "Språk og navigasjon"
 msgid "Language and output"
 msgstr "Språk og utgang"
 
-#: src/app/settings/browsing.tsx src/lib/subtitles/style.ts
+#: src/app/settings/browsing.tsx
+#: src/lib/subtitles/style.ts
 msgid "Large"
 msgstr "Stor"
 
@@ -2676,17 +2814,26 @@ msgstr ""
 msgid "Live"
 msgstr "Direkte"
 
-#: src/app/home/page.tsx src/app/live-tv/page.tsx src/app/settings/browsing.tsx
-#: src/app/settings/interface.tsx src/components/shell/layout.tsx
+#: src/app/home/page.tsx
+#: src/app/live-tv/page.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/interface.tsx
+#: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Live TV"
 msgstr "Direkte-TV"
 
-#: src/components/media/media-row/loading.tsx src/features/party/in-party.tsx
+#: src/components/media/media-row/loading.tsx
+#: src/features/party/in-party.tsx
 msgid "Loading"
 msgstr "Laster"
 
-#: src/app/settings/_components/pack-list.tsx src/app/settings/streaming.tsx
+#: src/app/live-tv/organize.tsx
+msgid "Loading channels…"
+msgstr ""
+
+#: src/app/settings/_components/pack-list.tsx
+#: src/app/settings/streaming.tsx
 msgid "Loading…"
 msgstr "Laster …"
 
@@ -2714,7 +2861,8 @@ msgstr "Ser etter versjoner så snart en tittels side åpnes, så Spill av og ve
 msgid "Lost the connection to {relay}. Reconnecting… Your player carries on, and gets back in step once it's back."
 msgstr "Mistet forbindelsen til {relay}. Kobler til på nytt … Spilleren din fortsetter og kommer i takt igjen når forbindelsen er tilbake."
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Lower subtitles"
 msgstr "Senk undertekstene"
 
@@ -2747,12 +2895,14 @@ msgstr "Merk som sett"
 msgid "Mark unaired episodes"
 msgstr "Merk episoder som ikke er sendt"
 
-#: src/app/history/page.tsx src/app/item/_components/actions.tsx
+#: src/app/history/page.tsx
+#: src/app/item/_components/actions.tsx
 #: src/components/media/item-menu.tsx
 msgid "Mark unwatched"
 msgstr "Merk som ikke sett"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 msgid "Mark watched"
 msgstr "Merk som sett"
 
@@ -2825,9 +2975,12 @@ msgstr "Mangler"
 msgid "Monospace"
 msgstr "Monospace"
 
-#: src/app/downloads/page.tsx src/app/item/_components/header.tsx
-#: src/components/media/episodes.tsx src/components/media/overview.tsx
-#: src/features/playlists/playlists.tsx src/features/versions/version-list.tsx
+#: src/app/downloads/page.tsx
+#: src/app/item/_components/header.tsx
+#: src/components/media/episodes.tsx
+#: src/components/media/overview.tsx
+#: src/features/playlists/playlists.tsx
+#: src/features/versions/version-list.tsx
 msgid "More"
 msgstr "Mer"
 
@@ -2859,11 +3012,13 @@ msgstr "Flytt {name} ned"
 msgid "Move {name} up"
 msgstr "Flytt {name} opp"
 
+#: src/app/live-tv/organize.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Move down"
 msgstr "Flytt ned"
 
+#: src/app/live-tv/organize.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Move up"
@@ -2873,9 +3028,12 @@ msgstr "Flytt opp"
 msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
 msgstr "Flytter mellom det som er på skjermen, og til Søk og Hjem. Styrekorset og venstre spak på en spillkontroll flytter også."
 
-#: src/app/discover/page.tsx src/app/favourites/page.tsx
-#: src/app/search/page.tsx src/components/media/kind-tabs.tsx
-#: src/components/media/random-pick.tsx src/lib/format.ts
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+#: src/app/search/page.tsx
+#: src/components/media/kind-tabs.tsx
+#: src/components/media/random-pick.tsx
+#: src/lib/format.ts
 msgid "Movies"
 msgstr "Filmer"
 
@@ -2904,7 +3062,8 @@ msgstr "mpv inne i dette vinduet, med denne appens kontroller og avspillingsinns
 msgid "mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv."
 msgstr "mpv.conf, input.conf, skript og shadere i denne mappen gjelder for den innebygde mpv-en."
 
-#: src/features/player/picture-in-picture.tsx src/features/player/volume.tsx
+#: src/features/player/picture-in-picture.tsx
+#: src/features/player/volume.tsx
 #: src/lib/input/actions.ts
 msgid "Mute"
 msgstr "Demp"
@@ -2914,7 +3073,8 @@ msgid "Mute key"
 msgstr "Dempetast"
 
 #: src/app/settings/_components/version-settings.tsx
-#: src/components/media/sort-picker.tsx src/features/playlists/playlists.tsx
+#: src/components/media/sort-picker.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Name"
 msgstr "Navn"
 
@@ -2943,11 +3103,16 @@ msgstr "Aldri"
 msgid "New code"
 msgstr "Ny kode"
 
+#: src/app/live-tv/organize.tsx
+msgid "New group"
+msgstr ""
+
 #: src/features/playlists/playlists.tsx
 msgid "New playlist"
 msgstr "Ny spilleliste"
 
-#: src/features/player/controls.tsx src/features/remote/remote-sheet.tsx
+#: src/features/player/controls.tsx
+#: src/features/remote/remote-sheet.tsx
 #: src/lib/i18n.ts
 msgid "Next"
 msgstr "Neste"
@@ -2956,7 +3121,8 @@ msgstr "Neste"
 msgid "Next audio track"
 msgstr "Neste lydspor"
 
-#: src/app/player/page.tsx src/features/player/controls.tsx
+#: src/app/player/page.tsx
+#: src/features/player/controls.tsx
 #: src/lib/input/actions.ts
 msgid "Next channel"
 msgstr "Neste kanal"
@@ -2965,8 +3131,10 @@ msgstr "Neste kanal"
 msgid "Next chapter"
 msgstr "Neste kapittel"
 
-#: src/app/settings/playback.tsx src/features/player/controls.tsx
-#: src/features/player/next-episode.tsx src/lib/input/actions.ts
+#: src/app/settings/playback.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/next-episode.tsx
+#: src/lib/input/actions.ts
 msgid "Next episode"
 msgstr "Neste episode"
 
@@ -2986,16 +3154,19 @@ msgstr "Neste undertekster"
 msgid "Next track"
 msgstr "Neste spor"
 
-#: src/app/trailer/page.tsx src/features/player/controls.tsx
+#: src/app/trailer/page.tsx
+#: src/features/player/controls.tsx
 msgid "Next trailer"
 msgstr "Neste trailer"
 
-#: src/app/home/page.tsx src/app/settings/browsing.tsx
+#: src/app/home/page.tsx
+#: src/app/settings/browsing.tsx
 #: src/components/shell/watch-next.tsx
 msgid "Next up"
 msgstr "Neste"
 
-#: src/app/settings/audio.tsx src/features/player/options.tsx
+#: src/app/settings/audio.tsx
+#: src/features/player/options.tsx
 msgid "Night mode"
 msgstr "Nattmodus"
 
@@ -3023,6 +3194,10 @@ msgstr "Ingen kanal {typed}"
 msgid "No channels in this group."
 msgstr "Ingen kanaler i denne gruppen."
 
+#: src/features/live-tv/channel-search.tsx
+msgid "No channels match “{query}”."
+msgstr ""
+
 #: src/app/item/_components/no-details.tsx
 msgid "No details for this title"
 msgstr "Ingen detaljer for denne tittelen"
@@ -3039,7 +3214,8 @@ msgstr "Ingen episoder å laste ned der"
 msgid "No favourite channels yet."
 msgstr "Ingen favorittkanaler ennå."
 
-#: src/app/settings/cache.tsx src/app/settings/streaming.tsx
+#: src/app/settings/cache.tsx
+#: src/app/settings/streaming.tsx
 msgid "No limit"
 msgstr "Ingen grense"
 
@@ -3118,7 +3294,8 @@ msgstr "Ingen versjoner samsvarer."
 msgid "No versions were found."
 msgstr "Fant ingen versjoner."
 
-#: src/app/settings/audio.tsx src/app/settings/subtitles.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/subtitles.tsx
 msgid "None"
 msgstr "Ingen"
 
@@ -3130,12 +3307,14 @@ msgstr "Ingen av addonene dine har detaljer for {id}. Legg til en metadata-addon
 msgid "None yet, so traffic waits until one is added."
 msgstr ""
 
-#: src/app/settings/subtitles.tsx src/features/player/keys.ts
+#: src/app/settings/subtitles.tsx
+#: src/features/player/keys.ts
 #: src/lib/subtitles/style.ts
 msgid "Normal"
 msgstr "Normal"
 
-#: src/features/player/keys.ts src/lib/input/actions.ts
+#: src/features/player/keys.ts
+#: src/lib/input/actions.ts
 msgid "Normal speed"
 msgstr "Normal hastighet"
 
@@ -3164,7 +3343,8 @@ msgstr "Ikke nå"
 msgid "Not sent. Try again"
 msgstr "Ikke sendt. Prøv igjen"
 
-#: src/app/settings/browsing.tsx src/app/settings/streaming.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/streaming.tsx
 msgid "Nothing"
 msgstr "Ingenting"
 
@@ -3192,7 +3372,8 @@ msgstr ""
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Ingenting her ennå. Legg til titler fra menyen deres, eller fra forslagene nedenfor."
 
-#: src/app/discover/page.tsx src/app/item/_components/collection.tsx
+#: src/app/discover/page.tsx
+#: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "Ingenting her."
 
@@ -3200,13 +3381,17 @@ msgstr "Ingenting her."
 msgid "Nothing is playing there."
 msgstr "Ingenting spilles der."
 
-#: src/app/favourites/page.tsx src/components/media/random-pick.tsx
+#: src/app/favourites/page.tsx
+#: src/components/media/random-pick.tsx
 msgid "Nothing marked as a favourite yet."
 msgstr "Ingenting er merket som favoritt ennå."
 
+#: src/app/live-tv/page.tsx
 #: src/app/settings/_components/licenses.tsx
-#: src/app/settings/_components/version-settings.tsx src/app/settings/audio.tsx
-#: src/app/settings/browsing.tsx src/app/settings/theme.tsx
+#: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/theme.tsx
 #: src/components/option-menu.tsx
 msgid "Nothing matches."
 msgstr "Ingenting samsvarer."
@@ -3251,7 +3436,8 @@ msgstr "Trykk nå på Sett når replikken vises."
 msgid "Now: {shown}"
 msgstr "Nå: {shown}"
 
-#: src/app/settings/browsing.tsx src/app/settings/theme.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/theme.tsx
 msgid "Nowhere"
 msgstr "Ingen steder"
 
@@ -3272,9 +3458,12 @@ msgstr ""
 msgid "Ocean"
 msgstr "Hav"
 
-#: src/app/settings/audio.tsx src/app/settings/interface.tsx
-#: src/app/settings/streaming.tsx src/app/settings/subtitles.tsx
-#: src/features/player/options.tsx src/features/remote/remote-sheet.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/interface.tsx
+#: src/app/settings/streaming.tsx
+#: src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx
+#: src/features/remote/remote-sheet.tsx
 #: src/lib/playback/sound.ts
 msgid "Off"
 msgstr "Av"
@@ -3295,7 +3484,8 @@ msgstr "Når det er av, spilles en trailer likevel med lyd når du åpner den i 
 msgid "Off, the video jumps instead."
 msgstr "Når det er av, hopper videoen i stedet."
 
-#: src/components/shell/new-app-notice.tsx src/components/shell/usage-stats.tsx
+#: src/components/shell/new-app-notice.tsx
+#: src/components/shell/usage-stats.tsx
 msgid "OK"
 msgstr "OK"
 
@@ -3405,13 +3595,17 @@ msgstr "Oi!"
 msgid "Opacity: {backgroundOpacity}%"
 msgstr "Gjennomsiktighet: {backgroundOpacity} %"
 
-#: src/app/history/page.tsx src/app/settings/account.tsx
-#: src/app/settings/apps.tsx src/app/settings/downloads.tsx
-#: src/components/media/item-menu.tsx src/components/media/random-pick.tsx
+#: src/app/history/page.tsx
+#: src/app/settings/account.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/downloads.tsx
+#: src/components/media/item-menu.tsx
+#: src/components/media/random-pick.tsx
 msgid "Open"
 msgstr "Åpne"
 
-#: src/app/downloads/page.tsx src/app/settings/apps.tsx
+#: src/app/downloads/page.tsx
+#: src/app/settings/apps.tsx
 #: src/app/settings/player.tsx
 msgid "Open folder"
 msgstr "Åpne mappe"
@@ -3497,6 +3691,14 @@ msgstr "Alternativer appen styrer selv."
 #: src/app/settings/_components/reaction-setting.tsx
 msgid "Or type one"
 msgstr "Eller skriv inn en"
+
+#: src/app/live-tv/page.tsx
+msgid "Organize"
+msgstr ""
+
+#: src/app/live-tv/organize.tsx
+msgid "Organize channels"
+msgstr ""
 
 #: src/lib/playback/quality.ts
 msgid "Original"
@@ -3620,10 +3822,12 @@ msgstr ""
 msgid "Pattern"
 msgstr "Mønster"
 
-#: src/app/downloads/page.tsx src/features/player/controls.tsx
+#: src/app/downloads/page.tsx
+#: src/features/player/controls.tsx
 #: src/features/player/mini-player.tsx
 #: src/features/player/picture-in-picture.tsx
-#: src/features/remote/remote-sheet.tsx src/lib/input/actions.ts
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/actions.ts
 #: src/lib/input/keys.ts
 msgid "Pause"
 msgstr "Pause"
@@ -3700,7 +3904,8 @@ msgstr ""
 msgid "Pick where to stop"
 msgstr ""
 
-#: src/app/settings/player.tsx src/features/player/options.tsx
+#: src/app/settings/player.tsx
+#: src/features/player/options.tsx
 #: src/lib/input/actions.ts
 msgid "Picture-in-picture"
 msgstr "Bilde-i-bilde"
@@ -3742,14 +3947,18 @@ msgstr "Knip for å fylle skjermen"
 msgid "Pink"
 msgstr "Rosa"
 
-#: src/app/item/_components/header.tsx src/app/item/_components/no-details.tsx
+#: src/app/item/_components/header.tsx
+#: src/app/item/_components/no-details.tsx
 #: src/app/live-tv/_components/channel-details.tsx
-#: src/components/media/hero.tsx src/components/media/item-menu.tsx
-#: src/components/media/random-pick.tsx src/features/player/controls.tsx
+#: src/components/media/item-menu.tsx
+#: src/components/media/random-pick.tsx
+#: src/features/player/controls.tsx
 #: src/features/player/mini-player.tsx
 #: src/features/player/picture-in-picture.tsx
-#: src/features/playlists/playlists.tsx src/features/remote/remote-sheet.tsx
-#: src/lib/input/actions.ts src/lib/input/keys.ts
+#: src/features/playlists/playlists.tsx
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/actions.ts
+#: src/lib/input/keys.ts
 msgid "Play"
 msgstr "Spill av"
 
@@ -3782,6 +3991,10 @@ msgstr "Spilles om {seconds} s"
 msgid "Play in the background"
 msgstr "Spill av i bakgrunnen"
 
+#: src/components/media/hero.tsx
+msgid "Play Instant"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Play it automatically"
 msgstr "Spill av automatisk"
@@ -3803,7 +4016,8 @@ msgstr "Spill av nå"
 msgid "Play on"
 msgstr "Spill videre"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 #: src/features/remote/remote-sheet.tsx
 msgid "Play on another device"
 msgstr "Spill av på en annen enhet"
@@ -3875,8 +4089,10 @@ msgstr "Spill av med mpv"
 msgid "Play/Pause"
 msgstr "Spill av/pause"
 
-#: src/app/settings/page.tsx src/lib/hosts/shell/player-stats.ts
-#: src/lib/hosts/shell/player.ts src/lib/playback/webgpu.ts
+#: src/app/settings/page.tsx
+#: src/lib/hosts/shell/player-stats.ts
+#: src/lib/hosts/shell/player.ts
+#: src/lib/playback/webgpu.ts
 msgid "Playback"
 msgstr "Avspilling"
 
@@ -3888,7 +4104,8 @@ msgstr "Avspillingskontroller"
 msgid "Playback failed"
 msgstr "Avspillingen mislyktes"
 
-#: src/app/link/page.tsx src/app/player/page.tsx
+#: src/app/link/page.tsx
+#: src/app/player/page.tsx
 msgid "Playback failed: {failure}"
 msgstr "Avspillingen mislyktes: {failure}"
 
@@ -3896,8 +4113,10 @@ msgstr "Avspillingen mislyktes: {failure}"
 msgid "Played here"
 msgstr "Spilt av her"
 
-#: src/app/settings/about.tsx src/app/settings/page.tsx
-#: src/app/settings/player.tsx src/lib/input/actions.ts
+#: src/app/settings/about.tsx
+#: src/app/settings/page.tsx
+#: src/app/settings/player.tsx
+#: src/lib/input/actions.ts
 msgid "Player"
 msgstr "Spiller"
 
@@ -3910,9 +4129,12 @@ msgid "Player window"
 msgstr "Spillervindu"
 
 #: src/app/history/_components/sessions.tsx
-#: src/app/item/_components/trailer.tsx src/features/party/in-party.tsx
-#: src/features/player/chapters.tsx src/features/player/episodes.tsx
-#: src/features/playlists/playlists.tsx src/features/versions/version-list.tsx
+#: src/app/item/_components/trailer.tsx
+#: src/features/party/in-party.tsx
+#: src/features/player/chapters.tsx
+#: src/features/player/episodes.tsx
+#: src/features/playlists/playlists.tsx
+#: src/features/versions/version-list.tsx
 msgid "Playing"
 msgstr "Spiller av"
 
@@ -3940,12 +4162,14 @@ msgstr "Spilles på {name}"
 msgid "Playing on and the next and previous buttons pass over episodes marked as filler. You can still play one yourself."
 msgstr "Spill videre og knappene for neste og forrige hopper over episoder merket som fyllepisoder. Du kan fortsatt spille en selv."
 
-#: src/app/item/_components/actions.tsx src/features/player/options.tsx
+#: src/app/item/_components/actions.tsx
+#: src/features/player/options.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Playlist"
 msgstr "Spilleliste"
 
-#: src/components/shell/layout.tsx src/features/playlists/playlists.tsx
+#: src/components/shell/layout.tsx
+#: src/features/playlists/playlists.tsx
 msgid "Playlists"
 msgstr "Spillelister"
 
@@ -4019,13 +4243,16 @@ msgctxt "Episode segments showing the next episode"
 msgid "Previews"
 msgstr "Forhåndsvisninger"
 
-#: src/features/player/controls.tsx src/features/remote/remote-sheet.tsx
+#: src/features/player/controls.tsx
+#: src/features/remote/remote-sheet.tsx
 #: src/lib/i18n.ts
 msgid "Previous"
 msgstr "Forrige"
 
-#: src/app/player/page.tsx src/features/player/controls.tsx
-#: src/features/player/live.tsx src/lib/input/actions.ts
+#: src/app/player/page.tsx
+#: src/features/player/controls.tsx
+#: src/features/player/live.tsx
+#: src/lib/input/actions.ts
 msgid "Previous channel"
 msgstr "Forrige kanal"
 
@@ -4033,7 +4260,8 @@ msgstr "Forrige kanal"
 msgid "Previous chapter"
 msgstr "Forrige kapittel"
 
-#: src/features/player/controls.tsx src/lib/input/actions.ts
+#: src/features/player/controls.tsx
+#: src/lib/input/actions.ts
 msgid "Previous episode"
 msgstr "Forrige episode"
 
@@ -4045,7 +4273,8 @@ msgstr "Forrige måned"
 msgid "Previous track"
 msgstr "Forrige spor"
 
-#: src/app/trailer/page.tsx src/features/player/controls.tsx
+#: src/app/trailer/page.tsx
+#: src/features/player/controls.tsx
 msgid "Previous trailer"
 msgstr "Forrige trailer"
 
@@ -4083,11 +4312,13 @@ msgstr "Del invitasjonen"
 msgid "QR code of the page with the new app"
 msgstr ""
 
-#: src/app/settings/player.tsx src/features/player/options.tsx
+#: src/app/settings/player.tsx
+#: src/features/player/options.tsx
 msgid "Quality"
 msgstr "Kvalitet"
 
-#: src/app/settings/account.tsx src/app/sign-in/page.tsx
+#: src/app/settings/account.tsx
+#: src/app/sign-in/page.tsx
 msgid "Quick Connect"
 msgstr "Quick Connect"
 
@@ -4112,7 +4343,8 @@ msgstr "Sidelinje"
 msgid "Rainforest"
 msgstr "Regnskog"
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Raise subtitles"
 msgstr "Hev undertekstene"
 
@@ -4124,7 +4356,8 @@ msgstr "Hever senterkanalen, der surroundlyd legger dialogen. Ikke for lyd som s
 msgid "Random"
 msgstr "Tilfeldig"
 
-#: src/app/item/_components/actions.tsx src/components/media/item-menu.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/media/item-menu.tsx
 #: src/components/media/random-pick.tsx
 msgid "Random episode"
 msgstr "Tilfeldig episode"
@@ -4137,7 +4370,8 @@ msgstr "Tilfeldig favoritt"
 msgid "Random pick"
 msgstr "Tilfeldig valg"
 
-#: src/app/item/_components/actions.tsx src/app/item/_components/rating.tsx
+#: src/app/item/_components/actions.tsx
+#: src/app/item/_components/rating.tsx
 msgid "Rate"
 msgstr "Vurder"
 
@@ -4145,7 +4379,8 @@ msgstr "Vurder"
 msgid "Rate season"
 msgstr "Vurder sesongen"
 
-#: src/components/media/scores.tsx src/components/media/sort-picker.tsx
+#: src/components/media/scores.tsx
+#: src/components/media/sort-picker.tsx
 msgid "Rating"
 msgstr "Vurdering"
 
@@ -4190,7 +4425,8 @@ msgstr "Nylige søk"
 msgid "Reconnecting to the party…"
 msgstr "Kobler til festen på nytt …"
 
-#: src/components/shell/unreachable.tsx src/features/player/controls.tsx
+#: src/components/shell/unreachable.tsx
+#: src/features/player/controls.tsx
 #: src/features/player/picture-in-picture.tsx
 msgid "Reconnecting…"
 msgstr "Kobler til på nytt …"
@@ -4199,7 +4435,8 @@ msgstr "Kobler til på nytt …"
 msgid "Red"
 msgstr "Rød"
 
-#: src/app/item/_components/no-details.tsx src/components/media/no-catalogs.tsx
+#: src/app/item/_components/no-details.tsx
+#: src/components/media/no-catalogs.tsx
 msgid "Refresh"
 msgstr "Oppdater"
 
@@ -4223,7 +4460,8 @@ msgstr "Utgivelsesdato"
 msgid "Released"
 msgstr "Utgitt"
 
-#: src/app/settings/audio.tsx src/app/settings/subtitles.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/subtitles.tsx
 #, fuzzy
 msgid "Remember picks"
 msgstr "Husk valg for hver serie"
@@ -4244,7 +4482,9 @@ msgstr "Påminnelse fjernet"
 msgid "Reminder set"
 msgstr "Påminnelse satt"
 
-#: src/app/search/page.tsx src/app/servers/page.tsx
+#: src/app/live-tv/organize.tsx
+#: src/app/search/page.tsx
+#: src/app/servers/page.tsx
 #: src/app/settings/_components/common.tsx
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/streaming.tsx
@@ -4255,7 +4495,8 @@ msgstr "Fjern"
 msgid "Remove {key}"
 msgstr "Fjern {key}"
 
-#: src/app/settings/_components/common.tsx src/features/party/in-party.tsx
+#: src/app/settings/_components/common.tsx
+#: src/features/party/in-party.tsx
 msgid "Remove {name}"
 msgstr "Fjern {name}"
 
@@ -4297,9 +4538,14 @@ msgstr "Fjern server"
 msgid "Removed from history"
 msgstr "Fjernet fra historikken"
 
+#: src/app/live-tv/organize.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Rename"
 msgstr "Gi nytt navn"
+
+#: src/app/live-tv/organize.tsx
+msgid "Rename channel"
+msgstr ""
 
 #: src/features/playlists/playlists.tsx
 msgid "Repeat"
@@ -4321,7 +4567,8 @@ msgstr "Rapporten er kopiert"
 msgid "Request failed ({status})"
 msgstr "Forespørselen mislyktes ({status})"
 
-#: src/app/history/page.tsx src/app/settings/_components/reaction-setting.tsx
+#: src/app/history/page.tsx
+#: src/app/settings/_components/reaction-setting.tsx
 #: src/features/player/options.tsx
 msgid "Reset"
 msgstr "Tilbakestill"
@@ -4374,7 +4621,8 @@ msgstr "Gjenopprett"
 msgid "Results of what you searched for."
 msgstr "Resultater for det du søkte etter."
 
-#: src/app/downloads/page.tsx src/components/media/item-menu.tsx
+#: src/app/downloads/page.tsx
+#: src/components/media/item-menu.tsx
 #: src/components/media/random-pick.tsx
 msgid "Resume"
 msgstr "Fortsett"
@@ -4387,7 +4635,8 @@ msgstr "Fortsett {code}"
 msgid "Resume all"
 msgstr "Fortsett alle"
 
-#: src/app/item/_components/header.tsx src/features/versions/version-list.tsx
+#: src/app/item/_components/header.tsx
+#: src/features/versions/version-list.tsx
 #: src/lib/playback/use-player.ts
 msgid "Resume from {resumeAt}"
 msgstr "Fortsett fra {resumeAt}"
@@ -4400,7 +4649,8 @@ msgstr "Tidsjustert og synkronisert automatisk"
 msgid "Retry"
 msgstr "Prøv igjen"
 
-#: src/features/remote/remote-sheet.tsx src/lib/input/keys.ts
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/keys.ts
 msgid "Rewind"
 msgstr "Spol tilbake"
 
@@ -4449,8 +4699,10 @@ msgstr ""
 msgid "Sans serif"
 msgstr "Sans serif"
 
+#: src/app/live-tv/organize.tsx
 #: src/app/settings/_components/version-settings.tsx
-#: src/app/settings/player.tsx src/app/settings/streaming.tsx
+#: src/app/settings/player.tsx
+#: src/app/settings/streaming.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Save"
 msgstr "Lagre"
@@ -4549,10 +4801,14 @@ msgstr "SDH"
 msgid "SDH, with sounds described"
 msgstr "SDH, med lyder beskrevet"
 
-#: src/app/search/page.tsx src/app/settings/_components/licenses.tsx
-#: src/app/settings/_components/version-settings.tsx src/app/settings/apps.tsx
-#: src/components/option-menu.tsx src/components/shell/layout.tsx
-#: src/features/community/browser.tsx src/lib/input/actions.ts
+#: src/app/search/page.tsx
+#: src/app/settings/_components/licenses.tsx
+#: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/apps.tsx
+#: src/components/option-menu.tsx
+#: src/components/shell/layout.tsx
+#: src/features/community/browser.tsx
+#: src/lib/input/actions.ts
 msgid "Search"
 msgstr "Søk"
 
@@ -4563,6 +4819,14 @@ msgstr "Søk igjen"
 #: src/app/search/page.tsx
 msgid "Search by voice"
 msgstr "Søk med stemmen"
+
+#: src/features/live-tv/channel-search.tsx
+msgid "Search channels or shows"
+msgstr ""
+
+#: src/features/live-tv/channel-search.tsx
+msgid "Search channels or shows..."
+msgstr ""
 
 #: src/features/community/browser.tsx
 msgid "Search names, summaries and authors"
@@ -4584,7 +4848,8 @@ msgstr "Søk"
 msgid "Searching"
 msgstr "Søker"
 
-#: src/features/player/pause-screen.tsx src/lib/format.ts
+#: src/features/player/pause-screen.tsx
+#: src/lib/format.ts
 msgid "Season {season}"
 msgstr "Sesong {season}"
 
@@ -4613,7 +4878,9 @@ msgstr "Spol"
 msgid "Seek bar previews"
 msgstr "Forhåndsvisning på tidslinjen"
 
-#: src/app/history/page.tsx src/lib/i18n.ts src/lib/input/actions.ts
+#: src/app/history/page.tsx
+#: src/lib/i18n.ts
+#: src/lib/input/actions.ts
 msgid "Select"
 msgstr "Velg"
 
@@ -4621,7 +4888,8 @@ msgstr "Velg"
 msgid "Select all"
 msgstr "Velg alle"
 
-#: src/components/send-report.tsx src/features/party/chat.tsx
+#: src/components/send-report.tsx
+#: src/features/party/chat.tsx
 msgid "Send"
 msgstr "Send"
 
@@ -4629,7 +4897,8 @@ msgstr "Send"
 msgid "Send a report"
 msgstr "Send en rapport"
 
-#: src/app/settings/apps.tsx src/components/shell/crash-report.tsx
+#: src/app/settings/apps.tsx
+#: src/components/shell/crash-report.tsx
 msgid "Send report"
 msgstr "Send rapport"
 
@@ -4673,7 +4942,8 @@ msgstr ""
 msgid "Serif"
 msgstr "Serif"
 
-#: src/app/settings/about.tsx src/app/settings/account.tsx
+#: src/app/settings/about.tsx
+#: src/app/settings/account.tsx
 msgid "Server"
 msgstr "Server"
 
@@ -4689,7 +4959,8 @@ msgstr "serverfeil"
 msgid "Set by hand"
 msgstr "Satt manuelt"
 
-#: src/app/settings/page.tsx src/components/shell/layout.tsx
+#: src/app/settings/page.tsx
+#: src/components/shell/layout.tsx
 msgid "Settings"
 msgstr "Innstillinger"
 
@@ -4737,6 +5008,10 @@ msgstr "Vis {name}"
 #: src/app/settings/playback.tsx
 msgid "Show a skip button"
 msgstr "Vis en hoppeknapp"
+
+#: src/app/live-tv/organize.tsx
+msgid "Show channel"
+msgstr ""
 
 #: src/app/history/page.tsx
 msgid "Show episodes"
@@ -4794,15 +5069,22 @@ msgstr "Viser lagrede sider"
 msgid "Shown"
 msgstr "Vist"
 
-#: src/app/discover/page.tsx src/app/favourites/page.tsx
-#: src/app/search/page.tsx src/components/media/kind-tabs.tsx
-#: src/components/media/random-pick.tsx src/lib/format.ts
+#: src/app/discover/page.tsx
+#: src/app/favourites/page.tsx
+#: src/app/search/page.tsx
+#: src/components/media/kind-tabs.tsx
+#: src/components/media/random-pick.tsx
+#: src/lib/format.ts
 msgid "Shows"
 msgstr "Serier"
 
 #: src/app/settings/player.tsx
 msgid "Shows a picture of the video where you point, drag or skip to on the seek bar. Each one loads a little data, so turn them off to save it."
 msgstr "Viser et bilde fra videoen der du peker, drar eller hopper til på tidslinjen. Hvert bilde laster litt data, så slå dem av for å spare."
+
+#: src/app/live-tv/organize.tsx
+msgid "Shows a shorter name. Search still finds the original IPTV name."
+msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "Shows HDR video in HDR on a screen that can show it, instead of converting it to SDR. Leave it off on a screen without HDR."
@@ -4815,6 +5097,10 @@ msgstr "Viser neste episoder i Fortsett å se-raden, etter det du er midt i."
 #: src/app/settings/browsing.tsx
 msgid "Shows search results in one grid instead of a row each for movies and shows."
 msgstr "Viser søkeresultater i ett rutenett i stedet for en rad hver for filmer og serier."
+
+#: src/app/settings/browsing.tsx
+msgid "Shows shorter Live TV names without country prefixes, quality tags and provider junk. Search still finds the original name."
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Shows subtitles in your language unless the audio already is."
@@ -4856,7 +5142,8 @@ msgstr "Innloggingen mislyktes"
 msgid "Sign in there, then you can delete this app."
 msgstr ""
 
-#: src/app/servers/page.tsx src/app/settings/account.tsx
+#: src/app/servers/page.tsx
+#: src/app/settings/account.tsx
 msgid "Sign out"
 msgstr "Logg ut"
 
@@ -4876,11 +5163,13 @@ msgstr "Logge ut av denne serveren?"
 msgid "Signed out"
 msgstr "Logget ut"
 
-#: src/app/settings/subtitles.tsx src/lib/playback/controller.ts
+#: src/app/settings/subtitles.tsx
+#: src/lib/playback/controller.ts
 msgid "Signs and songs"
 msgstr "Skilt og sanger"
 
-#: src/app/settings/subtitles.tsx src/features/player/options.tsx
+#: src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx
 msgid "Size"
 msgstr "Størrelse"
 
@@ -4976,7 +5265,8 @@ msgstr "Plass {n}: {emoji}"
 msgid "Slower"
 msgstr "Saktere"
 
-#: src/app/settings/browsing.tsx src/lib/subtitles/style.ts
+#: src/app/settings/browsing.tsx
+#: src/lib/subtitles/style.ts
 msgid "Small"
 msgstr "Liten"
 
@@ -4984,7 +5274,8 @@ msgstr "Liten"
 msgid "Small labels on each version for what it has, from packs you link or badges you make."
 msgstr "Små etiketter på hver versjon som viser hva den har, fra pakker du lenker til eller merker du lager."
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Smaller subtitles"
 msgstr "Mindre undertekster"
 
@@ -4992,7 +5283,8 @@ msgstr "Mindre undertekster"
 msgid "Solid"
 msgstr "Heldekkende"
 
-#: src/lib/party/actions.ts src/lib/party/party.ts
+#: src/lib/party/actions.ts
+#: src/lib/party/party.ts
 msgid "Someone"
 msgstr "Noen"
 
@@ -5008,7 +5300,8 @@ msgstr "Noe denne enheten ikke kan lese"
 msgid "Sort by"
 msgstr "Sorter etter"
 
-#: src/app/settings/audio.tsx src/app/settings/browsing.tsx
+#: src/app/settings/audio.tsx
+#: src/app/settings/browsing.tsx
 #: src/features/player/options.tsx
 msgid "Sound"
 msgstr "Lyd"
@@ -5016,10 +5309,6 @@ msgstr "Lyd"
 #: src/app/history/page.tsx
 msgid "Source"
 msgstr "Kilde"
-
-#: src/app/settings/about.tsx
-msgid "Source code"
-msgstr "Kildekode"
 
 #: src/lib/input/keys.ts
 msgid "Space"
@@ -5029,7 +5318,8 @@ msgstr "Mellomrom"
 msgid "Space to use"
 msgstr "Plass som kan brukes"
 
-#: src/features/player/pause-screen.tsx src/lib/format.ts
+#: src/features/player/pause-screen.tsx
+#: src/lib/format.ts
 msgid "Specials"
 msgstr "Spesialepisoder"
 
@@ -5085,11 +5375,13 @@ msgstr "Starter uten undertekster."
 msgid "State"
 msgstr "Status"
 
-#: src/features/player/options.tsx src/lib/input/actions.ts
+#: src/features/player/options.tsx
+#: src/lib/input/actions.ts
 msgid "Statistics"
 msgstr "Statistikk"
 
-#: src/app/history/page.tsx src/app/settings/apps.tsx
+#: src/app/history/page.tsx
+#: src/app/settings/apps.tsx
 msgid "Status"
 msgstr "Status"
 
@@ -5097,7 +5389,8 @@ msgstr "Status"
 msgid "Stereo"
 msgstr "Stereo"
 
-#: src/features/remote/remote-sheet.tsx src/lib/input/actions.ts
+#: src/features/remote/remote-sheet.tsx
+#: src/lib/input/actions.ts
 #: src/lib/input/keys.ts
 msgid "Stop"
 msgstr "Stopp"
@@ -5115,12 +5408,14 @@ msgstr "Slutt å lytte"
 msgid "Stops playing"
 msgstr "Slutter å spille"
 
-#: src/app/settings/about.tsx src/lib/playback/use-player.ts
+#: src/app/settings/about.tsx
+#: src/lib/playback/use-player.ts
 #, fuzzy
 msgid "Stream engine"
 msgstr "Strømmelenken er kopiert"
 
-#: src/app/player/page.tsx src/features/versions/version-list.tsx
+#: src/app/player/page.tsx
+#: src/features/versions/version-list.tsx
 msgid "Stream link copied"
 msgstr "Strømmelenken er kopiert"
 
@@ -5141,7 +5436,8 @@ msgstr "Strekk"
 msgid "Studios"
 msgstr "Studioer"
 
-#: src/app/settings/interface.tsx src/features/player/options.tsx
+#: src/app/settings/interface.tsx
+#: src/features/player/options.tsx
 msgid "Style"
 msgstr "Stil"
 
@@ -5170,8 +5466,10 @@ msgstr "Tekststørrelse: {label}"
 msgid "Subtitle types"
 msgstr "Underteksttyper"
 
-#: src/app/settings/page.tsx src/app/settings/subtitles.tsx
-#: src/features/player/options.tsx src/features/remote/remote-sheet.tsx
+#: src/app/settings/page.tsx
+#: src/app/settings/subtitles.tsx
+#: src/features/player/options.tsx
+#: src/features/remote/remote-sheet.tsx
 msgid "Subtitles"
 msgstr "Undertekster"
 
@@ -5260,7 +5558,8 @@ msgstr "Sveip opp eller ned til høyre for volum"
 msgid "Switch"
 msgstr "Bytt"
 
-#: src/app/settings/account.tsx src/components/media/no-catalogs.tsx
+#: src/app/settings/account.tsx
+#: src/components/media/no-catalogs.tsx
 #: src/components/shell/layout.tsx
 msgid "Switch profile"
 msgstr ""
@@ -5277,7 +5576,8 @@ msgstr "Setter TV-en til en oppdateringsfrekvens som passer hver video, så beve
 msgid "Sync automatically"
 msgstr "Synkroniser automatisk"
 
-#: src/features/player/subtitle-sync.tsx src/lib/input/actions.ts
+#: src/features/player/subtitle-sync.tsx
+#: src/lib/input/actions.ts
 msgid "Sync by ear"
 msgstr "Synkroniser etter gehør"
 
@@ -5360,7 +5660,8 @@ msgstr "Det stemte ikke. Prøv igjen."
 msgid "That file is not a font"
 msgstr "Den filen er for stor"
 
-#: src/lib/subtitles/files.ts src/lib/subtitles/font-file.ts
+#: src/lib/subtitles/files.ts
+#: src/lib/subtitles/font-file.ts
 msgid "That file is too big"
 msgstr "Den filen er for stor"
 
@@ -5680,6 +5981,10 @@ msgstr "Hele serien"
 msgid "Theme"
 msgstr "Tema"
 
+#: src/app/settings/about.tsx
+msgid "Themes, avatars, formatters, badges & filters"
+msgstr ""
+
 #: src/features/versions/version-badges.tsx
 msgid "There are no badges this app can read at that address."
 msgstr "Det finnes ingen merker denne appen kan lese på den adressen."
@@ -5713,6 +6018,14 @@ msgstr "Disse undertekstene går i en annen hastighet enn videoen"
 #: src/features/player/subtitle-sync.tsx
 msgid "These subtitles' lines could not be read."
 msgstr "Replikkene i disse undertekstene kunne ikke leses."
+
+#: src/lib/i18n.ts
+msgid "Thiatro is a self-hosted streaming app. If you find it useful, please consider supporting the work that keeps it running."
+msgstr ""
+
+#: src/app/settings/about.tsx
+msgid "Thiatro Plugins"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Thick"
@@ -5865,13 +6178,10 @@ msgstr "Denne videoen ble ikke lastet."
 msgid "This version is no longer available."
 msgstr "Denne versjonen er ikke lenger tilgjengelig."
 
-#: src/app/link/page.tsx src/app/player/page.tsx
+#: src/app/link/page.tsx
+#: src/app/player/page.tsx
 msgid "This video didn't load."
 msgstr "Denne videoen ble ikke lastet."
-
-#: src/app/settings/about.tsx
-msgid "This web app with a player of its own, which plays what a browser can't, on Windows, Mac and Linux."
-msgstr "Denne nettappen med en egen spiller, som spiller det en nettleser ikke kan, på Windows, Mac og Linux."
 
 #: src/features/player/subtitle-sync.tsx
 msgid "Those were too far apart to be one line. Try another line."
@@ -5897,12 +6207,15 @@ msgstr "Timing"
 msgid "Tiny"
 msgstr ""
 
-#: src/app/history/page.tsx src/app/settings/browsing.tsx
+#: src/app/history/page.tsx
+#: src/app/settings/browsing.tsx
 msgid "Title"
 msgstr "Tittel"
 
-#: src/app/settings/apps.tsx src/app/settings/browsing.tsx
-#: src/app/settings/cache.tsx src/app/settings/theme.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/browsing.tsx
+#: src/app/settings/cache.tsx
+#: src/app/settings/theme.tsx
 msgid "Title pages"
 msgstr "Tittelsider"
 
@@ -5910,7 +6223,8 @@ msgstr "Tittelsider"
 msgid "Titles, synopses and version names stay in the language the server sends."
 msgstr "Titler, sammendrag og versjonsnavn forblir på språket serveren sender."
 
-#: src/app/calendar/page.tsx src/app/live-tv/page.tsx
+#: src/app/calendar/page.tsx
+#: src/app/live-tv/page.tsx
 msgid "Today"
 msgstr "I dag"
 
@@ -5954,12 +6268,14 @@ msgstr "Spor"
 msgid "Traffic only leaves through this network adapter, such as a VPN app's. While it isn't connected, nothing leaves."
 msgstr ""
 
-#: src/app/item/_components/actions.tsx src/features/trailers/preview.tsx
+#: src/app/item/_components/actions.tsx
+#: src/features/trailers/preview.tsx
 #: src/lib/playback/trailers.ts
 msgid "Trailer"
 msgstr "Trailer"
 
-#: src/app/item/_components/trailers.tsx src/app/settings/browsing.tsx
+#: src/app/item/_components/trailers.tsx
+#: src/app/settings/browsing.tsx
 msgid "Trailers"
 msgstr "Trailere"
 
@@ -5967,14 +6283,19 @@ msgstr "Trailere"
 msgid "Tried in order for the subtitles the setting below shows."
 msgstr "Prøves i rekkefølge for undertekstene innstillingen nedenfor viser."
 
-#: src/app/settings/apps.tsx src/app/settings/page.tsx
+#: src/app/settings/apps.tsx
+#: src/app/settings/page.tsx
 msgid "Troubleshooting"
 msgstr "Feilsøking"
 
-#: src/app/downloads/page.tsx src/app/sign-in/page.tsx
-#: src/components/media/random-pick.tsx src/features/party/not-in-party.tsx
-#: src/features/versions/version-list.tsx src/lib/playback/failover.ts
-#: src/lib/playback/transcoding.ts src/lib/playback/use-player.ts
+#: src/app/downloads/page.tsx
+#: src/app/sign-in/page.tsx
+#: src/components/media/random-pick.tsx
+#: src/features/party/not-in-party.tsx
+#: src/features/versions/version-list.tsx
+#: src/lib/playback/failover.ts
+#: src/lib/playback/transcoding.ts
+#: src/lib/playback/use-player.ts
 msgid "Try again"
 msgstr "Prøv igjen"
 
@@ -6037,7 +6358,8 @@ msgstr "Skriv et utgivelsesnavn for å se merkene det får."
 msgid "Typewriter"
 msgstr "Skrivemaskin"
 
-#: src/components/media/episodes.tsx src/lib/format.ts
+#: src/components/media/episodes.tsx
+#: src/lib/format.ts
 msgid "Unaired"
 msgstr "Ikke sendt"
 
@@ -6053,11 +6375,13 @@ msgstr "Ta opp igjen serien"
 msgid "Unfinished"
 msgstr "Uferdig"
 
-#: src/features/player/options.tsx src/lib/playback/controller.ts
+#: src/features/player/options.tsx
+#: src/lib/playback/controller.ts
 msgid "Unknown language"
 msgstr "Ukjent språk"
 
-#: src/features/player/picture-in-picture.tsx src/features/player/volume.tsx
+#: src/features/player/picture-in-picture.tsx
+#: src/features/player/volume.tsx
 msgid "Unmute"
 msgstr "Slå på lyd"
 
@@ -6135,7 +6459,8 @@ msgstr ""
 msgid "Upload while playing"
 msgstr "Spilles nå"
 
-#: src/app/settings/about.tsx src/components/shell/usage-stats.tsx
+#: src/app/settings/about.tsx
+#: src/components/shell/usage-stats.tsx
 msgid "Usage statistics"
 msgstr "Bruksstatistikk"
 
@@ -6146,6 +6471,10 @@ msgstr "Brukernavn"
 
 #: src/app/settings/subtitles.tsx
 msgid "Use another font"
+msgstr ""
+
+#: src/app/live-tv/organize.tsx
+msgid "Use original"
 msgstr ""
 
 #: src/app/sign-in/page.tsx
@@ -6217,7 +6546,8 @@ msgstr "Versjon {version} er klar til å installeres."
 msgid "Version searches at once"
 msgstr "Samtidige versjonssøk"
 
-#: src/app/settings/playback.tsx src/features/player/options.tsx
+#: src/app/settings/playback.tsx
+#: src/features/player/options.tsx
 #: src/features/versions/version-picker.tsx
 msgid "Versions"
 msgstr "Versjoner"
@@ -6267,7 +6597,8 @@ msgstr "Videoutgang"
 msgid "View"
 msgstr "Visning"
 
-#: src/app/settings/_components/licenses.tsx src/app/settings/about.tsx
+#: src/app/settings/_components/licenses.tsx
+#: src/app/settings/about.tsx
 msgid "Visit"
 msgstr "Besøk"
 
@@ -6279,7 +6610,8 @@ msgstr "Talesøket mislyktes"
 msgid "Volume"
 msgstr "Volum"
 
-#: src/features/player/gestures.ts src/features/player/keys.ts
+#: src/features/player/gestures.ts
+#: src/features/player/keys.ts
 msgid "Volume {percent}%"
 msgstr "Volum {percent} %"
 
@@ -6355,18 +6687,23 @@ msgstr ""
 msgid "Watch parties"
 msgstr "Seerfester"
 
-#: src/app/item/_components/actions.tsx src/components/shell/layout.tsx
-#: src/features/party/party-sheet.tsx src/features/player/options.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/shell/layout.tsx
+#: src/features/party/party-sheet.tsx
+#: src/features/player/options.tsx
 msgid "Watch party"
 msgstr "Seerfest"
 
-#: src/app/item/_components/actions.tsx src/components/shell/layout.tsx
-#: src/features/party/in-party.tsx src/features/party/party-sheet.tsx
+#: src/app/item/_components/actions.tsx
+#: src/components/shell/layout.tsx
+#: src/features/party/in-party.tsx
+#: src/features/party/party-sheet.tsx
 #: src/features/player/options.tsx
 msgid "Watch together"
 msgstr "Se sammen"
 
-#: src/app/discover/page.tsx src/app/history/page.tsx
+#: src/app/discover/page.tsx
+#: src/app/history/page.tsx
 #: src/app/item/_components/actions.tsx
 msgid "Watched"
 msgstr "Sett"
@@ -6379,7 +6716,8 @@ msgstr "Sett ×{playCount}"
 msgid "Watched marks and resume points are removed from this server. Favourites stay. Titles a tracker still lists come back when it next syncs."
 msgstr "Merker for sett og gjenopptakspunkter fjernes fra denne serveren. Favoritter blir værende. Titler en tracker fortsatt lister, kommer tilbake ved neste synkronisering."
 
-#: src/app/settings/page.tsx src/features/party/in-party.tsx
+#: src/app/settings/page.tsx
+#: src/features/party/in-party.tsx
 msgid "Watching"
 msgstr "Ser på"
 
@@ -6495,10 +6833,6 @@ msgstr "Når TV-en eller mottakeren dekoder den"
 msgid "Where a file names its intro, credits, recap or preview chapters, skipping uses them instead of the server's times, since they fit that exact file. The rest still come from the server."
 msgstr "Der en fil navngir intro-, rulletekst-, sammendrag- eller forhåndsvisningskapitler, bruker hoppingen dem i stedet for serverens tider, siden de passer akkurat den filen. Resten kommer fortsatt fra serveren."
 
-#: src/app/settings/about.tsx
-msgid "Where the app is made, and where to report a problem."
-msgstr "Hvor appen lages, og hvor du rapporterer et problem."
-
 #: src/app/settings/interface.tsx
 msgid "Where the navigation goes when the screen is wide enough for a sidebar, such as a tablet held sideways."
 msgstr "Hvor navigasjonen plasseres når skjermen er bred nok for et sidepanel, for eksempel et nettbrett holdt på tvers."
@@ -6600,11 +6934,13 @@ msgstr "Gul"
 msgid "Yesterday"
 msgstr "I går"
 
-#: src/app/settings/page.tsx src/components/shell/nav/account.tsx
+#: src/app/settings/page.tsx
+#: src/components/shell/nav/account.tsx
 #: src/components/shell/nav/corner-menu.tsx
 #: src/components/shell/nav/mobile-nav.tsx
 #: src/components/shell/nav/top-account-menu.tsx
-#: src/components/shell/nav/touch-rail.tsx src/components/shell/nav/tv-rail.tsx
+#: src/components/shell/nav/touch-rail.tsx
+#: src/components/shell/nav/tv-rail.tsx
 msgid "You"
 msgstr "Deg"
 
@@ -6668,20 +7004,3 @@ msgstr "Seerhistorikken og totalene dine."
 #: src/lib/playback/links.ts
 msgid "YouTube video"
 msgstr ""
-
-#: src/features/live-tv/channel-search.tsx
-msgid "Clear search"
-msgstr ""
-
-#: src/features/live-tv/channel-search.tsx
-msgid "No channels match “{query}”."
-msgstr ""
-
-#: src/features/live-tv/channel-search.tsx
-msgid "Search channels or shows"
-msgstr ""
-
-#: src/features/live-tv/channel-search.tsx
-msgid "Search channels or shows..."
-msgstr ""
-
