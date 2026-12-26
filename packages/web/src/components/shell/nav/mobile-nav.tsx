@@ -53,6 +53,7 @@ export function MobileNav({
         ? {
             'data-nav-enter': ENTER_CURRENT,
             'data-nav-back': column ? 'start' : 'down',
+            'data-nav-exit': column ? 'end' : 'up',
           }
         : {})}
       data-away={(!column && away) || undefined}
