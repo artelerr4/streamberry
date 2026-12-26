@@ -30,12 +30,12 @@ function packageRoot(resolve, specifier) {
   throw new Error(`Could not find package root for ${specifier}`);
 }
 
-const requireCli = createRequire(
-  join(packageRoot(require.resolve, '@lingui/cli'), 'package.json')
-);
+const linguiCliRoot = packageRoot(require.resolve, '@lingui/cli');
+const requireCli = createRequire(join(linguiCliRoot, 'package.json'));
 const requireCore = createRequire(
   join(packageRoot(require.resolve, '@lingui/core'), 'package.json')
 );
+const linguiBin = join(linguiCliRoot, 'dist/lingui.js');
 
 function snapshotLocales(from, to) {
   rmSync(to, { recursive: true, force: true });
@@ -58,25 +58,23 @@ function catalogsDiffer(a, b) {
   );
 }
 
-function extractCatalogs() {
-  const result = spawnSync('pnpm', ['exec', 'lingui', 'extract', '--clean'], {
+function runLingui(args, failure) {
+  // Invoke the CLI through Node so Windows does not need to spawn pnpm.cmd.
+  const result = spawnSync(process.execPath, [linguiBin, ...args], {
     cwd: root,
     encoding: 'utf8',
   });
-  if (result.status !== 0) {
+  if (result.error || result.status !== 0) {
     process.stderr.write(result.stdout ?? '');
     process.stderr.write(result.stderr ?? '');
-    throw new Error('lingui extract failed');
+    if (result.error) process.stderr.write(`${result.error.message}\n`);
+    throw new Error(failure);
   }
-  const template = spawnSync('pnpm', ['exec', 'lingui', 'extract-template'], {
-    cwd: root,
-    encoding: 'utf8',
-  });
-  if (template.status !== 0) {
-    process.stderr.write(template.stdout ?? '');
-    process.stderr.write(template.stderr ?? '');
-    throw new Error('lingui extract-template failed');
-  }
+}
+
+function extractCatalogs() {
+  runLingui(['extract', '--clean'], 'lingui extract failed');
+  runLingui(['extract-template'], 'lingui extract-template failed');
 }
 
 async function unresolvedMessages() {
