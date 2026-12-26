@@ -21,7 +21,7 @@ import {
   readCredentials,
   onCredentialsChange,
 } from '@/lib/jellyfin/credentials';
-import { currentServer } from '@/lib/jellyfin/servers';
+import { currentServer, onCurrentServerChange } from '@/lib/jellyfin/servers';
 import { apiBase } from '@/lib/jellyfin/client';
 
 /** Keeps the app's player in step with this device's settings and checks for updates. */
@@ -61,7 +61,8 @@ export function ShellSetup() {
     let sentAuth: string | undefined;
     const sendAuth = () => {
       if (shell.platform !== 'android' && host !== desktopHost) return;
-      const base = currentServer() ?? apiBase();
+      // Standalone apps pick a server; hosted pages use the one that served them.
+      const base = currentServer() ?? (__STANDALONE__ ? null : apiBase());
       const auth = base ? readCredentials(base) : null;
       const next = JSON.stringify([base, auth?.token ?? null]);
       if (next === sentAuth) return;
@@ -74,6 +75,7 @@ export function ShellSetup() {
     };
     sendAuth();
     const unsubscribeAuth = onCredentialsChange(sendAuth);
+    const unsubscribeServer = onCurrentServerChange(sendAuth);
     host.updates?.check(channel);
     const unsubscribeSettings = onSettingsChange(() => {
       apply();
@@ -92,6 +94,7 @@ export function ShellSetup() {
     return () => {
       unsubscribeSettings();
       unsubscribeAuth();
+      unsubscribeServer();
       unsubscribeUpscaling();
       teardown();
     };

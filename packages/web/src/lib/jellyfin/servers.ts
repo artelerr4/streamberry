@@ -17,6 +17,19 @@ export interface SavedServer {
 const SERVERS_KEY = 'aiostreams-web-servers';
 const CURRENT_KEY = 'aiostreams-web-server';
 
+type Listener = () => void;
+const listeners = new Set<Listener>();
+
+/** Told whenever the standalone app enters or leaves a server. */
+export function onCurrentServerChange(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function currentServerChanged(): void {
+  for (const listener of listeners) listener();
+}
+
 export function savedServers(): SavedServer[] {
   return [...(storage.get<SavedServer[]>(SERVERS_KEY) ?? [])].sort(
     (a, b) => b.lastUsed - a.lastUsed
@@ -34,10 +47,12 @@ export function enterServer(server: SavedServer): void {
     ...savedServers().filter((s) => s.base !== server.base),
   ]);
   storage.set(CURRENT_KEY, server.base);
+  currentServerChanged();
 }
 
 export function leaveServer(): void {
   storage.remove(CURRENT_KEY);
+  currentServerChanged();
 }
 
 export function setOnPicker(base: string, onPicker: boolean): void {
@@ -55,6 +70,10 @@ export function forgetServer(base: string): void {
     savedServers().filter((s) => s.base !== base)
   );
   clearCredentials(base);
+  if (storage.get<string>(CURRENT_KEY) === base) {
+    storage.remove(CURRENT_KEY);
+    currentServerChanged();
+  }
 }
 
 export function serverAddress(base: string): string {
