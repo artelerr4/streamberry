@@ -636,7 +636,7 @@ function AppOffNotice() {
           Settings → Media server, or you can use the app with another instance.
         </p>
         <a
-          href="https://thiatro.davetrd.party"
+          href="https://github.com/artelerr4/streamberry"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 text-xs text-[--brand] hover:underline"
@@ -1116,9 +1116,9 @@ interface StremioCustomSourceModalProps {
 const DEFAULT_NAME_TEMPLATE = '{catalog.name} - {catalog.type}';
 
 /** The desktop app's stable release, whose notes link each download. */
-const DESKTOP_DOWNLOAD_URL = 'https://thiatro.davetrd.party';
-const DOCS_APPS_URL = 'https://thiatro.davetrd.party';
-const ANDROID_DOWNLOAD_URL = 'https://thiatro.davetrd.party';
+const DESKTOP_DOWNLOAD_URL = 'https://github.com/artelerr4/streamberry';
+const DOCS_APPS_URL = 'https://github.com/artelerr4/streamberry';
+const ANDROID_DOWNLOAD_URL = 'https://github.com/artelerr4/streamberry';
 
 /** Where each device gets the app; the visitor's own has its buttons instead. */
 const APP_PLATFORMS = [

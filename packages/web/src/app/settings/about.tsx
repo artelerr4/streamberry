@@ -70,7 +70,7 @@ export function AboutSection() {
             className="w-full rounded-full sm:w-auto"
             onClick={() =>
               window.open(
-                'https://thiatro-plugins.davetrd.party',
+                'https://github.com/artelerr4/streamberry',
                 '_blank',
                 'noopener'
               )

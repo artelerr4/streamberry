@@ -8,6 +8,8 @@ export const bootstrap = {
   nodeEnv: Env.NODE_ENV,
   port: Env.PORT,
   baseUrl: Env.BASE_URL,
+  hostRedirectFrom: Env.HOST_REDIRECT_FROM,
+  hostRedirectTo: Env.HOST_REDIRECT_TO,
   internalUrl: Env.INTERNAL_URL,
   internalSecret: Env.INTERNAL_SECRET,
   databaseUri: Env.DATABASE_URI,

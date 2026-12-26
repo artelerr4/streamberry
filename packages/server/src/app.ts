@@ -125,8 +125,12 @@ app.use((req, res, next) => {
     .trim()
     .toLowerCase()
     .replace(/:\d+$/, '');
-  if (rawHost === 'streamberry.davetrd.party') {
-    res.redirect(301, 'https://thiatro.davetrd.party' + req.originalUrl);
+  const redirectFrom = appConfig.bootstrap.hostRedirectFrom
+    ?.trim()
+    .toLowerCase();
+  const redirectTo = appConfig.bootstrap.hostRedirectTo?.replace(/\/+$/, '');
+  if (redirectFrom && redirectTo && rawHost === redirectFrom) {
+    res.redirect(301, redirectTo + req.originalUrl);
     return;
   }
   next();

@@ -226,6 +226,16 @@ export const Env = cleanEnv(process.env, {
     example: 'https://aiostreams.example.com',
     devDefault: `http://localhost:${process.env.PORT || 3000}`,
   }),
+  HOST_REDIRECT_FROM: str({
+    default: undefined,
+    desc: 'Optional hostname that should 301 to HOST_REDIRECT_TO. Leave unset to disable the redirect.',
+    example: 'old.example.com',
+  }),
+  HOST_REDIRECT_TO: str({
+    default: undefined,
+    desc: 'Optional absolute origin used when HOST_REDIRECT_FROM matches the request host, including protocol.',
+    example: 'https://thiatro.example.com',
+  }),
   INTERNAL_URL: url({
     default: `http://localhost:${process.env.PORT || 3000}`,
     desc: 'Internal URL of the addon, used for internal communication between built-in addons and the server',

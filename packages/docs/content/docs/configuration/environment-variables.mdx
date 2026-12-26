@@ -47,6 +47,8 @@ These are validated at startup and cannot be set from the dashboard.
 | `REDIS_TIMEOUT`             | `5000`                      | Redis client connect timeout in milliseconds.                                                                                                                                                                                                  |
 | `SETTINGS_REFRESH_INTERVAL` | `30`                        | How often (seconds) each instance polls the DB settings version and reloads runtime config if another instance changed a setting via the dashboard. Keeps multi-instance deployments consistent. Set `0` to disable on single-instance setups. |
 | `INTERNAL_URL`              | `http://localhost:${PORT}`  | Internal URL used for communication with built-in addons. The default is fine for almost all setups.                                                                                                                                           |
+| `HOST_REDIRECT_FROM`        | —                           | Optional hostname that should 301 to `HOST_REDIRECT_TO`. Leave unset to disable the redirect.                                                                                                                                                  |
+| `HOST_REDIRECT_TO`          | —                           | Optional absolute origin used when `HOST_REDIRECT_FROM` matches the request host, including protocol (e.g. `https://thiatro.example.com`).                                                                                                      |
 
 <Callout type="warn">
   `SECRET_KEY` is required and must be a 64-character hexadecimal string.

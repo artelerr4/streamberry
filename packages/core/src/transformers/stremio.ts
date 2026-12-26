@@ -213,7 +213,7 @@ export class StremioTransformer {
     }) => ({
       name: statistic.title,
       description: statistic.description,
-      externalUrl: 'https://thiatro.davetrd.party',
+      externalUrl: appConfig.bootstrap.baseUrl,
       streamData: {
         type: constants.STATISTIC_STREAM_TYPE,
       },
@@ -368,7 +368,7 @@ export class StremioTransformer {
     const {
       errorTitle = `[❌] ${appConfig.branding.addonName}`,
       errorDescription = 'Unknown error',
-      errorUrl = 'https://thiatro.davetrd.party',
+      errorUrl = appConfig.bootstrap.baseUrl,
     } = options;
     return {
       name: errorTitle,
@@ -389,7 +389,7 @@ export class StremioTransformer {
     const {
       errorTitle = 'Unknown error',
       errorDescription = 'Unknown error',
-      errorUrl = 'https://thiatro.davetrd.party',
+      errorUrl = appConfig.bootstrap.baseUrl,
     } = options;
     return {
       id: `error.${errorTitle}`,
@@ -418,7 +418,7 @@ export class StremioTransformer {
     } = options;
     return {
       transportName: 'http',
-      transportUrl: 'https://thiatro.davetrd.party',
+      transportUrl: appConfig.bootstrap.baseUrl,
       manifest: {
         name: errorTitle,
         description: errorDescription,

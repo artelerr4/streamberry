@@ -15,8 +15,7 @@
   <strong>One addon for all your sources, and the apps to watch them in.</strong>
 </p>
 
-Thiatro is hosted at [https://thiatro.davetrd.party](https://thiatro.davetrd.party).
-Configure it at `/stremio/configure`. The player is at `/jellyfin/web/`.
+Self-host Thiatro, then configure it at `/stremio/configure`. The player is at `/jellyfin/web/`.
 
 ## What it does
 
