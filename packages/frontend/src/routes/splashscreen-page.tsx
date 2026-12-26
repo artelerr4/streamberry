@@ -4,7 +4,7 @@ export function SplashscreenPage() {
   return (
     <LoadingOverlay showSpinner={false}>
       <img
-        src="/logo_2.png"
+        src="/logo.png"
         alt="Launching..."
         width={180}
         height={180}
