@@ -188,7 +188,14 @@ export type ShellMessage =
     }
   | {
       type: 'update-state';
-      state: 'checking' | 'downloading' | 'ready' | 'current' | 'error' | 'off';
+      state:
+        | 'checking'
+        | 'downloading'
+        | 'ready'
+        | 'current'
+        | 'error'
+        | 'signed-out'
+        | 'off';
       channel: 'stable' | 'nightly' | null;
       version: string | null;
       error: string | null;

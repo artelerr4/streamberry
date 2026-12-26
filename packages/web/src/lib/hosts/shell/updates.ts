@@ -43,6 +43,8 @@ export function updateStatus(
         ? t`Version ${version} is ready to install.`
         : t`Version ${version} installs on the next start.`;
     }
+    case 'signed-out':
+      return t`Sign in to check for updates.`;
     case 'current':
       return t`Up to date.`;
     case 'error': {

@@ -97,3 +97,12 @@ const outputPath = path.resolve(__dirname, '../resources/metadata.json');
 mkdirSync(path.dirname(outputPath), { recursive: true });
 writeFileSync(outputPath, JSON.stringify(versionInfo, null, 2), 'utf8');
 console.log('Version info generated:', versionInfo);
+
+try {
+  const { writeChangelogJson } = require('./changelog-entries.cjs');
+  const changelogPath = path.resolve(__dirname, '../resources/changelog.json');
+  const changelog = writeChangelogJson(changelogPath);
+  console.log(`Changelog entries generated: ${changelog.length}`);
+} catch (error) {
+  console.error('Error generating changelog.json', error);
+}

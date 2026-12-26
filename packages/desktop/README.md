@@ -236,8 +236,11 @@ build bundles the page from its own commit, so the app and page always match.
 
 A copy follows the channel it was installed from; Settings → Desktop app switches it. It checks at
 start and every six hours, downloads in the background, and applies on the next start or when asked.
-A failed check only shows in Settings and never holds up the app. `AIOSTREAMS_UPDATE_FEED` points it
-at another feed, such as a local folder served over HTTP, for testing.
+A failed check only shows in Settings and never holds up the app. Unless
+`AIOSTREAMS_UPDATE_FEED` is set, a signed-in copy checks the connected server at
+`/desktop/` (or `/desktop-nightly/` on the nightly channel). Signed out, it skips
+the check. `AIOSTREAMS_UPDATE_FEED` points it at another feed, such as a local
+folder served over HTTP, for testing.
 
 The .deb and the Flatpak are not Velopack's, so they do not update themselves, and Settings says
 so; installing a newer one over either updates it and keeps its data. Its metainfo lists the desktop releases from

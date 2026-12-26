@@ -75,6 +75,10 @@ describe('generateMetadata', () => {
         path.join(repoRoot, 'scripts', 'generateMetadata.cjs'),
         path.join(tempRoot, 'scripts', 'generateMetadata.cjs')
       );
+      cpSync(
+        path.join(repoRoot, 'scripts', 'changelog-entries.cjs'),
+        path.join(tempRoot, 'scripts', 'changelog-entries.cjs')
+      );
       writeFileSync(
         path.join(tempRoot, 'package.json'),
         JSON.stringify(
@@ -178,6 +182,10 @@ describe('generateMetadata', () => {
       cpSync(
         path.join(repoRoot, 'scripts', 'generateMetadata.cjs'),
         path.join(tempRoot, 'scripts', 'generateMetadata.cjs')
+      );
+      cpSync(
+        path.join(repoRoot, 'scripts', 'changelog-entries.cjs'),
+        path.join(tempRoot, 'scripts', 'changelog-entries.cjs')
       );
       writeFileSync(
         path.join(tempRoot, 'package.json'),

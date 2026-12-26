@@ -17,6 +17,12 @@ import { tvosHost } from './tvos';
 import { playerSettings } from './player';
 import { engineSettings } from './streams';
 import { onUpscalingChange } from '@/lib/playback/upscaling';
+import {
+  readCredentials,
+  onCredentialsChange,
+} from '@/lib/jellyfin/credentials';
+import { currentServer } from '@/lib/jellyfin/servers';
+import { apiBase } from '@/lib/jellyfin/client';
 
 /** Keeps the app's player in step with this device's settings and checks for updates. */
 export function ShellSetup() {
@@ -50,8 +56,29 @@ export function ShellSetup() {
       }
     };
     apply();
+    // Android and desktop check the connected server, so they are told the
+    // player's sign-in. Desktop uses the server origin as its Velopack feed.
+    let sentAuth: string | undefined;
+    const sendAuth = () => {
+      if (shell.platform !== 'android' && host !== desktopHost) return;
+      const base = currentServer() ?? apiBase();
+      const auth = base ? readCredentials(base) : null;
+      const next = JSON.stringify([base, auth?.token ?? null]);
+      if (next === sentAuth) return;
+      sentAuth = next;
+      shell.send({
+        type: 'update-auth',
+        server: auth ? base : null,
+        token: auth?.token ?? null,
+      });
+    };
+    sendAuth();
+    const unsubscribeAuth = onCredentialsChange(sendAuth);
     host.updates?.check(channel);
-    const unsubscribeSettings = onSettingsChange(apply);
+    const unsubscribeSettings = onSettingsChange(() => {
+      apply();
+      sendAuth();
+    });
     const unsubscribeUpscaling = onUpscalingChange(apply);
     const teardown =
       host === androidHost
@@ -64,6 +91,7 @@ export function ShellSetup() {
     shell.send({ type: 'player-sync' });
     return () => {
       unsubscribeSettings();
+      unsubscribeAuth();
       unsubscribeUpscaling();
       teardown();
     };

@@ -358,7 +358,7 @@ pub fn run(app: App) {
     let external = Rc::new(start_external(&paths, |message| {
         post(UserEvent::Emit(receive_script(&message)))
     }));
-    let updater = Rc::new(Updater::start(|message| {
+    let updater = Rc::new(Updater::start(&data_dir, |message| {
         post(UserEvent::Emit(receive_script(&message)))
     }));
     let downloads = Rc::new(start_downloads(&paths, |message| {

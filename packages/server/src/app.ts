@@ -104,6 +104,11 @@ import {
   androidUpdateRouter,
   androidNightlyUpdateRouter,
 } from './routes/updates.js';
+import {
+  desktopUpdateRouter,
+  desktopNightlyUpdateRouter,
+} from './routes/desktop-updates.js';
+import { changelogJson } from './routes/changelog.js';
 
 const app: Express = express();
 app.set('trust proxy', (addr: string) => isTrustedIp(addr));
@@ -204,6 +209,9 @@ apiRouter.use((req, res) => {
 });
 
 app.use(`/api/v${constants.API_VERSION}`, apiRouter);
+// Written changelog for the configurator. This used to live on the docs host;
+// the Thiatro server now serves it so What's New does not need an external URL.
+app.get('/api/changelog.json', changelogJson);
 
 // Stremio Routes
 const stremioRouter = express.Router({ mergeParams: true });
@@ -290,6 +298,10 @@ app.use('/d', shortDownloadRouter);
 // Streamberry Android/Shield in-app updates, for signed-in players.
 app.use('/android', androidUpdateRouter);
 app.use('/android-nightly', androidNightlyUpdateRouter);
+
+// Velopack desktop feeds, served from the downloads directory when present.
+app.use('/desktop', desktopUpdateRouter);
+app.use('/desktop-nightly', desktopNightlyUpdateRouter);
 
 const jellyfinRouter = createJellyfinRouter();
 app.use('/jellyfin/p/:code', jellyfinRouter);
