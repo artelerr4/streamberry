@@ -5086,6 +5086,10 @@ msgstr "הכניסה נכשלה"
 msgid "Sign in there, then you can delete this app."
 msgstr "אחרי ההתחברות לאפליקציה החדשה אפשר להסיר את האפליקציה הזו."
 
+#: src/lib/hosts/shell/updates.ts
+msgid "Sign in to check for updates."
+msgstr ""
+
 #: src/app/servers/page.tsx
 #: src/app/settings/account.tsx
 msgid "Sign out"
