@@ -45,6 +45,7 @@ COPY packages/core ./packages/core
 COPY packages/frontend ./packages/frontend
 COPY packages/ui ./packages/ui
 COPY packages/web ./packages/web
+COPY packages/docs/content/changelog ./packages/docs/content/changelog
 COPY scripts ./scripts
 COPY resources ./resources
 

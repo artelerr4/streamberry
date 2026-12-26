@@ -271,7 +271,7 @@ pub fn run(app: App) {
             let _ = proxy.send_event(UserEvent::Emit(receive_script(&message)));
         }
     }));
-    let updater = Rc::new(Updater::start({
+    let updater = Rc::new(Updater::start(&data_dir, {
         let proxy = proxy.clone();
         move |message: Outbound| {
             let _ = proxy.send_event(UserEvent::Emit(receive_script(&message)));

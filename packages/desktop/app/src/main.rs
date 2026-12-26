@@ -853,6 +853,19 @@ pub fn handle(
                 error: None,
             }),
         },
+        Inbound::UpdateAuth { server, token } => match updater {
+            Some(updater) => updater.send(Command::Auth {
+                signed_in: token.as_deref().is_some_and(|value| !value.is_empty())
+                    && server.as_deref().is_some_and(|value| !value.is_empty()),
+                server,
+            }),
+            None => emit(Outbound::UpdateState {
+                state: "off",
+                channel: None,
+                version: None,
+                error: None,
+            }),
+        },
         Inbound::UpdateApply => {
             if let Some(updater) = updater {
                 updater.send(Command::Apply);

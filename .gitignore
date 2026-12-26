@@ -8,6 +8,7 @@ next-env.d.ts
 .wrangler/
 .env
 metadata.json
+changelog.json
 data/
 testing/
 build/

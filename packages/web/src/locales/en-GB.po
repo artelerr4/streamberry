@@ -6335,6 +6335,10 @@ msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and sh
 msgstr "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 
 #: src/lib/hosts/shell/updates.ts
+msgid "Sign in to check for updates."
+msgstr "Sign in to check for updates."
+
+#: src/lib/hosts/shell/updates.ts
 msgid "Up to date."
 msgstr "Up to date."
 

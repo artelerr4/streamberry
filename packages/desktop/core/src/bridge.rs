@@ -218,6 +218,11 @@ pub enum Inbound {
     UpdateCheck {
         channel: Option<UpdateChannel>,
     },
+    /// The signed-in server the updater should use; both fields empty once signed out.
+    UpdateAuth {
+        server: Option<String>,
+        token: Option<String>,
+    },
     /// Restarts into a downloaded update.
     UpdateApply,
     /// An error from the page: uncaught, or passed to `console.error`.

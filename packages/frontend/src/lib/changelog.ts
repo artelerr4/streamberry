@@ -98,13 +98,13 @@ export function findDocsEntry(
 }
 
 export function docsEntryUrl(entry: DocsChangelogEntry): string {
-  return entry.url.startsWith('http')
-    ? entry.url
-    : `${DOCS_BASE_URL}${entry.url}`;
+  if (entry.url.startsWith('http')) return entry.url;
+  if (DOCS_BASE_URL) return `${DOCS_BASE_URL}${entry.url}`;
+  return DOCS_CHANGELOG_URL;
 }
 
 /**
- * The hand-written changelog. One small static JSON from the docs CDN, rather
+ * The hand-written changelog. One small static JSON from this server, rather
  * than a hundred release bodies from the GitHub API.
  */
 export async function fetchDocsChangelog(): Promise<DocsChangelogEntry[]> {
