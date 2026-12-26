@@ -1,9 +1,9 @@
 import { drift, glideBy, glideTo, headedTo } from './glide';
 import { noteMove } from './pace';
 import { tvLayout } from '@/lib/device';
-import { navSide, navigationBack } from './nav-back';
+import { atNavEdge, navSide, navigationBack } from './nav-back';
 
-export { navSide, navigationBack };
+export { atNavEdge, navSide, navigationBack };
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
@@ -869,7 +869,7 @@ function reveal(el: HTMLElement): void {
 }
 
 /** Scrolls the box holding focus, or else the open dialog or the page, a step up or down. */
-export function scrollStep(dir: 'up' | 'down'): void {
+export function scrollStep(dir: 'up' | 'down'): boolean {
   const dy = (dir === 'up' ? -1 : 1) * Math.round(innerHeight / 4);
   const root = scope();
   const focused = document.activeElement;
@@ -878,18 +878,30 @@ export function scrollStep(dir: 'up' | 'down'): void {
     box && box !== document.body && box !== document.documentElement;
     box = box.parentElement
   ) {
-    if (box.hasAttribute('data-nav-snap')) return;
+    if (box.hasAttribute('data-nav-snap')) return false;
     if (!/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
     if (
       dy < 0
         ? box.scrollTop > 0
         : box.scrollTop + box.clientHeight < box.scrollHeight - 1
-    )
-      return glideBy(box, 0, dy);
+    ) {
+      glideBy(box, 0, dy);
+      return true;
+    }
   }
   // The page behind a dialog, or beside the navigation, stays put.
-  if (root === document.body && !focused?.closest('[data-nav-back]'))
-    glideBy(document.documentElement, 0, dy);
+  if (root === document.body && !focused?.closest('[data-nav-back]')) {
+    const page = document.documentElement;
+    if (
+      dy < 0
+        ? page.scrollTop > 0
+        : page.scrollTop + page.clientHeight < page.scrollHeight - 1
+    ) {
+      glideBy(page, 0, dy);
+      return true;
+    }
+  }
+  return false;
 }
 
 export function focusOn(el: HTMLElement): void {
@@ -1033,7 +1045,7 @@ export function moveTo(
  */
 export function focusNavToward(dir: Direction): boolean {
   const back = navigationBack();
-  if (!back || back.dir !== dir) return false;
+  if (!back || back.dir !== dir || !atNavEdge(dir)) return false;
   moveTo(back.entry, back.dir);
   return true;
 }
