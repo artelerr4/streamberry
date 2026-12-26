@@ -534,14 +534,6 @@ export function LiveTvPage({
             >
               <Trans>Organize</Trans>
             </Button>
-            <Button
-              data-ui="live-sports"
-              intent="gray-subtle"
-              className="rounded-full"
-              onClick={() => navigate(to.sports())}
-            >
-              <Trans>Sports</Trans>
-            </Button>
             {(picked || guide) && (
               <>
                 {picked && (

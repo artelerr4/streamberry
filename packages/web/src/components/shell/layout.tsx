@@ -9,7 +9,6 @@ import {
 import {
   BiCalendar,
   BiTv,
-  BiFootball,
   BiGroup,
   BiDownload,
   BiCompass,
@@ -218,15 +217,6 @@ export function WebLayout() {
         onClick: go(to.live()),
       }
     : null;
-  const sports: SidebarItem | null = live
-    ? {
-        id: 'sports',
-        name: t`Sports`,
-        iconType: BiFootball,
-        isCurrent: pathname.startsWith('/sports'),
-        onClick: go(to.sports()),
-      }
-    : null;
   const calendar: SidebarItem = {
     id: 'calendar',
     name: t`Calendar`,
@@ -278,7 +268,6 @@ export function WebLayout() {
       onClick: go(to.favourites()),
     },
     ...(live ? [live] : []),
-    ...(sports ? [sports] : []),
     calendar,
     activity,
     playlists,
@@ -466,7 +455,6 @@ export function WebLayout() {
               items={items}
               places={[
                 ...(live ? [live] : []),
-                ...(sports ? [sports] : []),
                 ...(downloads ? [downloads] : []),
                 activity,
                 calendar,
