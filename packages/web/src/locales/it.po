@@ -5103,6 +5103,10 @@ msgstr "Accesso non riuscito"
 msgid "Sign in there, then you can delete this app."
 msgstr "Accedi lì, poi potrai eliminare questa app."
 
+#: src/lib/hosts/shell/updates.ts
+msgid "Sign in to check for updates."
+msgstr ""
+
 #: src/app/servers/page.tsx
 #: src/app/settings/account.tsx
 msgid "Sign out"

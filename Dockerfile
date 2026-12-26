@@ -61,8 +61,13 @@ ENV GIT_COMMIT=$GIT_COMMIT \
     TAG=$TAG \
     CHANNEL=$CHANNEL
 
-# Build the project. `pnpm run build` writes resources/metadata.json first.
+# Build the project. `pnpm run build` writes resources/metadata.json and
+# resources/changelog.json first. Changelog generation reads
+# packages/docs/content/changelog; that directory is not a workspace package
+# here (no packages/docs/package.json), so remove it before the production
+# install or pnpm treats the leftover folder as an incomplete importer.
 RUN pnpm run build
+RUN rm -rf packages/docs
 
 # Remove development dependencies.
 RUN rm -rf node_modules

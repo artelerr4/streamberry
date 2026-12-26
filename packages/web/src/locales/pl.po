@@ -5097,6 +5097,10 @@ msgstr "Logowanie nie powiodło się"
 msgid "Sign in there, then you can delete this app."
 msgstr "Zaloguj się tam, a następnie możesz usunąć tę aplikację."
 
+#: src/lib/hosts/shell/updates.ts
+msgid "Sign in to check for updates."
+msgstr ""
+
 #: src/app/servers/page.tsx
 #: src/app/settings/account.tsx
 msgid "Sign out"

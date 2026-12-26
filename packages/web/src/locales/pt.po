@@ -5100,6 +5100,10 @@ msgstr "O início de sessão falhou"
 msgid "Sign in there, then you can delete this app."
 msgstr "Entre com a sua conta na nova app. Depois, pode desinstalar o atual."
 
+#: src/lib/hosts/shell/updates.ts
+msgid "Sign in to check for updates."
+msgstr ""
+
 #: src/app/servers/page.tsx
 #: src/app/settings/account.tsx
 msgid "Sign out"

@@ -5082,6 +5082,10 @@ msgstr "Sign in failed"
 msgid "Sign in there, then you can delete this app."
 msgstr "Sign in there, then you can delete this app."
 
+#: src/lib/hosts/shell/updates.ts
+msgid "Sign in to check for updates."
+msgstr "Sign in to check for updates."
+
 #: src/app/servers/page.tsx
 #: src/app/settings/account.tsx
 msgid "Sign out"
@@ -6333,10 +6337,6 @@ msgstr "Up next: {upNext}"
 #: src/app/settings/browsing.tsx
 msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 msgstr "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
-
-#: src/lib/hosts/shell/updates.ts
-msgid "Sign in to check for updates."
-msgstr "Sign in to check for updates."
 
 #: src/lib/hosts/shell/updates.ts
 msgid "Up to date."
