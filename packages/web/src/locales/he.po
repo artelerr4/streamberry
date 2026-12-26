@@ -438,6 +438,10 @@ msgstr "צליל היקפי 7.1"
 msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
 msgstr "תג מוצג בכל גרסה שהטקסט שלה תואם לתבנית שלו: השם והתיאור שיוצר מעצב הפלט, שם הקובץ והתגיות שנקראות ממנו."
 
+#: src/app/settings/theme.tsx
+msgid "A built-in look. Server CSS and your Custom CSS still apply on top."
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "A code is looked up on the relay picked above."
 msgstr "הקוד נבדק בשרת התיווך שנבחר למעלה."
@@ -769,6 +773,10 @@ msgstr "הגדרות האפליקציה"
 #: src/app/settings/apps.tsx
 msgid "App's own renderer"
 msgstr "מנוע התצוגה המובנה של האפליקציה"
+
+#: src/app/settings/theme.tsx
+msgid "Apple TV"
+msgstr ""
 
 #: src/lib/hosts/shell/tvos.ts
 msgid "Apple TV app"
@@ -1777,6 +1785,10 @@ msgstr "גילוי תכנים"
 msgid "Dismiss"
 msgstr "סגירה"
 
+#: src/app/settings/theme.tsx
+msgid "Disney+"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Do nothing"
 msgstr "ללא פעולה"
@@ -2260,6 +2272,10 @@ msgstr "לוחות זכוכית"
 msgid "Glass surface"
 msgstr "משטח זכוכית"
 
+#: src/app/settings/theme.tsx
+msgid "Globoplay"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
 msgstr "קובצי GLSL של mpv המובנה מופעלים בזמן הצפייה לפי סדר שמות הקבצים. קבצים תובעניים עלולים לגרום לניגון לקרטע."
@@ -2317,6 +2333,10 @@ msgstr "הכרטיס הגרפי יחדד את הווידאו בזמן הגדלת
 #: src/lib/streams/index.ts
 msgid "Hash failures"
 msgstr "כשלי אימות נתונים"
+
+#: src/app/settings/theme.tsx
+msgid "HBO Max"
+msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "HDR output"
@@ -3056,6 +3076,10 @@ msgstr "נדרש למעבר לפרופיל הזה."
 msgid "Needs attention"
 msgstr "דורש טיפול"
 
+#: src/app/settings/theme.tsx
+msgid "Netflix"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 msgid "Network"
 msgstr "רשת"
@@ -3746,6 +3770,10 @@ msgstr "גווני הדפים והלוחות נגזרים ממנו. צבעים �
 msgid "Pages load from the server again until they are saved anew."
 msgstr "דפים ייטענו שוב מהשרת עד שיישמרו מחדש."
 
+#: src/app/settings/theme.tsx
+msgid "Paramount+"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "העברת שמע היקפי ישירות (Passthrough)"
@@ -4227,6 +4255,10 @@ msgstr "הרצועה הקודמת"
 #: src/features/player/controls.tsx
 msgid "Previous trailer"
 msgstr "הטריילר הקודם"
+
+#: src/app/settings/theme.tsx
+msgid "Prime Video"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Problem"
@@ -5120,6 +5152,10 @@ msgstr "טקסט על המסך ושירים"
 #: src/features/player/options.tsx
 msgid "Size"
 msgstr "גודל"
+
+#: src/app/settings/theme.tsx
+msgid "Skin"
+msgstr ""
 
 #: src/features/player/segments.ts
 msgid "Skip"

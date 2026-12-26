@@ -442,6 +442,10 @@ msgstr "Dźwięk przestrzenny 7.1"
 msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
 msgstr "Na każdej wersji wyświetla się etykieta, której tekst pasuje do jej wzorca: nazwa i opis utworzone przez Twój formatter, nazwa pliku oraz odczytane z niego tagi."
 
+#: src/app/settings/theme.tsx
+msgid "A built-in look. Server CSS and your Custom CSS still apply on top."
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "A code is looked up on the relay picked above."
 msgstr "Kod jest sprawdzany na wybranym powyżej serwerze pośredniczącym."
@@ -774,6 +778,10 @@ msgstr "Ustawienia aplikacji"
 #: src/app/settings/apps.tsx
 msgid "App's own renderer"
 msgstr "Własny silnik renderowania aplikacji"
+
+#: src/app/settings/theme.tsx
+msgid "Apple TV"
+msgstr ""
 
 #: src/lib/hosts/shell/tvos.ts
 msgid "Apple TV app"
@@ -1784,6 +1792,10 @@ msgstr "Odkrywaj"
 msgid "Dismiss"
 msgstr "Odrzuć"
 
+#: src/app/settings/theme.tsx
+msgid "Disney+"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Do nothing"
 msgstr "Nic nie rób"
@@ -2268,6 +2280,10 @@ msgstr "Szklane panele"
 msgid "Glass surface"
 msgstr "Szklana powierzchnia"
 
+#: src/app/settings/theme.tsx
+msgid "Globoplay"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
 msgstr "Pliki shaderów GLSL dla wbudowanego odtwarzacza mpv, stosowane do odtwarzanego obrazu w kolejności alfabetycznej nazw. Bardziej złożone shadery mogą powodować zacinanie się wideo."
@@ -2325,6 +2341,10 @@ msgstr "Karta graficzna wyostrza obraz podczas powiększania go, aby wypełnić 
 #: src/lib/streams/index.ts
 msgid "Hash failures"
 msgstr "Błędy sum kontrolnych"
+
+#: src/app/settings/theme.tsx
+msgid "HBO Max"
+msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "HDR output"
@@ -3064,6 +3084,10 @@ msgstr "Wymagane do przełączenia na ten profil."
 msgid "Needs attention"
 msgstr "Wymaga uwagi"
 
+#: src/app/settings/theme.tsx
+msgid "Netflix"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 msgid "Network"
 msgstr "Sieć"
@@ -3755,6 +3779,10 @@ msgstr "Strony i panele czerpią z niego swoje odcienie. Ciemne kolory są najba
 msgid "Pages load from the server again until they are saved anew."
 msgstr "Strony zostaną ponownie wczytane z serwera, dopóki nie zapiszą się na nowo."
 
+#: src/app/settings/theme.tsx
+msgid "Paramount+"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "Przekazuj dźwięk przestrzenny bezpośrednio (passthrough)"
@@ -4236,6 +4264,10 @@ msgstr "Poprzednia ścieżka"
 #: src/features/player/controls.tsx
 msgid "Previous trailer"
 msgstr "Poprzedni zwiastun"
+
+#: src/app/settings/theme.tsx
+msgid "Prime Video"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Problem"
@@ -5131,6 +5163,10 @@ msgstr "Napisy ekranowe i piosenki"
 #: src/features/player/options.tsx
 msgid "Size"
 msgstr "Rozmiar"
+
+#: src/app/settings/theme.tsx
+msgid "Skin"
+msgstr ""
 
 #: src/features/player/segments.ts
 msgid "Skip"

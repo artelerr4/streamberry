@@ -449,6 +449,10 @@ msgstr "7.1 surround"
 msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
 msgstr "Et merke vises på hver versjon der teksten samsvarer med mønsteret: navnet og beskrivelsen formatereren din skriver, filnavnet og taggene som leses fra det."
 
+#: src/app/settings/theme.tsx
+msgid "A built-in look. Server CSS and your Custom CSS still apply on top."
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "A code is looked up on the relay picked above."
 msgstr "En kode slås opp på reléet som er valgt over."
@@ -782,6 +786,10 @@ msgstr "Appinnstillinger"
 
 #: src/app/settings/apps.tsx
 msgid "App's own renderer"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Apple TV"
 msgstr ""
 
 #: src/lib/hosts/shell/tvos.ts
@@ -1800,6 +1808,10 @@ msgstr "Utforsk"
 msgid "Dismiss"
 msgstr "Lukk"
 
+#: src/app/settings/theme.tsx
+msgid "Disney+"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Do nothing"
 msgstr "Ikke gjør noe"
@@ -2288,6 +2300,10 @@ msgstr "Glasspaneler"
 msgid "Glass surface"
 msgstr "Glassflate"
 
+#: src/app/settings/theme.tsx
+msgid "Globoplay"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
 msgstr "GLSL-shaderfiler for den innebygde mpv-en, brukt i navnerekkefølge på det som spilles. Tunge shadere kan få videoen til å hakke."
@@ -2344,6 +2360,10 @@ msgstr "Lar grafikkortet skjerpe videoen mens det forstørrer den til å fylle s
 
 #: src/lib/streams/index.ts
 msgid "Hash failures"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "HBO Max"
 msgstr ""
 
 #: src/app/settings/player.tsx
@@ -3090,6 +3110,10 @@ msgstr ""
 msgid "Needs attention"
 msgstr "Trenger oppmerksomhet"
 
+#: src/app/settings/theme.tsx
+msgid "Netflix"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 #, fuzzy
 msgid "Network"
@@ -3789,6 +3813,10 @@ msgstr "Sider og paneler henter nyansene sine herfra. Mørke farger fungerer bes
 msgid "Pages load from the server again until they are saved anew."
 msgstr "Sider lastes fra serveren igjen til de lagres på nytt."
 
+#: src/app/settings/theme.tsx
+msgid "Paramount+"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "Send surroundlyd videre"
@@ -4277,6 +4305,10 @@ msgstr "Forrige spor"
 #: src/features/player/controls.tsx
 msgid "Previous trailer"
 msgstr "Forrige trailer"
+
+#: src/app/settings/theme.tsx
+msgid "Prime Video"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Problem"
@@ -5176,6 +5208,10 @@ msgstr "Skilt og sanger"
 #: src/features/player/options.tsx
 msgid "Size"
 msgstr "Størrelse"
+
+#: src/app/settings/theme.tsx
+msgid "Skin"
+msgstr ""
 
 #: src/features/player/segments.ts
 msgid "Skip"
