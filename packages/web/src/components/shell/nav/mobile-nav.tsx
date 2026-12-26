@@ -6,7 +6,7 @@ import { GlassSurface } from '@/components/shell/glass-surface';
 import { useScrollAway } from '@/components/shell/page-scroll';
 import { currentHost } from '@/lib/hosts';
 import { useLive } from '@/lib/live-value';
-import { NavTab, onBar } from './common';
+import { ENTER_CURRENT, NavTab, onBar } from './common';
 import { AccountMenu, YouIcon } from './account';
 
 export function MobileNav({
@@ -47,6 +47,14 @@ export function MobileNav({
       data-ui="mobile-nav"
       data-names={shownNames ? 'shown' : 'hidden'}
       data-column={column?.side}
+      // Phone Back still walks history. A TV with the TV layout off can land
+      // here when the wide sidebar is hidden.
+      {...(currentHost().tv
+        ? {
+            'data-nav-enter': ENTER_CURRENT,
+            'data-nav-back': column ? 'start' : 'down',
+          }
+        : {})}
       data-away={(!column && away) || undefined}
       onFocus={show}
       style={column ? { width: column.width } : undefined}

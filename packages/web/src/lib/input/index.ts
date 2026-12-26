@@ -30,7 +30,9 @@ export {
 export {
   activate,
   backOut,
+  dialogOpen,
   firstIn,
+  focusNavToward,
   focusOn,
   isTextField,
   keyboardFocus,

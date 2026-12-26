@@ -10,6 +10,8 @@ import {
   actionText,
   activate,
   backOut,
+  dialogOpen,
+  focusNavToward,
   groupActions,
   groupLabel,
   isTextField,
@@ -51,10 +53,16 @@ function back(history: History): boolean {
   const host = currentHost();
   if (host.back?.()) return true;
   if (history.canGoBack()) history.back();
-  else if (host.exit) host.exit();
+  else if (currentHost().tv && !onHome()) {
+    // A TV with no history left, as after the TV-layout reload, still has to
+    // reach Home rather than leave, so Settings stays reachable from the menu.
+    navigate(to.home, { replace: true });
+  } else if (host.exit) host.exit();
   else return false;
   return true;
 }
+
+const onHome = () => (location.hash.slice(1).split('?')[0] || '/') === '/';
 
 function towardNavigation(): boolean {
   const back = navigationBack();
@@ -72,7 +80,12 @@ function towardNavigation(): boolean {
 function step(dir: Direction): boolean {
   if (move(dir)) return true;
   if (!currentHost().tv && !tvLayout()) return false;
-  if (dir === 'up' || dir === 'down') scrollStep(dir);
+  // Scroll first: a failed Down at the end of a list must not skip to the bar
+  // while the page can still move.
+  if ((dir === 'up' || dir === 'down') && scrollStep(dir)) return true;
+  // Phone touch never uses this path. On Android TV, Left from the first
+  // column still opens the side menu when TV layout is off or a rail overlaps.
+  if (currentHost().tv && !dialogOpen() && focusNavToward(dir)) return true;
   return true;
 }
 

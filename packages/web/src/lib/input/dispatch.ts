@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLatest } from '@/hooks/use-latest';
 import { tvLayout } from '@/lib/device';
+import { currentHost } from '@/lib/hosts';
 import { usePageShown } from '@/lib/page-shown';
 import { action, actionsFor, type ActionId } from './actions';
 import {
@@ -93,7 +94,7 @@ export const backIsFree = (): boolean =>
 let keys: boolean | null = null;
 
 /** Whether keys, a remote or a gamepad came last, rather than a pointer; before any input, whether the layout is for a remote. */
-export const usingKeys = () => keys ?? tvLayout();
+export const usingKeys = () => keys ?? (tvLayout() || !!currentHost().tv);
 
 let inputs = 0;
 

@@ -79,7 +79,7 @@ import {
 } from '@/lib/artwork/background';
 import { HistoryButtons } from './history-buttons';
 import { ConnectionNote } from './unreachable';
-import { Logo, onBar } from './nav/common';
+import { ENTER_CURRENT, Logo, onBar } from './nav/common';
 import { SidebarAccount } from './nav/account';
 import { MobileNav } from './nav/mobile-nav';
 import { TouchRail } from './nav/touch-rail';
@@ -331,7 +331,17 @@ export function WebLayout() {
             sidebarSize={nav === 'tv-rail' && named ? 'sm' : 'slim'}
           >
             {side && (
-              <AppLayoutSidebar data-ui="sidebar">
+              <AppLayoutSidebar
+                data-ui="sidebar"
+                // Phone and desktop Back keep walking history. A TV remote
+                // still has to land on this sidebar when TV layout is off.
+                {...(currentHost().tv
+                  ? {
+                      'data-nav-enter': ENTER_CURRENT,
+                      'data-nav-back': 'start',
+                    }
+                  : {})}
+              >
                 {nav === 'rail' ? (
                   <TouchRail
                     items={items}
