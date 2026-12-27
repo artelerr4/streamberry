@@ -25,6 +25,11 @@ import {
   recordClientAgent,
   serverId as instanceServerId,
   decryptString,
+  deviceSessionAlive,
+  extractDeviceToken,
+  isDeviceToken,
+  OwnedAuthRepository,
+  resolveDeviceSession,
   type ClientInfo,
   type ItemBuildContext,
   type JellyfinApiKey,
@@ -179,6 +184,7 @@ export interface TokenUser {
 export async function userForToken(token: string): Promise<TokenUser | null> {
   const payload = readToken(token);
   if (!payload || payload.a) return null;
+  if (payload.t && !(await deviceSessionAlive(payload.t))) return null;
   // Resolved rather than verified: see `resolveConfigFor`.
   const resolved = await resolveConfigFor(payload.u, payload.p);
   if (!resolved) return null;
@@ -398,7 +404,8 @@ async function buildContext(
   profileId: string,
   keyClaim?: ApiKeyClaim,
   /** The token's PIN tag; absent when the context is not built from a token. */
-  lockClaim?: string
+  lockClaim?: string,
+  ownedProfile?: Pick<Profile, 'id' | 'name' | 'avatar' | 'lock'>
 ): Promise<JellyfinRequestContext | typeof UNKNOWN_USER | null> {
   const loaded = await loadedConfig(uuid, encryptedPassword);
   if (!loaded) return null;
@@ -421,7 +428,17 @@ async function buildContext(
     profile = named;
   } else {
     // A token naming a profile that no longer exists is no longer valid.
-    const found = profileById(userData, profileId);
+    const configured = profileById(userData, profileId);
+    const found =
+      ownedProfile && ownedProfile.id === profileId
+        ? {
+            ...(configured ?? { id: ownedProfile.id }),
+            id: ownedProfile.id,
+            name: ownedProfile.name ?? configured?.name,
+            avatar: ownedProfile.avatar ?? configured?.avatar,
+            lock: ownedProfile.lock,
+          }
+        : configured;
     if (!found) return null;
     if (lockClaim !== undefined && lockClaim !== lockTag(found)) return null;
     profile = found;
@@ -527,7 +544,122 @@ export const jellyfinContext: RequestHandler = async (req, res, next) => {
 
     let uuid: string | undefined;
     let encryptedPassword: string | undefined;
+    const deviceToken =
+      extractDeviceToken({
+        authorization: req.get('authorization'),
+        deviceToken: req.get('x-thiatro-device-token') ?? undefined,
+        mediaBrowserToken: token,
+      }) ?? (token && isDeviceToken(token) ? token : null);
+    if (deviceToken) {
+      const session = await resolveDeviceSession(deviceToken);
+      if (session) {
+        uuid = session.account.configUuid;
+        encryptedPassword = session.account.encryptedPassword;
+        let personaKey = session.profile.personaKey;
+        let ownedProfile:
+          Pick<Profile, 'id' | 'name' | 'avatar' | 'lock'> | undefined = {
+          id: session.profile.personaKey,
+          name: session.profile.name,
+          avatar: session.profile.avatar ?? undefined,
+          lock: session.profileLock ?? undefined,
+        };
+        let lockClaim = session.device?.unlockedLockTag ?? '';
+        const jellyfinToken =
+          token && token !== deviceToken && !isDeviceToken(token)
+            ? token
+            : null;
+        const payload = jellyfinToken ? readToken(jellyfinToken) : null;
+        const tokenPassword = payload ? decryptString(payload.p) : null;
+        const accountPassword = encryptedPassword
+          ? decryptString(encryptedPassword)
+          : null;
+        if (
+          payload &&
+          !payload.a &&
+          payload.u.toLowerCase() === uuid.toLowerCase() &&
+          tokenPassword?.success &&
+          accountPassword?.success &&
+          tokenPassword.data === accountPassword.data
+        ) {
+          const wanted = payload.k ?? '';
+          if (wanted !== personaKey) {
+            const loaded = await loadedConfig(uuid, encryptedPassword);
+            const resolved = loaded ? await loaded.resolve() : null;
+            const configured = resolved
+              ? profileById(resolved.userData, wanted)
+              : null;
+            const ownedWanted = await OwnedAuthRepository.profileByPersona(
+              session.account.id,
+              wanted
+            );
+            const jellyfinOpens =
+              !!configured && (payload.l ?? '') === lockTag(configured);
+            if (
+              ownedWanted &&
+              !ownedWanted.hasPin &&
+              (jellyfinOpens || !configured)
+            ) {
+              const pinHash = await OwnedAuthRepository.profilePinHash(
+                ownedWanted.id
+              );
+              personaKey = wanted;
+              ownedProfile = {
+                id: ownedWanted.personaKey,
+                name: ownedWanted.name,
+                avatar: ownedWanted.avatar ?? undefined,
+                lock: pinHash ?? undefined,
+              };
+              lockClaim = pinHash
+                ? getSimpleTextHash(pinHash).slice(0, 12)
+                : '';
+            } else if (!ownedWanted && jellyfinOpens) {
+              personaKey = wanted;
+              ownedProfile = undefined;
+              lockClaim = payload.l ?? '';
+            }
+          }
+        }
+        const ctx = await buildContext(
+          req,
+          uuid,
+          encryptedPassword,
+          deviceToken,
+          client,
+          personaKey,
+          undefined,
+          lockClaim,
+          ownedProfile
+        );
+        if (!ctx || ctx === UNKNOWN_USER) {
+          res.status(401).json({ Message: 'Invalid credentials' });
+          return;
+        }
+        req.jf = ctx;
+        req.jfClient = client;
+        req.uuid = ctx.uuid;
+        req.userData = ctx.userData;
+        next();
+        return;
+      }
+      const jellyfinAlongside =
+        !!token && token !== deviceToken && !isDeviceToken(token);
+      if (!jellyfinAlongside && isAnonymousOk(req.path)) {
+        req.jfClient = client;
+        next();
+        return;
+      }
+      res.status(401).json({ Message: 'Unauthorized' });
+      return;
+    }
+    if (appConfig.api.legacySharedAuthEnabled === false && token) {
+      res.status(401).json({ Message: 'Unauthorized' });
+      return;
+    }
     const payload = token ? readToken(token) : null;
+    if (payload?.t && !(await deviceSessionAlive(payload.t))) {
+      res.status(401).json({ Message: 'Unauthorized' });
+      return;
+    }
 
     // A picker address only names the configuration; a token still signs in.
     if (params.uuid && params.encryptedPassword) {

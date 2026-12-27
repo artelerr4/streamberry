@@ -130,6 +130,7 @@ export {
   type WatchSessionUpsert,
 } from './repositories/watch-sessions.js';
 export { JellyfinRepository } from './repositories/jellyfin.js';
+export { OwnedAuthRepository } from './repositories/owned-auth.js';
 export { LocalCacheRepository } from './repositories/local-cache.js';
 export {
   MediaInfoRepository,

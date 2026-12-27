@@ -19,6 +19,8 @@ export interface TokenPayload {
   o?: 1;
   /** Tags the PIN the user had when signed in, so changing it signs them out. */
   l?: string;
+  /** Owned-auth device id; the token dies when that device session ends. */
+  t?: string;
   iat: number;
 }
 
@@ -104,10 +106,13 @@ export function extractAuth(req: AuthInput): {
     }
     return undefined;
   };
+  const bearer = /^Bearer\s+(\S+)/i.exec(req.header('authorization') ?? '');
   const token =
     mb.token ||
     req.header('x-emby-token') ||
     req.header('x-mediabrowser-token') ||
+    req.header('x-thiatro-device-token') ||
+    bearer?.[1] ||
     q('apikey') ||
     q('api_key');
   return {

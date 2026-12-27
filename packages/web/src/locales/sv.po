@@ -434,6 +434,10 @@ msgstr "24-timmarsformat ({twentyFour})"
 msgid "5.1 surround"
 msgstr "5.1 surround"
 
+#: src/app/activate/page.tsx
+msgid "6-digit code"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "7.1 surround"
 msgstr "7.1 surround"
@@ -533,6 +537,11 @@ msgstr "Konto och server"
 #: src/app/history/page.tsx
 msgid "Actions"
 msgstr "Åtgärder"
+
+#: src/app/activate/page.tsx
+#: src/app/sign-in/page.tsx
+msgid "Activate this TV"
+msgstr ""
 
 #: src/app/history/page.tsx
 #: src/app/home/page.tsx
@@ -799,9 +808,14 @@ msgstr "Tillämpa CSS"
 msgid "Apply to styled subtitles too"
 msgstr "Tillämpa även på formaterade undertexter"
 
+#: src/app/activate/page.tsx
 #: src/app/settings/account.tsx
 msgid "Approve"
 msgstr "Godkänn"
+
+#: src/app/activate/page.tsx
+msgid "Approve this TV"
+msgstr ""
 
 #: src/app/sign-in/page.tsx
 msgid "Approved. Signing in…"
@@ -884,6 +898,7 @@ msgstr "Automatisk"
 msgid "Automatic lists episodes on narrow screens and puts them in a row on wide ones."
 msgstr "I automatiskt läge visas avsnitten som en lista på smala skärmar och på en rad på breda skärmar."
 
+#: src/app/activate/page.tsx
 #: src/app/link/page.tsx
 #: src/app/player/page.tsx
 #: src/app/servers/page.tsx
@@ -1681,6 +1696,10 @@ msgstr "Mörklila"
 msgid "Default"
 msgstr "Standard"
 
+#: src/app/activate/page.tsx
+msgid "Default profile"
+msgstr ""
+
 #: src/features/player/options.tsx
 msgid "Delay"
 msgstr "Fördröjning"
@@ -1731,6 +1750,16 @@ msgstr "Detaljer, säsonger och avsnitt för det du öppnar."
 #: src/app/settings/audio.tsx
 msgid "Device"
 msgstr "Enhet"
+
+#: src/app/activate/page.tsx
+#: src/app/settings/devices.tsx
+msgid "Device name"
+msgstr ""
+
+#: src/app/settings/devices.tsx
+#: src/app/settings/page.tsx
+msgid "Devices"
+msgstr ""
 
 #: src/app/settings/apps.tsx
 msgid "Diagnostics copied"
@@ -1971,6 +2000,10 @@ msgstr "Ange reläets adress"
 msgid "Enter the code the other device shows."
 msgstr "Ange koden som visas på den andra enheten."
 
+#: src/app/activate/page.tsx
+msgid "Enter this code on your phone, or scan the QR code."
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 msgid "Enter this code under Quick Connect in an app already signed in to this server."
 msgstr "Ange koden under Snabbanslutning i en app som redan är inloggad på den här servern."
@@ -2053,6 +2086,10 @@ msgstr "Avsluta bild-i-bild"
 #: src/app/settings/player.tsx
 msgid "ExoPlayer, which uses less battery, and mpv for a video this device has no decoder for."
 msgstr "ExoPlayer, som drar mindre batteri, och mpv för video som enheten saknar avkodare för."
+
+#: src/app/activate/page.tsx
+msgid "Expires in {left} seconds"
+msgstr ""
 
 #: src/app/history/page.tsx
 msgid "Export"
@@ -2248,6 +2285,10 @@ msgstr "Allmänt"
 msgid "Gestures"
 msgstr "Gester"
 
+#: src/app/activate/page.tsx
+msgid "Get New Code"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Getting the torrent's details…"
 msgstr "Hämtar torrentens information…"
@@ -2424,6 +2465,10 @@ msgstr "Hem, sök och kataloger"
 msgid "Host"
 msgstr "Värd"
 
+#: src/app/settings/devices.tsx
+msgid "Hours ago"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "How far subtitles sit above their usual place near the bottom, or below it down to the edge."
 msgstr "Hur långt undertexterna flyttas upp från sin vanliga plats längst ned, eller ned mot kanten."
@@ -2574,6 +2619,10 @@ msgstr "Den innehåller enhetsinformation och appens senaste logg. Lösenord och
 msgid "It didn't reach the developer, only this server: {forwardError}"
 msgstr "Det skickades inte till utvecklaren, bara till den här servern: {forwardError}"
 
+#: src/app/settings/devices.tsx
+msgid "It will be signed out on its next request. Other devices stay signed in."
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "It will be undone unless you keep it."
 msgstr "Åtgärden ångras om du inte sparar den."
@@ -2610,6 +2659,10 @@ msgstr "Hoppa i videon"
 #: src/lib/format.ts
 msgid "just now"
 msgstr "just nu"
+
+#: src/app/settings/devices.tsx
+msgid "Just now"
+msgstr ""
 
 #: src/app/settings/theme.tsx
 msgid "Keep"
@@ -2938,6 +2991,10 @@ msgstr "Minispelare"
 msgid "Minimise"
 msgstr "Minimera"
 
+#: src/app/settings/devices.tsx
+msgid "Minutes ago"
+msgstr ""
+
 #: src/lib/format.ts
 msgid "Missing"
 msgstr "Saknas"
@@ -3207,6 +3264,10 @@ msgstr "Inga meddelanden ännu. Säg hej."
 #: src/features/remote/remote-sheet.tsx
 msgid "No other device is ready. Open the app on another device signed in here, and it shows up."
 msgstr "Ingen annan enhet är redo. Öppna appen på en annan enhet som är inloggad här, så visas den."
+
+#: src/app/settings/devices.tsx
+msgid "No other devices"
+msgstr ""
 
 #: src/lib/party/party.ts
 msgid "No party has that code on {relay}."
@@ -3554,6 +3615,10 @@ msgstr "Endast värden styr uppspelningen."
 msgid "Only the ones your TV or receiver decodes; this app decodes the rest. DTS-HD needs DTS too."
 msgstr "Endast format som tv:n eller mottagaren kan avkoda. Appen avkodar resten. DTS-HD kräver även DTS."
 
+#: src/app/settings/devices.tsx
+msgid "Only this device is signed in."
+msgstr ""
+
 #: src/lib/i18n.ts
 msgid "Oops!"
 msgstr "Hoppsan!"
@@ -3758,6 +3823,7 @@ msgstr "Sidor läses in från servern igen tills de sparas på nytt."
 msgid "Pass surround audio through"
 msgstr "Skicka surroundljud vidare utan avkodning"
 
+#: src/app/activate/page.tsx
 #: src/app/sign-in/page.tsx
 msgid "Password"
 msgstr "Lösenord"
@@ -4248,6 +4314,10 @@ msgstr "Producent"
 msgid "Profile"
 msgstr "Profil"
 
+#: src/app/activate/page.tsx
+msgid "Profile PIN"
+msgstr ""
+
 #: src/app/settings/_components/shortcut-settings.tsx
 msgid "Puts every key back the way it came."
 msgstr "Återställer alla tangenter till ursprungsläget."
@@ -4267,6 +4337,10 @@ msgstr "QR-kod för inbjudan"
 #: src/components/shell/new-app-notice.tsx
 msgid "QR code of the page with the new app"
 msgstr "QR-kod till sidan med den nya appen"
+
+#: src/app/activate/page.tsx
+msgid "QR code to activate this TV"
+msgstr ""
 
 #: src/app/settings/player.tsx
 #: src/features/player/options.tsx
@@ -4495,6 +4569,7 @@ msgid "Removed from history"
 msgstr "Borttagen från historiken"
 
 #: src/app/live-tv/organize.tsx
+#: src/app/settings/devices.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Rename"
 msgstr "Byt namn"
@@ -4604,6 +4679,14 @@ msgstr "Tidsjusteras och synkroniseras automatiskt"
 #: src/lib/i18n.ts
 msgid "Retry"
 msgstr "Försök igen"
+
+#: src/app/settings/devices.tsx
+msgid "Revoke"
+msgstr ""
+
+#: src/app/settings/devices.tsx
+msgid "Revoke this device?"
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/input/keys.ts
@@ -5084,6 +5167,7 @@ msgstr "Sidopanel"
 msgid "Sign another device in as you, with the code it shows."
 msgstr "Logga in på en annan enhet som du med koden som visas."
 
+#: src/app/activate/page.tsx
 #: src/app/sign-in/page.tsx
 msgid "Sign in"
 msgstr "Logga in"
@@ -5098,6 +5182,10 @@ msgstr "Logga in där, så kan du sedan ta bort den här appen."
 
 #: src/lib/hosts/shell/updates.ts
 msgid "Sign in to check for updates."
+msgstr ""
+
+#: src/app/settings/devices.tsx
+msgid "Sign in with a Thiatro account to manage the devices that can play here."
 msgstr ""
 
 #: src/app/servers/page.tsx
@@ -5120,6 +5208,14 @@ msgstr "Logga ut från den här servern?"
 #: src/app/servers/page.tsx
 msgid "Signed out"
 msgstr "Utloggad"
+
+#: src/app/settings/devices.tsx
+msgid "Signed-in devices"
+msgstr ""
+
+#: src/app/settings/page.tsx
+msgid "Signed-in TVs, phones and computers"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 #: src/lib/playback/controller.ts
@@ -5602,6 +5698,18 @@ msgstr "Text"
 msgid "That address answered {status}."
 msgstr "Adressen svarade {status}."
 
+#: src/app/activate/page.tsx
+msgid "That code has already been used"
+msgstr ""
+
+#: src/app/activate/page.tsx
+msgid "That code has expired"
+msgstr ""
+
+#: src/app/activate/page.tsx
+msgid "That code is not valid"
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 msgid "That did not match. Try again."
 msgstr "Det matchade inte. Försök igen."
@@ -5900,6 +6008,10 @@ msgstr "tv:n kan inte spela upp det här formatet"
 msgid "the TV could not load the stream"
 msgstr "tv:n kunde inte läsa in strömmen"
 
+#: src/app/activate/page.tsx
+msgid "The TV is signed in. You can put your phone away."
+msgstr ""
+
 #: src/lib/hosts/tizen/player.ts
 msgid "the TV's player failed ({code})"
 msgstr "tv:ns spelare misslyckades ({code})"
@@ -6006,6 +6118,10 @@ msgstr "Webbläsarens egen spelare, som stöder de format webbläsaren kan spela
 msgid "This browser's own window of the video alone, without that bar, but with no subtitles and only the browser's play and pause."
 msgstr "Webbläsarens eget fönster med bara videon, utan fältet, men utan undertexter och med endast webbläsarens uppspelnings- och pausknapp."
 
+#: src/app/activate/page.tsx
+msgid "This code has expired"
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 msgid "This code has expired."
 msgstr "Koden har upphört att gälla."
@@ -6013,6 +6129,10 @@ msgstr "Koden har upphört att gälla."
 #: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "Den här kopian uppdateras inte automatiskt."
+
+#: src/app/settings/devices.tsx
+msgid "This Device"
+msgstr ""
 
 #: src/lib/playback/links.ts
 msgid "This device can't play files by their path."
@@ -6317,6 +6437,10 @@ msgstr "Oavslutad"
 msgid "Unknown language"
 msgstr "Okänt språk"
 
+#: src/app/settings/devices.tsx
+msgid "Unknown profile"
+msgstr ""
+
 #: src/features/player/picture-in-picture.tsx
 #: src/features/player/volume.tsx
 msgid "Unmute"
@@ -6458,6 +6582,10 @@ msgstr "Användarnamn"
 #: src/app/sign-in/page.tsx
 msgid "User or UUID"
 msgstr "Användare eller UUID"
+
+#: src/app/activate/page.tsx
+msgid "Username"
+msgstr ""
 
 #: src/app/sign-in/page.tsx
 msgid "UUID or alias"

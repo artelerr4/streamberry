@@ -57,6 +57,9 @@ import { usenetLibraryRebuilds } from './0057_usenet_library_rebuilds.js';
 import { dropCommunity } from './0058_drop_community.js';
 import { mediaInfoProbed } from './0059_media_info_probed.js';
 import { resilientLocalCache } from './0060_resilient_local_cache.js';
+import { ownedAuthProfiles } from './0061_owned_auth_profiles.js';
+import { ownedAuthHardening } from './0062_owned_auth_hardening.js';
+import { deviceLockTag } from './0063_device_lock_tag.js';
 import type { Migration } from './types.js';
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -119,6 +122,9 @@ export const MIGRATIONS: readonly Migration[] = [
   dropCommunity,
   mediaInfoProbed,
   resilientLocalCache,
+  ownedAuthProfiles,
+  ownedAuthHardening,
+  deviceLockTag,
 ];
 
 export type { Migration } from './types.js';

@@ -18,6 +18,7 @@ import {
 import { pickerServers, usePickerProfiles } from './lib/profiles';
 import { webRouter } from './router';
 import { SignInScreen, Unreachable, UserPicker } from './app/sign-in/page';
+import { ActivateGate, activateSearch } from './app/activate/page';
 import { PageBackground } from './components/shell/layout';
 import { apiBase, JellyfinClient } from './lib/jellyfin/client';
 import { isShown, navigate, to } from './lib/paths';
@@ -340,69 +341,86 @@ function Session({
   const waiting =
     phase.kind === 'loading' ||
     (phase.kind === 'signed-out' && infoQuery.isLoading);
+  const [activating, setActivating] = React.useState(
+    () => activateSearch().active
+  );
+  React.useEffect(() => {
+    const sync = () => setActivating(activateSearch().active);
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
   let screen: React.ReactNode;
-  switch (phase.kind) {
-    case 'loading':
-      screen = <LoadingOverlay />;
-      break;
-    case 'unreachable':
-      screen = (
-        <Unreachable
-          address={serverAddress(base)}
-          onRetry={retry}
-          onChangeServer={changeServer}
-        />
-      );
-      break;
-    case 'signed-out':
-      // The form asks for what this server takes, so it waits to know.
-      screen = infoQuery.isLoading ? (
-        <LoadingOverlay />
-      ) : infoQuery.isError ? (
-        <Unreachable
-          address={serverAddress(base)}
-          onRetry={() => void infoQuery.refetch()}
-          onChangeServer={changeServer}
-        />
-      ) : (
-        <SignInScreen
-          client={anonymous}
-          defaultUsername={
-            info.features.configSignIn && !info.pinSignIn
-              ? pickerAccount(base)
-              : ''
-          }
-          onSignIn={signIn}
-          onQuickConnect={signInWithQuickConnect}
-          onChangeServer={changeServer}
-        />
-      );
-      break;
-    case 'picking':
-      screen = (
-        <UserPicker
-          users={phase.users}
-          onPick={(user, secret) => phase.choose(user.user.Id!, secret)}
-          onChangeServer={changeServer}
-        />
-      );
-      break;
-    case 'ready':
-      screen = (
-        <SessionProvider
-          client={phase.client}
-          user={phase.user}
-          switchUser={switchUser}
-          signOut={signOut}
-          changeServer={changeServer}
-        >
-          <RouterProvider router={webRouter} />
-          {/* Inside a session, which its report is sent through. */}
-          {crashReports && <CrashReportDialog reports={crashReports} />}
-        </SessionProvider>
-      );
-      break;
-  }
+  if (activating) {
+    screen = (
+      <ActivateGate base={base} onActivated={() => window.location.reload()} />
+    );
+  } else
+    switch (phase.kind) {
+      case 'loading':
+        screen = <LoadingOverlay />;
+        break;
+      case 'unreachable':
+        screen = (
+          <Unreachable
+            address={serverAddress(base)}
+            onRetry={retry}
+            onChangeServer={changeServer}
+          />
+        );
+        break;
+      case 'signed-out':
+        // The form asks for what this server takes, so it waits to know.
+        screen = infoQuery.isLoading ? (
+          <LoadingOverlay />
+        ) : infoQuery.isError ? (
+          <Unreachable
+            address={serverAddress(base)}
+            onRetry={() => void infoQuery.refetch()}
+            onChangeServer={changeServer}
+          />
+        ) : (
+          <SignInScreen
+            client={anonymous}
+            defaultUsername={
+              info.features.configSignIn && !info.pinSignIn
+                ? pickerAccount(base)
+                : ''
+            }
+            onSignIn={signIn}
+            onQuickConnect={signInWithQuickConnect}
+            onChangeServer={changeServer}
+            onActivateTv={() => {
+              window.location.hash = '#/activate';
+              window.location.reload();
+            }}
+          />
+        );
+        break;
+      case 'picking':
+        screen = (
+          <UserPicker
+            users={phase.users}
+            onPick={(user, secret) => phase.choose(user.user.Id!, secret)}
+            onChangeServer={changeServer}
+          />
+        );
+        break;
+      case 'ready':
+        screen = (
+          <SessionProvider
+            client={phase.client}
+            user={phase.user}
+            switchUser={switchUser}
+            signOut={signOut}
+            changeServer={changeServer}
+          >
+            <RouterProvider router={webRouter} />
+            {/* Inside a session, which its report is sent through. */}
+            {crashReports && <CrashReportDialog reports={crashReports} />}
+          </SessionProvider>
+        );
+        break;
+    }
 
   return (
     <ServerInfoProvider value={info}>

@@ -61,13 +61,27 @@ const provideStreamData = z.union([
 ]);
 
 export const apiSchema = {
+  legacySharedAuthEnabled: {
+    schema: z.boolean(),
+    default: true,
+    label: 'Keep shared sign-in during owned-auth rollout',
+    description:
+      'When true, existing shared credentials and Jellyfin session tokens still sign in and map to the legacy primary profile (persona ""). Device tokens are tried first. Turn this off only after every family device has its own token.',
+    env: 'LEGACY_SHARED_AUTH_ENABLED',
+    requiresRestart: false,
+    secret: false,
+  },
   authRequired: {
     schema: z.boolean(),
     default: false,
     label: 'Require authentication for the config page',
     description:
       'When true, /stremio/configure requires a valid login session (any user in the server auth list) and the config-write gate (CONFIG_ACCESS_KEY) is enforced. When false, the config page is public.',
-    env: ['THIATRO_AUTH_REQUIRED', 'STREAMBERRY_AUTH_REQUIRED', 'AIOSTREAMS_AUTH_REQUIRED'],
+    env: [
+      'THIATRO_AUTH_REQUIRED',
+      'STREAMBERRY_AUTH_REQUIRED',
+      'AIOSTREAMS_AUTH_REQUIRED',
+    ],
     requiresRestart: false,
     secret: false,
   },

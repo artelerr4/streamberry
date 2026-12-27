@@ -66,6 +66,7 @@ import { ThemeSection } from './theme';
 import { CacheSection } from './cache';
 import { DownloadsSection } from './downloads';
 import { AccountSection } from './account';
+import { DevicesSection } from './devices';
 import { AppSection, AppSettingsSection } from './apps';
 import { AboutSection } from './about';
 
@@ -179,6 +180,14 @@ function sections(): Section[] {
       icon: LuUser,
       group: 'app' as const,
       Content: AccountSection,
+    },
+    {
+      id: 'devices',
+      label: t`Devices`,
+      description: t`Signed-in TVs, phones and computers`,
+      icon: LuSmartphone,
+      group: 'app' as const,
+      Content: DevicesSection,
     },
     ...(host.downloads
       ? [

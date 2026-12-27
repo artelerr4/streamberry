@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { storage } from '@/lib/storage';
+import { clearDeviceToken, readDeviceToken } from '@/lib/owned-auth';
 import { currentHost } from '@/lib/hosts';
 import { reached, unreachable } from './connection';
 
@@ -173,6 +174,8 @@ export class JellyfinClient {
     const headers: Record<string, string> = {
       Authorization: this.authorization,
     };
+    const deviceToken = this.token ? readDeviceToken(this.base) : null;
+    if (deviceToken) headers['X-Thiatro-Device-Token'] = deviceToken;
     if (init.body !== undefined) headers['Content-Type'] = 'application/json';
     if (hinted.has(this.base))
       Object.assign(headers, hints(this.deviceName, init.purpose));
@@ -202,6 +205,12 @@ export class JellyfinClient {
         .then((body: { Message?: string }) => body?.Message)
         .catch(() => undefined);
       const retryAfter = Number(res.headers.get('Retry-After') ?? NaN);
+      if (
+        res.status === 401 &&
+        deviceToken &&
+        (!message || message === 'Unauthorized')
+      )
+        clearDeviceToken(this.base);
       throw new JellyfinError(
         res.status,
         message || requestFailed(res.status),

@@ -10,6 +10,13 @@ import {
   signedOut,
 } from './credentials';
 import { storage } from '@/lib/storage';
+import {
+  clearDeviceToken,
+  listOwnedProfiles,
+  logoutOwned,
+  readDeviceToken,
+  switchOwnedProfile,
+} from '@/lib/owned-auth';
 import { settings, syncPreferences } from '@/lib/settings';
 import { useLatest } from '@/hooks/use-latest';
 import { forgetSavedUser, forgetUser, savedUser, saveUser } from '@/lib/cache';
@@ -87,6 +94,15 @@ export function stayingUser(base: string): string | null {
     : null;
 }
 
+function sameUserId(left?: string, right?: string): boolean {
+  return (
+    !!left &&
+    !!right &&
+    left.replace(/-/g, '').toLowerCase() ===
+      right.replace(/-/g, '').toLowerCase()
+  );
+}
+
 /** Through the session this device already has on that server; true when it switched user. */
 export async function enterOn(
   base: string,
@@ -103,6 +119,13 @@ export async function enterOn(
       UserId: userId,
       ...(secret ? { Pw: secret } : {}),
     });
+    if (readDeviceToken(base) && auth.User?.Id) {
+      const listed = await listOwnedProfiles(base);
+      const match = listed.profiles.find((profile) =>
+        sameUserId(profile.userId, auth.User?.Id)
+      );
+      if (match) await switchOwnedProfile(base, match.id, secret);
+    }
     saveCredentials(base, {
       serverId: auth.ServerId ?? '',
       token: auth.AccessToken!,
@@ -190,6 +213,13 @@ export function useSessionPhase(base: string, askAll?: () => void) {
         UserId: userId,
         ...(secret ? { Pw: secret } : {}),
       });
+      if (readDeviceToken(base) && auth.User?.Id) {
+        const listed = await listOwnedProfiles(base);
+        const match = listed.profiles.find((profile) =>
+          sameUserId(profile.userId, auth.User?.Id)
+        );
+        if (match) await switchOwnedProfile(base, match.id, secret);
+      }
       queryClient.removeQueries({ queryKey: ['jf'] });
       adopt(proof, auth);
     },
@@ -427,6 +457,8 @@ export function useSessionPhase(base: string, askAll?: () => void) {
 
   const signOut = React.useCallback(async () => {
     await startOver(startPath());
+    await logoutOwned(base);
+    clearDeviceToken(base);
     endSession(base, phase.kind === 'ready' ? phase.client.token : null);
     queryClient.removeQueries({ queryKey: ['jf'] });
     setPhase({ kind: 'signed-out' });
