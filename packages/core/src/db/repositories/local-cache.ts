@@ -233,7 +233,7 @@ export const LocalCacheRepository = {
       ON CONFLICT (url_hash) DO UPDATE SET
         source_url = excluded.source_url,
         kind = excluded.kind,
-        media_id = COALESCE(excluded.media_id, media_asset_cache.media_id),
+        media_id = COALESCE(media_asset_cache.media_id, excluded.media_id),
         content_hash = excluded.content_hash,
         content_type = excluded.content_type,
         byte_size = excluded.byte_size,

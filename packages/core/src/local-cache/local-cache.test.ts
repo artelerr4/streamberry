@@ -13,6 +13,7 @@ import {
   getCachedReviews,
   getCachedSubtitleBody,
   pruneLocalCache,
+  metadataCacheKey,
   readCachedMeta,
   serveCachedMeta,
   setLocalCacheDirForTests,
@@ -38,7 +39,7 @@ const sampleMeta = (id: string): ParsedMeta =>
     logo: 'https://image.example/logo.png',
   }) as ParsedMeta;
 
-describe('persistent local cache', () => {
+describe('persistent local cache', { concurrency: 1 }, () => {
   before(async () => {
     setLocalCacheDirForTests(tmp);
     setUpstreamTimeoutForTests(80);
@@ -86,7 +87,9 @@ describe('persistent local cache', () => {
     );
     const { LocalCacheRepository } =
       await import('../db/repositories/local-cache.js');
-    const row = await LocalCacheRepository.getMetadata('movie|tt0068646');
+    const row = await LocalCacheRepository.getMetadata(
+      metadataCacheKey('movie', 'tt0068646')
+    );
     assert.ok(row);
     await LocalCacheRepository.putMetadata({
       ...row!,

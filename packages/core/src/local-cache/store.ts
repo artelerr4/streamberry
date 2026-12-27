@@ -28,8 +28,13 @@ function ready(): boolean {
   }
 }
 
-export function metadataCacheKey(type: string, id: string): string {
-  return `${type}|${id}`;
+/**
+ * Metadata is stored as the upstream addon payload, scoped to a configuration
+ * so one user's addon response cannot be served to another. Poster-service
+ * URLs, discover links, and processed streams are applied after lookup.
+ */
+export function metadataCacheKey(type: string, id: string, scope = ''): string {
+  return `v2|${scope}|${type}|${id}`;
 }
 
 export function reviewsCacheKey(
@@ -53,9 +58,33 @@ export function reviewsCacheKey(
 export function subtitleListKey(
   type: string,
   id: string,
-  extras?: string
+  extras?: string,
+  scope = ''
 ): string {
-  return `list|${type}|${id}|${extras ?? ''}`;
+  return `list|v2|${scope}|${type}|${id}|${extras ?? ''}`;
+}
+
+interface CachedMetaPayload {
+  v: 2;
+  meta: ParsedMeta;
+  instanceId?: string;
+}
+
+function parseCachedMetaPayload(payload: string): CachedMetaPayload | null {
+  const parsed = JSON.parse(payload) as Record<string, unknown> | null;
+  if (!parsed || typeof parsed !== 'object') return null;
+  if (parsed.v === 2 && parsed.meta && typeof parsed.meta === 'object') {
+    return {
+      v: 2,
+      meta: parsed.meta as ParsedMeta,
+      instanceId:
+        typeof parsed.instanceId === 'string' ? parsed.instanceId : undefined,
+    };
+  }
+  if (typeof parsed.id === 'string') {
+    return { v: 2, meta: parsed as unknown as ParsedMeta };
+  }
+  return null;
 }
 
 export function subtitleBodyKey(url: string): string {
@@ -98,37 +127,57 @@ async function rememberArtwork(
 
 export async function readCachedMeta(
   type: string,
-  id: string
-): Promise<{ value: ParsedMeta; fetchedAt: number } | null> {
+  id: string,
+  scope = ''
+): Promise<{
+  value: ParsedMeta;
+  fetchedAt: number;
+  instanceId?: string;
+} | null> {
   if (!ready()) return null;
-  const row = await LocalCacheRepository.getMetadata(
-    metadataCacheKey(type, id)
-  );
-  if (!row) return null;
-  try {
-    const value = JSON.parse(row.payload) as ParsedMeta;
-    void LocalCacheRepository.touchMetadata(row.cacheKey, Date.now()).catch(
-      () => undefined
-    );
-    return { value, fetchedAt: row.fetchedAt };
-  } catch {
-    return null;
-  }
+  const readKey = async (key: string) => {
+    const row = await LocalCacheRepository.getMetadata(key);
+    if (!row) return null;
+    try {
+      const payload = parseCachedMetaPayload(row.payload);
+      if (!payload) return null;
+      void LocalCacheRepository.touchMetadata(row.cacheKey, Date.now()).catch(
+        () => undefined
+      );
+      return {
+        value: payload.meta,
+        fetchedAt: row.fetchedAt,
+        instanceId: payload.instanceId,
+      };
+    } catch {
+      return null;
+    }
+  };
+  const scoped = await readKey(metadataCacheKey(type, id, scope));
+  if (scoped || !scope) return scoped;
+  // Admin warming stores canonical metadata without a user scope.
+  return readKey(metadataCacheKey(type, id, ''));
 }
 
 export async function writeCachedMeta(
   type: string,
   id: string,
   meta: ParsedMeta,
-  source = 'addon'
+  source = 'addon',
+  options?: { scope?: string; instanceId?: string }
 ): Promise<void> {
   if (!ready()) return;
   const now = Date.now();
+  const payload: CachedMetaPayload = {
+    v: 2,
+    meta,
+    instanceId: options?.instanceId,
+  };
   await LocalCacheRepository.putMetadata({
-    cacheKey: metadataCacheKey(type, id),
+    cacheKey: metadataCacheKey(type, id, options?.scope ?? ''),
     mediaType: type,
     mediaId: id,
-    payload: JSON.stringify(meta),
+    payload: JSON.stringify(payload),
     source,
     fetchedAt: now,
     expiresAt: now + METADATA_FRESH_MS,
@@ -140,11 +189,12 @@ export async function writeCachedMeta(
 
 export async function withCachedMetaResponse<
   T extends { data: ParsedMeta | null },
->(type: string, id: string, live: () => Promise<T>): Promise<T> {
-  const cached = await readCachedMeta(type, id).catch(() => null);
+>(type: string, id: string, live: () => Promise<T>, scope = ''): Promise<T> {
+  const cached = await readCachedMeta(type, id, scope).catch(() => null);
   const runLive = async () => {
     const result = await live();
-    if (result.data) await writeCachedMeta(type, id, result.data);
+    if (result.data)
+      await writeCachedMeta(type, id, result.data, 'addon', { scope });
     return result;
   };
 
@@ -186,25 +236,34 @@ export async function withCachedMetaResponse<
 }
 
 export async function serveCachedMeta<
-  T extends { success: boolean; data: ParsedMeta | null; errors: unknown },
+  T extends {
+    success: boolean;
+    data: ParsedMeta | null;
+    errors: unknown;
+    instanceId?: string;
+  },
 >(
   type: string,
   id: string,
   live: () => Promise<T>,
-  finish: (meta: ParsedMeta) => Promise<T>
+  finish: (meta: ParsedMeta, info: { instanceId?: string }) => Promise<T>,
+  scope = ''
 ): Promise<T> {
-  const cached = await readCachedMeta(type, id).catch(() => null);
+  const cached = await readCachedMeta(type, id, scope).catch(() => null);
 
   const runLive = async (): Promise<T> => {
     const result = await live();
     if (result.data) {
-      await writeCachedMeta(type, id, result.data).catch(() => undefined);
+      await writeCachedMeta(type, id, result.data, 'addon', {
+        scope,
+        instanceId: result.instanceId,
+      }).catch(() => undefined);
     }
     return result;
   };
 
   if (cached && Date.now() - cached.fetchedAt < METADATA_FRESH_MS) {
-    return finish(cached.value);
+    return finish(cached.value, { instanceId: cached.instanceId });
   }
 
   if (cached) {
@@ -222,12 +281,14 @@ export async function serveCachedMeta<
         'meta revalidate failed; keeping stale'
       );
     });
-    return finish(cached.value);
+    return finish(cached.value, { instanceId: cached.instanceId });
   }
 
   try {
     const result = await runLive();
-    if (result.data) return result;
+    if (result.data) {
+      return finish(result.data, { instanceId: result.instanceId });
+    }
     return result;
   } catch (error) {
     logger.warn(
@@ -388,11 +449,12 @@ export async function getCachedSubtitleBody(
 export async function readCachedSubtitleList(
   type: string,
   id: string,
-  extras?: string
+  extras?: string,
+  scope = ''
 ): Promise<{ value: Subtitle[]; fetchedAt: number } | null> {
   if (!ready()) return null;
   const row = await LocalCacheRepository.getSubtitle(
-    subtitleListKey(type, id, extras)
+    subtitleListKey(type, id, extras, scope)
   );
   if (!row?.payload) return null;
   try {
@@ -409,12 +471,13 @@ export async function writeCachedSubtitleList(
   type: string,
   id: string,
   extras: string | undefined,
-  subtitles: Subtitle[]
+  subtitles: Subtitle[],
+  scope = ''
 ): Promise<void> {
   if (!ready()) return;
   const now = Date.now();
   await LocalCacheRepository.putSubtitle({
-    cacheKey: subtitleListKey(type, id, extras),
+    cacheKey: subtitleListKey(type, id, extras, scope),
     sourceUrl: '',
     mediaId: id,
     language: null,
@@ -429,19 +492,22 @@ export async function writeCachedSubtitleList(
   });
 }
 
-export async function serveCachedSubtitles<T extends { data: Subtitle[] }>(
+export async function serveCachedSubtitles<
+  T extends { data: Subtitle[]; errors?: unknown[]; partial?: boolean },
+>(
   type: string,
   id: string,
   extras: string | undefined,
-  live: () => Promise<T>
+  live: () => Promise<T>,
+  scope = ''
 ): Promise<T> {
-  const cached = await readCachedSubtitleList(type, id, extras).catch(
+  const cached = await readCachedSubtitleList(type, id, extras, scope).catch(
     () => null
   );
   const runLive = async () => {
     const result = await live();
-    if (result.data?.length) {
-      await writeCachedSubtitleList(type, id, extras, result.data).catch(
+    if (result.data?.length && !result.partial) {
+      await writeCachedSubtitleList(type, id, extras, result.data, scope).catch(
         () => undefined
       );
     }
@@ -514,26 +580,40 @@ export async function getCachedReviews(
     });
   };
 
+  const cachedTrakt = await read(traktKey);
+  if (cachedTrakt && Date.now() - cachedTrakt.fetchedAt < REVIEWS_FRESH_MS) {
+    return cachedTrakt.value;
+  }
+  if (cachedTrakt) {
+    void withTimeout(
+      () => liveTrakt(),
+      UPSTREAM_TIMEOUT_MS,
+      `reviews:${traktKey}`
+    )
+      .then((value) => write(traktKey, 'trakt', value))
+      .catch((error) => {
+        logger.debug(
+          { err: error instanceof Error ? error.message : String(error) },
+          'trakt comments revalidate failed; keeping stale'
+        );
+      });
+    return cachedTrakt.value;
+  }
+
   try {
-    const trakt = await staleWhileRevalidate({
-      key: traktKey,
-      freshMs: REVIEWS_FRESH_MS,
-      timeoutMs: UPSTREAM_TIMEOUT_MS,
-      read: () => read(traktKey),
-      write: (value) => write(traktKey, 'trakt', value),
-      fetch: async () => liveTrakt(),
-      empty: empty,
-    });
-    if (trakt.items.length > 0) return trakt;
+    const trakt = await withTimeout(
+      () => liveTrakt(),
+      UPSTREAM_TIMEOUT_MS,
+      `reviews:${traktKey}`
+    );
+    await write(traktKey, 'trakt', trakt);
+    return trakt;
   } catch (error) {
     logger.debug(
       { err: error instanceof Error ? error.message : String(error) },
       'trakt comments failed'
     );
   }
-
-  const cachedTrakt = await read(traktKey);
-  if (cachedTrakt?.value.items.length) return cachedTrakt.value;
 
   try {
     const tmdb = await staleWhileRevalidate({
