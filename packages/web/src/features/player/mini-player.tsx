@@ -16,7 +16,11 @@ import {
   closePlayback,
   expandPlayback,
 } from '@/lib/playback/session';
-import { setDockedVideoShown, useDock } from '@/lib/playback/dock';
+import {
+  dockedFrameHidden,
+  setDockedVideoShown,
+  useDock,
+} from '@/lib/playback/dock';
 import { useVideoHole, type Box } from '@/lib/playback/video-hole';
 import { useDocumentPip } from '@/lib/playback/document-pip';
 import { settings, useSetting, type MiniCorner } from '@/lib/settings';
@@ -690,6 +694,7 @@ function DockedPlayer({
   const box = useBoxOf(dock);
   const loading = useLoading(player);
   const shown = !error && !loading && box.width > 0;
+  const covered = useCovered(box);
   const radius = React.useMemo(
     () => parseFloat(getComputedStyle(dock).borderTopLeftRadius) || 0,
     [dock]
@@ -701,14 +706,15 @@ function DockedPlayer({
     () => ({
       ...box,
       draggable: false,
-      // Beneath the page, so what opens over the preview covers it.
-      hidden: true,
+      // Android and iOS only punch a hole through the page when this is false.
+      // Keep it hidden until the picture is up, and while a dialog covers it.
+      hidden: dockedFrameHidden(shown, covered),
       animate: false,
       radius,
       bottomRadius: radius,
       subtitles: true,
     }),
-    [box, radius]
+    [box, radius, shown, covered]
   );
   const framed = !!setFrame;
   React.useEffect(() => {
