@@ -3,11 +3,14 @@ import {
   config as appConfig,
   createLogger,
   encryptString,
+  extractAuth,
   getSimpleTextHash,
   isConfigUuid,
   liveCatalogs,
+  extractDeviceToken,
   mintToken,
   profileUserId,
+  resolveDeviceSession,
   quickConnectConsume,
   resolveConfigAlias,
   serverId as instanceServerId,
@@ -235,6 +238,18 @@ export async function authenticationResult(
   opts: { provedPassword?: boolean } = {}
 ) {
   const client = clientOf(req);
+  const { token } = extractAuth({
+    header: (name) => req.get(name),
+    query: req.query as Record<string, unknown>,
+  });
+  const deviceToken = extractDeviceToken({
+    authorization: req.get('authorization'),
+    deviceToken: req.get('x-thiatro-device-token') ?? undefined,
+    mediaBrowserToken: token,
+  });
+  const deviceSession = deviceToken
+    ? await resolveDeviceSession(deviceToken)
+    : null;
   return {
     User: {
       ...userDto(uuid, userData, profile),
@@ -247,6 +262,7 @@ export async function authenticationResult(
       d: client.deviceId,
       k: profile.id || undefined,
       l: lockTag(profile) || undefined,
+      t: deviceSession?.device?.id,
       ...(!isOwner(profile) && opts.provedPassword ? { o: 1 as const } : {}),
     }),
     ServerId: instanceServerId(),

@@ -7,6 +7,7 @@ export interface OwnedProfile {
   id: string;
   name: string;
   personaKey: string;
+  userId?: string;
   audioLanguages: string[];
   subtitleLanguages: string[];
   subtitleMode: string;

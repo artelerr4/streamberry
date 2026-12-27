@@ -110,20 +110,20 @@ export async function enterOn(
       UserId: userId,
       ...(secret ? { Pw: secret } : {}),
     });
+    if (readDeviceToken(base) && auth.User?.Id) {
+      const listed = await listOwnedProfiles(base);
+      const match = listed.profiles.find(
+        (profile) =>
+          profile.userId === auth.User?.Id || profile.name === auth.User?.Name
+      );
+      if (match) await switchOwnedProfile(base, match.id, secret);
+    }
     saveCredentials(base, {
       serverId: auth.ServerId ?? '',
       token: auth.AccessToken!,
       userId,
     });
     saveUser(base, auth.User!);
-    if (readDeviceToken(base) && auth.User?.Name) {
-      const listed = await listOwnedProfiles(base).catch(() => null);
-      const match = listed?.profiles.find(
-        (profile) => profile.name === auth.User?.Name
-      );
-      if (match)
-        await switchOwnedProfile(base, match.id, secret).catch(() => undefined);
-    }
   }
   storage.set(lastUserKey(base), userId);
   storage.remove(leftKey(base));
@@ -205,15 +205,13 @@ export function useSessionPhase(base: string, askAll?: () => void) {
         UserId: userId,
         ...(secret ? { Pw: secret } : {}),
       });
-      if (readDeviceToken(base) && auth.User?.Name) {
-        const listed = await listOwnedProfiles(base).catch(() => null);
-        const match = listed?.profiles.find(
-          (profile) => profile.name === auth.User?.Name
+      if (readDeviceToken(base) && auth.User?.Id) {
+        const listed = await listOwnedProfiles(base);
+        const match = listed.profiles.find(
+          (profile) =>
+            profile.userId === auth.User?.Id || profile.name === auth.User?.Name
         );
-        if (match)
-          await switchOwnedProfile(base, match.id, secret).catch(
-            () => undefined
-          );
+        if (match) await switchOwnedProfile(base, match.id, secret);
       }
       queryClient.removeQueries({ queryKey: ['jf'] });
       adopt(proof, auth);

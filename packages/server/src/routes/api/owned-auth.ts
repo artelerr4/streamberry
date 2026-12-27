@@ -88,7 +88,7 @@ const loginBody = z.object({
   password: z.string().min(1),
   deviceName: z.string().max(64).optional(),
   clientType: z.string().max(32).optional(),
-  pin: z.string().max(12).optional(),
+  pin: z.string().max(64).optional(),
 });
 
 router.post('/login', loginRateLimiter, async (req, res, next) => {
@@ -250,9 +250,20 @@ profiles.get('/', async (req, res, next) => {
   }
   try {
     const list = await listProfiles(req.owned.account.id);
-    res
-      .status(200)
-      .json(createResponse({ success: true, data: { profiles: list } }));
+    res.status(200).json(
+      createResponse({
+        success: true,
+        data: {
+          profiles: list.map((profile) => ({
+            ...profile,
+            userId: profileUserId(
+              req.owned!.account.configUuid,
+              profile.personaKey
+            ),
+          })),
+        },
+      })
+    );
   } catch (err) {
     next(err);
   }

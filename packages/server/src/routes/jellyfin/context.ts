@@ -612,14 +612,6 @@ export const jellyfinContext: RequestHandler = async (req, res, next) => {
               lockClaim = pinHash
                 ? getSimpleTextHash(pinHash).slice(0, 12)
                 : '';
-              if (session.device) {
-                await OwnedAuthRepository.setDeviceProfile(
-                  session.device.id,
-                  ownedWanted.id,
-                  Date.now(),
-                  lockClaim
-                );
-              }
             } else if (!ownedWanted && jellyfinOpens) {
               personaKey = wanted;
               ownedProfile = undefined;

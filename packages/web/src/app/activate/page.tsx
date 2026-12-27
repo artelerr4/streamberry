@@ -275,10 +275,9 @@ export function ApproveActivateScreen({
             <TextInput
               label={t`Profile PIN`}
               type="password"
-              inputMode="numeric"
               autoComplete="off"
               value={pin}
-              onValueChange={(v) => setPin(v.replace(/\D/g, '').slice(0, 12))}
+              onValueChange={(v) => setPin(v.slice(0, 64))}
             />
             {error && <p className="text-sm text-red-300">{error}</p>}
             <Button
@@ -325,10 +324,9 @@ export function ApproveActivateScreen({
               <TextInput
                 label={t`Profile PIN`}
                 type="password"
-                inputMode="numeric"
                 autoComplete="off"
                 value={pin}
-                onValueChange={(v) => setPin(v.replace(/\D/g, '').slice(0, 12))}
+                onValueChange={(v) => setPin(v.slice(0, 64))}
               />
             )}
             {error && <p className="text-sm text-red-300">{error}</p>}
