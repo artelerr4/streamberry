@@ -20,3 +20,4 @@ export { default as engineApi } from './engine.js';
 export { default as jellyfinApi } from './jellyfin.js';
 export { default as reportsApi } from './reports.js';
 export { default as streamberryApi } from './streamberry.js';
+export { default as cacheApi } from './cache.js';

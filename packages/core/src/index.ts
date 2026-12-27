@@ -93,6 +93,7 @@ export {
   type TraktCommentsPage,
   type TraktCommentItem,
 } from './metadata/trakt.js';
+export * from './local-cache/index.js';
 export {
   TorBoxSearchAddon,
   GDriveAddon,

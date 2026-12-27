@@ -19,6 +19,7 @@ import { buildPlayChain, type FailoverContentType } from './play-chain.js';
 import { resolveServiceWrappedStreams } from './serviceWrapper.js';
 import { resolveRemuxDbMediaInfo } from '../remuxdb/wrap.js';
 import { resolveStoredMediaInfo } from '../media-info/lookup.js';
+import { serveCachedMeta, serveCachedSubtitles } from '../local-cache/index.js';
 import { idsFromVideoId, onPreloadRedirect } from '../media-info/play.js';
 import { PLAYBACK_PATH_PREFIX, withPlayPath } from '../debrid/utils.js';
 import type { ContributionIds } from '../media-info/contribute.js';
@@ -1098,6 +1099,23 @@ export async function getMeta(
   type: string,
   id: string
 ): Promise<AIOStreamsResponse<ParsedMeta | null>> {
+  return serveCachedMeta(
+    type,
+    id,
+    () => fetchMetaLive(ctx, type, id),
+    async (meta) => ({
+      success: true,
+      data: meta,
+      errors: [],
+    })
+  );
+}
+
+async function fetchMetaLive(
+  ctx: AIOStreamsContext,
+  type: string,
+  id: string
+): Promise<AIOStreamsResponse<ParsedMeta | null>> {
   logger.debug({ type, id }, 'handling meta request');
 
   const candidates = getMetaCandidates(ctx, type, id);
@@ -1176,6 +1194,17 @@ export async function getMeta(
 }
 
 export async function getSubtitles(
+  ctx: AIOStreamsContext,
+  type: string,
+  id: string,
+  extras?: string
+): Promise<AIOStreamsResponse<Subtitle[]>> {
+  return serveCachedSubtitles(type, id, extras, () =>
+    fetchSubtitlesLive(ctx, type, id, extras)
+  );
+}
+
+async function fetchSubtitlesLive(
   ctx: AIOStreamsContext,
   type: string,
   id: string,

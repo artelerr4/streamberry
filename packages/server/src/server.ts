@@ -70,6 +70,7 @@ import {
   flushStreamSessions,
   pruneStreamSessions,
   pruneMediaInfoProbes,
+  pruneLocalCache,
   recoverStreamSessions,
   streamRegistry,
 } from '@aiostreams/core';
@@ -231,6 +232,25 @@ function registerCacheTasks() {
     run: async () => {
       const n = await Cache.clearExpired();
       return { ok: true, message: `removed ${n} expired rows` };
+    },
+  });
+  TaskManager.register({
+    id: 'prune-local-metadata-cache',
+    label: 'Prune persistent local metadata cache',
+    description:
+      'LRU-prunes artwork and subtitle blobs when STREAMBERRY_CACHE_MAX_GB is exceeded. Watched and pinned titles are kept.',
+    category: 'cache',
+    kind: 'scheduled',
+    intervalMs: 60 * 60 * 1000,
+    enabled: true,
+    destructive: false,
+    multiReplica: 'single',
+    run: async () => {
+      const result = await pruneLocalCache();
+      return {
+        ok: true,
+        message: `removed ${result.removed} blobs, ${result.bytes} bytes on disk`,
+      };
     },
   });
 }

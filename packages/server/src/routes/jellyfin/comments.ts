@@ -49,7 +49,13 @@ router.get('/thiatro/comments', async (req, res) => {
     res.json(page);
   } catch (error) {
     logger.warn('Trakt comments failed: ' + String(error));
-    res.status(502).json({ Message: 'Could not load comments' });
+    res.setHeader('Cache-Control', 'private, max-age=60');
+    res.json({
+      items: [],
+      page: int(req.query.page) ?? 1,
+      pageCount: 0,
+      totalCount: 0,
+    });
   }
 });
 

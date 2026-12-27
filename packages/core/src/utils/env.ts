@@ -183,7 +183,8 @@ const ENV_ALIASES: Record<string, string> = {
   STREAMBERRY_AUTH_PERMISSIONS: 'AIOSTREAMS_AUTH_PERMISSIONS',
 };
 for (const [alias, canonical] of Object.entries(ENV_ALIASES)) {
-  if (process.env[alias] !== undefined) process.env[canonical] = process.env[alias];
+  if (process.env[alias] !== undefined)
+    process.env[canonical] = process.env[alias];
 }
 
 export const Env = cleanEnv(process.env, {
@@ -263,6 +264,14 @@ export const Env = cleanEnv(process.env, {
   DISK_CACHE_DIR: str({
     default: undefined,
     desc: 'Directory for the disk-backed caches (usenet segments, grabbed NZBs, torrent metadata). Defaults to `cache` under the data folder.',
+  }),
+  STREAMBERRY_CACHE_DIR: str({
+    default: undefined,
+    desc: 'Directory for persistent local metadata, artwork and subtitle blobs. Defaults to `/app/data/cache` in Docker, otherwise `local` under the disk cache folder.',
+  }),
+  STREAMBERRY_CACHE_MAX_GB: num({
+    default: 50,
+    desc: 'Maximum size in gigabytes of the persistent local metadata/artwork/subtitle cache. A background LRU prune protects watched and pinned titles.',
   }),
   REDIS_URI: str({
     default: undefined,

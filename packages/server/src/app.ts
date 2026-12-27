@@ -22,6 +22,7 @@ import {
   jellyfinApi,
   reportsApi,
   streamberryApi,
+  cacheApi,
 } from './routes/api/index.js';
 import {
   activateApi,
@@ -204,6 +205,7 @@ apiRouter.use('/usenet', usenetApi);
 apiRouter.use('/engine', engineApi);
 apiRouter.use('/jellyfin', jellyfinApi);
 apiRouter.use('/streamberry', streamberryApi);
+apiRouter.use('/cache', cacheApi);
 apiRouter.use('/downloads', downloadsApi);
 apiRouter.use('/sabnzbd', sabnzbdRouter);
 apiRouter.use('/qbittorrent', qbittorrentRouter);
