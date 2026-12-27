@@ -11,6 +11,7 @@ import {
   profilesOf,
   recallImages,
   resolveByMediaSource,
+  getCachedImage,
   type ContentDescriptor,
 } from '@aiostreams/core';
 import {
@@ -278,6 +279,22 @@ async function itemImage(req: Request, res: Response) {
         : 780
       : undefined);
   const target = width ? sized(url, width) : url;
+  const cached = await getCachedImage(
+    target,
+    param(req, 'type'),
+    param(req, 'itemId')
+  ).catch(() => null);
+  if (cached) {
+    res.setHeader('Content-Type', cached.contentType);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Content-Length', String(cached.body.length));
+    if (req.method === 'HEAD') {
+      res.status(200).end();
+      return;
+    }
+    res.status(200).send(cached.body);
+    return;
+  }
   if (relaying) {
     await relay(req, res, target);
     return;
@@ -324,6 +341,13 @@ async function personImage(req: Request, res: Response) {
   }
   const width = requestedWidth(req);
   const url = width ? sized(decoded, width) : decoded;
+  const cached = await getCachedImage(url, 'person').catch(() => null);
+  if (cached) {
+    res.setHeader('Content-Type', cached.contentType);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.status(200).send(cached.body);
+    return;
+  }
   if (shouldRelay(req)) {
     await relay(req, res, url);
     return;

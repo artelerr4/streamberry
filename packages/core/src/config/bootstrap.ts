@@ -15,6 +15,8 @@ export const bootstrap = {
   databaseUri: Env.DATABASE_URI,
   backupEncryptionKey: Env.BACKUP_ENCRYPTION_KEY,
   diskCacheDir: Env.DISK_CACHE_DIR,
+  streamberryCacheDir: Env.STREAMBERRY_CACHE_DIR,
+  streamberryCacheMaxGb: Env.STREAMBERRY_CACHE_MAX_GB,
   redisUri: Env.REDIS_URI,
   redisTimeout: Env.REDIS_TIMEOUT,
   databasePoolSize: Env.DATABASE_POOL_SIZE,

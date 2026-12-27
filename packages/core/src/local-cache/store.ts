@@ -1,0 +1,561 @@
+import { LocalCacheRepository } from '../db/repositories/local-cache.js';
+import { getDb } from '../db/db.js';
+import type { ParsedMeta, Subtitle } from '../db/schemas.js';
+import { createLogger } from '../logging/logger.js';
+import {
+  ASSET_FRESH_MS,
+  METADATA_FRESH_MS,
+  REVIEWS_FRESH_MS,
+  UPSTREAM_TIMEOUT_MS,
+} from './config.js';
+import { readBlob, urlHash, writeBlobAtomic } from './blob-store.js';
+import {
+  getLocalCacheFetchers,
+  type CachedCommentsPage,
+  type CachedCommentsQuery,
+} from './fetchers.js';
+import { staleWhileRevalidate } from './swr.js';
+import { withTimeout } from './timeout.js';
+
+const logger = createLogger('local-cache');
+
+function ready(): boolean {
+  try {
+    getDb();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function metadataCacheKey(type: string, id: string): string {
+  return `${type}|${id}`;
+}
+
+export function reviewsCacheKey(
+  query: CachedCommentsQuery,
+  source: string
+): string {
+  const page = Math.max(1, Math.floor(query.page ?? 1) || 1);
+  const limit = Math.min(100, Math.max(1, Math.floor(query.limit ?? 50) || 50));
+  return [
+    source,
+    query.mediaType,
+    query.imdbId ?? '',
+    query.tmdbId ?? '',
+    query.season ?? '-',
+    query.episode ?? '-',
+    page,
+    limit,
+  ].join('|');
+}
+
+export function subtitleListKey(
+  type: string,
+  id: string,
+  extras?: string
+): string {
+  return `list|${type}|${id}|${extras ?? ''}`;
+}
+
+export function subtitleBodyKey(url: string): string {
+  return `body|${urlHash(url)}`;
+}
+
+async function rememberArtwork(
+  meta: ParsedMeta,
+  mediaId: string
+): Promise<void> {
+  const now = Date.now();
+  const pairs: [string | null | undefined, string][] = [
+    [meta.poster, 'poster'],
+    [meta.background, 'backdrop'],
+    [meta.logo, 'logo'],
+  ];
+  for (const video of meta.videos ?? []) {
+    if (video?.thumbnail) pairs.push([video.thumbnail, 'still']);
+  }
+  for (const [url, kind] of pairs) {
+    if (!url || !/^https?:\/\//i.test(url)) continue;
+    const hash = urlHash(url);
+    const existing = await LocalCacheRepository.getAsset(hash);
+    if (existing) continue;
+    await LocalCacheRepository.putAsset({
+      urlHash: hash,
+      sourceUrl: url,
+      kind,
+      mediaId,
+      contentHash: null,
+      contentType: null,
+      byteSize: 0,
+      diskPath: null,
+      fetchedAt: now,
+      lastAccessAt: now,
+      pinned: false,
+    });
+  }
+}
+
+export async function readCachedMeta(
+  type: string,
+  id: string
+): Promise<{ value: ParsedMeta; fetchedAt: number } | null> {
+  if (!ready()) return null;
+  const row = await LocalCacheRepository.getMetadata(
+    metadataCacheKey(type, id)
+  );
+  if (!row) return null;
+  try {
+    const value = JSON.parse(row.payload) as ParsedMeta;
+    void LocalCacheRepository.touchMetadata(row.cacheKey, Date.now()).catch(
+      () => undefined
+    );
+    return { value, fetchedAt: row.fetchedAt };
+  } catch {
+    return null;
+  }
+}
+
+export async function writeCachedMeta(
+  type: string,
+  id: string,
+  meta: ParsedMeta,
+  source = 'addon'
+): Promise<void> {
+  if (!ready()) return;
+  const now = Date.now();
+  await LocalCacheRepository.putMetadata({
+    cacheKey: metadataCacheKey(type, id),
+    mediaType: type,
+    mediaId: id,
+    payload: JSON.stringify(meta),
+    source,
+    fetchedAt: now,
+    expiresAt: now + METADATA_FRESH_MS,
+    lastAccessAt: now,
+    pinned: false,
+  });
+  await rememberArtwork(meta, id).catch(() => undefined);
+}
+
+export async function withCachedMetaResponse<
+  T extends { data: ParsedMeta | null },
+>(type: string, id: string, live: () => Promise<T>): Promise<T> {
+  const cached = await readCachedMeta(type, id).catch(() => null);
+  const runLive = async () => {
+    const result = await live();
+    if (result.data) await writeCachedMeta(type, id, result.data);
+    return result;
+  };
+
+  if (cached && Date.now() - cached.fetchedAt < METADATA_FRESH_MS) {
+    return { data: cached.value } as T;
+  }
+
+  if (cached) {
+    void withTimeout(
+      () => runLive(),
+      UPSTREAM_TIMEOUT_MS,
+      `meta:${type}:${id}`
+    ).catch((error) => {
+      logger.debug(
+        {
+          type,
+          id,
+          err: error instanceof Error ? error.message : String(error),
+        },
+        'meta revalidate failed; keeping stale'
+      );
+    });
+    return { data: cached.value } as T;
+  }
+
+  try {
+    return await runLive();
+  } catch (error) {
+    logger.debug(
+      {
+        type,
+        id,
+        err: error instanceof Error ? error.message : String(error),
+      },
+      'meta fetch failed with empty cache'
+    );
+    return { data: null } as T;
+  }
+}
+
+export async function serveCachedMeta<
+  T extends { success: boolean; data: ParsedMeta | null; errors: unknown },
+>(
+  type: string,
+  id: string,
+  live: () => Promise<T>,
+  finish: (meta: ParsedMeta) => Promise<T>
+): Promise<T> {
+  const cached = await readCachedMeta(type, id).catch(() => null);
+
+  const runLive = async (): Promise<T> => {
+    const result = await live();
+    if (result.data) {
+      await writeCachedMeta(type, id, result.data).catch(() => undefined);
+    }
+    return result;
+  };
+
+  if (cached && Date.now() - cached.fetchedAt < METADATA_FRESH_MS) {
+    return finish(cached.value);
+  }
+
+  if (cached) {
+    void withTimeout(
+      () => runLive(),
+      Math.max(UPSTREAM_TIMEOUT_MS, 8000),
+      `meta:${type}:${id}`
+    ).catch((error) => {
+      logger.debug(
+        {
+          type,
+          id,
+          err: error instanceof Error ? error.message : String(error),
+        },
+        'meta revalidate failed; keeping stale'
+      );
+    });
+    return finish(cached.value);
+  }
+
+  try {
+    const result = await runLive();
+    if (result.data) return result;
+    return result;
+  } catch (error) {
+    logger.warn(
+      {
+        type,
+        id,
+        err: error instanceof Error ? error.message : String(error),
+      },
+      'meta fetch failed'
+    );
+    return { success: false, data: null, errors: [] } as unknown as T;
+  }
+}
+
+export async function getCachedImage(
+  url: string,
+  kind = 'poster',
+  mediaId?: string | null
+): Promise<{ body: Buffer; contentType: string } | null> {
+  if (!/^https?:\/\//i.test(url)) return null;
+  const hash = urlHash(url);
+  if (ready()) {
+    const row = await LocalCacheRepository.getAsset(hash).catch(() => null);
+    if (row?.diskPath) {
+      const body = await readBlob(row.diskPath);
+      if (body) {
+        void LocalCacheRepository.touchAsset(hash, Date.now()).catch(
+          () => undefined
+        );
+        if (Date.now() - row.fetchedAt < ASSET_FRESH_MS) {
+          return {
+            body,
+            contentType: row.contentType || 'application/octet-stream',
+          };
+        }
+        void fetchAndStoreImage(url, kind, mediaId).catch(() => undefined);
+        return {
+          body,
+          contentType: row.contentType || 'application/octet-stream',
+        };
+      }
+    }
+  }
+
+  try {
+    return await fetchAndStoreImage(url, kind, mediaId);
+  } catch (error) {
+    logger.debug(
+      { url, err: error instanceof Error ? error.message : String(error) },
+      'image fetch failed'
+    );
+    if (ready()) {
+      const row = await LocalCacheRepository.getAsset(hash).catch(() => null);
+      if (row?.diskPath) {
+        const body = await readBlob(row.diskPath);
+        if (body) {
+          return {
+            body,
+            contentType: row.contentType || 'application/octet-stream',
+          };
+        }
+      }
+    }
+    return null;
+  }
+}
+
+async function fetchAndStoreImage(
+  url: string,
+  kind: string,
+  mediaId?: string | null
+): Promise<{ body: Buffer; contentType: string } | null> {
+  const fetched = await withTimeout(
+    (signal) => getLocalCacheFetchers().images.fetch(url, signal),
+    UPSTREAM_TIMEOUT_MS,
+    `image:${url}`
+  );
+  if (!fetched) return null;
+  const stored = await writeBlobAtomic(fetched.body);
+  if (ready()) {
+    const now = Date.now();
+    await LocalCacheRepository.putAsset({
+      urlHash: urlHash(url),
+      sourceUrl: url,
+      kind,
+      mediaId: mediaId ?? null,
+      contentHash: stored.contentHash,
+      contentType: fetched.contentType,
+      byteSize: stored.byteSize,
+      diskPath: stored.diskPath,
+      fetchedAt: now,
+      lastAccessAt: now,
+      pinned: false,
+    }).catch(() => undefined);
+  }
+  return {
+    body: fetched.body,
+    contentType: fetched.contentType || 'application/octet-stream',
+  };
+}
+
+export async function getCachedSubtitleBody(
+  url: string,
+  mediaId?: string | null
+): Promise<{ body: string; contentType: string | null } | null> {
+  const key = subtitleBodyKey(url);
+  if (ready()) {
+    const row =
+      (await LocalCacheRepository.getSubtitle(key).catch(() => null)) ??
+      (await LocalCacheRepository.getSubtitleByUrl(url).catch(() => null));
+    if (row?.diskPath) {
+      const buf = await readBlob(row.diskPath);
+      if (buf) {
+        void LocalCacheRepository.touchSubtitle(row.cacheKey, Date.now()).catch(
+          () => undefined
+        );
+        return { body: buf.toString('utf8'), contentType: row.format };
+      }
+    }
+  }
+  try {
+    const fetched = await withTimeout(
+      (signal) => getLocalCacheFetchers().subtitles.fetch(url, signal),
+      UPSTREAM_TIMEOUT_MS,
+      `subtitle:${url}`
+    );
+    if (!fetched) {
+      return null;
+    }
+    const stored = await writeBlobAtomic(Buffer.from(fetched.body, 'utf8'));
+    if (ready()) {
+      const now = Date.now();
+      await LocalCacheRepository.putSubtitle({
+        cacheKey: key,
+        sourceUrl: url,
+        mediaId: mediaId ?? null,
+        language: null,
+        format: fetched.contentType,
+        contentHash: stored.contentHash,
+        diskPath: stored.diskPath,
+        byteSize: stored.byteSize,
+        payload: null,
+        fetchedAt: now,
+        lastAccessAt: now,
+        pinned: false,
+      }).catch(() => undefined);
+    }
+    return fetched;
+  } catch (error) {
+    logger.debug(
+      { url, err: error instanceof Error ? error.message : String(error) },
+      'subtitle fetch failed'
+    );
+    return null;
+  }
+}
+
+export async function readCachedSubtitleList(
+  type: string,
+  id: string,
+  extras?: string
+): Promise<{ value: Subtitle[]; fetchedAt: number } | null> {
+  if (!ready()) return null;
+  const row = await LocalCacheRepository.getSubtitle(
+    subtitleListKey(type, id, extras)
+  );
+  if (!row?.payload) return null;
+  try {
+    return {
+      value: JSON.parse(row.payload) as Subtitle[],
+      fetchedAt: row.fetchedAt,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function writeCachedSubtitleList(
+  type: string,
+  id: string,
+  extras: string | undefined,
+  subtitles: Subtitle[]
+): Promise<void> {
+  if (!ready()) return;
+  const now = Date.now();
+  await LocalCacheRepository.putSubtitle({
+    cacheKey: subtitleListKey(type, id, extras),
+    sourceUrl: '',
+    mediaId: id,
+    language: null,
+    format: 'json',
+    contentHash: null,
+    diskPath: null,
+    byteSize: 0,
+    payload: JSON.stringify(subtitles),
+    fetchedAt: now,
+    lastAccessAt: now,
+    pinned: false,
+  });
+}
+
+export async function serveCachedSubtitles<T extends { data: Subtitle[] }>(
+  type: string,
+  id: string,
+  extras: string | undefined,
+  live: () => Promise<T>
+): Promise<T> {
+  const cached = await readCachedSubtitleList(type, id, extras).catch(
+    () => null
+  );
+  const runLive = async () => {
+    const result = await live();
+    if (result.data?.length) {
+      await writeCachedSubtitleList(type, id, extras, result.data).catch(
+        () => undefined
+      );
+    }
+    return result;
+  };
+  if (cached && Date.now() - cached.fetchedAt < METADATA_FRESH_MS) {
+    return { success: true, data: cached.value, errors: [] } as unknown as T;
+  }
+  if (cached) {
+    void runLive().catch(() => undefined);
+    return { success: true, data: cached.value, errors: [] } as unknown as T;
+  }
+  try {
+    const result = await runLive();
+    if (result.data?.length) return result;
+    return result;
+  } catch {
+    return { success: true, data: [], errors: [] } as unknown as T;
+  }
+}
+
+export async function getCachedReviews(
+  query: CachedCommentsQuery,
+  liveTrakt: () => Promise<CachedCommentsPage>
+): Promise<CachedCommentsPage> {
+  const empty: CachedCommentsPage = {
+    items: [],
+    page: Math.max(1, Math.floor(query.page ?? 1) || 1),
+    pageCount: 0,
+    totalCount: 0,
+  };
+  const traktKey = reviewsCacheKey(query, 'trakt');
+  const tmdbKey = reviewsCacheKey(query, 'tmdb');
+
+  const read = async (key: string) => {
+    if (!ready()) return null;
+    const row = await LocalCacheRepository.getReviews(key);
+    if (!row) return null;
+    try {
+      void LocalCacheRepository.touchReviews(key, Date.now()).catch(
+        () => undefined
+      );
+      return {
+        value: JSON.parse(row.payload) as CachedCommentsPage,
+        fetchedAt: row.fetchedAt,
+      };
+    } catch {
+      return null;
+    }
+  };
+
+  const write = async (
+    key: string,
+    source: string,
+    page: CachedCommentsPage
+  ) => {
+    if (!ready()) return;
+    const now = Date.now();
+    const mediaId = String(query.imdbId || query.tmdbId || '');
+    await LocalCacheRepository.putReviews({
+      cacheKey: key,
+      mediaType: query.mediaType,
+      mediaId,
+      source,
+      payload: JSON.stringify(page),
+      fetchedAt: now,
+      expiresAt: now + REVIEWS_FRESH_MS,
+      lastAccessAt: now,
+      pinned: false,
+    });
+  };
+
+  try {
+    const trakt = await staleWhileRevalidate({
+      key: traktKey,
+      freshMs: REVIEWS_FRESH_MS,
+      timeoutMs: UPSTREAM_TIMEOUT_MS,
+      read: () => read(traktKey),
+      write: (value) => write(traktKey, 'trakt', value),
+      fetch: async () => liveTrakt(),
+      empty: empty,
+    });
+    if (trakt.items.length > 0) return trakt;
+  } catch (error) {
+    logger.debug(
+      { err: error instanceof Error ? error.message : String(error) },
+      'trakt comments failed'
+    );
+  }
+
+  const cachedTrakt = await read(traktKey);
+  if (cachedTrakt?.value.items.length) return cachedTrakt.value;
+
+  try {
+    const tmdb = await staleWhileRevalidate({
+      key: tmdbKey,
+      freshMs: REVIEWS_FRESH_MS,
+      timeoutMs: UPSTREAM_TIMEOUT_MS,
+      read: () => read(tmdbKey),
+      write: (value) => write(tmdbKey, 'tmdb', value),
+      fetch: async () => getLocalCacheFetchers().reviews.fetchTmdb(query),
+      empty: empty,
+    });
+    if (tmdb.items.length > 0) return tmdb;
+  } catch (error) {
+    logger.debug(
+      { err: error instanceof Error ? error.message : String(error) },
+      'tmdb reviews fallback failed'
+    );
+  }
+
+  const cachedTmdb = await read(tmdbKey);
+  if (cachedTmdb) return cachedTmdb.value;
+  return empty;
+}
+
+export { METADATA_FRESH_MS };

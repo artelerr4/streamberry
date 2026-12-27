@@ -4,6 +4,7 @@ import {
   convertSubtitle,
   createLogger,
   externalSubtitleFor,
+  getCachedSubtitleBody,
   readBodyCapped,
   subtitleExtensionOf,
   type SubtitleFormat,
@@ -88,7 +89,10 @@ async function subtitleHandler(req: Request, res: Response) {
   let converted = await bodyCache.get(key).catch(() => undefined);
   let cacheable = true;
   if (!converted) {
-    const fetched = await fetchSubtitle(track.url);
+    const persisted = await getCachedSubtitleBody(track.url).catch(() => null);
+    const fetched = persisted
+      ? { raw: persisted.body, cacheable: true }
+      : await fetchSubtitle(track.url);
     if (!fetched) {
       res.status(502).end();
       return;
