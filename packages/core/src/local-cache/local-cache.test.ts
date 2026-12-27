@@ -225,6 +225,50 @@ describe('persistent local cache', { concurrency: 1 }, () => {
     assert.deepEqual(empty.items, []);
   });
 
+  it('returns a successful empty Trakt page without asking TMDB', async () => {
+    let tmdbCalls = 0;
+    setLocalCacheFetchers({
+      reviews: {
+        id: 'test-reviews-empty-trakt',
+        fetchTrakt: async () => {
+          throw new Error('unused');
+        },
+        fetchTmdb: async () => {
+          tmdbCalls++;
+          return {
+            items: [
+              {
+                id: 1,
+                author: 'TMDB Reviewer',
+                username: 'tmdb',
+                text: 'should not appear',
+                spoiler: false,
+                review: true,
+                rating: 7,
+                likes: 0,
+                replies: 0,
+                createdAt: null,
+              },
+            ],
+            page: 1,
+            pageCount: 1,
+            totalCount: 1,
+          };
+        },
+      },
+    });
+    const page = await getCachedReviews(
+      {
+        mediaType: 'movie',
+        imdbId: `tt011${String(Date.now()).slice(-7)}`,
+        tmdbId: String(Date.now()),
+      },
+      async () => ({ items: [], page: 1, pageCount: 0, totalCount: 0 })
+    );
+    assert.deepEqual(page.items, []);
+    assert.equal(tmdbCalls, 0);
+  });
+
   it('writes blobs atomically with content-addressed fanout paths', async () => {
     const data = Buffer.from('atomic-blob');
     const written = await writeBlobAtomic(data, tmp);

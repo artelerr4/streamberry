@@ -151,7 +151,9 @@ async function resolveTmdbId(
   if (!imdb) return null;
   const imdbId = imdb.startsWith('tt') ? imdb : `tt${imdb}`;
   const { headers, apiKey } = tmdbAuth();
-  if (!apiKey && !headers.Authorization) return null;
+  if (!apiKey && !headers.Authorization) {
+    throw new Error('TMDB reviews unavailable: missing credentials');
+  }
   const url = new URL(`https://api.themoviedb.org/3/find/${imdbId}`);
   url.searchParams.set('external_source', 'imdb_id');
   if (apiKey) url.searchParams.set('api_key', apiKey);
@@ -159,7 +161,9 @@ async function resolveTmdbId(
     timeout: UPSTREAM_TIMEOUT_MS,
     headers,
   });
-  if (!response.ok) return null;
+  if (!response.ok) {
+    throw new Error(`TMDB find failed: ${response.status}`);
+  }
   const body = (await response.json()) as {
     movie_results?: { id?: number }[];
     tv_results?: { id?: number }[];
@@ -186,9 +190,9 @@ export async function fetchTmdbReviews(
     throw new Error('TMDB reviews unavailable: missing credentials');
   }
   const tmdbId = await resolveTmdbId(query);
-  if (!tmdbId) {
-    throw new Error('TMDB reviews unavailable: could not resolve id');
-  }
+  // A successful find with no match is a cacheable empty page. Transport and
+  // HTTP errors throw from resolveTmdbId so they are not stored as misses.
+  if (!tmdbId) return empty;
   const kind = query.mediaType === 'movie' ? 'movie' : 'tv';
   const episodeLevel =
     kind === 'tv' &&
