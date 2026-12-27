@@ -174,7 +174,7 @@ export class JellyfinClient {
     const headers: Record<string, string> = {
       Authorization: this.authorization,
     };
-    const deviceToken = readDeviceToken();
+    const deviceToken = readDeviceToken(this.base);
     if (deviceToken) headers['X-Thiatro-Device-Token'] = deviceToken;
     if (init.body !== undefined) headers['Content-Type'] = 'application/json';
     if (hinted.has(this.base))

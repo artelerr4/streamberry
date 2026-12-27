@@ -341,7 +341,14 @@ function Session({
   const waiting =
     phase.kind === 'loading' ||
     (phase.kind === 'signed-out' && infoQuery.isLoading);
-  const activating = activateSearch().active;
+  const [activating, setActivating] = React.useState(
+    () => activateSearch().active
+  );
+  React.useEffect(() => {
+    const sync = () => setActivating(activateSearch().active);
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
   let screen: React.ReactNode;
   if (activating) {
     screen = (

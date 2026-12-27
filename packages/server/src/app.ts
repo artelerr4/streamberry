@@ -224,8 +224,8 @@ app.use(`/api/v${constants.API_VERSION}`, apiRouter);
 app.get('/activate', (req, res) => {
   const code = typeof req.query.code === 'string' ? req.query.code : '';
   const hash = code
-    ? `/jellyfin/web/#/activate?code=${encodeURIComponent(code)}`
-    : '/jellyfin/web/#/activate';
+    ? `jellyfin/web/#/activate?code=${encodeURIComponent(code)}`
+    : 'jellyfin/web/#/activate';
   res.redirect(302, hash);
 });
 // Written changelog for the configurator. This used to live on the docs host;

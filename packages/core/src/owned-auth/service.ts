@@ -133,17 +133,27 @@ export async function createOwnerAccount(input: {
   if (await OwnedAuthRepository.accountByUsername(username)) {
     throw ownedAuthErrors.conflict('That username is already taken');
   }
+  if ((await OwnedAuthRepository.countAccounts()) > 0) {
+    throw ownedAuthErrors.forbidden('An owner account already exists');
+  }
   const now = Date.now();
   const accountId = generateUUID();
-  await OwnedAuthRepository.insertAccount({
-    id: accountId,
-    username,
-    passwordHash: await hashPassword(input.password),
-    role: 'owner',
-    configUuid: input.configUuid,
-    encryptedPassword: encryptConfigPassword(input.configPassword),
-    now,
-  });
+  try {
+    await OwnedAuthRepository.insertAccount({
+      id: accountId,
+      username,
+      passwordHash: await hashPassword(input.password),
+      role: 'owner',
+      configUuid: input.configUuid,
+      encryptedPassword: encryptConfigPassword(input.configPassword),
+      now,
+    });
+  } catch (err) {
+    if (err instanceof Error && /unique|constraint/i.test(err.message)) {
+      throw ownedAuthErrors.conflict('An owner account already exists');
+    }
+    throw err;
+  }
   const profileId = generateUUID();
   await OwnedAuthRepository.insertProfile({
     id: profileId,
@@ -172,6 +182,7 @@ export async function loginOwnedAccount(input: {
   password: string;
   deviceName?: string;
   clientType?: string;
+  pin?: string;
 }): Promise<{
   token: string;
   account: AppAccount;
@@ -188,6 +199,9 @@ export async function loginOwnedAccount(input: {
   const profile =
     profiles.find((p) => p.personaKey === LEGACY_PERSONA_KEY) ?? profiles[0];
   if (!profile) throw ownedAuthErrors.notFound('This account has no profiles');
+  if (profile.hasPin) {
+    await assertProfilePin(profile.id, input.pin);
+  }
   const { passwordHash: _, ...account } = found;
   const issued = await issueDevice({
     account,
@@ -348,6 +362,31 @@ export async function createProfile(
   return profile;
 }
 
+const pinAttempts = new Map<string, { hits: number; resetAt: number }>();
+
+function takePinAttempt(key: string): boolean {
+  const now = Date.now();
+  const current = pinAttempts.get(key);
+  if (!current || current.resetAt <= now) {
+    pinAttempts.set(key, { hits: 1, resetAt: now + 15 * 60 * 1000 });
+    return true;
+  }
+  current.hits += 1;
+  return current.hits <= 5;
+}
+
+async function assertProfilePin(
+  profileId: string,
+  pin?: string
+): Promise<void> {
+  if (!takePinAttempt(profileId)) throw ownedAuthErrors.rateLimited();
+  const hash = await OwnedAuthRepository.profilePinHash(profileId);
+  if (!pin || !hash || !(await verifyHash(pin, hash))) {
+    throw ownedAuthErrors.pinRequired();
+  }
+  pinAttempts.delete(profileId);
+}
+
 export async function updateProfile(
   accountId: string,
   profileId: string,
@@ -359,12 +398,22 @@ export async function updateProfile(
     avatar?: string | null;
     color?: string | null;
     pin?: string | null;
+    currentPin?: string;
     autoSkipPicker?: boolean;
-  }
+  },
+  actor?: { role: string; profileId: string }
 ): Promise<AppProfile> {
   const profile = await OwnedAuthRepository.profileById(profileId);
   if (!profile || profile.accountId !== accountId) {
     throw ownedAuthErrors.notFound('Profile not found');
+  }
+  if (actor && actor.role !== 'owner' && actor.profileId !== profileId) {
+    throw ownedAuthErrors.forbidden(
+      'Only the owner can change another profile'
+    );
+  }
+  if (profile.hasPin && input.pin !== undefined) {
+    await assertProfilePin(profile.id, input.currentPin);
   }
   if (input.name) {
     const name = requireName(input.name, 'Profile name');
@@ -404,8 +453,12 @@ export async function updateProfile(
 
 export async function deleteProfile(
   accountId: string,
-  profileId: string
+  profileId: string,
+  actorRole?: string
 ): Promise<void> {
+  if (actorRole && actorRole !== 'owner') {
+    throw ownedAuthErrors.forbidden('Only the owner can delete a profile');
+  }
   const profile = await OwnedAuthRepository.profileById(profileId);
   if (!profile || profile.accountId !== accountId) {
     throw ownedAuthErrors.notFound('Profile not found');
@@ -428,10 +481,7 @@ export async function switchProfile(opts: {
     throw ownedAuthErrors.notFound('Profile not found');
   }
   if (profile.hasPin) {
-    const hash = await OwnedAuthRepository.profilePinHash(profile.id);
-    if (!opts.pin || !hash || !(await verifyHash(opts.pin, hash))) {
-      throw ownedAuthErrors.pinRequired();
-    }
+    await assertProfilePin(profile.id, opts.pin);
   }
   if (opts.session.device) {
     await OwnedAuthRepository.setDeviceProfile(
@@ -486,6 +536,7 @@ export async function startActivation(input: {
   expiresInSeconds: number;
 }> {
   const now = Date.now();
+  await OwnedAuthRepository.deleteExpiredActivations(now);
   let code = mintActivationCode();
   for (let i = 0; i < 8; i++) {
     const existing = await OwnedAuthRepository.activationByCode(code);
@@ -521,8 +572,8 @@ function activationState(
 ): ActivationPollStatus {
   if (!row) return 'invalid';
   if (row.consumedAt) return 'consumed';
-  if (row.expiresAt <= now) return 'expired';
   if (row.approvedAccountId) return 'approved';
+  if (row.expiresAt <= now) return 'expired';
   return 'pending';
 }
 
@@ -541,14 +592,29 @@ export async function pollActivation(pollSecret: string): Promise<{
   if (status === 'expired') {
     return { status, deviceName: row.deviceName };
   }
-  if (status !== 'approved' || !row.issuedToken || !row.approvedProfileId) {
+  if (
+    status !== 'approved' ||
+    !row.approvedAccountId ||
+    !row.approvedProfileId
+  ) {
     return { status, deviceName: row.deviceName };
   }
-  const token = row.issuedToken;
-  await OwnedAuthRepository.consumeActivation(row.id, Date.now());
+  const claimed = await OwnedAuthRepository.claimActivation(row.id, Date.now());
+  if (!claimed) return { status: 'consumed', deviceName: row.deviceName };
+  const account = await OwnedAuthRepository.accountById(row.approvedAccountId);
+  const profile = await OwnedAuthRepository.profileById(row.approvedProfileId);
+  if (!account || !profile) {
+    return { status: 'invalid', deviceName: row.deviceName };
+  }
+  const issued = await issueDevice({
+    account,
+    profile,
+    deviceName: row.deviceName,
+    clientType: row.clientType,
+  });
   return {
     status: 'approved',
-    token,
+    token: issued.token,
     deviceName: row.deviceName,
     profileId: row.approvedProfileId,
   };
@@ -558,17 +624,30 @@ export async function approveActivation(input: {
   session: OwnedSession;
   code: string;
   profileId?: string;
+  pin?: string;
   deviceName?: string;
   attemptKey?: string;
 }): Promise<{ deviceName: string; profile: AppProfile }> {
+  if (
+    input.session.source !== 'device' ||
+    !input.session.account.encryptedPassword
+  ) {
+    throw ownedAuthErrors.unauthorized();
+  }
   const key = input.attemptKey || input.session.account.id;
   if (!takeApproveAttempt(key)) throw ownedAuthErrors.rateLimited();
   const code = input.code.replace(/\D/g, '');
   if (code.length !== 6) {
     throw ownedAuthErrors.badRequest('Enter the 6-digit code shown on the TV');
   }
-  const row = await OwnedAuthRepository.activationByCode(code);
+  let row = await OwnedAuthRepository.activationByCode(code);
   const now = Date.now();
+  if (row && !row.approvedAccountId && row.expiresAt <= now) {
+    await OwnedAuthRepository.deleteActivationByCode(code);
+    throw ownedAuthErrors.expired(
+      'That code has expired. Get a new one on the TV.'
+    );
+  }
   if (!row) {
     const jellyfin = await quickConnectByCode(code);
     if (!jellyfin) throw ownedAuthErrors.notFound('That code is not valid');
@@ -579,12 +658,10 @@ export async function approveActivation(input: {
       (input.profileId
         ? await OwnedAuthRepository.profileById(input.profileId)
         : null) ?? input.session.profile;
-    if (
-      profile.accountId !== input.session.account.id &&
-      profile.accountId !== 'legacy'
-    ) {
+    if (profile.accountId !== input.session.account.id) {
       throw ownedAuthErrors.notFound('Profile not found');
     }
+    if (profile.hasPin) await assertProfilePin(profile.id, input.pin);
     await quickConnectAuthorize(code, {
       uuid: input.session.account.configUuid,
       encryptedPassword: input.session.account.encryptedPassword,
@@ -608,21 +685,15 @@ export async function approveActivation(input: {
   if (!profile || profile.accountId !== input.session.account.id) {
     throw ownedAuthErrors.notFound('Profile not found');
   }
-  if (input.deviceName) {
-    // Keep the TV's own name unless the approver confirms a friendlier one.
-  }
-  const issued = await issueDevice({
-    account: input.session.account,
-    profile,
-    deviceName: input.deviceName?.trim() || row.deviceName,
-    clientType: row.clientType,
-  });
-  await OwnedAuthRepository.approveActivation({
+  if (profile.hasPin) await assertProfilePin(profile.id, input.pin);
+  const approved = await OwnedAuthRepository.approveActivation({
     id: row.id,
     accountId: input.session.account.id,
     profileId: profile.id,
-    issuedToken: issued.token,
   });
+  if (!approved) {
+    throw ownedAuthErrors.conflict('That code has already been used');
+  }
   const jellyfin = await quickConnectByCode(code);
   if (jellyfin && !jellyfin.uuid && input.session.account.encryptedPassword) {
     await quickConnectAuthorize(code, {
@@ -647,7 +718,11 @@ export async function lookupActivation(code: string): Promise<{
 }> {
   const normalised = code.replace(/\D/g, '');
   if (normalised.length !== 6) return { status: 'invalid' };
-  const row = await OwnedAuthRepository.activationByCode(normalised);
+  let row = await OwnedAuthRepository.activationByCode(normalised);
+  if (row && !row.approvedAccountId && row.expiresAt <= Date.now()) {
+    await OwnedAuthRepository.deleteActivationByCode(normalised);
+    row = null;
+  }
   if (!row) {
     const jellyfin = await quickConnectByCode(normalised);
     if (!jellyfin) return { status: 'invalid' };

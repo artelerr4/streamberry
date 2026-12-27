@@ -14,6 +14,7 @@ import {
   lookupActivation,
   mintToken,
   OwnedAuthRepository,
+  UserRepository,
   pollActivation,
   profileUserId,
   approveActivation,
@@ -27,6 +28,7 @@ import {
 import { loginRateLimiter } from '../../middlewares/ratelimit.js';
 import {
   attachOwnedAuth,
+  requireDeviceAuth,
   requireOwnedAuth,
 } from '../../middlewares/owned-auth.js';
 import { createResponse } from '../../utils/responses.js';
@@ -55,20 +57,29 @@ function jellyfinToken(session: OwnedSession): string | null {
   });
 }
 
+function publicAccount(account: OwnedSession['account']) {
+  return {
+    id: account.id,
+    username: account.username,
+    role: account.role,
+    configUuid: account.configUuid,
+  };
+}
+
 async function applyProfileLanguages(session: OwnedSession): Promise<void> {
-  await JellyfinRepository.setUserConfiguration(
-    {
-      uuid: session.account.configUuid,
-      profile: session.profile.personaKey,
-    },
-    {
-      AudioLanguages: session.profile.audioLanguages,
-      AudioLanguagePreference: session.profile.audioLanguages[0] ?? 'eng',
-      SubtitleLanguages: session.profile.subtitleLanguages,
-      SubtitleLanguagePreference: session.profile.subtitleLanguages[0] ?? 'eng',
-      SubtitleMode: session.profile.subtitleMode,
-    }
-  );
+  const scope = {
+    uuid: session.account.configUuid,
+    profile: session.profile.personaKey,
+  };
+  const existing = (await JellyfinRepository.getUserConfiguration(scope)) ?? {};
+  await JellyfinRepository.setUserConfiguration(scope, {
+    ...existing,
+    AudioLanguages: session.profile.audioLanguages,
+    AudioLanguagePreference: session.profile.audioLanguages[0] ?? 'eng',
+    SubtitleLanguages: session.profile.subtitleLanguages,
+    SubtitleLanguagePreference: session.profile.subtitleLanguages[0] ?? 'eng',
+    SubtitleMode: session.profile.subtitleMode,
+  });
 }
 
 const loginBody = z.object({
@@ -76,6 +87,7 @@ const loginBody = z.object({
   password: z.string().min(1),
   deviceName: z.string().max(64).optional(),
   clientType: z.string().max(32).optional(),
+  pin: z.string().max(12).optional(),
 });
 
 router.post('/login', loginRateLimiter, async (req, res, next) => {
@@ -155,11 +167,23 @@ router.post('/setup', loginRateLimiter, async (req, res, next) => {
         'An owner account already exists'
       );
     }
+    try {
+      await UserRepository.getUser(body.configUuid, body.configPassword);
+    } catch {
+      throw new APIError(
+        constants.ErrorCode.UNAUTHORIZED,
+        401,
+        'Invalid configuration credentials'
+      );
+    }
     const created = await createOwnerAccount(body);
     res.status(201).json(
       createResponse({
         success: true,
-        data: created,
+        data: {
+          account: publicAccount(created.account),
+          profile: created.profile,
+        },
       })
     );
   } catch (err) {
@@ -196,7 +220,7 @@ router.get('/me', async (req, res, next) => {
           username: session.account.username,
           role: session.account.role,
           source: session.source,
-          account: session.account,
+          account: publicAccount(session.account),
           profile: session.profile,
           device: session.device,
           jellyfinToken: jellyfinToken(session),
@@ -265,7 +289,8 @@ profiles.patch('/:id', async (req, res, next) => {
     const profile = await updateProfile(
       req.owned!.account.id,
       String(req.params.id),
-      req.body ?? {}
+      req.body ?? {},
+      { role: req.owned!.account.role, profileId: req.owned!.profile.id }
     );
     res.status(200).json(createResponse({ success: true, data: { profile } }));
   } catch (err) {
@@ -283,7 +308,11 @@ profiles.delete('/:id', async (req, res, next) => {
     return;
   }
   try {
-    await deleteProfile(req.owned!.account.id, String(req.params.id));
+    await deleteProfile(
+      req.owned!.account.id,
+      String(req.params.id),
+      req.owned!.account.role
+    );
     res
       .status(200)
       .json(createResponse({ success: true, data: { deleted: true } }));
@@ -296,33 +325,41 @@ profiles.delete('/:id', async (req, res, next) => {
   }
 });
 
-profiles.post('/:id/switch', requireOwnedAuth, async (req, res, next) => {
-  try {
-    const profile = await switchProfile({
-      session: req.owned!,
-      profileId: String(req.params.id),
-      pin: typeof req.body?.pin === 'string' ? req.body.pin : undefined,
-    });
-    const session: OwnedSession = { ...req.owned!, profile };
-    await applyProfileLanguages(session);
-    res.status(200).json(
-      createResponse({
-        success: true,
-        data: {
-          profile,
-          jellyfinToken: jellyfinToken(session),
-          userId: profileUserId(session.account.configUuid, profile.personaKey),
-        },
-      })
-    );
-  } catch (err) {
+profiles.post(
+  '/:id/switch',
+  loginRateLimiter,
+  requireDeviceAuth,
+  async (req, res, next) => {
     try {
-      fail(err);
-    } catch (mapped) {
-      next(mapped);
+      const profile = await switchProfile({
+        session: req.owned!,
+        profileId: String(req.params.id),
+        pin: typeof req.body?.pin === 'string' ? req.body.pin : undefined,
+      });
+      const session: OwnedSession = { ...req.owned!, profile };
+      await applyProfileLanguages(session);
+      res.status(200).json(
+        createResponse({
+          success: true,
+          data: {
+            profile,
+            jellyfinToken: jellyfinToken(session),
+            userId: profileUserId(
+              session.account.configUuid,
+              profile.personaKey
+            ),
+          },
+        })
+      );
+    } catch (err) {
+      try {
+        fail(err);
+      } catch (mapped) {
+        next(mapped);
+      }
     }
   }
-});
+);
 
 export const ownedProfilesApi = profiles;
 
@@ -408,13 +445,14 @@ activate.post(
   '/approve',
   loginRateLimiter,
   attachOwnedAuth,
-  requireOwnedAuth,
+  requireDeviceAuth,
   async (req, res, next) => {
     try {
       const result = await approveActivation({
         session: req.owned!,
         code: String(req.body?.code ?? ''),
         profileId: req.body?.profileId,
+        pin: typeof req.body?.pin === 'string' ? req.body.pin : undefined,
         deviceName: req.body?.deviceName,
         attemptKey: req.requestIp || req.ip,
       });
@@ -433,7 +471,7 @@ export const activateApi = activate;
 
 const devices: Router = Router();
 devices.use(attachOwnedAuth);
-devices.use(requireOwnedAuth);
+devices.use(requireDeviceAuth);
 
 devices.get('/', async (req, res, next) => {
   try {

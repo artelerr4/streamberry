@@ -547,37 +547,39 @@ export const jellyfinContext: RequestHandler = async (req, res, next) => {
       }) ?? (token && isDeviceToken(token) ? token : null);
     if (deviceToken) {
       const session = await resolveDeviceSession(deviceToken);
-      if (!session) {
+      if (session) {
+        uuid = session.account.configUuid;
+        encryptedPassword = session.account.encryptedPassword;
+        const ctx = await buildContext(
+          req,
+          uuid,
+          encryptedPassword,
+          deviceToken,
+          client,
+          session.profile.personaKey,
+          undefined,
+          undefined,
+          {
+            id: session.profile.personaKey,
+            name: session.profile.name,
+            avatar: session.profile.avatar ?? undefined,
+          }
+        );
+        if (!ctx || ctx === UNKNOWN_USER) {
+          res.status(401).json({ Message: 'Invalid credentials' });
+          return;
+        }
+        req.jf = ctx;
+        req.jfClient = client;
+        req.uuid = ctx.uuid;
+        req.userData = ctx.userData;
+        next();
+        return;
+      }
+      if (!token || isDeviceToken(token)) {
         res.status(401).json({ Message: 'Unauthorized' });
         return;
       }
-      uuid = session.account.configUuid;
-      encryptedPassword = session.account.encryptedPassword;
-      const ctx = await buildContext(
-        req,
-        uuid,
-        encryptedPassword,
-        deviceToken,
-        client,
-        session.profile.personaKey,
-        undefined,
-        undefined,
-        {
-          id: session.profile.personaKey,
-          name: session.profile.name,
-          avatar: session.profile.avatar ?? undefined,
-        }
-      );
-      if (!ctx || ctx === UNKNOWN_USER) {
-        res.status(401).json({ Message: 'Invalid credentials' });
-        return;
-      }
-      req.jf = ctx;
-      req.jfClient = client;
-      req.uuid = ctx.uuid;
-      req.userData = ctx.userData;
-      next();
-      return;
     }
     if (appConfig.api.legacySharedAuthEnabled === false && token) {
       res.status(401).json({ Message: 'Unauthorized' });

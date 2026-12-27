@@ -36,7 +36,7 @@ export function DevicesSection() {
   const [pending, setPending] = React.useState<OwnedDevice | null>(null);
 
   const reload = React.useCallback(async () => {
-    if (!readDeviceToken()) return;
+    if (!readDeviceToken(client.base)) return;
     const [deviceData, profileData] = await Promise.all([
       listOwnedDevices(client.base),
       listOwnedProfiles(client.base).catch(() => ({ profiles: [] })),
@@ -62,7 +62,7 @@ export function DevicesSection() {
     },
   });
 
-  if (!readDeviceToken()) {
+  if (!readDeviceToken(client.base)) {
     return (
       <SettingsCard>
         <SettingsRow

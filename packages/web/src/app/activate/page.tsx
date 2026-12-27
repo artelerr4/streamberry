@@ -94,7 +94,7 @@ export function TvActivateScreen({
   }, [left, code]);
 
   React.useEffect(() => {
-    if (!secret || left === 0) return;
+    if (!secret) return;
     const id = window.setInterval(() => {
       void pollActivation(base, secret)
         .then((result) => {
@@ -104,7 +104,7 @@ export function TvActivateScreen({
             result.jellyfinToken &&
             result.userId
           ) {
-            saveDeviceToken(result.token);
+            saveDeviceToken(result.token, base);
             onActivated({
               jellyfinToken: result.jellyfinToken,
               userId: result.userId,
@@ -117,7 +117,7 @@ export function TvActivateScreen({
         });
     }, 2000);
     return () => window.clearInterval(id);
-  }, [base, left, onActivated, secret]);
+  }, [base, onActivated, secret]);
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#09090B] px-6 text-white">
@@ -180,7 +180,7 @@ export function ApproveActivateScreen({
   const [deviceName, setDeviceName] = React.useState('');
   const [profiles, setProfiles] = React.useState<OwnedProfile[]>([]);
   const [profileId, setProfileId] = React.useState('');
-  const [signedIn, setSignedIn] = React.useState(!!readDeviceToken());
+  const [signedIn, setSignedIn] = React.useState(!!readDeviceToken(base));
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
@@ -217,7 +217,7 @@ export function ApproveActivateScreen({
         deviceName: 'Phone',
         clientType: 'web',
       });
-      saveDeviceToken(result.token);
+      saveDeviceToken(result.token, base);
       saveActiveProfileId(result.profile.id);
       setSignedIn(true);
     } catch (err) {
@@ -341,6 +341,7 @@ export function ActivateGate({
         base={base}
         onBack={() => {
           window.location.hash = '';
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
         }}
         onActivated={(result) => {
           saveCredentials(base, {

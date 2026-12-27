@@ -429,7 +429,7 @@ export function useSessionPhase(base: string, askAll?: () => void) {
   const signOut = React.useCallback(async () => {
     await startOver(startPath());
     await logoutOwned(base);
-    clearDeviceToken();
+    clearDeviceToken(base);
     endSession(base, phase.kind === 'ready' ? phase.client.token : null);
     queryClient.removeQueries({ queryKey: ['jf'] });
     setPhase({ kind: 'signed-out' });

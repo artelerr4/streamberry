@@ -36,15 +36,24 @@ export function ownedApiRoot(jellyfinBase: string): string {
   return jellyfinBase.replace(/\/jellyfin\/?$/i, '') + '/api/v1';
 }
 
-export function readDeviceToken(): string | null {
-  return storage.get<string>(TOKEN_KEY);
+function tokenKey(base?: string): string {
+  return base ? `${TOKEN_KEY}:${base}` : TOKEN_KEY;
 }
 
-export function saveDeviceToken(token: string): void {
-  storage.set(TOKEN_KEY, token);
+export function readDeviceToken(base?: string): string | null {
+  return (
+    (base ? storage.get<string>(tokenKey(base)) : null) ??
+    storage.get<string>(TOKEN_KEY)
+  );
 }
 
-export function clearDeviceToken(): void {
+export function saveDeviceToken(token: string, base?: string): void {
+  storage.set(tokenKey(base), token);
+  if (base) storage.remove(TOKEN_KEY);
+}
+
+export function clearDeviceToken(base?: string): void {
+  if (base) storage.remove(tokenKey(base));
   storage.remove(TOKEN_KEY);
   storage.remove(PROFILE_KEY);
 }
@@ -62,7 +71,8 @@ async function ownedFetch<T>(
   path: string,
   init: { method?: string; body?: unknown; token?: string | null } = {}
 ): Promise<T> {
-  const token = init.token === undefined ? readDeviceToken() : init.token;
+  const token =
+    init.token === undefined ? readDeviceToken(jellyfinBase) : init.token;
   const headers: Record<string, string> = {};
   if (token) headers.Authorization = `Bearer ${token}`;
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';

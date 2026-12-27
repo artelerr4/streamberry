@@ -2,12 +2,15 @@ import type { NextFunction, Request, Response } from 'express';
 import {
   APIError,
   constants,
+  decryptString,
   extractAuth,
   extractDeviceToken,
   isOwnedAuthError,
+  profileById,
   readToken,
   resolveDeviceSession,
   resolveLegacySession,
+  UserRepository,
   validateCredentials,
   config as appConfig,
   type OwnedSession,
@@ -48,13 +51,12 @@ export async function attachOwnedAuth(
     const deviceToken = deviceTokenFrom(req);
     if (deviceToken) {
       const session = await resolveDeviceSession(deviceToken);
-      if (!session) {
-        next(new APIError(constants.ErrorCode.UNAUTHORIZED));
+      if (session) {
+        req.owned = session;
+        next();
         return;
       }
-      req.owned = session;
-      next();
-      return;
+      // A stale device token must not hide a still-valid Jellyfin or cookie session.
     }
 
     if (appConfig.api.legacySharedAuthEnabled === false) {
@@ -66,16 +68,31 @@ export async function attachOwnedAuth(
       header: (name) => req.get(name),
       query: req.query as Record<string, unknown>,
     });
-    const payload = token ? readToken(token) : null;
-    if (payload?.u) {
-      const legacy = await resolveLegacySession({
-        configUuid: payload.u,
-        personaKey: payload.k ?? '',
-      });
-      if (legacy) {
-        req.owned = legacy;
-        next();
-        return;
+    const payload =
+      token && !token.startsWith('thiatro_') ? readToken(token) : null;
+    if (payload?.u && payload.p && !payload.a) {
+      const password = decryptString(payload.p);
+      if (password.success && password.data) {
+        try {
+          const userData = await UserRepository.getUser(
+            payload.u,
+            password.data
+          );
+          const profile = profileById(userData, payload.k ?? '');
+          if (profile) {
+            const legacy = await resolveLegacySession({
+              configUuid: payload.u,
+              personaKey: payload.k ?? '',
+            });
+            if (legacy) {
+              req.owned = legacy;
+              next();
+              return;
+            }
+          }
+        } catch {
+          // Fall through to the cookie session.
+        }
       }
     }
 
@@ -99,6 +116,19 @@ export function requireOwnedAuth(
   next: NextFunction
 ): void {
   if (req.owned) {
+    next();
+    return;
+  }
+  next(new APIError(constants.ErrorCode.UNAUTHORIZED));
+}
+
+/** Device, profile, and activation management need a live device session. */
+export function requireDeviceAuth(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): void {
+  if (req.owned?.source === 'device' && req.owned.device) {
     next();
     return;
   }

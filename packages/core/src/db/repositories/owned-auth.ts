@@ -405,24 +405,41 @@ export class OwnedAuthRepository {
     id: string;
     accountId: string;
     profileId: string;
-    issuedToken: string;
-  }): Promise<void> {
-    await getDb().exec(
+  }): Promise<boolean> {
+    const result = await getDb().exec(
       sql`UPDATE device_activation_codes
              SET approved_account_id = ${row.accountId},
                  approved_profile_id = ${row.profileId},
-                 issued_token = ${row.issuedToken}
+                 issued_token = NULL
            WHERE id = ${row.id}
              AND consumed_at IS NULL
              AND approved_account_id IS NULL`
     );
+    return result.rowCount > 0;
   }
 
-  static async consumeActivation(id: string, now: number): Promise<void> {
-    await getDb().exec(
+  static async claimActivation(id: string, now: number): Promise<boolean> {
+    const result = await getDb().exec(
       sql`UPDATE device_activation_codes
              SET consumed_at = ${now}, issued_token = NULL
-           WHERE id = ${id}`
+           WHERE id = ${id}
+             AND consumed_at IS NULL
+             AND approved_account_id IS NOT NULL`
+    );
+    return result.rowCount > 0;
+  }
+
+  static async deleteExpiredActivations(now: number): Promise<void> {
+    await getDb().exec(
+      sql`DELETE FROM device_activation_codes
+           WHERE expires_at <= ${now}
+             AND approved_account_id IS NULL`
+    );
+  }
+
+  static async deleteActivationByCode(code: string): Promise<void> {
+    await getDb().exec(
+      sql`DELETE FROM device_activation_codes WHERE code = ${code}`
     );
   }
 
