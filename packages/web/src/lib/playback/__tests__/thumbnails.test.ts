@@ -1,0 +1,219 @@
+/* eslint-disable lingui/no-unlocalized-strings -- unit test names */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Thumbnail } from '../engine';
+import {
+  CLOSE_MS,
+  PREFETCH_MAX,
+  PREFETCH_MIN,
+  prefetchPositions,
+  thumbnailFeed,
+} from '../thumbnails';
+
+vi.mock('@/lib/artwork/shrink', () => ({
+  blobAddress: async (blob: Blob) => {
+    const src = URL.createObjectURL(blob);
+    return { src, revoke: () => URL.revokeObjectURL(src) };
+  },
+}));
+
+const ASK_MS = 35;
+const FILM_MS = 90 * 60_000;
+
+function picture(positionMs: number, src = `/thumbnail/${positionMs}.jpg`) {
+  return { positionMs, src } satisfies Thumbnail;
+}
+
+async function flush() {
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+}
+
+function harness() {
+  const wants: { ms: number; showingMs?: number }[] = [];
+  let onThumbnail: (thumbnail: Thumbnail | null) => void = () => {};
+  let prepared = 0;
+  let stopped = 0;
+  const feed = thumbnailFeed((callback) => {
+    onThumbnail = callback;
+    return {
+      want(ms, showingMs) {
+        wants.push({ ms, showingMs });
+      },
+      prepare() {
+        prepared += 1;
+      },
+      stop() {
+        stopped += 1;
+      },
+    };
+  });
+  return {
+    feed,
+    wants,
+    deliver: (thumbnail: Thumbnail | null) => onThumbnail(thumbnail),
+    prepared: () => prepared,
+    stopped: () => stopped,
+  };
+}
+
+describe('prefetchPositions', () => {
+  it('spaces a feature-length title across 20–36 pictures, nearest first', () => {
+    const around = 20 * 60_000;
+    const positions = prefetchPositions(FILM_MS, around);
+    expect(positions.length).toBeGreaterThanOrEqual(PREFETCH_MIN);
+    expect(positions.length).toBeLessThanOrEqual(PREFETCH_MAX);
+    const ordered = [...positions].sort((a, b) => a - b);
+    const gaps = ordered.slice(1).map((ms, i) => ms - ordered[i]);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(90_000);
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(160_000);
+    expect(Math.abs(positions[0] - around)).toBeLessThanOrEqual(
+      Math.abs(positions.at(-1)! - around)
+    );
+  });
+
+  it('returns nothing without a duration', () => {
+    expect(prefetchPositions(0)).toEqual([]);
+  });
+});
+
+describe('thumbnailFeed prefetch and cache', () => {
+  const revoked: string[] = [];
+  let created = 0;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    revoked.length = 0;
+    created = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        blob: async () => new Blob(['jpeg'], { type: 'image/jpeg' }),
+      }))
+    );
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(
+      () => `blob:thumb-${++created}`
+    );
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation((src) => {
+      revoked.push(String(src));
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('lets an active want(ms) preempt background prefetch', async () => {
+    const { feed, wants, deliver } = harness();
+    feed.prefetch(FILM_MS, FILM_MS);
+    expect(wants).toHaveLength(1);
+    const prefetchMs = wants[0].ms;
+
+    feed.want(12_000);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    expect(wants.at(-1)?.ms).toBe(12_000);
+
+    deliver(picture(prefetchMs - 200, '/prefetch.jpg'));
+    expect(feed.current()?.src).not.toBe('/prefetch.jpg');
+
+    deliver(picture(11_500, '/seek.jpg'));
+    expect(feed.current()).toEqual(picture(11_500, '/seek.jpg'));
+
+    feed.want(null);
+    await flush();
+    expect(wants.at(-1)?.ms).not.toBe(12_000);
+    feed.stop();
+  });
+
+  it('returns a cached thumbnail immediately and skips a redundant request', async () => {
+    const { feed, wants, deliver } = harness();
+    feed.want(10_000);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    expect(wants).toEqual([{ ms: 10_000, showingMs: undefined }]);
+    deliver(picture(9_200, '/exact.jpg'));
+    await flush();
+    const cached = feed.current();
+    expect(cached?.positionMs).toBe(9_200);
+
+    feed.want(null);
+    const asked = wants.length;
+    feed.want(10_000 + CLOSE_MS - 500);
+    expect(feed.current()?.positionMs).toBe(9_200);
+    expect(wants).toHaveLength(asked);
+    feed.stop();
+  });
+
+  it('shows a nearby prefetch immediately while the exact keyframe is fetched', async () => {
+    const { feed, wants, deliver } = harness();
+    feed.prefetch(FILM_MS, 0);
+    const gridMs = wants[0].ms;
+    deliver(picture(gridMs, '/grid.jpg'));
+    await flush();
+    expect(feed.current()).toBeNull();
+
+    const hover = gridMs + 20_000;
+    feed.want(hover);
+    expect(feed.current()?.positionMs).toBe(gridMs);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    expect(wants.at(-1)?.ms).toBe(hover);
+
+    deliver(picture(hover - 400, '/exact.jpg'));
+    expect(feed.current()?.positionMs).toBe(hover - 400);
+    feed.stop();
+  });
+
+  it('keeps chapter keep() and wantRow() ahead of prefetch and intact', async () => {
+    const { feed, wants, deliver } = harness();
+    feed.keep([30_000, 90_000], 0);
+    feed.prefetch(FILM_MS, 0);
+    expect(wants.map((w) => w.ms)).toEqual([30_000]);
+
+    deliver(picture(29_500, '/chapter-a.jpg'));
+    await flush();
+    expect(feed.kept()?.get(30_000)?.positionMs).toBe(29_500);
+    expect(wants.at(-1)?.ms).toBe(90_000);
+
+    deliver(picture(89_000, '/chapter-b.jpg'));
+    await flush();
+    expect(feed.kept()?.get(90_000)?.positionMs).toBe(89_000);
+    expect(feed.kept()?.size).toBe(2);
+
+    feed.wantRow([12_000, 18_000], 12_000);
+    expect(wants.at(-1)?.ms).toBe(12_000);
+    deliver(picture(11_800, '/row.jpg'));
+    expect(feed.row()?.get(12_000)?.positionMs).toBe(11_800);
+
+    feed.wantRow(null);
+    await flush();
+    expect(feed.kept()?.get(30_000)?.positionMs).toBe(29_500);
+    expect(feed.kept()?.get(90_000)?.positionMs).toBe(89_000);
+    feed.stop();
+  });
+
+  it('revokes every held blob URL on stop()', async () => {
+    const { feed, wants, deliver } = harness();
+    feed.want(8_000);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    deliver(picture(7_500, '/seek.jpg'));
+    await flush();
+
+    feed.want(null);
+    feed.keep([45_000], 0);
+    deliver(picture(44_000, '/chapter.jpg'));
+    await flush();
+
+    feed.prefetch(FILM_MS, 0);
+    deliver(picture(wants.at(-1)!.ms, '/grid.jpg'));
+    await flush();
+
+    const held = created;
+    expect(held).toBeGreaterThan(0);
+    feed.stop();
+    expect(revoked).toHaveLength(held);
+    expect(new Set(revoked).size).toBe(held);
+  });
+});
+/* eslint-enable lingui/no-unlocalized-strings */

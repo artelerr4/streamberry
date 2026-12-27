@@ -47,7 +47,9 @@ import { copyOf, shownSubtitle, useSubtitleTiming } from './subtitle-timing';
 const EARLY_END_MS = 30_000;
 
 /** Late enough after the start that reading the file's index for thumbnails doesn't slow it. */
-const THUMBNAIL_INDEX_MS = 5_000;
+const THUMBNAIL_INDEX_MS = 1_500;
+/** After `prepare()`, so background seek-bar pictures never compete with startup buffering. */
+const THUMBNAIL_PREFETCH_AFTER_MS = 2_000;
 
 /** How long subtitles stay at a newly picked height while the controls show. */
 const PLACING_MS = 3_000;
@@ -565,6 +567,24 @@ export function usePlayer(
     const timer = setTimeout(() => thumbnails.prepare(), THUMBNAIL_INDEX_MS);
     return () => clearTimeout(timer);
   }, [thumbnails, state.started]);
+
+  const durationMs = state.durationMs;
+  React.useEffect(() => {
+    // Trickplay sheets already supply pictures; live streams never open a feed.
+    if (
+      !thumbnails ||
+      pictures ||
+      !state.started ||
+      !(durationMs > 0) ||
+      liveSource
+    )
+      return;
+    const timer = setTimeout(
+      () => thumbnails.prefetch(durationMs, playhead.positionMs),
+      THUMBNAIL_INDEX_MS + THUMBNAIL_PREFETCH_AFTER_MS
+    );
+    return () => clearTimeout(timer);
+  }, [thumbnails, pictures, state.started, durationMs, liveSource, playhead]);
 
   const timing = useSubtitleTiming({
     engine,
