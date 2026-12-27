@@ -1103,11 +1103,8 @@ export async function getMeta(
     type,
     id,
     () => fetchMetaLive(ctx, type, id),
-    async (meta) => ({
-      success: true,
-      data: meta,
-      errors: [],
-    })
+    (meta, info) => finalizeMeta(ctx, type, id, meta, info.instanceId),
+    userScopeKey(ctx.userData)
   );
 }
 
@@ -1115,7 +1112,7 @@ async function fetchMetaLive(
   ctx: AIOStreamsContext,
   type: string,
   id: string
-): Promise<AIOStreamsResponse<ParsedMeta | null>> {
+): Promise<AIOStreamsResponse<ParsedMeta | null> & { instanceId?: string }> {
   logger.debug({ type, id }, 'handling meta request');
 
   const candidates = getMetaCandidates(ctx, type, id);
@@ -1137,36 +1134,17 @@ async function fetchMetaLive(
       'trying addon for meta resource'
     );
     try {
-      const fetched = withQualifiedCollection(
-        ctx,
-        candidate.instanceId,
-        await new Wrapper(candidate.addon).getMeta(type, id)
-      );
+      const fetched = await new Wrapper(candidate.addon).getMeta(type, id);
       logger.debug(
         { addon: candidate.addon.name, instanceId: candidate.instanceId },
         'successfully got meta from addon'
       );
-      const [meta] = await applyPosterModifications(
-        ctx,
-        [fetched],
-        type,
-        // Poster services know titles, not people.
-        !!ctx.userData.usePosterServiceForMeta && type !== 'person'
-      );
-      if (meta.videos) {
-        const context = await StreamContext.create(type, id, ctx.userData);
-        ctx.streamContext = context;
-        meta.videos = await Promise.all(
-          meta.videos.map(async (video) => {
-            if (!video.streams) return video;
-            video.streams = (
-              await processStreams(ctx, video.streams, context, true)
-            ).streams;
-            return video;
-          })
-        );
-      }
-      return { success: true, data: meta, errors: [] };
+      return {
+        success: true,
+        data: fetched,
+        errors: [],
+        instanceId: candidate.instanceId,
+      };
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
@@ -1193,14 +1171,54 @@ async function fetchMetaLive(
   return { success: false, data: null, errors };
 }
 
+async function finalizeMeta(
+  ctx: AIOStreamsContext,
+  type: string,
+  id: string,
+  raw: ParsedMeta,
+  instanceId?: string
+): Promise<AIOStreamsResponse<ParsedMeta | null>> {
+  const cloned = structuredClone(raw);
+  const resolvedInstanceId =
+    instanceId ?? getMetaCandidates(ctx, type, id)[0]?.instanceId;
+  const fetched = resolvedInstanceId
+    ? withQualifiedCollection(ctx, resolvedInstanceId, cloned)
+    : cloned;
+  const [meta] = await applyPosterModifications(
+    ctx,
+    [fetched],
+    type,
+    // Poster services know titles, not people.
+    !!ctx.userData.usePosterServiceForMeta && type !== 'person'
+  );
+  if (meta.videos) {
+    const context = await StreamContext.create(type, id, ctx.userData);
+    ctx.streamContext = context;
+    meta.videos = await Promise.all(
+      meta.videos.map(async (video) => {
+        if (!video.streams) return video;
+        video.streams = (
+          await processStreams(ctx, video.streams, context, true)
+        ).streams;
+        return video;
+      })
+    );
+  }
+  return { success: true, data: meta, errors: [] };
+}
+
 export async function getSubtitles(
   ctx: AIOStreamsContext,
   type: string,
   id: string,
   extras?: string
 ): Promise<AIOStreamsResponse<Subtitle[]>> {
-  return serveCachedSubtitles(type, id, extras, () =>
-    fetchSubtitlesLive(ctx, type, id, extras)
+  return serveCachedSubtitles(
+    type,
+    id,
+    extras,
+    () => fetchSubtitlesLive(ctx, type, id, extras),
+    userScopeKey(ctx.userData)
   );
 }
 
@@ -1209,7 +1227,7 @@ async function fetchSubtitlesLive(
   type: string,
   id: string,
   extras?: string
-): Promise<AIOStreamsResponse<Subtitle[]>> {
+): Promise<AIOStreamsResponse<Subtitle[]> & { partial?: boolean }> {
   logger.debug({ type, id, extras }, 'handling subtitle request');
 
   const supportedAddons = getAddonsForResource(ctx, 'subtitles', type, id);
@@ -1222,6 +1240,7 @@ async function fetchSubtitlesLive(
     })
   );
   let allSubtitles: Subtitle[] = [];
+  let partial = ctx.addonInitialisationErrors.length > 0;
 
   await Promise.all(
     supportedAddons.map(async (addon) => {
@@ -1233,6 +1252,7 @@ async function fetchSubtitlesLive(
         );
         if (subtitles) allSubtitles.push(...subtitles);
       } catch (error) {
+        partial = true;
         errors.push({
           title: `[❌] ${getAddonName(addon)}`,
           description: error instanceof Error ? error.message : String(error),
@@ -1241,7 +1261,7 @@ async function fetchSubtitlesLive(
     })
   );
 
-  return { success: true, data: allSubtitles, errors };
+  return { success: true, data: allSubtitles, errors, partial };
 }
 
 export async function getAddonCatalog(

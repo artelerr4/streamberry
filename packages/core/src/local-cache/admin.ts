@@ -2,7 +2,7 @@ import { LocalCacheRepository } from '../db/repositories/local-cache.js';
 import { getDb } from '../db/db.js';
 import { diskUsageBytes } from './blob-store.js';
 import { localCacheDir, localCacheMaxBytes } from './config.js';
-import { writeCachedMeta, getCachedImage, getCachedReviews } from './store.js';
+import { writeCachedMeta, getCachedImage } from './store.js';
 import type { ParsedMeta } from '../db/schemas.js';
 import { getLocalCacheFetchers } from './fetchers.js';
 
@@ -62,14 +62,6 @@ export async function warmLocalCache(
           await getCachedImage(url, 'poster', target.id).catch(() => null);
         }
       }
-      await getCachedReviews(
-        {
-          mediaType: target.type === 'movie' ? 'movie' : 'show',
-          imdbId: target.id.startsWith('tt') ? target.id : undefined,
-          tmdbId: /^\d+$/.test(target.id) ? target.id : undefined,
-        },
-        async () => ({ items: [], page: 1, pageCount: 0, totalCount: 0 })
-      ).catch(() => undefined);
       if (target.pin && ready()) {
         await LocalCacheRepository.pinMedia(target.id);
       }

@@ -1,5 +1,6 @@
 import { config as appConfig } from '../config/index.js';
 import { makeRequest } from '../utils/http/request.js';
+import { readBodyUpTo } from '../utils/http/safe-fetch.js';
 import { createLogger } from '../logging/logger.js';
 import { UPSTREAM_TIMEOUT_MS } from './config.js';
 
@@ -77,9 +78,9 @@ const MAX_SUBTITLE_BYTES = 5 * 1024 * 1024;
 async function readCapped(res: Response, max: number): Promise<Buffer | null> {
   const declared = Number(res.headers.get('content-length') ?? 0);
   if (declared > max) return null;
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length > max) return null;
-  return buf;
+  const { body, truncated } = await readBodyUpTo(res, max);
+  if (truncated) return null;
+  return body;
 }
 
 export const defaultImageFetcher: ImageFetcher = {
@@ -181,9 +182,13 @@ export async function fetchTmdbReviews(
     totalCount: 0,
   };
   const { headers, apiKey } = tmdbAuth();
-  if (!apiKey && !headers.Authorization) return empty;
+  if (!apiKey && !headers.Authorization) {
+    throw new Error('TMDB reviews unavailable: missing credentials');
+  }
   const tmdbId = await resolveTmdbId(query);
-  if (!tmdbId) return empty;
+  if (!tmdbId) {
+    throw new Error('TMDB reviews unavailable: could not resolve id');
+  }
   const kind = query.mediaType === 'movie' ? 'movie' : 'tv';
   const episodeLevel =
     kind === 'tv' &&
@@ -200,10 +205,9 @@ export async function fetchTmdbReviews(
     headers,
   });
   if (!response.ok) {
-    if (response.status !== 404) {
-      logger.warn(`TMDB reviews failed: ${response.status}`);
-    }
-    return empty;
+    if (response.status === 404) return empty;
+    logger.warn(`TMDB reviews failed: ${response.status}`);
+    throw new Error(`TMDB reviews failed: ${response.status}`);
   }
   const body = (await response.json()) as {
     results?: TmdbReviewDto[];
