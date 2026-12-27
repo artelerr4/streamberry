@@ -217,17 +217,18 @@ async function traktIdForTmdb(
       mediaType
   );
   if (!response.ok) {
-    if (response.status !== 404) {
-      logger.warn(
-        'Trakt TMDB lookup failed for ' +
-          mediaType +
-          ' ' +
-          tmdbId +
-          ': ' +
-          response.status
-      );
-    }
-    return null;
+    if (response.status === 404) return null;
+    logger.warn(
+      'Trakt TMDB lookup failed for ' +
+        mediaType +
+        ' ' +
+        tmdbId +
+        ': ' +
+        response.status
+    );
+    throw new Error(
+      'Trakt comments unavailable: TMDB lookup failed: ' + response.status
+    );
   }
   const results = (await response.json()) as TraktSearchDto[];
   const match = Array.isArray(results)
@@ -265,8 +266,8 @@ const wholeNumber = (n: unknown): n is number =>
 
 /**
  * The most-liked Trakt comments for a movie, a show, or one episode of a show.
- * Resolves to an empty page when there is nothing to show (no client ID, no
- * usable id, or Trakt's 404); throws when Trakt fails otherwise.
+ * A successful Trakt response with no comments is an empty page. Unconfigured
+ * Trakt, a missing mapping, and Trakt's 404 throw so TMDB fallback can run.
  */
 export async function getTraktComments(
   query: TraktCommentsQuery
@@ -280,13 +281,9 @@ async function fetchTraktCommentsLive(
 ): Promise<TraktCommentsPage> {
   const page = Math.max(1, Math.floor(query.page ?? 1) || 1);
   const limit = Math.min(100, Math.max(1, Math.floor(query.limit ?? 50) || 50));
-  const empty: TraktCommentsPage = {
-    items: [],
-    page,
-    pageCount: 0,
-    totalCount: 0,
-  };
-  if (!appConfig.metadata.trakt.clientId) return empty;
+  if (!appConfig.metadata.trakt.clientId) {
+    throw new Error('Trakt comments unavailable: missing client id');
+  }
   const mediaType = query.mediaType === 'movie' ? 'movie' : 'show';
   const episodeLevel =
     mediaType === 'show' &&
@@ -298,7 +295,9 @@ async function fetchTraktCommentsLive(
   if (!pathId && query.tmdbId != null && String(query.tmdbId).trim()) {
     pathId = await traktIdForTmdb(mediaType, String(query.tmdbId).trim());
   }
-  if (!pathId) return empty;
+  if (!pathId) {
+    throw new Error('Trakt comments unavailable: missing id');
+  }
 
   const cacheKey = [
     mediaType,
@@ -326,7 +325,9 @@ async function fetchTraktCommentsLive(
   const response = await traktGet(
     base + '/comments/likes?page=' + page + '&limit=' + limit
   );
-  if (response.status === 404) return empty;
+  if (response.status === 404) {
+    throw new Error('Trakt comments unavailable: not found');
+  }
   if (!response.ok) {
     throw new Error(
       'Trakt comments failed: ' + response.status + ' ' + response.statusText

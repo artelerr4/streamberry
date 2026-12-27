@@ -36,6 +36,7 @@ export {
   serveCachedSubtitles,
   getCachedReviews,
   metadataCacheKey,
+  reviewsCacheKey,
 } from './store.js';
 export { pruneLocalCache, purgeLocalCache } from './prune.js';
 export { localCacheStats, warmLocalCache, type WarmTarget } from './admin.js';

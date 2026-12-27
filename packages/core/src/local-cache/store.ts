@@ -606,6 +606,9 @@ export async function getCachedReviews(
       UPSTREAM_TIMEOUT_MS,
       `reviews:${traktKey}`
     );
+    // Successful Trakt pages, including a real empty page, skip TMDB. Throws
+    // from unconfigured Trakt, missing ids, 404s, and transport errors fall
+    // through to the TMDB fallback below.
     await write(traktKey, 'trakt', trakt);
     return trakt;
   } catch (error) {

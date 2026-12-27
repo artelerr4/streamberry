@@ -281,12 +281,10 @@ async function itemImage(req: Request, res: Response) {
   const target = width ? sized(url, width) : url;
   const imageKind = param(req, 'type');
   const itemId = param(req, 'itemId');
-  let cached = await getCachedImage(target, imageKind, itemId).catch(
+  // Stay on the requested rendition so a sized miss keeps the sized URL.
+  const cached = await getCachedImage(target, imageKind, itemId).catch(
     () => null
   );
-  if (!cached && target !== url) {
-    cached = await getCachedImage(url, imageKind, itemId).catch(() => null);
-  }
   if (cached) {
     res.setHeader('Content-Type', cached.contentType);
     res.setHeader('Cache-Control', 'public, max-age=86400');
