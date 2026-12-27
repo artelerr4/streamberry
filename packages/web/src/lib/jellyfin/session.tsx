@@ -10,6 +10,7 @@ import {
   signedOut,
 } from './credentials';
 import { storage } from '@/lib/storage';
+import { clearDeviceToken, logoutOwned } from '@/lib/owned-auth';
 import { settings, syncPreferences } from '@/lib/settings';
 import { useLatest } from '@/hooks/use-latest';
 import { forgetSavedUser, forgetUser, savedUser, saveUser } from '@/lib/cache';
@@ -427,6 +428,8 @@ export function useSessionPhase(base: string, askAll?: () => void) {
 
   const signOut = React.useCallback(async () => {
     await startOver(startPath());
+    await logoutOwned(base);
+    clearDeviceToken();
     endSession(base, phase.kind === 'ready' ? phase.client.token : null);
     queryClient.removeQueries({ queryKey: ['jf'] });
     setPhase({ kind: 'signed-out' });

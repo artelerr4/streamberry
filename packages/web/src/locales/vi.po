@@ -452,6 +452,10 @@ msgstr "Chế độ 24 giờ ({twentyFour})"
 msgid "5.1 surround"
 msgstr "Âm thanh vòm (surround) 5.1"
 
+#: src/app/activate/page.tsx
+msgid "6-digit code"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "7.1 surround"
 msgstr "Âm thanh vòm (surround) 7.1"
@@ -553,6 +557,11 @@ msgstr "Tài khoản và máy chủ"
 
 #: src/app/history/page.tsx
 msgid "Actions"
+msgstr ""
+
+#: src/app/activate/page.tsx
+#: src/app/sign-in/page.tsx
+msgid "Activate this TV"
 msgstr ""
 
 #: src/app/history/page.tsx
@@ -830,8 +839,13 @@ msgstr ""
 msgid "Apply to styled subtitles too"
 msgstr ""
 
+#: src/app/activate/page.tsx
 #: src/app/settings/account.tsx
 msgid "Approve"
+msgstr ""
+
+#: src/app/activate/page.tsx
+msgid "Approve this TV"
 msgstr ""
 
 #: src/app/sign-in/page.tsx
@@ -915,6 +929,7 @@ msgstr ""
 msgid "Automatic lists episodes on narrow screens and puts them in a row on wide ones."
 msgstr ""
 
+#: src/app/activate/page.tsx
 #: src/app/link/page.tsx
 #: src/app/player/page.tsx
 #: src/app/servers/page.tsx
@@ -1711,6 +1726,10 @@ msgstr ""
 msgid "Default"
 msgstr ""
 
+#: src/app/activate/page.tsx
+msgid "Default profile"
+msgstr ""
+
 #: src/features/player/options.tsx
 msgid "Delay"
 msgstr ""
@@ -1760,6 +1779,16 @@ msgstr ""
 
 #: src/app/settings/audio.tsx
 msgid "Device"
+msgstr ""
+
+#: src/app/activate/page.tsx
+#: src/app/settings/devices.tsx
+msgid "Device name"
+msgstr ""
+
+#: src/app/settings/devices.tsx
+#: src/app/settings/page.tsx
+msgid "Devices"
 msgstr ""
 
 #: src/app/settings/apps.tsx
@@ -2001,6 +2030,10 @@ msgstr ""
 msgid "Enter the code the other device shows."
 msgstr ""
 
+#: src/app/activate/page.tsx
+msgid "Enter this code on your phone, or scan the QR code."
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 msgid "Enter this code under Quick Connect in an app already signed in to this server."
 msgstr ""
@@ -2082,6 +2115,10 @@ msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "ExoPlayer, which uses less battery, and mpv for a video this device has no decoder for."
+msgstr ""
+
+#: src/app/activate/page.tsx
+msgid "Expires in {left} seconds"
 msgstr ""
 
 #: src/app/history/page.tsx
@@ -2278,6 +2315,10 @@ msgstr ""
 msgid "Gestures"
 msgstr ""
 
+#: src/app/activate/page.tsx
+msgid "Get New Code"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Getting the torrent's details…"
 msgstr ""
@@ -2454,6 +2495,10 @@ msgstr ""
 msgid "Host"
 msgstr ""
 
+#: src/app/settings/devices.tsx
+msgid "Hours ago"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "How far subtitles sit above their usual place near the bottom, or below it down to the edge."
 msgstr ""
@@ -2604,6 +2649,10 @@ msgstr ""
 msgid "It didn't reach the developer, only this server: {forwardError}"
 msgstr ""
 
+#: src/app/settings/devices.tsx
+msgid "It will be signed out on its next request. Other devices stay signed in."
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "It will be undone unless you keep it."
 msgstr ""
@@ -2639,6 +2688,10 @@ msgstr ""
 
 #: src/lib/format.ts
 msgid "just now"
+msgstr ""
+
+#: src/app/settings/devices.tsx
+msgid "Just now"
 msgstr ""
 
 #: src/app/settings/theme.tsx
@@ -2968,6 +3021,10 @@ msgstr ""
 msgid "Minimise"
 msgstr ""
 
+#: src/app/settings/devices.tsx
+msgid "Minutes ago"
+msgstr ""
+
 #: src/lib/format.ts
 msgid "Missing"
 msgstr ""
@@ -3236,6 +3293,10 @@ msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "No other device is ready. Open the app on another device signed in here, and it shows up."
+msgstr ""
+
+#: src/app/settings/devices.tsx
+msgid "No other devices"
 msgstr ""
 
 #: src/lib/party/party.ts
@@ -3584,6 +3645,10 @@ msgstr ""
 msgid "Only the ones your TV or receiver decodes; this app decodes the rest. DTS-HD needs DTS too."
 msgstr ""
 
+#: src/app/settings/devices.tsx
+msgid "Only this device is signed in."
+msgstr ""
+
 #: src/lib/i18n.ts
 msgid "Oops!"
 msgstr ""
@@ -3788,6 +3853,7 @@ msgstr ""
 msgid "Pass surround audio through"
 msgstr ""
 
+#: src/app/activate/page.tsx
 #: src/app/sign-in/page.tsx
 msgid "Password"
 msgstr ""
@@ -4298,6 +4364,10 @@ msgstr ""
 msgid "QR code of the page with the new app"
 msgstr ""
 
+#: src/app/activate/page.tsx
+msgid "QR code to activate this TV"
+msgstr ""
+
 #: src/app/settings/player.tsx
 #: src/features/player/options.tsx
 msgid "Quality"
@@ -4524,6 +4594,7 @@ msgid "Removed from history"
 msgstr ""
 
 #: src/app/live-tv/organize.tsx
+#: src/app/settings/devices.tsx
 #: src/features/playlists/playlists.tsx
 msgid "Rename"
 msgstr ""
@@ -4632,6 +4703,14 @@ msgstr ""
 
 #: src/lib/i18n.ts
 msgid "Retry"
+msgstr ""
+
+#: src/app/settings/devices.tsx
+msgid "Revoke"
+msgstr ""
+
+#: src/app/settings/devices.tsx
+msgid "Revoke this device?"
 msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
@@ -5112,6 +5191,7 @@ msgstr ""
 msgid "Sign another device in as you, with the code it shows."
 msgstr ""
 
+#: src/app/activate/page.tsx
 #: src/app/sign-in/page.tsx
 msgid "Sign in"
 msgstr ""
@@ -5126,6 +5206,10 @@ msgstr ""
 
 #: src/lib/hosts/shell/updates.ts
 msgid "Sign in to check for updates."
+msgstr ""
+
+#: src/app/settings/devices.tsx
+msgid "Sign in with a Thiatro account to manage the devices that can play here."
 msgstr ""
 
 #: src/app/servers/page.tsx
@@ -5147,6 +5231,14 @@ msgstr ""
 
 #: src/app/servers/page.tsx
 msgid "Signed out"
+msgstr ""
+
+#: src/app/settings/devices.tsx
+msgid "Signed-in devices"
+msgstr ""
+
+#: src/app/settings/page.tsx
+msgid "Signed-in TVs, phones and computers"
 msgstr ""
 
 #: src/app/settings/subtitles.tsx
@@ -5628,6 +5720,18 @@ msgstr ""
 msgid "That address answered {status}."
 msgstr ""
 
+#: src/app/activate/page.tsx
+msgid "That code has already been used"
+msgstr ""
+
+#: src/app/activate/page.tsx
+msgid "That code has expired"
+msgstr ""
+
+#: src/app/activate/page.tsx
+msgid "That code is not valid"
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 msgid "That did not match. Try again."
 msgstr ""
@@ -5926,6 +6030,10 @@ msgstr ""
 msgid "the TV could not load the stream"
 msgstr ""
 
+#: src/app/activate/page.tsx
+msgid "The TV is signed in. You can put your phone away."
+msgstr ""
+
 #: src/lib/hosts/tizen/player.ts
 msgid "the TV's player failed ({code})"
 msgstr ""
@@ -6032,12 +6140,20 @@ msgstr ""
 msgid "This browser's own window of the video alone, without that bar, but with no subtitles and only the browser's play and pause."
 msgstr ""
 
+#: src/app/activate/page.tsx
+msgid "This code has expired"
+msgstr ""
+
 #: src/app/sign-in/page.tsx
 msgid "This code has expired."
 msgstr ""
 
 #: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
+msgstr ""
+
+#: src/app/settings/devices.tsx
+msgid "This Device"
 msgstr ""
 
 #: src/lib/playback/links.ts
@@ -6343,6 +6459,10 @@ msgstr ""
 msgid "Unknown language"
 msgstr ""
 
+#: src/app/settings/devices.tsx
+msgid "Unknown profile"
+msgstr ""
+
 #: src/features/player/picture-in-picture.tsx
 #: src/features/player/volume.tsx
 msgid "Unmute"
@@ -6483,6 +6603,10 @@ msgstr ""
 
 #: src/app/sign-in/page.tsx
 msgid "User or UUID"
+msgstr ""
+
+#: src/app/activate/page.tsx
+msgid "Username"
 msgstr ""
 
 #: src/app/sign-in/page.tsx

@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { storage } from '@/lib/storage';
+import { readDeviceToken } from '@/lib/owned-auth';
 import { currentHost } from '@/lib/hosts';
 import { reached, unreachable } from './connection';
 
@@ -173,6 +174,8 @@ export class JellyfinClient {
     const headers: Record<string, string> = {
       Authorization: this.authorization,
     };
+    const deviceToken = readDeviceToken();
+    if (deviceToken) headers['X-Thiatro-Device-Token'] = deviceToken;
     if (init.body !== undefined) headers['Content-Type'] = 'application/json';
     if (hinted.has(this.base))
       Object.assign(headers, hints(this.deviceName, init.purpose));

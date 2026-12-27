@@ -24,6 +24,12 @@ import {
   streamberryApi,
 } from './routes/api/index.js';
 import {
+  activateApi,
+  devicesApi,
+  ownedAuthApi,
+  ownedProfilesApi,
+} from './routes/api/owned-auth.js';
+import {
   configure,
   manifest,
   stream,
@@ -163,6 +169,7 @@ if (appConfig.bootstrap.nodeEnv === 'development') {
 // API Routes
 const apiRouter = express.Router();
 apiRouter.use('/user', userApi);
+apiRouter.use('/profiles', ownedProfilesApi);
 apiRouter.use('/profiles', profilesApi);
 apiRouter.use('/health', healthApi);
 apiRouter.use('/status', statusApi);
@@ -188,7 +195,10 @@ apiRouter.use('/templates', templatesApi);
 apiRouter.use('/sync', syncApiRateLimiter, syncApi);
 apiRouter.use('/linked-accounts', linkedAccountsRateLimiter, linkedAccountsApi);
 apiRouter.use('/reports', appReportsRateLimiter, reportsApi);
+apiRouter.use('/auth', ownedAuthApi);
 apiRouter.use('/auth', authApi);
+apiRouter.use('/activate', activateApi);
+apiRouter.use('/devices', devicesApi);
 apiRouter.use('/dashboard', dashboardApi);
 apiRouter.use('/usenet', usenetApi);
 apiRouter.use('/engine', engineApi);
@@ -209,6 +219,13 @@ apiRouter.use((req, res) => {
 });
 
 app.use(`/api/v${constants.API_VERSION}`, apiRouter);
+app.get('/activate', (req, res) => {
+  const code = typeof req.query.code === 'string' ? req.query.code : '';
+  const hash = code
+    ? `/jellyfin/web/#/activate?code=${encodeURIComponent(code)}`
+    : '/jellyfin/web/#/activate';
+  res.redirect(302, hash);
+});
 // Written changelog for the configurator. This used to live on the docs host;
 // the Thiatro server now serves it so What's New does not need an external URL.
 app.get('/api/changelog.json', changelogJson);

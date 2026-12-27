@@ -25,6 +25,9 @@ import {
   recordClientAgent,
   serverId as instanceServerId,
   decryptString,
+  extractDeviceToken,
+  isDeviceToken,
+  resolveDeviceSession,
   type ClientInfo,
   type ItemBuildContext,
   type JellyfinApiKey,
@@ -398,7 +401,8 @@ async function buildContext(
   profileId: string,
   keyClaim?: ApiKeyClaim,
   /** The token's PIN tag; absent when the context is not built from a token. */
-  lockClaim?: string
+  lockClaim?: string,
+  ownedProfile?: Pick<Profile, 'id' | 'name' | 'avatar'>
 ): Promise<JellyfinRequestContext | typeof UNKNOWN_USER | null> {
   const loaded = await loadedConfig(uuid, encryptedPassword);
   if (!loaded) return null;
@@ -421,7 +425,15 @@ async function buildContext(
     profile = named;
   } else {
     // A token naming a profile that no longer exists is no longer valid.
-    const found = profileById(userData, profileId);
+    const found =
+      profileById(userData, profileId) ??
+      (ownedProfile && ownedProfile.id === profileId
+        ? {
+            id: ownedProfile.id,
+            name: ownedProfile.name,
+            avatar: ownedProfile.avatar,
+          }
+        : null);
     if (!found) return null;
     if (lockClaim !== undefined && lockClaim !== lockTag(found)) return null;
     profile = found;
@@ -527,6 +539,50 @@ export const jellyfinContext: RequestHandler = async (req, res, next) => {
 
     let uuid: string | undefined;
     let encryptedPassword: string | undefined;
+    const deviceToken =
+      extractDeviceToken({
+        authorization: req.get('authorization'),
+        deviceToken: req.get('x-thiatro-device-token') ?? undefined,
+        mediaBrowserToken: token,
+      }) ?? (token && isDeviceToken(token) ? token : null);
+    if (deviceToken) {
+      const session = await resolveDeviceSession(deviceToken);
+      if (!session) {
+        res.status(401).json({ Message: 'Unauthorized' });
+        return;
+      }
+      uuid = session.account.configUuid;
+      encryptedPassword = session.account.encryptedPassword;
+      const ctx = await buildContext(
+        req,
+        uuid,
+        encryptedPassword,
+        deviceToken,
+        client,
+        session.profile.personaKey,
+        undefined,
+        undefined,
+        {
+          id: session.profile.personaKey,
+          name: session.profile.name,
+          avatar: session.profile.avatar ?? undefined,
+        }
+      );
+      if (!ctx || ctx === UNKNOWN_USER) {
+        res.status(401).json({ Message: 'Invalid credentials' });
+        return;
+      }
+      req.jf = ctx;
+      req.jfClient = client;
+      req.uuid = ctx.uuid;
+      req.userData = ctx.userData;
+      next();
+      return;
+    }
+    if (appConfig.api.legacySharedAuthEnabled === false && token) {
+      res.status(401).json({ Message: 'Unauthorized' });
+      return;
+    }
     const payload = token ? readToken(token) : null;
 
     // A picker address only names the configuration; a token still signs in.

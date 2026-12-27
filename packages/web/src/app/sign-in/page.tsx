@@ -19,6 +19,8 @@ import {
 import { useAction, useStart } from '@/lib/input';
 import { configureUrl } from '@/lib/paths';
 import { useServerInfo } from '@/lib/jellyfin/server-info';
+import { storage } from '@/lib/storage';
+import { tvLayout } from '@/lib/device';
 import type { SavedServer } from '@/lib/jellyfin/servers';
 import type {
   PickableUser,
@@ -112,7 +114,7 @@ export function Screen({
       ref={box}
       data-page="sign-in"
       data-name={name}
-      className="relative flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.18),transparent_60%)] px-4 pb-[max(3rem,env(safe-area-inset-bottom))] pt-[max(3rem,env(safe-area-inset-top))]"
+      className="relative flex min-h-screen items-center justify-center bg-[#09090B] px-4 pb-[max(3rem,env(safe-area-inset-bottom))] pt-[max(3rem,env(safe-area-inset-top))]"
     >
       <div className={cn('w-full max-w-3xl space-y-8', className)}>
         <motion.div
@@ -505,6 +507,7 @@ export function SignInScreen({
   onSignIn,
   onQuickConnect,
   onChangeServer,
+  onActivateTv,
 }: {
   /** Signed out, on the server being signed in to. */
   client: JellyfinClient;
@@ -512,6 +515,7 @@ export function SignInScreen({
   onSignIn: (username: string, password: string) => Promise<void>;
   onQuickConnect: (secret: string) => Promise<void>;
   onChangeServer?: () => void;
+  onActivateTv?: () => void;
 }) {
   const info = useServerInfo();
   const listed = useQuery({
@@ -543,9 +547,14 @@ export function SignInScreen({
   const user = typing
     ? null
     : (chosen ?? (personal && users.length === 1 ? users[0] : null));
-  const quickConnectLinks: SignInLink[] = quickConnectEnabled.data
-    ? [{ label: t`Quick Connect`, onClick: () => setQuickConnect(true) }]
-    : [];
+  const quickConnectLinks: SignInLink[] = [
+    ...(quickConnectEnabled.data
+      ? [{ label: t`Quick Connect`, onClick: () => setQuickConnect(true) }]
+      : []),
+    ...(onActivateTv
+      ? [{ label: t`Activate this TV`, onClick: onActivateTv }]
+      : []),
+  ];
 
   if (users.length && !user && !typing) {
     return (
@@ -734,6 +743,15 @@ export function UserPicker({
   const [busy, setBusy] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const mixed = users.some((u) => u.server) || servers.length > 0;
+  const lastActive = tvLayout()
+    ? users.find((u) => {
+        const base = u.server?.base;
+        if (!base || !u.user.Id) return false;
+        return (
+          storage.get<string>(`aiostreams-web-last-user:${base}`) === u.user.Id
+        );
+      })
+    : undefined;
   // A lone user that needs a secret opens straight on its prompt.
   const [asking, setAsking] = React.useState<PickerUser | null>(
     users.length === 1 && users[0].needs && !mixed ? users[0] : null
@@ -804,9 +822,19 @@ export function UserPicker({
                       <motion.button
                         key={key}
                         ref={(el) => {
-                          if (!el || left.current !== key) return;
-                          left.current = null;
-                          el.focus({ preventScroll: true });
+                          if (!el) return;
+                          if (left.current === key) {
+                            left.current = null;
+                            el.focus({ preventScroll: true });
+                            return;
+                          }
+                          if (
+                            lastActive &&
+                            pickerKey(lastActive) === key &&
+                            !left.current
+                          ) {
+                            el.focus({ preventScroll: true });
+                          }
                         }}
                         type="button"
                         disabled={!!busy}
@@ -831,7 +859,7 @@ export function UserPicker({
                             <SharedAvatar
                               user={u}
                               className={cn(
-                                'size-24 text-3xl ring-2 ring-transparent transition group-hover/user:ring-white sm:size-28',
+                                'size-24 text-3xl ring-2 ring-transparent transition group-hover/user:ring-white group-focus-visible/user:ring-4 group-focus-visible/user:ring-white sm:size-28',
                                 busy === key && 'animate-pulse ring-brand-400'
                               )}
                             />
