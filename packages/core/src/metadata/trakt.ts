@@ -219,7 +219,12 @@ async function traktIdForTmdb(
   if (!response.ok) {
     if (response.status !== 404) {
       logger.warn(
-        'Trakt TMDB lookup failed for ' + mediaType + ' ' + tmdbId + ': ' + response.status
+        'Trakt TMDB lookup failed for ' +
+          mediaType +
+          ' ' +
+          tmdbId +
+          ': ' +
+          response.status
       );
     }
     return null;
@@ -264,6 +269,13 @@ const wholeNumber = (n: unknown): n is number =>
  * usable id, or Trakt's 404); throws when Trakt fails otherwise.
  */
 export async function getTraktComments(
+  query: TraktCommentsQuery
+): Promise<TraktCommentsPage> {
+  const { getCachedReviews } = await import('../local-cache/store.js');
+  return getCachedReviews(query, () => fetchTraktCommentsLive(query));
+}
+
+async function fetchTraktCommentsLive(
   query: TraktCommentsQuery
 ): Promise<TraktCommentsPage> {
   const page = Math.max(1, Math.floor(query.page ?? 1) || 1);
