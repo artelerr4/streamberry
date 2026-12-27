@@ -94,6 +94,15 @@ export function stayingUser(base: string): string | null {
     : null;
 }
 
+function sameUserId(left?: string, right?: string): boolean {
+  return (
+    !!left &&
+    !!right &&
+    left.replace(/-/g, '').toLowerCase() ===
+      right.replace(/-/g, '').toLowerCase()
+  );
+}
+
 /** Through the session this device already has on that server; true when it switched user. */
 export async function enterOn(
   base: string,
@@ -112,9 +121,8 @@ export async function enterOn(
     });
     if (readDeviceToken(base) && auth.User?.Id) {
       const listed = await listOwnedProfiles(base);
-      const match = listed.profiles.find(
-        (profile) =>
-          profile.userId === auth.User?.Id || profile.name === auth.User?.Name
+      const match = listed.profiles.find((profile) =>
+        sameUserId(profile.userId, auth.User?.Id)
       );
       if (match) await switchOwnedProfile(base, match.id, secret);
     }
@@ -207,9 +215,8 @@ export function useSessionPhase(base: string, askAll?: () => void) {
       });
       if (readDeviceToken(base) && auth.User?.Id) {
         const listed = await listOwnedProfiles(base);
-        const match = listed.profiles.find(
-          (profile) =>
-            profile.userId === auth.User?.Id || profile.name === auth.User?.Name
+        const match = listed.profiles.find((profile) =>
+          sameUserId(profile.userId, auth.User?.Id)
         );
         if (match) await switchOwnedProfile(base, match.id, secret);
       }
