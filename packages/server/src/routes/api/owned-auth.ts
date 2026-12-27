@@ -112,6 +112,7 @@ router.post('/login', loginRateLimiter, async (req, res, next) => {
       account: result.account,
       profile: result.profile,
       device: result.device,
+      profileLock: null,
       source: 'device',
       token: result.token,
     };

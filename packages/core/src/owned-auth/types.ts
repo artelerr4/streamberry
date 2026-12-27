@@ -32,6 +32,7 @@ export interface DeviceToken {
   deviceName: string;
   clientType: string;
   activeProfileId: string | null;
+  unlockedLockTag: string;
   lastSeenAt: number;
   revokedAt: number | null;
   createdAt: number;
@@ -52,6 +53,8 @@ export interface DeviceActivation {
 export interface OwnedSession {
   account: AppAccount;
   profile: AppProfile;
+  /** PIN hash of the active owned profile, used as the Jellyfin lock. */
+  profileLock: string | null;
   device: DeviceToken | null;
   /** How the request authenticated. */
   source: 'device' | 'legacy';

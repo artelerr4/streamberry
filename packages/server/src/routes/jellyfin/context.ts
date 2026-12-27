@@ -402,7 +402,7 @@ async function buildContext(
   keyClaim?: ApiKeyClaim,
   /** The token's PIN tag; absent when the context is not built from a token. */
   lockClaim?: string,
-  ownedProfile?: Pick<Profile, 'id' | 'name' | 'avatar'>
+  ownedProfile?: Pick<Profile, 'id' | 'name' | 'avatar' | 'lock'>
 ): Promise<JellyfinRequestContext | typeof UNKNOWN_USER | null> {
   const loaded = await loadedConfig(uuid, encryptedPassword);
   if (!loaded) return null;
@@ -432,6 +432,7 @@ async function buildContext(
             id: ownedProfile.id,
             name: ownedProfile.name,
             avatar: ownedProfile.avatar,
+            lock: ownedProfile.lock,
           }
         : null);
     if (!found) return null;
@@ -558,11 +559,12 @@ export const jellyfinContext: RequestHandler = async (req, res, next) => {
           client,
           session.profile.personaKey,
           undefined,
-          undefined,
+          session.device?.unlockedLockTag ?? '',
           {
             id: session.profile.personaKey,
             name: session.profile.name,
             avatar: session.profile.avatar ?? undefined,
+            lock: session.profileLock ?? undefined,
           }
         );
         if (!ctx || ctx === UNKNOWN_USER) {

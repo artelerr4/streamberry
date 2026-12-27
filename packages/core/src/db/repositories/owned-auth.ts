@@ -45,6 +45,7 @@ interface DeviceRow {
   device_name: string;
   client_type: string;
   active_profile_id: string | null;
+  unlocked_lock_tag: string | null;
   last_seen_at: number | string;
   revoked_at: number | string | null;
   created_at: number | string;
@@ -106,6 +107,7 @@ function toDevice(row: DeviceRow): DeviceToken {
     deviceName: row.device_name,
     clientType: row.client_type,
     activeProfileId: row.active_profile_id,
+    unlockedLockTag: row.unlocked_lock_tag ?? '',
     lastSeenAt: Number(row.last_seen_at),
     revokedAt: num(row.revoked_at),
     createdAt: Number(row.created_at),
@@ -278,14 +280,16 @@ export class OwnedAuthRepository {
     deviceName: string;
     clientType: string;
     activeProfileId: string | null;
+    unlockedLockTag: string;
     now: number;
   }): Promise<void> {
     await getDb().exec(
       sql`INSERT INTO device_tokens
             (id, account_id, token_hash, device_name, client_type, active_profile_id,
-             last_seen_at, revoked_at, created_at)
+             unlocked_lock_tag, last_seen_at, revoked_at, created_at)
           VALUES (${row.id}, ${row.accountId}, ${row.tokenHash}, ${row.deviceName},
-                  ${row.clientType}, ${row.activeProfileId}, ${row.now}, NULL, ${row.now})`
+                  ${row.clientType}, ${row.activeProfileId}, ${row.unlockedLockTag},
+                  ${row.now}, NULL, ${row.now})`
     );
   }
 
@@ -323,11 +327,14 @@ export class OwnedAuthRepository {
   static async setDeviceProfile(
     id: string,
     profileId: string,
-    now: number
+    now: number,
+    unlockedLockTag = ''
   ): Promise<void> {
     await getDb().exec(
       sql`UPDATE device_tokens
-             SET active_profile_id = ${profileId}, last_seen_at = ${now}
+             SET active_profile_id = ${profileId},
+                 unlocked_lock_tag = ${unlockedLockTag},
+                 last_seen_at = ${now}
            WHERE id = ${id} AND revoked_at IS NULL`
     );
   }

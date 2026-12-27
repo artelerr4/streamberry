@@ -4,6 +4,7 @@ import {
   decryptString,
   encryptString,
   generateUUID,
+  getSimpleTextHash,
   getTextHash,
   verifyHash,
 } from '../utils/crypto.js';
@@ -111,6 +112,7 @@ async function issueDevice(opts: {
     ),
     clientType: requireName(opts.clientType || 'web', 'Client type', 32),
     activeProfileId: opts.profile.id,
+    unlockedLockTag: await profileLockTag(opts.profile.id),
     now,
   });
   const device = await OwnedAuthRepository.deviceById(id);
@@ -228,8 +230,25 @@ export async function resolveDeviceSession(
     profiles.find((p) => p.personaKey === LEGACY_PERSONA_KEY) ??
     profiles[0];
   if (!profile) return null;
+  const profileLock = await OwnedAuthRepository.profilePinHash(profile.id);
+  const currentTag = profileLock
+    ? getSimpleTextHash(profileLock).slice(0, 12)
+    : '';
+  if (device.unlockedLockTag !== currentTag) return null;
   await OwnedAuthRepository.touchDevice(device.id, Date.now());
-  return { account, profile, device, source: 'device', token };
+  return {
+    account,
+    profile,
+    profileLock,
+    device,
+    source: 'device',
+    token,
+  };
+}
+
+async function profileLockTag(profileId: string): Promise<string> {
+  const hash = await OwnedAuthRepository.profilePinHash(profileId);
+  return hash ? getSimpleTextHash(hash).slice(0, 12) : '';
 }
 
 export async function resolveLegacySession(input: {
@@ -281,6 +300,7 @@ export async function resolveLegacySession(input: {
         createdAt: 0,
         updatedAt: 0,
       },
+      profileLock: null,
       device: null,
       source: 'legacy',
       token: null,
@@ -293,7 +313,14 @@ export async function resolveLegacySession(input: {
     profiles.find((p) => p.personaKey === LEGACY_PERSONA_KEY) ??
     profiles[0];
   if (!profile) return null;
-  return { account, profile, device: null, source: 'legacy', token: null };
+  return {
+    account,
+    profile,
+    profileLock: await OwnedAuthRepository.profilePinHash(profile.id),
+    device: null,
+    source: 'legacy',
+    token: null,
+  };
 }
 
 export async function logoutDevice(token: string | null): Promise<void> {
@@ -487,7 +514,8 @@ export async function switchProfile(opts: {
     await OwnedAuthRepository.setDeviceProfile(
       opts.session.device.id,
       profile.id,
-      Date.now()
+      Date.now(),
+      await profileLockTag(profile.id)
     );
   }
   return profile;
