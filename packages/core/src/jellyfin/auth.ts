@@ -19,6 +19,8 @@ export interface TokenPayload {
   o?: 1;
   /** Tags the PIN the user had when signed in, so changing it signs them out. */
   l?: string;
+  /** Owned-auth device id; the token dies when that device session ends. */
+  t?: string;
   iat: number;
 }
 

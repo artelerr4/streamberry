@@ -54,6 +54,7 @@ function jellyfinToken(session: OwnedSession): string | null {
     u: session.account.configUuid,
     p: password,
     k: session.profile.personaKey || undefined,
+    t: session.device?.id,
   });
 }
 
@@ -208,7 +209,7 @@ router.post('/logout', async (req, res, next) => {
 });
 
 router.get('/me', async (req, res, next) => {
-  if (!req.owned || req.owned.account.id === 'legacy') {
+  if (!req.owned || req.owned.source !== 'device') {
     next();
     return;
   }

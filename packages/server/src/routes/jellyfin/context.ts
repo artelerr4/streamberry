@@ -25,6 +25,7 @@ import {
   recordClientAgent,
   serverId as instanceServerId,
   decryptString,
+  deviceSessionAlive,
   extractDeviceToken,
   isDeviceToken,
   OwnedAuthRepository,
@@ -183,6 +184,7 @@ export interface TokenUser {
 export async function userForToken(token: string): Promise<TokenUser | null> {
   const payload = readToken(token);
   if (!payload || payload.a) return null;
+  if (payload.t && !(await deviceSessionAlive(payload.t))) return null;
   // Resolved rather than verified: see `resolveConfigFor`.
   const resolved = await resolveConfigFor(payload.u, payload.p);
   if (!resolved) return null;
@@ -662,6 +664,10 @@ export const jellyfinContext: RequestHandler = async (req, res, next) => {
       return;
     }
     const payload = token ? readToken(token) : null;
+    if (payload?.t && !(await deviceSessionAlive(payload.t))) {
+      res.status(401).json({ Message: 'Unauthorized' });
+      return;
+    }
 
     // A picker address only names the configuration; a token still signs in.
     if (params.uuid && params.encryptedPassword) {

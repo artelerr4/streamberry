@@ -251,6 +251,23 @@ async function profileLockTag(profileId: string): Promise<string> {
   return hash ? getSimpleTextHash(hash).slice(0, 12) : '';
 }
 
+/** True while the device is unrevoked and still unlocked for its active profile. */
+export async function deviceSessionAlive(deviceId: string): Promise<boolean> {
+  const device = await OwnedAuthRepository.deviceById(deviceId);
+  if (!device || device.revokedAt) return false;
+  const account = await OwnedAuthRepository.accountById(device.accountId);
+  if (!account) return false;
+  const profiles = await OwnedAuthRepository.profilesForAccount(account.id);
+  const profile =
+    (device.activeProfileId
+      ? profiles.find((p) => p.id === device.activeProfileId)
+      : null) ??
+    profiles.find((p) => p.personaKey === LEGACY_PERSONA_KEY) ??
+    profiles[0];
+  if (!profile) return false;
+  return device.unlockedLockTag === (await profileLockTag(profile.id));
+}
+
 export async function resolveLegacySession(input: {
   username?: string;
   configUuid?: string;

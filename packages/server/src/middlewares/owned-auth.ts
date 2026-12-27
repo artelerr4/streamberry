@@ -3,6 +3,7 @@ import {
   APIError,
   constants,
   decryptString,
+  deviceSessionAlive,
   extractAuth,
   extractDeviceToken,
   isOwnedAuthError,
@@ -72,6 +73,10 @@ export async function attachOwnedAuth(
     const payload =
       token && !token.startsWith('thiatro_') ? readToken(token) : null;
     if (payload?.u && payload.p && !payload.a) {
+      if (payload.t && !(await deviceSessionAlive(payload.t))) {
+        next(new APIError(constants.ErrorCode.UNAUTHORIZED));
+        return;
+      }
       const password = decryptString(payload.p);
       if (password.success && password.data) {
         try {
@@ -98,13 +103,7 @@ export async function attachOwnedAuth(
     }
 
     const cookieSession = verifySession(readCookie(req, SESSION_COOKIE));
-    if (cookieSession) {
-      req.user = cookieSession;
-      const legacy = await resolveLegacySession({
-        username: cookieSession.username,
-      });
-      if (legacy) req.owned = legacy;
-    }
+    if (cookieSession) req.user = cookieSession;
     next();
   } catch (error) {
     next(error);

@@ -13,6 +13,7 @@ import {
   approveActivation,
   createOwnerAccount,
   createProfile,
+  deviceSessionAlive,
   extractDeviceToken,
   listDevices,
   loginOwnedAccount,
@@ -146,8 +147,10 @@ describe('owned auth, profiles, activation and devices', () => {
     const after = await resolveDeviceSession(login.token);
     assert.equal(after?.profile.personaKey, 'veronica');
 
+    const byName = await resolveLegacySession({ username: 'david' });
+    assert.ok(byName);
+    assert.equal(byName?.account.username, 'david');
     const legacy = await resolveLegacySession({
-      username: 'david',
       configUuid: uuid,
     });
     assert.ok(legacy);
@@ -252,9 +255,11 @@ describe('owned auth, profiles, activation and devices', () => {
     await revokeDevice(first.account.id, shield!.id);
 
     assert.equal(await resolveDeviceSession(first.token), null);
+    assert.equal(await deviceSessionAlive(shield!.id), false);
     const still = await resolveDeviceSession(second.token);
     assert.ok(still);
     assert.equal(still?.device?.deviceName, 'Mac');
+    assert.equal(await deviceSessionAlive(still!.device!.id), true);
 
     const hashed = await OwnedAuthRepository.deviceByTokenHash(
       hashSecret(first.token)
