@@ -13,6 +13,14 @@ export const useDockedVideoShown = () => useLive(videoShown);
 
 export const setDockedVideoShown = (shown: boolean) => videoShown.set(shown);
 
+/**
+ * Apps hide framed video while it loads, fails, or something covers the
+ * preview. Android and iOS only cut a hole through the page when the frame is
+ * not hidden, so a preview that stays hidden never shows its picture.
+ */
+export const dockedFrameHidden = (shown: boolean, covered: boolean) =>
+  !shown || covered;
+
 /** For the element a page shows a preview in, while it is mounted and its page shown. */
 export function useDockRef(): React.RefCallback<HTMLElement> {
   const shown = usePageShown();
