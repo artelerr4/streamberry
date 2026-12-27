@@ -215,5 +215,152 @@ describe('thumbnailFeed prefetch and cache', () => {
     expect(revoked).toHaveLength(held);
     expect(new Set(revoked).size).toBe(held);
   });
+
+  it('does not let a preempted prefetch ask steal a hover keyframe', async () => {
+    const { feed, wants, deliver } = harness();
+    feed.prefetch(FILM_MS, 0);
+    const prefetchMs = wants[0].ms;
+    const hover = prefetchMs + 8_000;
+    feed.want(hover);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    expect(wants.at(-1)?.ms).toBe(hover);
+
+    const keyframe = prefetchMs - 500;
+    deliver(picture(keyframe, '/hover.jpg'));
+    expect(feed.current()).toEqual(picture(keyframe, '/hover.jpg'));
+    feed.stop();
+  });
+
+  it('does not let a late prefetch replace an exact hover thumbnail', async () => {
+    const { feed, wants, deliver } = harness();
+    feed.want(10_000);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    deliver(picture(9_500, '/exact.jpg'));
+    await flush();
+    const exact = feed.current();
+    expect(exact?.positionMs).toBe(9_500);
+
+    feed.want(null);
+    feed.prefetch(FILM_MS, 0);
+    const gridMs = wants.at(-1)!.ms;
+    feed.want(10_000);
+    expect(feed.current()?.positionMs).toBe(9_500);
+
+    deliver(picture(gridMs, '/late-prefetch.jpg'));
+    expect(feed.current()?.src).toBe(exact?.src);
+    expect(feed.current()?.positionMs).toBe(9_500);
+    feed.stop();
+  });
+
+  it('does not treat completed prefetch asks as matches for later pictures', async () => {
+    const { feed, wants, deliver } = harness();
+    feed.prefetch(FILM_MS, 0);
+    const grid = prefetchPositions(FILM_MS, 0);
+    for (const position of grid) {
+      expect(wants.at(-1)?.ms).toBe(position);
+      deliver(picture(position, `/grid-${position}.jpg`));
+      await flush();
+    }
+
+    const hover = 200_000;
+    feed.want(hover);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    expect(wants.at(-1)?.ms).toBe(hover);
+
+    deliver(picture(160_000, '/far-hover.jpg'));
+    expect(feed.current()).toEqual(picture(160_000, '/far-hover.jpg'));
+    feed.stop();
+  });
+
+  it('stores a late prefetch answer under the timed-out grid slot', async () => {
+    const { feed, wants, deliver } = harness();
+    feed.prefetch(FILM_MS, 0);
+    const first = wants[0].ms;
+    await vi.advanceTimersByTimeAsync(5_000);
+    const second = wants.at(-1)!.ms;
+    expect(second).not.toBe(first);
+
+    deliver(picture(first, '/first-grid.jpg'));
+    await flush();
+    feed.want(first);
+    expect(feed.current()?.positionMs).toBe(first);
+
+    feed.want(null);
+    deliver(picture(second, '/second-grid.jpg'));
+    await flush();
+    feed.want(second);
+    expect(feed.current()?.positionMs).toBe(second);
+    feed.stop();
+  });
+
+  it('does not let a stale hold overwrite a newer cached thumbnail', async () => {
+    let releaseOld: (() => void) | undefined;
+    const oldReady = new Promise<void>((resolve) => {
+      releaseOld = resolve;
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (src: string) => {
+        if (String(src).includes('/old.jpg')) await oldReady;
+        return {
+          ok: true,
+          blob: async () => new Blob(['jpeg'], { type: 'image/jpeg' }),
+        };
+      })
+    );
+
+    const { feed, deliver } = harness();
+    feed.want(1_000);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    deliver(picture(800, '/old.jpg'));
+    expect(feed.current()?.src).toBe('/old.jpg');
+
+    for (let i = 0; i < 70; i++) {
+      const at = 20_000 + i * 5_000;
+      feed.want(at);
+      await vi.advanceTimersByTimeAsync(ASK_MS);
+      deliver(picture(at - 200, `/fill-${i}.jpg`));
+      await flush();
+    }
+
+    feed.want(1_000);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    deliver(picture(900, '/new.jpg'));
+    await flush();
+    const shown = feed.current();
+    expect(shown?.positionMs).toBe(900);
+    expect(shown?.src).not.toBe('/old.jpg');
+    expect(revoked).not.toContain(shown?.src);
+
+    releaseOld?.();
+    await flush();
+    expect(feed.current()?.positionMs).toBe(900);
+    expect(feed.current()?.src).toBe(shown?.src);
+    expect(revoked).not.toContain(shown?.src);
+
+    feed.want(null);
+    feed.want(1_000);
+    expect(feed.current()?.positionMs).toBe(900);
+    expect(feed.current()?.src).toBe(shown?.src);
+    feed.stop();
+  });
+
+  it('rebuilds the prefetch grid when duration changes', async () => {
+    const { feed, wants, deliver } = harness();
+    feed.prefetch(60_000, 0);
+    expect(wants).toHaveLength(1);
+    const shortGrid = wants[0].ms;
+
+    feed.prefetch(FILM_MS, 0);
+    const filmGrid = prefetchPositions(FILM_MS, 0);
+    expect(wants.at(-1)?.ms).toBe(filmGrid[0]);
+    expect(wants.at(-1)?.ms).not.toBe(shortGrid);
+
+    feed.want(12_000);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    deliver(picture(11_500, '/seek.jpg'));
+    expect(feed.current()).toEqual(picture(11_500, '/seek.jpg'));
+    feed.stop();
+  });
 });
 /* eslint-enable lingui/no-unlocalized-strings */
