@@ -84,6 +84,7 @@ export function thumbnailFeed(
   const notify = () => listeners.forEach((listener) => listener());
   let current: Thumbnail | null = null;
   let wanted: number | null = null;
+  let hoverExact = false;
   let none = false;
   let stopped = false;
   let asked = -Infinity;
@@ -113,12 +114,30 @@ export function thumbnailFeed(
   let prefetchSpacing = PREFETCH_SPACING_MS;
   const seekCache = new Map<number, Cached>();
   const seekHolds = new Map<number, number>();
+  const retired = new Map<string, BlobAddress>();
   let inflight: 'seek' | 'row' | 'kept' | 'prefetch' | null = null;
 
+  const flushRetired = () => {
+    for (const [src, address] of retired) {
+      if (src === current?.src) continue;
+      address.revoke();
+      retired.delete(src);
+    }
+  };
   const show = (next: Thumbnail | null) => {
     if (next === current) return;
     current = next;
+    if (next === null) hoverExact = false;
+    flushRetired();
     notify();
+  };
+  const showExact = (next: Thumbnail) => {
+    hoverExact = true;
+    show(next);
+  };
+  const showPreview = (next: Thumbnail) => {
+    hoverExact = false;
+    show(next);
   };
   const note = (ms: number, by: keyof Omit<Ask, 'at'>) => {
     const now = performance.now();
@@ -189,18 +208,23 @@ export function thumbnailFeed(
     }
     return best;
   };
-  const showingExact = () =>
-    wanted !== null &&
-    current !== null &&
-    distance(current, wanted) <= CLOSE_MS;
+  const showingExact = () => wanted !== null && current !== null && hoverExact;
   const touch = (askedMs: number) => {
     const entry = seekCache.get(askedMs);
     if (!entry) return;
     seekCache.delete(askedMs);
     seekCache.set(askedMs, entry);
   };
-  const revokeIfIdle = (address: BlobAddress | undefined) => {
-    if (!address || address.src === current?.src) return;
+  const retireOrRevoke = (address: BlobAddress | undefined) => {
+    if (!address) return;
+    if (address.src === current?.src) {
+      retired.set(address.src, address);
+      return;
+    }
+    if (retired.delete(address.src)) {
+      address.revoke();
+      return;
+    }
     address.revoke();
   };
   const evict = () => {
@@ -217,7 +241,7 @@ export function thumbnailFeed(
       if (victim === undefined) break;
       const entry = seekCache.get(victim);
       seekCache.delete(victim);
-      revokeIfIdle(entry?.address);
+      retireOrRevoke(entry?.address);
     }
   };
   const remember = (
@@ -227,7 +251,7 @@ export function thumbnailFeed(
   ) => {
     const previous = seekCache.get(askedMs);
     if (previous?.address && previous.thumbnail.src !== thumbnail.src)
-      revokeIfIdle(previous.address);
+      retireOrRevoke(previous.address);
     seekCache.delete(askedMs);
     seekCache.set(askedMs, {
       askedMs,
@@ -281,7 +305,7 @@ export function thumbnailFeed(
         show(held);
       else notify();
       if (previous.address && previous.address.src !== address.src)
-        revokeIfIdle(previous.address);
+        retireOrRevoke(previous.address);
     } catch {
       if (into === 'kept') {
         keptDone.delete(ms);
@@ -321,6 +345,14 @@ export function thumbnailFeed(
     for (const p of prefetchAsked) consider(p);
     if (asking?.kind === 'prefetch') consider(asking.ms);
     if (best !== undefined && bestDist <= prefetchSpacing) return best;
+  };
+  const consumePrefetch = (thumbnail: Thumbnail) => {
+    const slot = prefetchSlotFor(thumbnail);
+    if (
+      slot !== undefined &&
+      Math.abs(thumbnail.positionMs - slot) <= SEEK_SLACK_MS
+    )
+      finishPrefetch(slot);
   };
   const plausible = (thumbnail: Thumbnail, at: number) =>
     thumbnail.positionMs <= at + 1_000 &&
@@ -380,13 +412,24 @@ export function thumbnailFeed(
     const toPrefetch = prefetchLacks();
     if (toPrefetch !== undefined) ask(toPrefetch, 'prefetch');
   };
+  const clearPrefetchGrid = () => {
+    if (asking?.kind === 'prefetch') drop();
+    clearTimeout(askTimer);
+    if (inflight === 'prefetch') inflight = null;
+    prefetchDone.clear();
+    prefetchSkipped.clear();
+    prefetchAsked.clear();
+    for (const ms of [...asks.keys()]) abandonPrefetchAsk(ms);
+  };
 
   const requests = open((thumbnail) => {
     if (!thumbnail) {
       none = true;
       drop();
       current = null;
+      hoverExact = false;
       prefetchWanted = [];
+      flushRetired();
       return notify();
     }
     if (latePrefetch(thumbnail)) {
@@ -398,7 +441,7 @@ export function thumbnailFeed(
         !showingExact() &&
         distance(thumbnail, wanted) <= prefetchSpacing
       )
-        show(thumbnail);
+        showPreview(thumbnail);
       if (asking?.kind === 'prefetch' && asking.ms === askedMs) {
         drop();
         inflight = null;
@@ -411,11 +454,15 @@ export function thumbnailFeed(
     const owner = ms === undefined ? undefined : asks.get(ms);
     if (ms === undefined || !owner) {
       inflight = null;
+      consumePrefetch(thumbnail);
+      if (showingExact()) return;
       return show(wanted === null ? null : thumbnail);
     }
     asks.delete(ms);
+    consumePrefetch(thumbnail);
     if (owner.seek) {
-      show(wanted === null ? null : thumbnail);
+      if (wanted === null) show(null);
+      else showExact(thumbnail);
       cacheSeek(ms, thumbnail, false);
     }
     if (owner.row && rowWanted.length) {
@@ -440,6 +487,7 @@ export function thumbnailFeed(
     want(ms) {
       wanted = ms;
       if (ms === null) {
+        hoverExact = false;
         show(null);
         return askNext();
       }
@@ -450,14 +498,15 @@ export function thumbnailFeed(
         clearTimeout(timer);
         timer = undefined;
         touch(exact.askedMs);
-        show(exact.thumbnail);
+        showExact(exact.thumbnail);
         if (inflight === 'prefetch') inflight = null;
         return;
       }
+      hoverExact = false;
       const nearby = closest(ms, prefetchSpacing, true);
       if (nearby) {
         touch(nearby.askedMs);
-        show(nearby.thumbnail);
+        showPreview(nearby.thumbnail);
       }
       if (none || timer) return;
       const send = () => {
@@ -467,7 +516,7 @@ export function thumbnailFeed(
         const hit = closest(wanted, CLOSE_MS);
         if (hit) {
           touch(hit.askedMs);
-          show(hit.thumbnail);
+          showExact(hit.thumbnail);
           if (inflight === 'prefetch') inflight = null;
           return;
         }
@@ -512,11 +561,7 @@ export function thumbnailFeed(
       if (prefetchWanted.length && prefetchForMs === durationMs) return;
       const positions = prefetchPositions(durationMs, aroundMs);
       if (!positions.length) return;
-      if (prefetchWanted.length) {
-        if (asking?.kind === 'prefetch') drop();
-        prefetchDone.clear();
-        prefetchSkipped.clear();
-      }
+      if (prefetchWanted.length) clearPrefetchGrid();
       prefetchForMs = durationMs;
       prefetchSpacing = Math.max(
         PREFETCH_SPACING_MS,
@@ -540,6 +585,8 @@ export function thumbnailFeed(
       requests.stop();
       for (const address of addresses) address.revoke();
       for (const entry of seekCache.values()) entry.address?.revoke();
+      for (const address of retired.values()) address.revoke();
+      retired.clear();
       seekCache.clear();
     },
   };

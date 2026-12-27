@@ -362,5 +362,105 @@ describe('thumbnailFeed prefetch and cache', () => {
     expect(feed.current()).toEqual(picture(11_500, '/seek.jpg'));
     feed.stop();
   });
+
+  it('keeps an exact hover picture whose keyframe is farther than CLOSE_MS', async () => {
+    const { feed, wants, deliver } = harness();
+    feed.want(20_000);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    deliver(picture(5_000, '/distant.jpg'));
+    await flush();
+    const exact = feed.current();
+    expect(exact?.positionMs).toBe(5_000);
+
+    feed.want(null);
+    feed.prefetch(FILM_MS, 0);
+    const gridMs = wants.at(-1)!.ms;
+    feed.want(20_000);
+    expect(feed.current()?.positionMs).toBe(5_000);
+
+    deliver(picture(gridMs, '/late-prefetch.jpg'));
+    expect(feed.current()?.src).toBe(exact?.src);
+    expect(feed.current()?.positionMs).toBe(5_000);
+    feed.stop();
+  });
+
+  it('does not let a plausible late prefetch replace an exact cache hit', async () => {
+    const { feed, wants, deliver } = harness();
+    feed.want(10_000);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    deliver(picture(9_500, '/exact.jpg'));
+    await flush();
+    const exact = feed.current();
+
+    feed.want(null);
+    feed.prefetch(FILM_MS, 0);
+    expect(wants.at(-1)?.ms).toBeGreaterThan(0);
+    feed.want(10_000);
+    expect(feed.current()?.src).toBe(exact?.src);
+
+    deliver(picture(9_000, '/plausible-prefetch.jpg'));
+    expect(feed.current()?.src).toBe(exact?.src);
+    expect(feed.current()?.positionMs).toBe(9_500);
+    feed.stop();
+  });
+
+  it('stops matching a prefetch slot after its frame is used for hover', async () => {
+    const { feed, wants, deliver } = harness();
+    feed.prefetch(FILM_MS, 0);
+    const prefetchMs = wants[0].ms;
+    const hover = prefetchMs + 5_000;
+    feed.want(hover);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    deliver(picture(prefetchMs, '/consumed.jpg'));
+    expect(feed.current()?.positionMs).toBe(prefetchMs);
+
+    feed.want(null);
+    feed.want(200_000);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    deliver(picture(160_000, '/later-hover.jpg'));
+    expect(feed.current()).toEqual(picture(160_000, '/later-hover.jpg'));
+    feed.stop();
+  });
+
+  it('clears stale prefetch slots when duration rebuilds the grid', async () => {
+    const { feed, wants, deliver } = harness();
+    feed.prefetch(60_000, 0);
+    expect(wants).toHaveLength(1);
+
+    feed.prefetch(FILM_MS, 0);
+    feed.want(200_000);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    deliver(picture(100_000, '/rebuilt-hover.jpg'));
+    expect(feed.current()).toEqual(picture(100_000, '/rebuilt-hover.jpg'));
+    feed.stop();
+  });
+
+  it('revokes a displayed blob URL after its cache entry is replaced', async () => {
+    const { feed, deliver } = harness();
+    feed.want(10_000);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    deliver(picture(9_500, '/exact.jpg'));
+    await flush();
+    const shown = feed.current();
+    expect(shown?.src.startsWith('blob:')).toBe(true);
+    expect(revoked).not.toContain(shown?.src);
+
+    feed.want(50_000);
+    await vi.advanceTimersByTimeAsync(ASK_MS);
+    expect(feed.current()?.src).toBe(shown?.src);
+    expect(revoked).not.toContain(shown?.src);
+
+    deliver(picture(49_500, '/next.jpg'));
+    await flush();
+    expect(feed.current()?.src).not.toBe(shown?.src);
+    expect(revoked).not.toContain(feed.current()?.src);
+
+    feed.want(null);
+    const held = created;
+    feed.stop();
+    expect(revoked).toContain(shown?.src);
+    expect(new Set(revoked).size).toBe(held);
+    expect(revoked).toHaveLength(held);
+  });
 });
 /* eslint-enable lingui/no-unlocalized-strings */
