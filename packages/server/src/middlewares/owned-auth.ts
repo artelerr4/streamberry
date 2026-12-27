@@ -56,7 +56,8 @@ export async function attachOwnedAuth(
         next();
         return;
       }
-      // A stale device token must not hide a still-valid Jellyfin or cookie session.
+      next(new APIError(constants.ErrorCode.UNAUTHORIZED));
+      return;
     }
 
     if (appConfig.api.legacySharedAuthEnabled === false) {

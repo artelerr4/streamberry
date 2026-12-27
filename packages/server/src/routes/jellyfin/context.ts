@@ -27,6 +27,7 @@ import {
   decryptString,
   extractDeviceToken,
   isDeviceToken,
+  OwnedAuthRepository,
   resolveDeviceSession,
   type ClientInfo,
   type ItemBuildContext,
@@ -425,16 +426,17 @@ async function buildContext(
     profile = named;
   } else {
     // A token naming a profile that no longer exists is no longer valid.
+    const configured = profileById(userData, profileId);
     const found =
-      profileById(userData, profileId) ??
-      (ownedProfile && ownedProfile.id === profileId
+      ownedProfile && ownedProfile.id === profileId
         ? {
+            ...(configured ?? { id: ownedProfile.id }),
             id: ownedProfile.id,
-            name: ownedProfile.name,
-            avatar: ownedProfile.avatar,
+            name: ownedProfile.name ?? configured?.name,
+            avatar: ownedProfile.avatar ?? configured?.avatar,
             lock: ownedProfile.lock,
           }
-        : null);
+        : configured;
     if (!found) return null;
     if (lockClaim !== undefined && lockClaim !== lockTag(found)) return null;
     profile = found;
@@ -551,21 +553,88 @@ export const jellyfinContext: RequestHandler = async (req, res, next) => {
       if (session) {
         uuid = session.account.configUuid;
         encryptedPassword = session.account.encryptedPassword;
+        let personaKey = session.profile.personaKey;
+        let ownedProfile:
+          Pick<Profile, 'id' | 'name' | 'avatar' | 'lock'> | undefined = {
+          id: session.profile.personaKey,
+          name: session.profile.name,
+          avatar: session.profile.avatar ?? undefined,
+          lock: session.profileLock ?? undefined,
+        };
+        let lockClaim = session.device?.unlockedLockTag ?? '';
+        const jellyfinToken =
+          token && token !== deviceToken && !isDeviceToken(token)
+            ? token
+            : null;
+        const payload = jellyfinToken ? readToken(jellyfinToken) : null;
+        const tokenPassword = payload ? decryptString(payload.p) : null;
+        const accountPassword = encryptedPassword
+          ? decryptString(encryptedPassword)
+          : null;
+        if (
+          payload &&
+          !payload.a &&
+          payload.u.toLowerCase() === uuid.toLowerCase() &&
+          tokenPassword?.success &&
+          accountPassword?.success &&
+          tokenPassword.data === accountPassword.data
+        ) {
+          const wanted = payload.k ?? '';
+          if (wanted !== personaKey) {
+            const loaded = await loadedConfig(uuid, encryptedPassword);
+            const resolved = loaded ? await loaded.resolve() : null;
+            const configured = resolved
+              ? profileById(resolved.userData, wanted)
+              : null;
+            const ownedWanted = await OwnedAuthRepository.profileByPersona(
+              session.account.id,
+              wanted
+            );
+            const jellyfinOpens =
+              !!configured && (payload.l ?? '') === lockTag(configured);
+            if (
+              ownedWanted &&
+              !ownedWanted.hasPin &&
+              (jellyfinOpens || !configured)
+            ) {
+              const pinHash = await OwnedAuthRepository.profilePinHash(
+                ownedWanted.id
+              );
+              personaKey = wanted;
+              ownedProfile = {
+                id: ownedWanted.personaKey,
+                name: ownedWanted.name,
+                avatar: ownedWanted.avatar ?? undefined,
+                lock: pinHash ?? undefined,
+              };
+              lockClaim = pinHash
+                ? getSimpleTextHash(pinHash).slice(0, 12)
+                : '';
+              if (session.device) {
+                await OwnedAuthRepository.setDeviceProfile(
+                  session.device.id,
+                  ownedWanted.id,
+                  Date.now(),
+                  lockClaim
+                );
+              }
+            } else if (!ownedWanted && jellyfinOpens) {
+              personaKey = wanted;
+              ownedProfile = undefined;
+              lockClaim = payload.l ?? '';
+            }
+          }
+        }
         const ctx = await buildContext(
           req,
           uuid,
           encryptedPassword,
           deviceToken,
           client,
-          session.profile.personaKey,
+          personaKey,
           undefined,
-          session.device?.unlockedLockTag ?? '',
-          {
-            id: session.profile.personaKey,
-            name: session.profile.name,
-            avatar: session.profile.avatar ?? undefined,
-            lock: session.profileLock ?? undefined,
-          }
+          lockClaim,
+          ownedProfile
         );
         if (!ctx || ctx === UNKNOWN_USER) {
           res.status(401).json({ Message: 'Invalid credentials' });
@@ -578,10 +647,15 @@ export const jellyfinContext: RequestHandler = async (req, res, next) => {
         next();
         return;
       }
-      if (!token || isDeviceToken(token)) {
-        res.status(401).json({ Message: 'Unauthorized' });
+      const jellyfinAlongside =
+        !!token && token !== deviceToken && !isDeviceToken(token);
+      if (!jellyfinAlongside && isAnonymousOk(req.path)) {
+        req.jfClient = client;
+        next();
         return;
       }
+      res.status(401).json({ Message: 'Unauthorized' });
+      return;
     }
     if (appConfig.api.legacySharedAuthEnabled === false && token) {
       res.status(401).json({ Message: 'Unauthorized' });

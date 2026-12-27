@@ -102,6 +102,7 @@ export function loginOwned(
     password: string;
     deviceName: string;
     clientType: string;
+    pin?: string;
   }
 ) {
   return ownedFetch<{
@@ -174,7 +175,7 @@ export function lookupActivation(jellyfinBase: string, code: string) {
 
 export function approveActivation(
   jellyfinBase: string,
-  body: { code: string; profileId?: string; deviceName?: string }
+  body: { code: string; profileId?: string; deviceName?: string; pin?: string }
 ) {
   return ownedFetch<{ deviceName: string; profile: OwnedProfile }>(
     jellyfinBase,

@@ -4407,6 +4407,10 @@ msgstr "制片人"
 msgid "Profile"
 msgstr ""
 
+#: src/app/activate/page.tsx
+msgid "Profile PIN"
+msgstr ""
+
 #: src/app/settings/_components/shortcut-settings.tsx
 msgid "Puts every key back the way it came."
 msgstr "将所有按键恢复为原始设置。"

@@ -4322,6 +4322,10 @@ msgstr "Παραγωγός"
 msgid "Profile"
 msgstr "Προφίλ"
 
+#: src/app/activate/page.tsx
+msgid "Profile PIN"
+msgstr ""
+
 #: src/app/settings/_components/shortcut-settings.tsx
 msgid "Puts every key back the way it came."
 msgstr "Επαναφέρει όλα τα πλήκτρα στην αρχική τους λειτουργία."

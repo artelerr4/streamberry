@@ -176,6 +176,7 @@ export function ApproveActivateScreen({
 }) {
   const [username, setUsername] = React.useState('');
   const [password, setPassword] = React.useState('');
+  const [pin, setPin] = React.useState('');
   const [code, setCode] = React.useState(initialCode);
   const [deviceName, setDeviceName] = React.useState('');
   const [profiles, setProfiles] = React.useState<OwnedProfile[]>([]);
@@ -216,6 +217,7 @@ export function ApproveActivateScreen({
         password,
         deviceName: 'Phone',
         clientType: 'web',
+        pin: pin || undefined,
       });
       saveDeviceToken(result.token, base);
       saveActiveProfileId(result.profile.id);
@@ -236,6 +238,7 @@ export function ApproveActivateScreen({
         code,
         profileId: profileId || undefined,
         deviceName: deviceName || undefined,
+        pin: pin || undefined,
       });
       setDone(true);
     } catch (err) {
@@ -268,6 +271,14 @@ export function ApproveActivateScreen({
               autoComplete="current-password"
               value={password}
               onValueChange={setPassword}
+            />
+            <TextInput
+              label={t`Profile PIN`}
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              value={pin}
+              onValueChange={(v) => setPin(v.replace(/\D/g, '').slice(0, 12))}
             />
             {error && <p className="text-sm text-red-300">{error}</p>}
             <Button
@@ -309,6 +320,16 @@ export function ApproveActivateScreen({
                   ))}
                 </select>
               </label>
+            )}
+            {profiles.find((profile) => profile.id === profileId)?.hasPin && (
+              <TextInput
+                label={t`Profile PIN`}
+                type="password"
+                inputMode="numeric"
+                autoComplete="off"
+                value={pin}
+                onValueChange={(v) => setPin(v.replace(/\D/g, '').slice(0, 12))}
+              />
             )}
             {error && <p className="text-sm text-red-300">{error}</p>}
             <Button

@@ -4319,6 +4319,10 @@ msgstr "Produtor"
 msgid "Profile"
 msgstr "Perfil"
 
+#: src/app/activate/page.tsx
+msgid "Profile PIN"
+msgstr ""
+
 #: src/app/settings/_components/shortcut-settings.tsx
 msgid "Puts every key back the way it came."
 msgstr "Restaura todos os atalhos para as configurações originais."

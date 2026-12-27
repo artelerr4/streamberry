@@ -10,7 +10,13 @@ import {
   signedOut,
 } from './credentials';
 import { storage } from '@/lib/storage';
-import { clearDeviceToken, logoutOwned } from '@/lib/owned-auth';
+import {
+  clearDeviceToken,
+  listOwnedProfiles,
+  logoutOwned,
+  readDeviceToken,
+  switchOwnedProfile,
+} from '@/lib/owned-auth';
 import { settings, syncPreferences } from '@/lib/settings';
 import { useLatest } from '@/hooks/use-latest';
 import { forgetSavedUser, forgetUser, savedUser, saveUser } from '@/lib/cache';
@@ -110,6 +116,14 @@ export async function enterOn(
       userId,
     });
     saveUser(base, auth.User!);
+    if (readDeviceToken(base) && auth.User?.Name) {
+      const listed = await listOwnedProfiles(base).catch(() => null);
+      const match = listed?.profiles.find(
+        (profile) => profile.name === auth.User?.Name
+      );
+      if (match)
+        await switchOwnedProfile(base, match.id, secret).catch(() => undefined);
+    }
   }
   storage.set(lastUserKey(base), userId);
   storage.remove(leftKey(base));
@@ -191,6 +205,16 @@ export function useSessionPhase(base: string, askAll?: () => void) {
         UserId: userId,
         ...(secret ? { Pw: secret } : {}),
       });
+      if (readDeviceToken(base) && auth.User?.Name) {
+        const listed = await listOwnedProfiles(base).catch(() => null);
+        const match = listed?.profiles.find(
+          (profile) => profile.name === auth.User?.Name
+        );
+        if (match)
+          await switchOwnedProfile(base, match.id, secret).catch(
+            () => undefined
+          );
+      }
       queryClient.removeQueries({ queryKey: ['jf'] });
       adopt(proof, auth);
     },

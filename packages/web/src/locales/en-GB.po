@@ -4302,6 +4302,10 @@ msgstr "Producer"
 msgid "Profile"
 msgstr "Profile"
 
+#: src/app/activate/page.tsx
+msgid "Profile PIN"
+msgstr "Profile PIN"
+
 #: src/app/settings/_components/shortcut-settings.tsx
 msgid "Puts every key back the way it came."
 msgstr "Puts every key back the way it came."
