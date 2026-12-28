@@ -27,7 +27,7 @@ const signed = execFileSync('codesign', [
 ]);
 
 const icon =
-  'https://raw.githubusercontent.com/Viren070/AIOStreams/main/packages/apple/Resources/iOS/Assets.xcassets/AppIcon.appiconset/icon.png';
+  'https://raw.githubusercontent.com/artelerr4/streamberry/main/packages/apple/Resources/iOS/Assets.xcassets/AppIcon.appiconset/icon.png';
 const about = {
   subtitle: `Your catalogs, streams and Live TV on ${device}.`,
   iconURL: icon,
