@@ -117,6 +117,43 @@ const WALK_TRAIL_TTL = 300;
 const WALK_CONCURRENCY = 4;
 /** Searchable catalogs queried at once; search runs on every keystroke. */
 const SEARCH_CONCURRENCY = 4;
+/**
+ * How long a search waits for catalogs. Whatever has answered by then is
+ * returned; slower catalogs keep going so the next search can use their cache.
+ */
+const SEARCH_DEADLINE_MS = 2500;
+let searchDeadlineMs = SEARCH_DEADLINE_MS;
+/** Short-lived so a repeated keystroke or a recased term does not refetch. */
+const SEARCH_CACHE_TTL = 30;
+
+const searchResultCache = Cache.getInstance<string, MetaPreview[]>(
+  'jellyfin-search',
+  5_000,
+  'memory'
+);
+/** Identical in-flight catalog searches share one request. */
+const searchInflight = new Map<string, Promise<MetaPreview[]>>();
+
+/** Tests shorten the search deadline; `null` restores the default. */
+export function setSearchDeadlineForTests(ms: number | null): void {
+  searchDeadlineMs = ms ?? SEARCH_DEADLINE_MS;
+}
+
+export function searchDeadline(): number {
+  return searchDeadlineMs;
+}
+
+function searchTermKey(term: string): string {
+  return term.trim().toLowerCase();
+}
+
+function searchCacheKey(
+  userData: UserData,
+  catalog: Catalog,
+  term: string
+): string {
+  return `${userScopeKey(userData)}|${catalogKey(catalog)}|${searchTermKey(term)}`;
+}
 
 const MAX_LIBRARIES = 500;
 const BACKGROUND_CONCURRENCY = 2;
@@ -996,7 +1033,7 @@ export async function searchCatalogs(
   const wanted = kinds ? new Set(kinds) : null;
   if (wanted && !wanted.size) return [];
   const searchable = ((engine.getCatalogs() ?? []) as Catalog[]).filter(
-    (c) => isSearchable(c) && c.type !== 'person'
+    (c) => isSearchable(c) && c.type !== 'person' && !isLiveCatalog(c)
   );
   const evidence = userData ? await cachedEvidences(userData, searchable) : [];
   const leafEvidence: LeafEvidence = {
@@ -1036,6 +1073,35 @@ export function searchPersonCatalogs(
   );
 }
 
+async function searchCatalogItems(
+  engine: AIOStreams,
+  catalog: Catalog,
+  term: string,
+  limit: number
+): Promise<MetaPreview[]> {
+  const key = searchCacheKey(engine.getUserData(), catalog, term);
+  const inflight = searchInflight.get(key);
+  if (inflight) return inflight;
+  const pending = (async () => {
+    const cached = await searchResultCache.get(key).catch(() => undefined);
+    if (cached) return cached;
+    const page = await getCatalogPage(engine, catalog, {
+      startIndex: 0,
+      limit,
+      search: term,
+      singlePage: true,
+    });
+    await searchResultCache
+      .set(key, page.items, SEARCH_CACHE_TTL)
+      .catch(() => undefined);
+    return page.items;
+  })().finally(() => {
+    searchInflight.delete(key);
+  });
+  searchInflight.set(key, pending);
+  return pending;
+}
+
 async function searchEach(
   engine: AIOStreams,
   catalogs: Catalog[],
@@ -1044,27 +1110,36 @@ async function searchEach(
   keep: (item: MetaPreview) => boolean = () => true
 ): Promise<MetaPreview[]> {
   if (!catalogs.length) return [];
+  const query = term.trim();
+  if (!query) return [];
   /*
    * One page per catalog, not a walk to `limit`: this already fans out across
    * every searchable catalog, and the interleave below fills `limit` from that
    * breadth instead.
    */
   const pool = pLimit(SEARCH_CONCURRENCY);
-  const results = await Promise.allSettled(
-    catalogs.map((c) =>
-      pool(() =>
-        getCatalogPage(engine, c, {
-          startIndex: 0,
-          limit,
-          search: term,
-          singlePage: true,
-        })
-      )
-    )
+  const boxes: { items: MetaPreview[]; done: boolean }[] = catalogs.map(() => ({
+    items: [],
+    done: false,
+  }));
+  const jobs = catalogs.map((c, i) =>
+    pool(() => searchCatalogItems(engine, c, query, limit))
+      .then((items) => {
+        boxes[i] = { items: items.filter(keep), done: true };
+      })
+      .catch(() => {
+        boxes[i] = { items: [], done: true };
+      })
   );
-  const lists = results.map((r) =>
-    r.status === 'fulfilled' ? r.value.items.filter(keep) : []
-  );
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    Promise.all(jobs),
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, searchDeadlineMs);
+    }),
+  ]);
+  if (timer) clearTimeout(timer);
+  const lists = boxes.map((b) => (b.done ? b.items : []));
   const seen = new Set<string>();
   const out: MetaPreview[] = [];
   for (let rank = 0; out.length < limit; rank++) {

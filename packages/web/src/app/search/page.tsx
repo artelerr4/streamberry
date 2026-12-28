@@ -55,7 +55,7 @@ import { ItemMenu } from '@/components/media/item-menu';
 import { PeopleRow } from '@/components/media/people';
 
 const SUGGESTIONS = 5;
-const SEARCH_AFTER_MS = 1000;
+const SEARCH_AFTER_MS = 350;
 
 function nameWords(text: string): string[] {
   return (
