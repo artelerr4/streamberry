@@ -11,6 +11,10 @@ import {
   recommendedPreviews,
   searchPeople,
   similarPreviews,
+  serveBecauseYouWatched,
+  movieRecommendationRows,
+  seriesRecommendationRows,
+  type BecauseYouWatchedRow,
   type FilmographyKind,
   Cache,
   canonicalDescriptor,
@@ -1541,33 +1545,75 @@ router.get(
   })
 );
 
+async function recommendationItems(
+  ctx: JellyfinRequestContext,
+  rows: BecauseYouWatchedRow[],
+  limit: number
+) {
+  const out = [];
+  for (const row of rows) {
+    const items = await itemsFromPreviews(ctx, row.items.slice(0, limit));
+    rememberListMarkers(ctx, items);
+    out.push({
+      Items: items.map(stripInternal),
+      RecommendationType: 'SimilarToRecentlyPlayed',
+      BaselineItemName:
+        row.kind === 'because' ? row.seedTitle : 'Recommended for you',
+      CategoryId: row.id,
+    });
+  }
+  return out;
+}
+
+async function profileRecommendations(ctx: JellyfinRequestContext) {
+  refreshWatchState(ctx);
+  const engine = await ctx.engine();
+  return serveBecauseYouWatched(ctx.watch, ctx.userData, engine);
+}
+
 router.get(
   '/Movies/Recommendations',
   jf(async (req, res, ctx) => {
     const limit = Math.min(Math.max(1, qi(req, 'ItemLimit', 8)), 20);
-    const engine = await ctx.engine();
-    const views = withoutRequiredGenre(await ctx.views())
-      .filter((v) => v.collectionType === 'movies')
-      .slice(0, 3);
-    const out = [];
-    for (const view of views) {
-      const page = await getCatalogPage(engine, view.catalog, {
-        startIndex: 0,
-        limit,
-      });
-      const items = await itemsFromPreviews(ctx, page.items, {
-        parentId: view.id,
-        catalog: view.catalog,
-      });
+    const result = await profileRecommendations(ctx);
+    res.json(
+      await recommendationItems(ctx, movieRecommendationRows(result), limit)
+    );
+  })
+);
+
+router.get(
+  '/Shows/Recommendations',
+  jf(async (req, res, ctx) => {
+    const limit = Math.min(Math.max(1, qi(req, 'ItemLimit', 8)), 20);
+    const result = await profileRecommendations(ctx);
+    res.json(
+      await recommendationItems(ctx, seriesRecommendationRows(result), limit)
+    );
+  })
+);
+
+router.get(
+  '/AIOStreams/Recommendations',
+  jf(async (req, res, ctx) => {
+    const limit = Math.min(Math.max(1, qi(req, 'Limit', 40)), 40);
+    const result = await profileRecommendations(ctx);
+    const rows = [];
+    for (const row of result.rows) {
+      const items = await itemsFromPreviews(ctx, row.items.slice(0, limit));
       rememberListMarkers(ctx, items);
-      out.push({
+      rows.push({
+        Id: row.id,
+        Kind: row.kind,
+        SeedTitle: row.seedTitle ?? null,
+        Name:
+          row.kind === 'because' && row.seedTitle
+            ? `Because you watched ${row.seedTitle}`
+            : 'Recommended for you',
         Items: items.map(stripInternal),
-        RecommendationType: 'SimilarToRecentlyPlayed',
-        BaselineItemName: view.catalog.name,
-        CategoryId: view.id,
       });
     }
-    res.json(out);
+    res.json({ Rows: rows, Pending: !!result.pending });
   })
 );
 

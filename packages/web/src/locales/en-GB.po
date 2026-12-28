@@ -952,6 +952,10 @@ msgstr "Badges from the community"
 msgid "Bar"
 msgstr "Bar"
 
+#: src/app/home/page.tsx
+msgid "Because you watched {SeedTitle}"
+msgstr "Because you watched {SeedTitle}"
+
 #: src/app/settings/playback.tsx
 msgid "Before the end"
 msgstr "Before the end"
@@ -4470,6 +4474,10 @@ msgstr "Recent"
 #: src/app/search/page.tsx
 msgid "Recent searches"
 msgstr "Recent searches"
+
+#: src/app/home/page.tsx
+msgid "Recommended for you"
+msgstr "Recommended for you"
 
 #: src/features/party/party-layer.tsx
 msgid "Reconnecting to the party…"
