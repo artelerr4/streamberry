@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { BiCalendar, BiHistory, BiTv } from 'react-icons/bi';
@@ -15,11 +15,12 @@ import {
   NEWEST,
   useLibraryHeads,
   useNextUp,
+  useRecommendations,
   useResume,
   useUpcoming,
   useViews,
 } from '@/lib/jellyfin/queries';
-import { landscapeUrls } from '@/lib/artwork/urls';
+import { landscapeUrls, posterUrl, animatedPosterOf } from '@/lib/artwork/urls';
 import {
   dayLabel,
   libraryLabel,
@@ -47,7 +48,7 @@ import {
   useNow,
   useSchedules,
 } from '@/features/live-tv/live-tv';
-import { WideCard } from '@/components/media/cards';
+import { PosterCard, WideCard } from '@/components/media/cards';
 import { ItemMenu } from '@/components/media/item-menu';
 import {
   useStraightPlay,
@@ -178,6 +179,7 @@ export function HomePage() {
       )}
       <LiveRow />
       <UpcomingRow />
+      <RecommendationRows />
       {noCatalogs ? (
         <div className="flex flex-1 flex-col justify-center">
           <NoCatalogs />
@@ -379,6 +381,61 @@ function LiveRow() {
         />
       ))}
     </MediaRow>
+  );
+}
+
+function RecommendationRows() {
+  const { client } = useSession();
+  const recommendations = useRecommendations();
+  const rows = recommendations.data?.Rows ?? [];
+  if (
+    !recommendations.isLoading &&
+    !recommendations.data?.Pending &&
+    !rows.length
+  )
+    return null;
+  return (
+    <>
+      {(rows.length
+        ? rows
+        : [
+            {
+              Id: 'for-you',
+              Kind: 'for-you' as const,
+              SeedTitle: null,
+              Name: '',
+              Items: [],
+            },
+          ]
+      ).map((row) => (
+        <MediaRow
+          key={row.Id}
+          id={`recs:${row.Id}`}
+          title={
+            row.Kind === 'because' && row.SeedTitle
+              ? t`Because you watched ${ph({ SeedTitle: row.SeedTitle })}`
+              : t`Recommended for you`
+          }
+          shape="poster"
+          loading={recommendations.isLoading || !!recommendations.data?.Pending}
+        >
+          {row.Items?.map((item) => (
+            <ItemMenu key={item.Id} item={item}>
+              <PosterCard
+                href={href(itemPath(item))}
+                image={(width) => posterUrl(client, item, { maxWidth: width })}
+                animated={animatedPosterOf(item)}
+                title={item.Name ?? ''}
+                subtitle={itemSubtitle(item)}
+                itemType={item.Type}
+                watched={item.UserData?.Played}
+                favourite={item.UserData?.IsFavorite}
+              />
+            </ItemMenu>
+          ))}
+        </MediaRow>
+      ))}
+    </>
   );
 }
 

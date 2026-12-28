@@ -325,6 +325,8 @@ export class TMDBMetadata {
     Cache.getInstance<string, TMDBPerson>('tmdb_person');
   private static readonly recommendationCache: Cache<string, TMDBTitle[]> =
     Cache.getInstance<string, TMDBTitle[]>('tmdb_recommendations');
+  private static readonly similarCache: Cache<string, TMDBTitle[]> =
+    Cache.getInstance<string, TMDBTitle[]>('tmdb_similar');
   private static readonly imdbIdCache: Cache<string, string> =
     Cache.getInstance<string, string>('tmdb_imdb_id');
   public constructor(auth?: { accessToken?: string; apiKey?: string }) {
@@ -351,6 +353,16 @@ export class TMDBMetadata {
     }
     headers.set('Content-Type', 'application/json');
     return headers;
+  }
+
+  /** TMDB id for an IMDb, TVDB or TMDB parsed id. */
+  public async resolveTmdbId(parsedId: ParsedId): Promise<number | undefined> {
+    try {
+      const id = Number(await this.convertToTmdbId(parsedId));
+      return Number.isInteger(id) && id > 0 ? id : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   private async convertToTmdbId(parsedId: ParsedId): Promise<string> {
@@ -515,8 +527,7 @@ export class TMDBMetadata {
     let releaseDate: string | undefined;
     let yearEnd: string | undefined;
     let seasons:
-      | Array<{ season_number: number; episode_count: number }>
-      | undefined;
+      Array<{ season_number: number; episode_count: number }> | undefined;
     let allTitles: MetadataTitle[] = [];
     let originalLanguage: string | undefined;
     let country: string | undefined;
@@ -899,6 +910,31 @@ export class TMDBMetadata {
     return person;
   }
 
+  private parseTitleList(
+    mediaType: 'movie' | 'tv',
+    json: unknown
+  ): TMDBTitle[] {
+    const results = json ? TitleListSchema.parse(json).results : [];
+    return results.flatMap((r): TMDBTitle[] => {
+      const title = r.title ?? r.name;
+      if (!title) return [];
+      return [
+        {
+          tmdbId: r.id,
+          mediaType,
+          title,
+          date: (r.release_date ?? r.first_air_date) || undefined,
+          overview: r.overview || undefined,
+          posterPath: r.poster_path ?? undefined,
+          backdropPath: r.backdrop_path ?? undefined,
+          genreIds: r.genre_ids ?? [],
+          popularity: r.popularity ?? 0,
+          voteCount: r.vote_count ?? 0,
+        },
+      ];
+    });
+  }
+
   /**
    * What TMDB recommends alongside a title; its `similar` list is keyword
    * matching and much noisier.
@@ -912,25 +948,22 @@ export class TMDBMetadata {
         const json = await this.getJson(
           `/${mediaType}/${tmdbId}/recommendations`
         );
-        const results = json ? TitleListSchema.parse(json).results : [];
-        return results.flatMap((r): TMDBTitle[] => {
-          const title = r.title ?? r.name;
-          if (!title) return [];
-          return [
-            {
-              tmdbId: r.id,
-              mediaType,
-              title,
-              date: (r.release_date ?? r.first_air_date) || undefined,
-              overview: r.overview || undefined,
-              posterPath: r.poster_path ?? undefined,
-              backdropPath: r.backdrop_path ?? undefined,
-              genreIds: r.genre_ids ?? [],
-              popularity: r.popularity ?? 0,
-              voteCount: r.vote_count ?? 0,
-            },
-          ];
-        });
+        return this.parseTitleList(mediaType, json);
+      },
+      `${mediaType}:${tmdbId}`,
+      RECOMMENDATION_CACHE_TTL
+    );
+  }
+
+  /** Keyword-similar titles, used when TMDB has no recommendations. */
+  public async getSimilar(
+    mediaType: 'movie' | 'tv',
+    tmdbId: number
+  ): Promise<TMDBTitle[]> {
+    return TMDBMetadata.similarCache.wrap(
+      async () => {
+        const json = await this.getJson(`/${mediaType}/${tmdbId}/similar`);
+        return this.parseTitleList(mediaType, json);
       },
       `${mediaType}:${tmdbId}`,
       RECOMMENDATION_CACHE_TTL

@@ -117,6 +117,35 @@ export function useNextUp() {
   });
 }
 
+export interface RecommendationRow {
+  Id: string;
+  Kind: 'for-you' | 'because';
+  SeedTitle: string | null;
+  Name: string;
+  Items: BaseItemDto[];
+}
+
+export interface RecommendationsResult {
+  Rows: RecommendationRow[];
+  Pending?: boolean;
+}
+
+/** Home rows built from this profile's watch history. Empty when nothing has been watched. */
+export function useRecommendations() {
+  const { client, user } = useSession();
+  return useQuery({
+    queryKey: [...useKey(), 'recommendations'],
+    meta: { cache: 'home' },
+    queryFn: () =>
+      client.get<RecommendationsResult>('/AIOStreams/Recommendations', {
+        userId: user.Id,
+        Limit: 40,
+      }),
+    staleTime: 5 * 60_000,
+    refetchInterval: (query) => (query.state.data?.Pending ? 2000 : false),
+  });
+}
+
 /** When a title was last watched; for a next episode, when its show was. */
 export function watchedAt(item: BaseItemDto): number {
   const show = (item as { aiostreams?: { showWatchedAt?: unknown } }).aiostreams

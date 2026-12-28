@@ -961,6 +961,10 @@ msgstr "Značke zajednice"
 msgid "Bar"
 msgstr "Traka"
 
+#: src/app/home/page.tsx
+msgid "Because you watched {SeedTitle}"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Before the end"
 msgstr "Prije kraja"
@@ -4488,6 +4492,10 @@ msgstr "Nedavno"
 #: src/app/search/page.tsx
 msgid "Recent searches"
 msgstr "Nedavna pretraživanja"
+
+#: src/app/home/page.tsx
+msgid "Recommended for you"
+msgstr ""
 
 #: src/features/party/party-layer.tsx
 msgid "Reconnecting to the party…"
