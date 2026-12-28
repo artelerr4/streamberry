@@ -453,6 +453,10 @@ msgstr "7.1 surround"
 msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
 msgstr "Un ecuson este afișat pe fiecare versiune al cărei text corespunde modelului definit: numele și descrierea generate de formatorul tău, numele fișierului și etichetele preluate din acesta."
 
+#: src/app/settings/theme.tsx
+msgid "A built-in look. Server CSS and your Custom CSS still apply on top."
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "A code is looked up on the relay picked above."
 msgstr "Un cod este căutat pe serverul de retransmisie selectat mai sus."
@@ -792,6 +796,10 @@ msgstr "Setările aplicației"
 
 #: src/app/settings/apps.tsx
 msgid "App's own renderer"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Apple TV"
 msgstr ""
 
 #: src/lib/hosts/shell/tvos.ts
@@ -1833,6 +1841,10 @@ msgstr "Descoperă"
 msgid "Dismiss"
 msgstr "Închide"
 
+#: src/app/settings/theme.tsx
+msgid "Disney+"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Do nothing"
 msgstr "Nu fă nimic"
@@ -2333,6 +2345,10 @@ msgstr "Panouri de sticlă"
 msgid "Glass surface"
 msgstr "Suprafață de sticlă"
 
+#: src/app/settings/theme.tsx
+msgid "Globoplay"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
 msgstr "Fișiere shader GLSL pentru playerul mpv integrat, aplicate în ordinea alfabetică a numelor asupra conținutului redat. Cele complexe pot provoca sacadări video."
@@ -2389,6 +2405,10 @@ msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Hash failures"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "HBO Max"
 msgstr ""
 
 #: src/app/settings/player.tsx
@@ -3156,6 +3176,10 @@ msgstr "Necesar pentru a trece la acest utilizator."
 msgid "Needs attention"
 msgstr "Necesită atenție"
 
+#: src/app/settings/theme.tsx
+msgid "Netflix"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 #, fuzzy
 msgid "Network"
@@ -3866,6 +3890,10 @@ msgstr "Paginile și panourile își iau nuanțele de la el. Culorile închise s
 msgid "Pages load from the server again until they are saved anew."
 msgstr "Paginile se încarcă din nou de pe server până când sunt salvate din nou."
 
+#: src/app/settings/theme.tsx
+msgid "Paramount+"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "Transmite sunetul surround mai departe"
@@ -4358,6 +4386,10 @@ msgstr "Piesa anterioară"
 #: src/features/player/controls.tsx
 msgid "Previous trailer"
 msgstr "Trailerul anterior"
+
+#: src/app/settings/theme.tsx
+msgid "Prime Video"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Problem"
@@ -5290,6 +5322,10 @@ msgstr "Semne și cântece"
 #: src/features/player/options.tsx
 msgid "Size"
 msgstr "Dimensiune"
+
+#: src/app/settings/theme.tsx
+msgid "Skin"
+msgstr ""
 
 #: src/features/player/segments.ts
 msgid "Skip"

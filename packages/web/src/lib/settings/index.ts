@@ -23,6 +23,7 @@ import {
   syncedNumber,
   syncedText,
 } from './store';
+import { THEME_SKINS, type ThemeSkin } from '@/styles/skins';
 
 export {
   onSettingsChange,
@@ -174,6 +175,8 @@ export interface ThemeColors {
   accent?: string;
   background?: string;
 }
+
+export { THEME_SKINS, type ThemeSkin };
 
 export const VIDEO_FITS = ['fit', 'crop', 'stretch'] as const;
 export type VideoFit = (typeof VIDEO_FITS)[number];
@@ -598,6 +601,8 @@ export const settings = {
       accent: syncedText('accentColor'),
       background: syncedText('backgroundColor'),
     }) as Setting<ThemeColors>,
+    /** A built-in skin, or `default` for none. */
+    skin: syncedChoice<ThemeSkin>('skin', THEME_SKINS, 'default'),
     customCss: synced<string>(
       'customCss',
       (raw) => raw ?? '',

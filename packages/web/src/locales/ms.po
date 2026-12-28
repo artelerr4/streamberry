@@ -446,6 +446,10 @@ msgstr "Bunyi sekeliling 7.1"
 msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
 msgstr "Lencana dipaparkan pada setiap versi yang teksnya sepadan dengan coraknya: nama dan perihalan yang ditulis oleh pembentuk anda, nama fail, dan tag yang dibaca daripadanya."
 
+#: src/app/settings/theme.tsx
+msgid "A built-in look. Server CSS and your Custom CSS still apply on top."
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "A code is looked up on the relay picked above."
 msgstr "Kod dicari pada geganti yang dipilih di atas."
@@ -783,6 +787,10 @@ msgstr "Tetapan aplikasi"
 #: src/app/settings/apps.tsx
 msgid "App's own renderer"
 msgstr "Pemapar terbina dalam aplikasi"
+
+#: src/app/settings/theme.tsx
+msgid "Apple TV"
+msgstr ""
 
 #: src/lib/hosts/shell/tvos.ts
 msgid "Apple TV app"
@@ -1813,6 +1821,10 @@ msgstr "Teroka"
 msgid "Dismiss"
 msgstr "Tutup"
 
+#: src/app/settings/theme.tsx
+msgid "Disney+"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Do nothing"
 msgstr "Tidak buat apa-apa"
@@ -2309,6 +2321,10 @@ msgstr "Panel kaca"
 msgid "Glass surface"
 msgstr "Permukaan kaca"
 
+#: src/app/settings/theme.tsx
+msgid "Globoplay"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
 msgstr "Fail shader GLSL untuk mpv terbina dalam, dikenakan mengikut urutan nama pada kandungan yang dimainkan. Yang berat boleh menyebabkan video tersekat-sekat."
@@ -2366,6 +2382,10 @@ msgstr "Meminta kad grafik menajamkan video semasa membesarkannya untuk memenuhi
 #: src/lib/streams/index.ts
 msgid "Hash failures"
 msgstr "Kegagalan hash"
+
+#: src/app/settings/theme.tsx
+msgid "HBO Max"
+msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "HDR output"
@@ -3121,6 +3141,10 @@ msgstr "Diperlukan untuk bertukar ke profil ini."
 msgid "Needs attention"
 msgstr "Memerlukan perhatian"
 
+#: src/app/settings/theme.tsx
+msgid "Netflix"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 msgid "Network"
 msgstr "Rangkaian"
@@ -3819,6 +3843,10 @@ msgstr "Halaman dan panel mengambil warna daripadanya. Warna gelap adalah yang t
 msgid "Pages load from the server again until they are saved anew."
 msgstr "Halaman dimuatkan semula daripada pelayan sehingga ia disimpan semula."
 
+#: src/app/settings/theme.tsx
+msgid "Paramount+"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "Lalukan audio bunyi sekeliling (Passthrough)"
@@ -4301,6 +4329,10 @@ msgstr "Trek sebelumnya"
 #: src/features/player/controls.tsx
 msgid "Previous trailer"
 msgstr "Treler sebelumnya"
+
+#: src/app/settings/theme.tsx
+msgid "Prime Video"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Problem"
@@ -5226,6 +5258,10 @@ msgstr "Tanda dan lagu"
 #: src/features/player/options.tsx
 msgid "Size"
 msgstr "Saiz"
+
+#: src/app/settings/theme.tsx
+msgid "Skin"
+msgstr ""
 
 #: src/features/player/segments.ts
 msgid "Skip"

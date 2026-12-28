@@ -464,6 +464,10 @@ msgstr "Âm thanh vòm (surround) 7.1"
 msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
 msgstr "Nhãn phim sẽ hiện trên từng phiên bản có nội dung khớp với mẫu đã đặt: bao gồm tên và mô tả do bộ định dạng tạo ra, tên tập tin, cùng các nhãn trích xuất từ tập tin đó."
 
+#: src/app/settings/theme.tsx
+msgid "A built-in look. Server CSS and your Custom CSS still apply on top."
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "A code is looked up on the relay picked above."
 msgstr ""
@@ -813,6 +817,10 @@ msgstr ""
 
 #: src/app/settings/apps.tsx
 msgid "App's own renderer"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Apple TV"
 msgstr ""
 
 #: src/lib/hosts/shell/tvos.ts
@@ -1843,6 +1851,10 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
+#: src/app/settings/theme.tsx
+msgid "Disney+"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Do nothing"
 msgstr ""
@@ -2339,6 +2351,10 @@ msgstr ""
 msgid "Glass surface"
 msgstr ""
 
+#: src/app/settings/theme.tsx
+msgid "Globoplay"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
 msgstr ""
@@ -2395,6 +2411,10 @@ msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Hash failures"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "HBO Max"
 msgstr ""
 
 #: src/app/settings/player.tsx
@@ -3151,6 +3171,10 @@ msgstr ""
 msgid "Needs attention"
 msgstr ""
 
+#: src/app/settings/theme.tsx
+msgid "Netflix"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 msgid "Network"
 msgstr ""
@@ -3849,6 +3873,10 @@ msgstr ""
 msgid "Pages load from the server again until they are saved anew."
 msgstr ""
 
+#: src/app/settings/theme.tsx
+msgid "Paramount+"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr ""
@@ -4330,6 +4358,10 @@ msgstr ""
 #: src/app/trailer/page.tsx
 #: src/features/player/controls.tsx
 msgid "Previous trailer"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Prime Video"
 msgstr ""
 
 #: src/lib/streams/index.ts
@@ -5253,6 +5285,10 @@ msgstr ""
 #: src/app/settings/subtitles.tsx
 #: src/features/player/options.tsx
 msgid "Size"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Skin"
 msgstr ""
 
 #: src/features/player/segments.ts

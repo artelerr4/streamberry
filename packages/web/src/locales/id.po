@@ -453,6 +453,10 @@ msgstr "Suara surround 7.1"
 msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
 msgstr "Lencana ditampilkan pada setiap versi yang teksnya cocok dengan polanya: nama dan deskripsi yang ditulis oleh pemformat Anda, nama berkas, serta tag yang dibaca dari berkas tersebut."
 
+#: src/app/settings/theme.tsx
+msgid "A built-in look. Server CSS and your Custom CSS still apply on top."
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "A code is looked up on the relay picked above."
 msgstr "Kode dicari melalui relay yang dipilih di atas."
@@ -793,6 +797,10 @@ msgstr "Pengaturan aplikasi"
 
 #: src/app/settings/apps.tsx
 msgid "App's own renderer"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Apple TV"
 msgstr ""
 
 #: src/lib/hosts/shell/tvos.ts
@@ -1837,6 +1845,10 @@ msgstr "Jelajahi"
 msgid "Dismiss"
 msgstr "Tutup"
 
+#: src/app/settings/theme.tsx
+msgid "Disney+"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Do nothing"
 msgstr "Jangan lakukan apa pun"
@@ -2339,6 +2351,10 @@ msgstr ""
 msgid "Glass surface"
 msgstr ""
 
+#: src/app/settings/theme.tsx
+msgid "Globoplay"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
 msgstr ""
@@ -2395,6 +2411,10 @@ msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Hash failures"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "HBO Max"
 msgstr ""
 
 #: src/app/settings/player.tsx
@@ -3163,6 +3183,10 @@ msgstr "Diperlukan untuk beralih ke pengguna ini."
 msgid "Needs attention"
 msgstr "Memerlukan perhatian"
 
+#: src/app/settings/theme.tsx
+msgid "Netflix"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 #, fuzzy
 msgid "Network"
@@ -3874,6 +3898,10 @@ msgstr "Nuansa warna halaman dan panel mengikuti warna ini. Warna gelap memberik
 msgid "Pages load from the server again until they are saved anew."
 msgstr "Halaman kembali dimuat dari server hingga disimpan ulang."
 
+#: src/app/settings/theme.tsx
+msgid "Paramount+"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "Teruskan audio surround tanpa dekode"
@@ -4369,6 +4397,10 @@ msgstr "Trek sebelumnya"
 #: src/features/player/controls.tsx
 msgid "Previous trailer"
 msgstr "Cuplikan sebelumnya"
+
+#: src/app/settings/theme.tsx
+msgid "Prime Video"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Problem"
@@ -5305,6 +5337,10 @@ msgstr "Teks di layar dan lagu"
 #: src/features/player/options.tsx
 msgid "Size"
 msgstr "Ukuran"
+
+#: src/app/settings/theme.tsx
+msgid "Skin"
+msgstr ""
 
 #: src/features/player/segments.ts
 msgid "Skip"

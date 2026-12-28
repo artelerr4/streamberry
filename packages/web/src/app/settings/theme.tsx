@@ -22,7 +22,9 @@ import {
   MAX_CUSTOM_CSS,
   type ArtPage,
   type GlassSurface,
+  type ThemeSkin,
 } from '@/lib/settings';
+import { SKIN_LOOKS } from '@/styles/skins';
 import { currentHost } from '@/lib/hosts';
 import { canRefract } from '@/components/shell/glass-surface';
 import { useServerInfo } from '@/lib/jellyfin/server-info';
@@ -49,6 +51,19 @@ const presetName = (name: string) =>
     Rainforest: t`Rainforest`,
     Ocean: t`Ocean`,
   })[name] ?? name;
+
+/** Skin names stay as the services spell them. */
+const skinName = (id: ThemeSkin) =>
+  ({
+    default: t`Default`,
+    netflix: t`Netflix`,
+    'apple-tv': t`Apple TV`,
+    'prime-video': t`Prime Video`,
+    'disney-plus': t`Disney+`,
+    'hbo-max': t`HBO Max`,
+    globoplay: t`Globoplay`,
+    'paramount-plus': t`Paramount+`,
+  })[id];
 
 function cssHelp(): React.ReactNode {
   if (currentHost().app?.system === 'tvos')
@@ -83,6 +98,7 @@ function cssHelp(): React.ReactNode {
 
 export function ThemeSection() {
   const [colors, setColors] = useSetting(settings.theme.colors);
+  const [skin, setSkin] = useSetting(settings.theme.skin);
   const [css, setCss] = useSetting(settings.theme.customCss);
   const [serverCss, setServerCss] = useSetting(settings.theme.serverCss);
   const [artBackground, setArtBackground] = useSetting(
@@ -174,6 +190,48 @@ export function ThemeSection() {
                     />
                   </span>
                   {presetName(preset.name)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="space-y-2">
+          <p className="text-sm font-semibold">
+            <Trans>Skin</Trans>
+          </p>
+          <p className="text-sm text-[--muted]">
+            <Trans>
+              A built-in look. Server CSS and your Custom CSS still apply on
+              top.
+            </Trans>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {SKIN_LOOKS.map((look) => {
+              const selected = look.id === skin;
+              return (
+                <button
+                  key={look.id}
+                  type="button"
+                  data-ui="theme-skin-option"
+                  aria-pressed={selected}
+                  onClick={() => setSkin(look.id)}
+                  className={cn(
+                    'flex items-center gap-2 rounded-full border py-1 ps-1 pe-3 text-sm transition-colors hover:bg-white/5',
+                    selected
+                      ? 'border-[--brand] ring-1 ring-[--brand]'
+                      : 'border-white/10'
+                  )}
+                >
+                  <span
+                    className="flex size-6 items-center justify-center rounded-full ring-1 ring-white/15"
+                    style={{ backgroundColor: look.background }}
+                  >
+                    <span
+                      className="size-3 rounded-full"
+                      style={{ backgroundColor: look.accent }}
+                    />
+                  </span>
+                  {skinName(look.id)}
                 </button>
               );
             })}
@@ -275,13 +333,17 @@ export function ThemeSection() {
           >
             <Trans>Apply CSS</Trans>
           </Button>
-          {(colors.accent || colors.background || css) && (
+          {(colors.accent ||
+            colors.background ||
+            css ||
+            skin !== 'default') && (
             <Button
               size="sm"
               intent="gray-outline"
               className="rounded-full max-sm:w-full"
               onClick={() => {
                 setColors({});
+                setSkin('default');
                 setCss('');
                 setDraft('');
               }}

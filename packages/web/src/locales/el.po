@@ -446,6 +446,10 @@ msgstr "Περιβάλλων ήχος 7.1"
 msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
 msgstr "Μια ετικέτα εμφανίζεται σε κάθε έκδοση της οποίας το κείμενο ταιριάζει με το μοτίβο της: το όνομα και η περιγραφή που δημιουργεί ο μορφοποιητής σου, το όνομα του αρχείου και οι ετικέτες που εντοπίζονται σε αυτό."
 
+#: src/app/settings/theme.tsx
+msgid "A built-in look. Server CSS and your Custom CSS still apply on top."
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "A code is looked up on the relay picked above."
 msgstr "Η αναζήτηση κωδικού γίνεται στον διακομιστή αναμετάδοσης που έχει επιλεγεί παραπάνω."
@@ -783,6 +787,10 @@ msgstr "Ρυθμίσεις εφαρμογής"
 
 #: src/app/settings/apps.tsx
 msgid "App's own renderer"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Apple TV"
 msgstr ""
 
 #: src/lib/hosts/shell/tvos.ts
@@ -1815,6 +1823,10 @@ msgstr "Ανακάλυψη"
 msgid "Dismiss"
 msgstr "Απόρριψη"
 
+#: src/app/settings/theme.tsx
+msgid "Disney+"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Do nothing"
 msgstr "Καμία ενέργεια"
@@ -2312,6 +2324,10 @@ msgstr "Γυάλινα πλαίσια"
 msgid "Glass surface"
 msgstr "Γυάλινη επιφάνεια"
 
+#: src/app/settings/theme.tsx
+msgid "Globoplay"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
 msgstr "Αρχεία shader GLSL για το ενσωματωμένο mpv. Εφαρμόζονται στο βίντεο με αλφαβητική σειρά ονόματος. Τα απαιτητικά shader μπορεί να προκαλέσουν κολλήματα."
@@ -2369,6 +2385,10 @@ msgstr "Η κάρτα γραφικών βελτιώνει την ευκρίνε�
 #: src/lib/streams/index.ts
 msgid "Hash failures"
 msgstr "Αποτυχίες ελέγχου ακεραιότητας"
+
+#: src/app/settings/theme.tsx
+msgid "HBO Max"
+msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "HDR output"
@@ -3125,6 +3145,10 @@ msgstr "Απαιτείται για να αλλάξεις σε αυτό το π�
 msgid "Needs attention"
 msgstr "Χρειάζεται προσοχή"
 
+#: src/app/settings/theme.tsx
+msgid "Netflix"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 msgid "Network"
 msgstr "Δίκτυο"
@@ -3826,6 +3850,10 @@ msgstr "Οι σελίδες και τα πλαίσια αντλούν τις α�
 msgid "Pages load from the server again until they are saved anew."
 msgstr "Οι σελίδες φορτώνονται ξανά από τον διακομιστή μέχρι να αποθηκευτούν εκ νέου."
 
+#: src/app/settings/theme.tsx
+msgid "Paramount+"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "Απευθείας μεταβίβαση περιβάλλοντος ήχου"
@@ -4309,6 +4337,10 @@ msgstr "Προηγούμενο κομμάτι"
 #: src/features/player/controls.tsx
 msgid "Previous trailer"
 msgstr "Προηγούμενο τρέιλερ"
+
+#: src/app/settings/theme.tsx
+msgid "Prime Video"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Problem"
@@ -5237,6 +5269,10 @@ msgstr "Επιγραφές και τραγούδια"
 #: src/features/player/options.tsx
 msgid "Size"
 msgstr "Μέγεθος"
+
+#: src/app/settings/theme.tsx
+msgid "Skin"
+msgstr ""
 
 #: src/features/player/segments.ts
 msgid "Skip"

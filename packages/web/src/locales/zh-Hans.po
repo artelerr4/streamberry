@@ -454,6 +454,10 @@ msgstr "7.1 环绕声"
 msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
 msgstr "当某个版本的文本符合标签的匹配规则时，就会显示该标签。匹配内容包括格式化器生成的名称和描述、文件名，以及从文件中读取的标签。"
 
+#: src/app/settings/theme.tsx
+msgid "A built-in look. Server CSS and your Custom CSS still apply on top."
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "A code is looked up on the relay picked above."
 msgstr "代码会在上方选择的中继服务器中查询。"
@@ -795,6 +799,10 @@ msgstr "应用设置"
 
 #: src/app/settings/apps.tsx
 msgid "App's own renderer"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Apple TV"
 msgstr ""
 
 #: src/lib/hosts/shell/tvos.ts
@@ -1844,6 +1852,10 @@ msgstr "发现"
 msgid "Dismiss"
 msgstr "关闭"
 
+#: src/app/settings/theme.tsx
+msgid "Disney+"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Do nothing"
 msgstr "不执行任何操作"
@@ -2350,6 +2362,10 @@ msgstr ""
 msgid "Glass surface"
 msgstr ""
 
+#: src/app/settings/theme.tsx
+msgid "Globoplay"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
 msgstr ""
@@ -2407,6 +2423,10 @@ msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Hash failures"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "HBO Max"
 msgstr ""
 
 #: src/app/settings/player.tsx
@@ -3178,6 +3198,10 @@ msgstr "切换到此用户时需要。"
 msgid "Needs attention"
 msgstr "需要处理"
 
+#: src/app/settings/theme.tsx
+msgid "Netflix"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 #, fuzzy
 msgid "Network"
@@ -3894,6 +3918,10 @@ msgstr "页面和面板会使用它的色调。深色通常更易阅读。"
 msgid "Pages load from the server again until they are saved anew."
 msgstr "在重新保存之前，页面会继续从服务器加载。"
 
+#: src/app/settings/theme.tsx
+msgid "Paramount+"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "直通环绕声音频"
@@ -4394,6 +4422,10 @@ msgstr "上一条音轨"
 #: src/features/player/controls.tsx
 msgid "Previous trailer"
 msgstr "上一个预告片"
+
+#: src/app/settings/theme.tsx
+msgid "Prime Video"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Problem"
@@ -5336,6 +5368,10 @@ msgstr "标志与歌曲"
 #: src/features/player/options.tsx
 msgid "Size"
 msgstr "大小"
+
+#: src/app/settings/theme.tsx
+msgid "Skin"
+msgstr ""
 
 #: src/features/player/segments.ts
 msgid "Skip"

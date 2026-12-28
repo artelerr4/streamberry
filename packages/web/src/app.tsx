@@ -51,7 +51,11 @@ import {
   ConfirmationDialog,
   useConfirmationDialog,
 } from '@aiostreams/ui/shared/confirmation-dialog';
-import { ServerStyles, ThemeStyles } from './components/shell/theme-styles';
+import {
+  ServerStyles,
+  SkinStyles,
+  ThemeStyles,
+} from './components/shell/theme-styles';
 import { WindowControls } from './components/shell/window-controls';
 import { InputSetup } from './components/shell/input-setup';
 import { LinkCode } from './components/shell/link-code';
@@ -90,6 +94,7 @@ export default function JellyfinWebApp() {
           />
           <PageBackground router={webRouter} />
           <ThemeStyles />
+          <SkinStyles />
           <InputSetup router={webRouter} />
           {shellHost() && <ShellSetup />}
           {currentHost().window && <WindowControls />}

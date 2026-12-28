@@ -446,6 +446,10 @@ msgstr "Prostorni zvuk 7.1"
 msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
 msgstr "Značka se prikazuje uz svaku verziju čiji tekst odgovara uzorku. Provjeravaju se naziv i opis koje generira alat za oblikovanje, naziv datoteke i oznake pročitane iz njega."
 
+#: src/app/settings/theme.tsx
+msgid "A built-in look. Server CSS and your Custom CSS still apply on top."
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "A code is looked up on the relay picked above."
 msgstr "Kôd se traži na gore odabranom posredničkom poslužitelju."
@@ -782,6 +786,10 @@ msgstr "Postavke aplikacije"
 
 #: src/app/settings/apps.tsx
 msgid "App's own renderer"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Apple TV"
 msgstr ""
 
 #: src/lib/hosts/shell/tvos.ts
@@ -1813,6 +1821,10 @@ msgstr "Istraži"
 msgid "Dismiss"
 msgstr "Odbaci"
 
+#: src/app/settings/theme.tsx
+msgid "Disney+"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Do nothing"
 msgstr "Ne čini ništa"
@@ -2309,6 +2321,10 @@ msgstr "Staklene ploče"
 msgid "Glass surface"
 msgstr "Staklena površina"
 
+#: src/app/settings/theme.tsx
+msgid "Globoplay"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
 msgstr "Datoteke GLSL sjenčara za ugrađeni mpv. Primjenjuju se na videozapis abecednim redom prema nazivu. Zahtjevniji sjenčari mogu uzrokovati trzanje slike."
@@ -2366,6 +2382,10 @@ msgstr "Grafička kartica izoštrava sliku dok je povećava na veličinu zaslona
 #: src/lib/streams/index.ts
 msgid "Hash failures"
 msgstr "Neuspjele provjere sažetka"
+
+#: src/app/settings/theme.tsx
+msgid "HBO Max"
+msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "HDR output"
@@ -3122,6 +3142,10 @@ msgstr "Potrebno za prelazak na ovaj profil."
 msgid "Needs attention"
 msgstr "Potrebna je provjera"
 
+#: src/app/settings/theme.tsx
+msgid "Netflix"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 msgid "Network"
 msgstr "Mreža"
@@ -3822,6 +3846,10 @@ msgstr "Stranice i ploče preuzimaju nijanse odabrane boje. Tamne boje omogućuj
 msgid "Pages load from the server again until they are saved anew."
 msgstr "Stranice se ponovno učitavaju s poslužitelja dok se iznova ne spreme."
 
+#: src/app/settings/theme.tsx
+msgid "Paramount+"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "Izravno proslijedi prostorni zvuk"
@@ -4305,6 +4333,10 @@ msgstr "Prethodni zapis"
 #: src/features/player/controls.tsx
 msgid "Previous trailer"
 msgstr "Prethodna najava"
+
+#: src/app/settings/theme.tsx
+msgid "Prime Video"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Problem"
@@ -5233,6 +5265,10 @@ msgstr "Natpisi i pjesme"
 #: src/features/player/options.tsx
 msgid "Size"
 msgstr "Veličina"
+
+#: src/app/settings/theme.tsx
+msgid "Skin"
+msgstr ""
 
 #: src/features/player/segments.ts
 msgid "Skip"

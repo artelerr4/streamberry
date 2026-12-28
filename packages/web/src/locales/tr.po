@@ -454,6 +454,10 @@ msgstr "7.1 Surround"
 msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
 msgstr "Bir sürümün metni desenle eşleşirse rozet gösterilir. Biçimlendiricinin oluşturduğu ad ve açıklama, dosya adı ve dosyadan okunan etiketler kontrol edilir."
 
+#: src/app/settings/theme.tsx
+msgid "A built-in look. Server CSS and your Custom CSS still apply on top."
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "A code is looked up on the relay picked above."
 msgstr "Yukarıda seçilen ara sunucudan bir kod aranır."
@@ -795,6 +799,10 @@ msgstr "Uygulama ayarları"
 
 #: src/app/settings/apps.tsx
 msgid "App's own renderer"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Apple TV"
 msgstr ""
 
 #: src/lib/hosts/shell/tvos.ts
@@ -1844,6 +1852,10 @@ msgstr "Keşfet"
 msgid "Dismiss"
 msgstr "Kapat"
 
+#: src/app/settings/theme.tsx
+msgid "Disney+"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Do nothing"
 msgstr "Bir şey yapma"
@@ -2349,6 +2361,10 @@ msgstr ""
 msgid "Glass surface"
 msgstr ""
 
+#: src/app/settings/theme.tsx
+msgid "Globoplay"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
 msgstr ""
@@ -2406,6 +2422,10 @@ msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Hash failures"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "HBO Max"
 msgstr ""
 
 #: src/app/settings/player.tsx
@@ -3177,6 +3197,10 @@ msgstr "Bu kullanıcıya geçmek için gerekir."
 msgid "Needs attention"
 msgstr "Müdahale gerekiyor"
 
+#: src/app/settings/theme.tsx
+msgid "Netflix"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 #, fuzzy
 msgid "Network"
@@ -3893,6 +3917,10 @@ msgstr "Sayfa ve panellerin tonları bu renge göre belirlenir. Koyu renkler dah
 msgid "Pages load from the server again until they are saved anew."
 msgstr "Sayfalar yeniden kaydedilene kadar sunucudan yüklenir."
 
+#: src/app/settings/theme.tsx
+msgid "Paramount+"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "Çevresel sesi doğrudan aktar"
@@ -4392,6 +4420,10 @@ msgstr "Önceki parça"
 #: src/features/player/controls.tsx
 msgid "Previous trailer"
 msgstr "Önceki fragman"
+
+#: src/app/settings/theme.tsx
+msgid "Prime Video"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Problem"
@@ -5331,6 +5363,10 @@ msgstr "Yazılar ve şarkılar"
 #: src/features/player/options.tsx
 msgid "Size"
 msgstr "Boyut"
+
+#: src/app/settings/theme.tsx
+msgid "Skin"
+msgstr ""
 
 #: src/features/player/segments.ts
 msgid "Skip"

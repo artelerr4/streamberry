@@ -442,6 +442,10 @@ msgstr "So envoltant 7.1"
 msgid "A badge shows on each version whose text matches its pattern: the name and description your formatter writes, the file name, and the tags read from it."
 msgstr "Un distintiu mostra, en cada versió, quin text correspon al seu patró: el nom i la descripció que genera el formatador, el nom del fitxer, i les etiquetes que se n'han llegit."
 
+#: src/app/settings/theme.tsx
+msgid "A built-in look. Server CSS and your Custom CSS still apply on top."
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "A code is looked up on the relay picked above."
 msgstr "El codi es cerca al repetidor escollit a dalt."
@@ -778,6 +782,10 @@ msgstr "Configuració de l'aplicació"
 #: src/app/settings/apps.tsx
 msgid "App's own renderer"
 msgstr "Renderitzador integrat de l'aplicació"
+
+#: src/app/settings/theme.tsx
+msgid "Apple TV"
+msgstr ""
 
 #: src/lib/hosts/shell/tvos.ts
 msgid "Apple TV app"
@@ -1806,6 +1814,10 @@ msgstr "Descobreix"
 msgid "Dismiss"
 msgstr "Ignora"
 
+#: src/app/settings/theme.tsx
+msgid "Disney+"
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "Do nothing"
 msgstr "No facis res"
@@ -2301,6 +2313,10 @@ msgstr "Panells de vidre"
 msgid "Glass surface"
 msgstr "Superfície de vidre"
 
+#: src/app/settings/theme.tsx
+msgid "Globoplay"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "GLSL shader files for the built-in mpv, applied in name order to what plays. Heavy ones can make video stutter."
 msgstr "Fitxers d'ombrejats GLSL per al reproductor mpv integrat, aplicat en l'ordre alfabètic del que reprodueix. Els més pesats poden fer que el vídeo vagi a batzegades."
@@ -2358,6 +2374,10 @@ msgstr "Fa que la targeta gràfica enfoqui el vídeo quan l'amplia per omplir la
 #: src/lib/streams/index.ts
 msgid "Hash failures"
 msgstr "Fallades de hash"
+
+#: src/app/settings/theme.tsx
+msgid "HBO Max"
+msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "HDR output"
@@ -3113,6 +3133,10 @@ msgstr "Cal canviar a aquest perfil."
 msgid "Needs attention"
 msgstr "Necessita atenció"
 
+#: src/app/settings/theme.tsx
+msgid "Netflix"
+msgstr ""
+
 #: src/app/settings/streaming.tsx
 msgid "Network"
 msgstr "Xarxa"
@@ -3811,6 +3835,10 @@ msgstr "Les pàgines i els panells obtenen les ombres d'aquell. Els colors fosco
 msgid "Pages load from the server again until they are saved anew."
 msgstr "Les pàgines es carreguen des del servidor altre cop fins que es desen de nou."
 
+#: src/app/settings/theme.tsx
+msgid "Paramount+"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "Transfereix directament l'àudio envoltant"
@@ -4294,6 +4322,10 @@ msgstr "Pista anterior"
 #: src/features/player/controls.tsx
 msgid "Previous trailer"
 msgstr "Tràiler anterior"
+
+#: src/app/settings/theme.tsx
+msgid "Prime Video"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Problem"
@@ -5218,6 +5250,10 @@ msgstr ""
 #: src/app/settings/subtitles.tsx
 #: src/features/player/options.tsx
 msgid "Size"
+msgstr ""
+
+#: src/app/settings/theme.tsx
+msgid "Skin"
 msgstr ""
 
 #: src/features/player/segments.ts

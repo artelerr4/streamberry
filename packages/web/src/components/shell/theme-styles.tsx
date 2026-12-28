@@ -15,6 +15,7 @@ import { clearArtBackground } from '@/lib/artwork/background';
 import { appTag } from '@/lib/community';
 import { checkCssItems, loadCss, storedCss } from '@/lib/css-items';
 import { storage } from '@/lib/storage';
+import { skinCss } from '@/styles/skins';
 
 const CHECKED_KEY = 'aiostreams-web-css-items-checked';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -66,6 +67,20 @@ function useTakedownCheck(
       })
       .catch(() => undefined);
   }, [items, server.community, server.tag, setItems]);
+}
+
+/**
+ * A built-in skin, in the head after the app's own styles and before the
+ * server's CSS, so the server and the user's Custom CSS still win ties.
+ */
+export function SkinStyles() {
+  const [skin] = useSetting(settings.theme.skin);
+  // Kept in the head even when empty, so a later pick still sits before server CSS.
+  if (CUSTOM_CSS_OFF) return null;
+  return createPortal(
+    <style data-ui="theme-skin">{skinCss(skin)}</style>,
+    document.head
+  );
 }
 
 /** Last on the page, so the user's colours and CSS win ties. */
