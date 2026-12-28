@@ -31,6 +31,8 @@ import {
   listResult,
   listChannels,
   searchChannels,
+  searchCachedChannels,
+  isLiveCatalog,
   liveCatalogs,
   listViews,
   requiresGenre,
@@ -776,6 +778,23 @@ async function handleItems(
       return;
     }
     if (searchTerm && !supportsExtra(catalog, 'search')) {
+      if (isLiveCatalog(catalog)) {
+        const channels = await searchChannels(
+          engine,
+          ctx.scope(),
+          searchTerm,
+          startIndex + limit
+        );
+        const items = await channelListItems(ctx, channels);
+        send(
+          req,
+          res,
+          items.slice(startIndex, startIndex + limit),
+          items.length,
+          startIndex
+        );
+        return;
+      }
       const kinds = narrowKinds(
         searchKindsFor(types),
         await knownCatalogKinds(ctx.userData, catalog)
@@ -829,7 +848,14 @@ async function handleItems(
         : [],
       types?.has('tvchannel')
         ? searchChannels(engine, ctx.scope(), searchTerm, startIndex + limit)
-        : [],
+        : !types
+          ? searchCachedChannels(
+              engine,
+              ctx.scope(),
+              searchTerm,
+              startIndex + limit
+            )
+          : [],
     ]);
     const items = [
       ...filterByType(await itemsFromPreviews(ctx, previews), types),

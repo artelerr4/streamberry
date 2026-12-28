@@ -19,6 +19,7 @@ import {
   hasGuide,
   isLiveCatalog,
   limitedCatalog,
+  searchDeadline,
   supportsExtra,
 } from './library.js';
 import { channelNameMatches } from './channel-name.js';
@@ -349,26 +350,39 @@ async function searchCatalog(
   );
 }
 
-/** Channels whose names hold every word of the term, in list order. */
-export async function searchChannels(
+async function cachedListedChannels(
   engine: AIOStreams,
-  scope: string,
-  term: string,
-  limit: number
+  scope: string
 ): Promise<ListedChannel[]> {
-  const words = term.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return [];
-  const [{ channels }, ...searched] = await Promise.all([
-    listChannels(engine, scope, { startIndex: 0, limit: SEARCHED }),
-    ...liveCatalogs(engine)
-      .filter((c) => supportsExtra(c, 'search'))
-      .map((c) => searchCatalog(engine, scope, c, term)),
-  ]);
+  const channels: ListedChannel[] = [];
+  for (const catalog of liveCatalogs(engine)) {
+    const key = `${scope}|${catalogKey(catalog)}|`;
+    const cached = await lineups.get(key).catch(() => undefined);
+    if (!cached) continue;
+    for (const meta of cached.channels) {
+      channels.push({
+        meta,
+        number:
+          text(String(meta.channelNumber ?? '')) ??
+          (await channelNumberOf(scope, meta)),
+      });
+    }
+  }
+  return channels;
+}
+
+function matchListedChannels(
+  channels: ListedChannel[],
+  term: string,
+  words: string[],
+  extra: ListedChannel[],
+  limit: number
+): ListedChannel[] {
   const named = channels.filter(({ meta }) =>
     channelNameMatches(meta.name, words)
   );
   const seen = new Set(named.map(({ meta }) => `${meta.type}|${meta.id}`));
-  for (const found of searched.flat()) {
+  for (const found of extra) {
     const key = `${found.meta.type}|${found.meta.id}`;
     if (!seen.has(key)) named.push(found);
     seen.add(key);
@@ -380,6 +394,86 @@ export async function searchChannels(
   return (
     numbered ? [numbered, ...named.filter((c) => c !== numbered)] : named
   ).slice(0, limit);
+}
+
+function refreshChannelSearch(
+  engine: AIOStreams,
+  scope: string,
+  term: string
+): void {
+  void listChannels(engine, scope, {
+    startIndex: 0,
+    limit: SEARCHED,
+  }).catch(() => undefined);
+  for (const catalog of liveCatalogs(engine).filter((c) =>
+    supportsExtra(c, 'search')
+  )) {
+    void searchCatalog(engine, scope, catalog, term).catch(() => undefined);
+  }
+}
+
+/**
+ * Channel matches from lineups already in memory. Never fetches, so a general
+ * item search can include channels without waiting on live catalogs.
+ */
+export async function searchCachedChannels(
+  engine: AIOStreams,
+  scope: string,
+  term: string,
+  limit: number
+): Promise<ListedChannel[]> {
+  const words = term.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return matchListedChannels(
+    await cachedListedChannels(engine, scope),
+    term,
+    words,
+    [],
+    limit
+  );
+}
+
+/** Channels whose names hold every word of the term, in list order. */
+export async function searchChannels(
+  engine: AIOStreams,
+  scope: string,
+  term: string,
+  limit: number
+): Promise<ListedChannel[]> {
+  const words = term.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const cached = await cachedListedChannels(engine, scope);
+  if (cached.length) {
+    refreshChannelSearch(engine, scope, term);
+    return matchListedChannels(cached, term, words, [], limit);
+  }
+
+  const work = Promise.all([
+    listChannels(engine, scope, { startIndex: 0, limit: SEARCHED }),
+    ...liveCatalogs(engine)
+      .filter((c) => supportsExtra(c, 'search'))
+      .map((c) => searchCatalog(engine, scope, c, term)),
+  ]);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const raced = await Promise.race([
+    work,
+    new Promise<null>((resolve) => {
+      timer = setTimeout(() => resolve(null), searchDeadline());
+    }),
+  ]);
+  if (timer) clearTimeout(timer);
+  if (raced) {
+    const [{ channels }, ...searched] = raced;
+    return matchListedChannels(channels, term, words, searched.flat(), limit);
+  }
+  void work.catch(() => undefined);
+  return matchListedChannels(
+    await cachedListedChannels(engine, scope),
+    term,
+    words,
+    [],
+    limit
+  );
 }
 
 export async function channelNumberOf(
