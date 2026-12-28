@@ -339,6 +339,8 @@ export function WebLayout() {
                   ? {
                       'data-nav-enter': ENTER_CURRENT,
                       'data-nav-back': 'start',
+                      // Left into this sidebar, then Back, returns to the card.
+                      'data-nav-exit': 'end',
                     }
                   : {})}
               >

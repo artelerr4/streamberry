@@ -922,13 +922,42 @@ const cameFrom = new WeakMap<Element, HTMLElement>();
 /** Such boxes Back brought focus into, which the next Back goes on from rather than out of. */
 const backedInto = new WeakSet<Element>();
 
-function returnFrom(exit: HTMLElement, dir: Direction): boolean {
-  const came = cameFrom.get(exit);
-  if (!came?.isConnected || !canFocus(came)) return false;
+/** Last control focused in the page, so Back from the navigation can return there. */
+let lastContent: HTMLElement | null = null;
+
+function noteContent(el: HTMLElement): void {
+  if (el.closest('[data-nav-back], [data-nav-exit]')) return;
+  if (inOverlay(el)) return;
+  lastContent = el;
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('focusin', (e) => {
+    if (e.target instanceof HTMLElement) noteContent(e.target);
+  });
+}
+
+function restoreCame(
+  exit: HTMLElement,
+  dir: Direction,
+  came: HTMLElement | null | undefined
+): boolean {
+  if (!came?.isConnected || !canFocus(came) || exit.contains(came))
+    return false;
   moveTo(came, dir);
   // A jump, not a step, so the other way from there is found afresh.
   lastMove = null;
   return true;
+}
+
+function returnFrom(exit: HTMLElement, dir: Direction): boolean {
+  if (restoreCame(exit, dir, cameFrom.get(exit))) return true;
+  // A rail whose card was remounted, or a menu entered without cameFrom, still
+  // has the last page control the remote was on.
+  if (restoreCame(exit, dir, lastContent)) return true;
+  const from =
+    lastMove?.to && exit.contains(lastMove.to) ? lastMove.from : null;
+  return restoreCame(exit, dir, from);
 }
 
 /** Back out of a `data-nav-exit` box a move brought focus into, to where it came from. */

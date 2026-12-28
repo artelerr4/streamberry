@@ -1,5 +1,5 @@
 import type { AnyRouter, ParsedLocation } from '@tanstack/react-router';
-import { usingKeys } from './dispatch';
+import { inputCount, usingKeys } from './dispatch';
 import { focusOn, inOverlay, startOf } from './focus';
 
 interface Spot {
@@ -10,7 +10,6 @@ interface Spot {
 }
 
 const RETRY_MS = 5000;
-const GONE_MS = 1000;
 
 const keyOf = (location: ParsedLocation) =>
   location.state.__TSR_key ?? location.href;
@@ -68,13 +67,24 @@ export function returnFocus(router: AnyRouter): () => void {
     if (e.target instanceof HTMLElement && !inOverlay(e.target))
       onPage = e.target;
   };
+  const pageFocus = () => {
+    if (onPage?.isConnected) return onPage;
+    const active = document.activeElement;
+    return active instanceof HTMLElement &&
+      active !== document.body &&
+      !inOverlay(active)
+      ? active
+      : null;
+  };
   document.addEventListener('focusin', track);
   const leave = router.subscribe('onBeforeNavigate', ({ fromLocation }) => {
     if (!fromLocation) return;
     if (!usingKeys()) spots.delete(keyOf(fromLocation));
     // A redirect as the next page opens leaves again, after the page is gone.
-    else if (onPage?.isConnected)
-      spots.set(keyOf(fromLocation), spotOf(onPage));
+    else {
+      const el = pageFocus();
+      if (el) spots.set(keyOf(fromLocation), spotOf(el));
+    }
   });
   const arrive = router.subscribe(
     'onRendered',
@@ -90,16 +100,32 @@ export function returnFocus(router: AnyRouter): () => void {
           ? spotOf(onPage)
           : undefined;
       const opened = performance.now();
-      // Rows and catalogs can render a while after the page; anything focused meanwhile wins.
+      const inputsAt = inputCount();
+      // Rows and catalogs can render a while after the page; a later key wins.
       const look = () => {
         const active = document.activeElement;
+        const waited = performance.now() - opened;
+        if (spot) {
+          // Returning to a page restores the card that was left, even if the
+          // menu or the page start took focus while the list was still drawing.
+          if (inputCount() !== inputsAt) return;
+          const found = find(spot);
+          if (found) {
+            if (active !== found) focusOn(found);
+            return;
+          }
+          if (waited < RETRY_MS) {
+            frame = requestAnimationFrame(look);
+            return;
+          }
+          const fallback = startOf();
+          if (fallback && active !== fallback) focusOn(fallback);
+          return;
+        }
         // Focus left on a page now kept hidden (inert) counts as none.
         if (active && active !== document.body && !active.closest('[inert]'))
           return;
-        const waited = performance.now() - opened;
-        const el = spot
-          ? (find(spot) ?? (waited > GONE_MS ? startOf() : null))
-          : ((same && find(same)) ?? startOf());
+        const el = (same && find(same)) ?? startOf();
         if (el) focusOn(el);
         else if (waited < RETRY_MS) frame = requestAnimationFrame(look);
       };

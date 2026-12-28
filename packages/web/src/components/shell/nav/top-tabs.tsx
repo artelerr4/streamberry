@@ -278,6 +278,8 @@ export function TopTabs({
       data-away={away || undefined}
       data-nav-enter={ENTER_CURRENT}
       data-nav-back="up"
+      // A TV remote's Back from the top menu returns to the card it left.
+      {...(tv ? { 'data-nav-exit': 'down' } : {})}
       onFocus={show}
       className={cn(
         'inset-x-0 top-0 z-40 transition-transform duration-200 ease-out will-change-transform',

@@ -42,9 +42,13 @@ interface History {
   back(): void;
 }
 
-/** Back where no page takes it: out of a navigation a move led into, up to the page's top and into a TV's navigation, out of a field, out of full screen, then a page back. */
+/** Back where no page takes it: out of a navigation a move led into, then a nested page (so a TV returns to the card it left), then up to the page's top and into a TV's navigation, out of a field, out of full screen. */
 function back(history: History): boolean {
-  if (backOut() || towardNavigation()) return true;
+  if (backOut()) return true;
+  // A collection, movie or show sits on the history stack. Back has to return
+  // there, where returnFocus puts the remote on the card that opened it,
+  // rather than onto the TV menu.
+  if (!history.canGoBack() && towardNavigation()) return true;
   const el = document.activeElement;
   if (isTextField(el)) {
     el.blur();

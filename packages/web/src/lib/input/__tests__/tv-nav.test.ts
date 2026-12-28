@@ -201,6 +201,9 @@ describe('phone layout stays unchanged', () => {
     );
     expect(setup).toContain('currentHost().tv && !onHome()');
     expect(setup).toContain('if (history.canGoBack()) history.back()');
+    expect(setup).toContain(
+      'if (!history.canGoBack() && towardNavigation()) return true;'
+    );
     expect(setup.indexOf('scrollStep(dir)')).toBeLessThan(
       setup.indexOf('focusNavToward(dir)')
     );
