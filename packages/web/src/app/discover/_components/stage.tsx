@@ -1,0 +1,777 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+import React from 'react';
+import { IoPlay } from 'react-icons/io5';
+import { Skeleton } from '@aiostreams/ui/skeleton';
+import { cn } from '@aiostreams/ui/core/styling';
+import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
+import { tvLayout } from '@/lib/device';
+import { useSession } from '@/lib/jellyfin/session';
+import { useFetchNextUp, useItem } from '@/lib/jellyfin/queries';
+import { useSetFavorite } from '@/lib/jellyfin/watch-state';
+import { cardImages, backdropUrl } from '@/lib/artwork/urls';
+import { duration, itemTitle, ticksToMs } from '@/lib/format';
+import { href, itemPath, navigate } from '@/lib/paths';
+import { Artwork } from '@/components/media/cards';
+import { ItemMenu } from '@/components/media/item-menu';
+import { Anchor } from '@/components/anchor';
+import { FilterChip } from '@/components/filter-bar';
+import { useVersionPicker } from '@/features/versions/version-picker';
+import { useInView } from '@/hooks/use-in-view';
+import { settings, useSetting } from '@/lib/settings';
+import { focusOn, useAction, useStart } from '@/lib/input';
+import type { MenuSection } from '@/components/option-menu';
+import type { BaseItemDto } from '@/lib/jellyfin/types';
+import type { JellyfinClient } from '@/lib/jellyfin/client';
+import type { Kind } from '../page';
+import { setDiscoverNav } from './nav';
+import { PhoneDiscover } from './phone';
+import {
+  TV_COLS,
+  TV_PAGE,
+  clampPage,
+  readDiscoverSpot,
+  rememberDiscoverSpot,
+  tvFocusSlot,
+  tvPageCount,
+  tvPageSlice,
+} from './tv-grid';
+import './apple.css';
+
+export function useDiscoverStage() {
+  const phone = useMediaQuery('(max-width: 767px)');
+  return tvLayout() || !phone;
+}
+
+export function useDiscoverPhone() {
+  const phone = useMediaQuery('(max-width: 767px)');
+  return phone && !tvLayout();
+}
+
+function useDiscoverSkin() {
+  const [skin] = useSetting(settings.theme.skin);
+  return skin === 'default' || skin === 'apple-tv' ? 'apple-tv' : skin;
+}
+
+function metaLine(item: BaseItemDto) {
+  const year = item.ProductionYear ? String(item.ProductionYear) : '';
+  const runtime = duration(ticksToMs(item.RunTimeTicks));
+  return [year, runtime].filter(Boolean).join('  ·  ');
+}
+
+function genreLine(item: BaseItemDto) {
+  return (item.Genres ?? []).slice(0, 3).join('  /  ');
+}
+
+function HeroArt({
+  item,
+  client,
+}: {
+  item: BaseItemDto | undefined;
+  client: JellyfinClient;
+}) {
+  const src = item
+    ? (backdropUrl(client, item, { maxWidth: tvLayout() ? 800 : 1280 }) ??
+      cardImages(client, item, 'poster', { maxWidth: 640 })[0])
+    : null;
+  const [shown, setShown] = React.useState(src);
+  const [prev, setPrev] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (!src || src === shown) return;
+    setPrev(shown);
+    setShown(src);
+  }, [src, shown]);
+  return (
+    <div
+      data-ui="discover-hero-art"
+      className="absolute inset-0 overflow-hidden"
+    >
+      {prev && (
+        <img
+          src={prev}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500"
+        />
+      )}
+      {shown && (
+        <img
+          key={shown}
+          src={shown}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover animate-[discover-fade_500ms_ease]"
+        />
+      )}
+    </div>
+  );
+}
+
+function HeroActions({
+  item,
+  compact,
+}: {
+  item: BaseItemDto;
+  compact?: boolean;
+}) {
+  const picker = useVersionPicker();
+  const fetchNextUp = useFetchNextUp();
+  const setFavorite = useSetFavorite();
+  const favorite = !!item.UserData?.IsFavorite;
+  const playable =
+    item.Type === 'Series' ||
+    ((item.Type === 'Movie' || item.Type === 'Episode') &&
+      item.LocationType !== 'Virtual');
+  const play = () =>
+    item.Type === 'Series'
+      ? void fetchNextUp(item.Id!).then((episode) =>
+          episode
+            ? picker.play(episode, {
+                startMs: ticksToMs(episode.UserData?.PlaybackPositionTicks),
+              })
+            : navigate(itemPath(item))
+        )
+      : picker.play(item, {
+          startMs: ticksToMs(item.UserData?.PlaybackPositionTicks),
+        });
+  return (
+    <div
+      data-ui="discover-hero-actions"
+      data-nav-group
+      className={cn('flex flex-wrap gap-2 pt-3', compact && 'gap-1.5')}
+      onKeyDown={(e) => {
+        if (e.key !== 'ArrowRight') return;
+        const actions = [
+          ...e.currentTarget.querySelectorAll<HTMLElement>(
+            '[data-ui="discover-hero-action"]'
+          ),
+        ];
+        if (document.activeElement !== actions.at(-1)) return;
+        const card = document.querySelector<HTMLElement>(
+          '[data-ui="discover-tv-grid"] [data-ui="poster-card"], [data-ui="poster-card"]'
+        );
+        if (card) {
+          e.preventDefault();
+          card.focus();
+        }
+      }}
+    >
+      {playable && (
+        <button
+          type="button"
+          data-ui="discover-hero-action"
+          data-name="play"
+          data-focus="own"
+          className={cn(
+            'inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-black',
+            compact && 'h-10 gap-1.5 px-3 text-[13px]'
+          )}
+          onClick={play}
+        >
+          <IoPlay className="size-5" />
+          <Trans>Play Instant</Trans>
+        </button>
+      )}
+      <button
+        type="button"
+        data-ui="discover-hero-action"
+        data-name="watchlist"
+        data-focus="own"
+        className={cn(
+          'inline-flex h-11 items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white/75 backdrop-blur-md',
+          compact && 'h-10 px-3 text-[13px]'
+        )}
+        onClick={() =>
+          item.Id &&
+          setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
+        }
+      >
+        {favorite ? <Trans>✓ In Watchlist</Trans> : <Trans>+ Watchlist</Trans>}
+      </button>
+      <button
+        type="button"
+        data-ui="discover-hero-action"
+        data-name="details"
+        data-focus="own"
+        className={cn(
+          'inline-flex h-11 items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white/75 backdrop-blur-md',
+          compact && 'h-10 px-3 text-[13px]'
+        )}
+        onClick={() => navigate(itemPath(item))}
+      >
+        <Trans>Details</Trans>
+      </button>
+    </div>
+  );
+}
+
+function HeroCopy({
+  item,
+  compact,
+}: {
+  item: BaseItemDto | undefined;
+  compact?: boolean;
+}) {
+  const details = useItem(item?.Id ?? '');
+  const shown = details.data ?? item;
+  if (!shown) {
+    return (
+      <div className="space-y-3">
+        <Skeleton className="h-10 w-56" />
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-12 w-full max-w-md" />
+      </div>
+    );
+  }
+  return (
+    <div data-ui="discover-hero-copy" className="relative z-[1] space-y-2">
+      <h1
+        className={cn(
+          'font-bold tracking-tight text-white drop-shadow',
+          compact ? 'text-3xl' : 'text-4xl xl:text-5xl'
+        )}
+      >
+        <bdi>{itemTitle(shown)}</bdi>
+      </h1>
+      <p className="text-sm text-white/80 sm:text-base">{metaLine(shown)}</p>
+      {!!genreLine(shown) && (
+        <p className="text-sm text-white/70">{genreLine(shown)}</p>
+      )}
+      {shown.Overview && (
+        <p className="line-clamp-2 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+          {shown.Overview}
+        </p>
+      )}
+      <HeroActions item={shown} compact={compact} />
+    </div>
+  );
+}
+
+const DiscoverPoster = React.memo(function DiscoverPoster({
+  item,
+  client,
+  showTitle,
+  start,
+  fill,
+  onFocus,
+}: {
+  item: BaseItemDto;
+  client: JellyfinClient;
+  showTitle?: boolean;
+  start?: boolean;
+  fill?: boolean;
+  onFocus(item: BaseItemDto): void;
+}) {
+  return (
+    <ItemMenu item={item}>
+      <Anchor
+        data-ui="poster-card"
+        data-shape="poster"
+        data-focus="own"
+        data-nav-start={start || undefined}
+        data-item-id={item.Id}
+        data-row="discover-tv"
+        href={href(itemPath(item))}
+        title={item.Name ?? ''}
+        className={cn(
+          'group/poster block space-y-1.5',
+          fill && 'flex h-full min-h-0 flex-col items-center justify-center'
+        )}
+        onFocus={() => onFocus(item)}
+        onPointerEnter={() => onFocus(item)}
+      >
+        <div
+          data-ui="poster-card-image"
+          data-focus-frame
+          className={cn(
+            'relative overflow-hidden rounded-xl bg-zinc-900 ring-1 ring-white/10',
+            fill ? 'h-full w-full' : 'aspect-[2/3] w-full'
+          )}
+        >
+          <Artwork
+            src={(width) =>
+              cardImages(client, item, 'poster', { maxWidth: width })
+            }
+            alt={item.Name ?? ''}
+            className="group-hover/poster:scale-[1.04] group-focus-visible/poster:scale-[1.04]"
+          />
+        </div>
+        {showTitle && (
+          <p className="truncate px-0.5 text-xs font-medium text-white/90">
+            <bdi>{item.Name}</bdi>
+          </p>
+        )}
+      </Anchor>
+    </ItemMenu>
+  );
+});
+
+function Pickers({
+  catalogName,
+  catalogSections,
+  viewId,
+  onCatalog,
+  kinds,
+  current,
+  onKind,
+  extra,
+}: {
+  catalogName: string;
+  catalogSections: MenuSection<string>[];
+  viewId: string;
+  onCatalog(id: string): void;
+  kinds: { kind: Kind; label: string }[];
+  current: Kind;
+  onKind(kind: Kind): void;
+  extra?: React.ReactNode;
+}) {
+  return (
+    <div
+      data-ui="discover-pickers"
+      data-nav-group
+      className="flex flex-wrap items-center gap-2"
+    >
+      {catalogSections.some((s) => s.options.length) && (
+        <FilterChip
+          name="catalog"
+          label={t`Catalog`}
+          bare
+          sections={catalogSections}
+          value={viewId}
+          onChange={onCatalog}
+          className="h-11 min-w-[10rem] justify-between rounded-full px-4 text-base"
+        />
+      )}
+      {kinds.length > 1 && (
+        <FilterChip
+          name="kind"
+          label={t`Type`}
+          bare
+          sections={[
+            {
+              options: kinds.map((k) => ({ value: k.kind, label: k.label })),
+            },
+          ]}
+          value={current}
+          onChange={onKind}
+          className="h-11 min-w-[7.5rem] justify-between rounded-full px-4 text-base"
+        />
+      )}
+      {extra}
+      <span className="sr-only">{catalogName}</span>
+    </div>
+  );
+}
+
+export function DiscoverStage({
+  grid,
+  items,
+  loading,
+  catalogName,
+  catalogSections,
+  viewId,
+  onCatalog,
+  kinds,
+  current,
+  onKind,
+  extra,
+  total,
+  hasMore,
+  onNeedMore,
+}: {
+  grid?: string;
+  items: BaseItemDto[];
+  loading: boolean;
+  catalogName: string;
+  catalogSections: MenuSection<string>[];
+  viewId: string;
+  onCatalog(id: string): void;
+  kinds: { kind: Kind; label: string }[];
+  current: Kind;
+  onKind(kind: Kind): void;
+  extra?: React.ReactNode;
+  total?: number;
+  hasMore?: boolean;
+  onNeedMore(): void;
+}) {
+  const stage = useDiscoverStage();
+  const phone = useDiscoverPhone();
+  const skin = useDiscoverSkin();
+  const { client } = useSession();
+  const root = React.useRef<HTMLDivElement>(null);
+  const saved = viewId ? readDiscoverSpot(viewId) : null;
+  const [hero, setHero] = React.useState<BaseItemDto | undefined>(items[0]);
+  const [page, setPage] = React.useState(saved?.page ?? 0);
+  const pendingSlot = React.useRef<number | null>(
+    saved?.index != null ? saved.index % TV_PAGE : null
+  );
+  const follow = React.useCallback(
+    (item: BaseItemDto) => {
+      setHero(item);
+      if (!viewId || !item.Id) return;
+      const index = items.findIndex((entry) => entry.Id === item.Id);
+      rememberDiscoverSpot({
+        viewId,
+        page: index >= 0 ? Math.floor(index / TV_PAGE) : page,
+        itemId: item.Id,
+        index: index >= 0 ? index : undefined,
+      });
+    },
+    [items, page, viewId]
+  );
+  const catalog = `${viewId ?? ''}:${current}`;
+  const catalogRef = React.useRef(catalog);
+  React.useEffect(() => {
+    if (catalogRef.current === catalog) return;
+    catalogRef.current = catalog;
+    setPage(0);
+    pendingSlot.current = 0;
+  }, [catalog]);
+  React.useEffect(() => {
+    if (!items.length) {
+      setHero(undefined);
+      return;
+    }
+    if (!items.some((item) => item.Id === hero?.Id)) {
+      setHero(items[0]);
+    }
+  }, [items, hero?.Id]);
+
+  const pages = tvPageCount(total ?? items.length);
+  const pageItems = tvPageSlice(items, page);
+
+  React.useEffect(() => {
+    if (!items.length && total == null) return;
+    setPage((currentPage) => clampPage(currentPage, pages));
+  }, [items.length, pages, total]);
+  React.useEffect(() => {
+    if (hasMore && (page + 1) * TV_PAGE >= items.length) onNeedMore();
+  }, [hasMore, page, items.length, onNeedMore]);
+  React.useEffect(() => {
+    if (!stage) return;
+    for (const item of tvPageSlice(items, page + 1)) {
+      const src = cardImages(client, item, 'poster', { maxWidth: 320 })[0];
+      if (!src) continue;
+      const image = new Image();
+      image.src = src;
+    }
+  }, [client, items, page, stage]);
+  React.useLayoutEffect(() => {
+    if (pendingSlot.current == null) return;
+    const cards = [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
+      ),
+    ];
+    if (!cards.length) return;
+    const slot = tvFocusSlot(pendingSlot.current, cards.length);
+    const card = cards[slot];
+    pendingSlot.current = null;
+    if (card) {
+      focusOn(card);
+      const item = pageItems[slot];
+      if (item) follow(item);
+    }
+  }, [page, pageItems, follow]);
+  useStart(root, stage && !loading && pageItems.length > 0);
+  React.useEffect(() => {
+    if (!stage || loading || !pageItems.length) return;
+    const at = document.activeElement;
+    if (at instanceof HTMLElement && at !== document.body) return;
+    const start =
+      root.current?.querySelector<HTMLElement>(
+        '[data-ui="poster-card"][data-nav-start]'
+      ) ?? root.current?.querySelector<HTMLElement>('[data-ui="poster-card"]');
+    if (start) focusOn(start);
+  }, [stage, loading, pageItems.length, page]);
+  const sentinel = useInView<HTMLDivElement>(
+    () => {
+      if (hasMore) onNeedMore();
+    },
+    '800px',
+    [items.length, hasMore]
+  );
+
+  const pickers = (
+    <Pickers
+      catalogName={catalogName}
+      catalogSections={catalogSections}
+      viewId={viewId}
+      onCatalog={onCatalog}
+      kinds={kinds}
+      current={current}
+      onKind={onKind}
+      extra={extra}
+    />
+  );
+
+  const posters = (list: BaseItemDto[], titles: boolean, fill = false) =>
+    list.map((item, i) => (
+      <DiscoverPoster
+        key={item.Id}
+        item={item}
+        client={client}
+        showTitle={titles}
+        start={i === 0 && pendingSlot.current == null}
+        fill={fill}
+        onFocus={follow}
+      />
+    ));
+
+  const turnPage = React.useCallback(
+    (next: number, slot: number) => {
+      const target = clampPage(next, pages);
+      if (target === page) return false;
+      if (target * TV_PAGE >= items.length && hasMore) onNeedMore();
+      pendingSlot.current = slot;
+      setPage(target);
+      return true;
+    },
+    [hasMore, items.length, onNeedMore, page, pages]
+  );
+
+  React.useEffect(() => {
+    if (!stage) return;
+    const cardsOf = () => [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
+      ),
+    ];
+    const play = () =>
+      document.querySelector<HTMLElement>(
+        '[data-ui="discover-hero-action"][data-name="play"]'
+      );
+    const picker = () =>
+      document.querySelector<HTMLElement>(
+        '[data-ui="discover-pickers"] button, [data-ui="discover-pickers"] [data-ui="filter-chip"]'
+      );
+    const rail = () =>
+      document.querySelector<HTMLElement>(
+        '[data-ui="sidebar"] [aria-current="page"], [data-nav-back] [aria-current="page"]'
+      );
+    const onKey = (e: KeyboardEvent) => {
+      const active = document.activeElement;
+      if (!(active instanceof HTMLElement)) return;
+      const cards = cardsOf();
+      const at = cards.indexOf(active);
+      if (e.key === 'ArrowLeft') {
+        if (at >= 0 && at % TV_COLS === 0) {
+          const button = play();
+          if (!button) return;
+          e.preventDefault();
+          e.stopPropagation();
+          focusOn(button);
+          return;
+        }
+        if (
+          active.matches('[data-ui="discover-hero-action"][data-name="play"]')
+        ) {
+          const menu = rail();
+          if (!menu) return;
+          e.preventDefault();
+          e.stopPropagation();
+          focusOn(menu);
+        }
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        const actions = [
+          ...document.querySelectorAll<HTMLElement>(
+            '[data-ui="discover-hero-action"]'
+          ),
+        ];
+        if (active !== actions.at(-1)) return;
+        const card = cards[0];
+        if (!card) return;
+        e.preventDefault();
+        e.stopPropagation();
+        focusOn(card);
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        if (at >= 0 && at < TV_COLS) {
+          if (page > 0) {
+            e.preventDefault();
+            e.stopPropagation();
+            turnPage(page - 1, at + TV_COLS);
+            return;
+          }
+          const chip = picker();
+          if (!chip) return;
+          e.preventDefault();
+          e.stopPropagation();
+          focusOn(chip);
+        }
+        return;
+      }
+      if (e.key === 'ArrowDown') {
+        if (active.closest('[data-ui="discover-pickers"]')) {
+          const card = cards[0];
+          if (!card) return;
+          e.preventDefault();
+          e.stopPropagation();
+          focusOn(card);
+          return;
+        }
+        if (at >= TV_PAGE - TV_COLS && page < pages - 1) {
+          e.preventDefault();
+          e.stopPropagation();
+          turnPage(page + 1, at % TV_COLS);
+        }
+      }
+    };
+    setDiscoverNav((e) => {
+      onKey(e);
+      return e.defaultPrevented;
+    });
+    return () => setDiscoverNav(null);
+  }, [stage, page, pages, turnPage]);
+
+  useAction(
+    'back',
+    () => {
+      if (!stage || page <= 0) return false;
+      const cards = [
+        ...document.querySelectorAll<HTMLElement>(
+          '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
+        ),
+      ];
+      const at = cards.indexOf(document.activeElement as HTMLElement);
+      turnPage(page - 1, at >= 0 ? at : 0);
+      return true;
+    },
+    stage
+  );
+
+  const onGridKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') {
+      const cards = [
+        ...e.currentTarget.querySelectorAll<HTMLElement>(
+          '[data-ui="poster-card"]'
+        ),
+      ];
+      const at = cards.indexOf(document.activeElement as HTMLElement);
+      if (at >= 0 && at % TV_COLS === 0) {
+        const button = document.querySelector<HTMLElement>(
+          '[data-ui="discover-hero-action"][data-name="play"]'
+        );
+        if (button) {
+          e.preventDefault();
+          focusOn(button);
+        }
+      }
+      return;
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const cards = [
+      ...e.currentTarget.querySelectorAll<HTMLElement>(
+        '[data-ui="poster-card"]'
+      ),
+    ];
+    const at = cards.indexOf(document.activeElement as HTMLElement);
+    if (at < 0) return;
+    if (e.key === 'ArrowDown' && at >= TV_PAGE - TV_COLS && page < pages - 1) {
+      e.preventDefault();
+      turnPage(page + 1, at % TV_COLS);
+    }
+    if (e.key === 'ArrowUp' && at < TV_COLS && page > 0) {
+      e.preventDefault();
+      turnPage(page - 1, at + TV_COLS);
+    }
+  };
+
+  if (phone && !grid) {
+    return <PhoneDiscover skin={skin} />;
+  }
+
+  if (stage) {
+    return (
+      <div
+        ref={root}
+        data-ui="discover-stage"
+        data-layout="stage"
+        data-discover-skin={skin}
+        data-nav-start
+        className="relative flex h-[calc(100dvh-var(--top-bar,0px))] overflow-hidden bg-[var(--background,#09090b)]"
+      >
+        <section className="relative w-[40%] min-w-[18rem] shrink-0">
+          <HeroArt item={hero} client={client} />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,transparent_35%,#09090b_100%),linear-gradient(to_top,#09090b_0%,rgba(9,9,11,0.55)_28%,transparent_62%)]" />
+          <div className="absolute inset-x-0 bottom-0 p-8 pb-10 lg:ps-[var(--page-start,2rem)]">
+            <HeroCopy item={hero} />
+          </div>
+        </section>
+        <section className="flex min-w-0 flex-1 flex-col px-5 pb-4 pt-[calc(1rem+env(safe-area-inset-top))] lg:pe-8">
+          {pickers}
+          <div
+            data-ui="discover-tv-grid"
+            data-nav-group
+            data-row="discover-tv"
+            onKeyDown={onGridKey}
+            className="mt-4 grid min-h-0 min-w-0 flex-1 grid-cols-4 grid-rows-2 gap-3 overflow-hidden"
+          >
+            {loading &&
+              Array.from({ length: TV_PAGE }, (_, i) => (
+                <Skeleton key={i} className="h-full rounded-xl" />
+              ))}
+            {!loading && posters(pageItems, false, true)}
+          </div>
+          {!loading && !items.length && (
+            <p className="py-8 text-[--muted]">
+              <Trans>Nothing here.</Trans>
+            </p>
+          )}
+          <footer
+            data-ui="discover-footer"
+            className="mt-3 flex items-center gap-3 text-sm text-white/70"
+          >
+            <span>
+              {page + 1} / {pages}
+            </span>
+            <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
+              <div
+                className="h-full rounded-full bg-white transition-[width] duration-300"
+                style={{ width: `${((page + 1) / pages) * 100}%` }}
+              />
+            </div>
+            <span className="truncate text-white/55">{catalogName}</span>
+          </footer>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      data-ui="discover-stage"
+      data-layout="phone"
+      data-discover-skin={skin}
+      className="relative min-h-[100dvh] bg-[var(--background,#09090b)] pb-[calc(var(--nav-bar)+1rem)]"
+    >
+      <section className="relative h-[min(36rem,74svh)] overflow-hidden">
+        <HeroArt item={hero} client={client} />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,#09090b_0%,rgba(9,9,11,0.55)_38%,transparent_70%)]" />
+        <div className="absolute inset-x-0 bottom-0 px-4 pb-5 pt-16">
+          <HeroCopy item={hero} compact />
+        </div>
+      </section>
+      <div
+        data-ui="discover-sticky"
+        className="sticky top-0 z-10 border-b border-white/5 bg-[#09090b]/92 px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur-md"
+      >
+        {pickers}
+      </div>
+      <div data-nav-group className="grid grid-cols-3 gap-2.5 px-3 pt-3">
+        {loading &&
+          Array.from({ length: 9 }, (_, i) => (
+            <Skeleton key={i} className="aspect-[2/3] rounded-xl" />
+          ))}
+        {!loading && posters(items, true)}
+      </div>
+      {!loading && !items.length && (
+        <p className="px-4 py-8 text-[--muted]">
+          <Trans>Nothing here.</Trans>
+        </p>
+      )}
+      <div ref={sentinel} />
+    </div>
+  );
+}

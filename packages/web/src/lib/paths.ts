@@ -35,7 +35,13 @@ export const to = {
     term ? `/search?q=${encodeURIComponent(term)}` : '/search',
   discover: (
     viewId?: string,
-    opts: { genre?: string; kind?: string; filter?: string; sort?: string } = {}
+    opts: {
+      genre?: string;
+      kind?: string;
+      filter?: string;
+      sort?: string;
+      grid?: string;
+    } = {}
   ): string => {
     if (!viewId) return '/discover';
     const params = new URLSearchParams();
@@ -43,6 +49,7 @@ export const to = {
     if (opts.kind) params.set('kind', opts.kind);
     if (opts.filter) params.set('filter', opts.filter);
     if (opts.sort) params.set('sort', opts.sort);
+    if (opts.grid) params.set('grid', opts.grid);
     const query = params.toString();
     return `/discover/${viewId}${query ? `?${query}` : ''}`;
   },

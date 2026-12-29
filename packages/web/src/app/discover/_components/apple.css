@@ -1,0 +1,119 @@
+/* Discover uses the Apple TV skin when the user has not chosen another skin. */
+[data-discover-skin='apple-tv'] {
+  --background: #1f1f1f !important;
+  --paper: #292929;
+  --foreground: #ffffff;
+  --muted: rgb(255 255 255 / 0.7);
+  --ring: #ffffff;
+  --brand: #ffffff;
+  --apple-font: -apple-system, BlinkMacSystemFont, 'SF Pro Display',
+    'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
+  --apple-ease: cubic-bezier(0.32, 0.94, 0.6, 1);
+  background: #1f1f1f;
+  color: #fff;
+  font-family: var(--apple-font);
+}
+
+[data-discover-skin='apple-tv'] [data-ui='discover-hero-copy'] h1 {
+  font-family: var(--apple-font);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+[data-discover-skin='apple-tv'] [data-ui='filter-chip'],
+[data-discover-skin='apple-tv'] [data-ui='pill-tab'] {
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  backdrop-filter: blur(16px);
+}
+
+[data-discover-skin='apple-tv'] [data-ui='filter-chip']:focus-visible,
+[data-discover-skin='apple-tv'] [data-ui='pill-tab']:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  background: rgb(255 255 255 / 0.18);
+}
+
+[data-discover-skin='apple-tv'] [data-ui='poster-card-image'] {
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+
+[data-discover-skin='apple-tv']
+  [data-focus='own']:focus-visible
+  [data-focus-frame] {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 4px rgb(255 255 255 / 0.18),
+    0 12px 28px rgb(0 0 0 / 0.75);
+}
+
+[data-discover-skin='apple-tv'][data-layout='stage']
+  [data-ui='discover-hero-action'] {
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  border: 0;
+  border-radius: 9999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition:
+    background-color 200ms var(--apple-ease),
+    transform 200ms var(--apple-ease);
+}
+
+[data-discover-skin='apple-tv'][data-layout='stage']
+  [data-ui='discover-hero-action'][data-name='play'] {
+  background: #fff;
+  color: #111;
+}
+
+[data-discover-skin='apple-tv'][data-layout='stage']
+  [data-ui='discover-hero-action'][data-name='play']:hover,
+[data-discover-skin='apple-tv'][data-layout='stage']
+  [data-ui='discover-hero-action'][data-name='play']:focus-visible {
+  background: rgb(255 255 255 / 0.82);
+}
+
+[data-discover-skin='apple-tv'][data-layout='stage']
+  [data-ui='discover-hero-action']:not([data-name='play']) {
+  background: rgb(255 255 255 / 0.12);
+  color: rgb(255 255 255 / 0.78);
+  backdrop-filter: blur(16px);
+}
+
+[data-discover-skin='apple-tv'][data-layout='stage']
+  [data-ui='discover-hero-action']:not([data-name='play']):hover,
+[data-discover-skin='apple-tv'][data-layout='stage']
+  [data-ui='discover-hero-action']:not([data-name='play']):focus-visible {
+  background: rgb(255 255 255 / 0.2);
+  color: #fff;
+}
+
+[data-discover-skin='apple-tv'][data-layout='stage']
+  [data-ui='discover-hero-action']:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+[data-discover-skin='apple-tv'] [data-ui='discover-sticky'] {
+  background: rgb(31 31 31 / 0.82);
+  backdrop-filter: blur(18px);
+}
+
+@keyframes discover-ken {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+html[data-tv] [data-discover-skin='apple-tv'] [data-ui='discover-sticky'],
+html[data-tv]
+  [data-discover-skin='apple-tv']
+  [data-ui='discover-hero-action']:not([data-name='play']) {
+  backdrop-filter: none;
+}

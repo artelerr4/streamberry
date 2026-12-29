@@ -712,3 +712,25 @@ html[data-blur-spoilers]:not([data-tv])
 html.see-through [data-ui='page-background'] {
   display: none !important;
 }
+
+@keyframes discover-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+[data-ui='discover-stage'] [data-focus='own']:focus-visible [data-focus-frame] {
+  outline: 3px solid #ff4d4d;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 4px rgba(255, 24, 24, 0.28),
+    0 0 22px rgba(255, 24, 24, 0.45);
+}
+
+[data-ui='discover-stage'] [data-ui='discover-hero-action']:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}

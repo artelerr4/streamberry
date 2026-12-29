@@ -1,0 +1,843 @@
+import { ph, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+import React from 'react';
+import { BiInfoCircle } from 'react-icons/bi';
+import { IoPlay } from 'react-icons/io5';
+import { Skeleton } from '@aiostreams/ui/skeleton';
+import { cn } from '@aiostreams/ui/core/styling';
+import { useSession } from '@/lib/jellyfin/session';
+import {
+  useFetchNextUp,
+  useGenres,
+  useItemPages,
+  useRecommendations,
+  useViews,
+} from '@/lib/jellyfin/queries';
+import { useSetFavorite } from '@/lib/jellyfin/watch-state';
+import { backdropUrl, cardImages, posterUrl } from '@/lib/artwork/urls';
+import { duration, itemSubtitle, itemTitle, ticksToMs } from '@/lib/format';
+import { href, itemPath, navigate, to } from '@/lib/paths';
+import { Artwork } from '@/components/media/cards';
+import { ItemMenu } from '@/components/media/item-menu';
+import { Anchor } from '@/components/anchor';
+import { useVersionPicker } from '@/features/versions/version-picker';
+import { useNear } from '@/hooks/use-in-view';
+import type { BaseItemDto } from '@/lib/jellyfin/types';
+import type { JellyfinClient } from '@/lib/jellyfin/client';
+import {
+  DECK_TAP_SLOP,
+  deckCommit,
+  deckDragTransform,
+  deckFlyTransform,
+} from './deck';
+
+const ROW_LIMIT = 16;
+const GENRE_CHIPS = [
+  'Action',
+  'Comedy',
+  'Drama',
+  'Horror',
+  'Science Fiction',
+  'Romance',
+  'Animation',
+  'Documentary',
+  'Thriller',
+  'Adventure',
+];
+
+type Chip =
+  | { id: 'all'; label: string }
+  | { id: 'movies'; label: string }
+  | { id: 'series'; label: string }
+  | { id: string; label: string; genre: string };
+
+function matchesChip(item: BaseItemDto, chip: Chip) {
+  if (chip.id === 'all') return true;
+  if (chip.id === 'movies') return item.Type === 'Movie';
+  if (chip.id === 'series') return item.Type === 'Series';
+  if ('genre' in chip)
+    return (item.Genres ?? []).some(
+      (g) => g.toLowerCase() === chip.genre.toLowerCase()
+    );
+  return true;
+}
+
+function metaLine(item: BaseItemDto) {
+  const genre = (item.Genres ?? [])[0];
+  return [
+    item.ProductionYear,
+    genre === 'Science Fiction' ? t`Sci-Fi` : genre,
+    duration(ticksToMs(item.RunTimeTicks)),
+  ]
+    .filter(Boolean)
+    .join('  •  ');
+}
+
+function usePlayItem() {
+  const picker = useVersionPicker();
+  const fetchNextUp = useFetchNextUp();
+  return (item: BaseItemDto) =>
+    item.Type === 'Series'
+      ? void fetchNextUp(item.Id!).then((episode) =>
+          episode
+            ? picker.play(episode, {
+                startMs: ticksToMs(episode.UserData?.PlaybackPositionTicks),
+              })
+            : navigate(itemPath(item))
+        )
+      : picker.play(item, {
+          startMs: ticksToMs(item.UserData?.PlaybackPositionTicks),
+        });
+}
+
+function DeckCard({
+  item,
+  client,
+  front,
+}: {
+  item: BaseItemDto;
+  client: JellyfinClient;
+  front?: boolean;
+}) {
+  const play = usePlayItem();
+  const poster = posterUrl(client, item, { maxWidth: 400 });
+  return (
+    <div className="relative h-full w-full overflow-hidden rounded-[1.45rem] bg-zinc-900 shadow-[0_18px_40px_rgba(0,0,0,0.5)]">
+      {poster && (
+        <img
+          src={poster}
+          alt=""
+          draggable={false}
+          loading={front ? 'eager' : 'lazy'}
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+      {front && (
+        <>
+          <div className="absolute inset-x-0 bottom-0 h-[46%] bg-[linear-gradient(to_top,rgba(0,0,0,0.88),rgba(0,0,0,0.35)_55%,transparent)]" />
+          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5">
+            <div className="min-w-0">
+              <p className="truncate text-lg font-semibold text-white">
+                <bdi>{itemTitle(item)}</bdi>
+              </p>
+              <p className="mt-0.5 truncate text-xs text-white/75">
+                {metaLine(item)}
+              </p>
+            </div>
+            <button
+              type="button"
+              data-ui="discover-hero-action"
+              data-name="play"
+              className="inline-flex h-11 min-w-11 shrink-0 items-center gap-1 rounded-full border border-white/25 bg-white/20 px-3.5 text-xs font-bold text-white backdrop-blur-md"
+              onClick={(e) => {
+                e.stopPropagation();
+                play(item);
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              <IoPlay className="size-3.5" />
+              <Trans>Play</Trans>
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function DeckActions({ item }: { item: BaseItemDto }) {
+  const setFavorite = useSetFavorite();
+  const favorite = !!item.UserData?.IsFavorite;
+  return (
+    <div className="mt-3 flex items-center justify-center gap-2">
+      <button
+        type="button"
+        data-ui="discover-hero-action"
+        data-name="watchlist"
+        className="inline-flex h-11 min-w-11 items-center rounded-full border border-white/20 bg-white/12 px-4 text-sm font-semibold text-white/90 backdrop-blur-md"
+        onClick={() =>
+          item.Id &&
+          setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
+        }
+      >
+        {favorite ? <Trans>✓ In Watchlist</Trans> : <Trans>+ Watchlist</Trans>}
+      </button>
+      <button
+        type="button"
+        data-ui="discover-hero-action"
+        data-name="details"
+        aria-label={t`Details`}
+        className="inline-flex size-11 items-center justify-center rounded-full border border-white/20 bg-white/12 text-white backdrop-blur-md"
+        onClick={() => navigate(itemPath(item))}
+      >
+        <BiInfoCircle className="size-5" />
+      </button>
+    </div>
+  );
+}
+
+function useReducedMotion() {
+  const [still, setStill] = React.useState(
+    () =>
+      typeof matchMedia === 'function' &&
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  React.useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setStill(media.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+  return still;
+}
+
+function CardDeck({
+  items,
+  onFront,
+}: {
+  items: BaseItemDto[];
+  onFront(item: BaseItemDto | undefined): void;
+}) {
+  const { client } = useSession();
+  const deck = items.slice(0, 10);
+  const [index, setIndex] = React.useState(0);
+  const [fly, setFly] = React.useState<0 | -1 | 1>(0);
+  const [fade, setFade] = React.useState(false);
+  const frontRef = React.useRef<HTMLDivElement>(null);
+  const start = React.useRef<{ x: number; y: number; t: number } | null>(null);
+  const last = React.useRef<{ x: number; t: number } | null>(null);
+  const drag = React.useRef(0);
+  const moved = React.useRef(false);
+  const frame = React.useRef(0);
+  const still = useReducedMotion();
+  const front = deck[index] ?? deck[0];
+  React.useEffect(() => onFront(front), [front, onFront]);
+  React.useEffect(() => {
+    if (!deck.length) return;
+    for (const offset of [1, -1, 2]) {
+      const item = deck[(index + offset + deck.length) % deck.length];
+      const src = item ? posterUrl(client, item, { maxWidth: 400 }) : null;
+      if (!src) continue;
+      const image = new Image();
+      image.src = src;
+    }
+  }, [client, deck, index]);
+
+  const wash = front
+    ? (backdropUrl(client, front, { maxWidth: 480 }) ??
+      posterUrl(client, front, { maxWidth: 320 }))
+    : null;
+  const [shownWash, setShownWash] = React.useState(wash);
+  const [prevWash, setPrevWash] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (!wash || wash === shownWash) return;
+    setPrevWash(shownWash);
+    setShownWash(wash);
+  }, [wash, shownWash]);
+
+  const layers: { item: BaseItemDto; depth: number }[] = [];
+  const seen = new Set<string>();
+  for (let depth = 0; depth < Math.min(3, deck.length); depth++) {
+    const item = deck[(index + depth) % deck.length];
+    if (!item?.Id || seen.has(item.Id)) continue;
+    seen.add(item.Id);
+    layers.push({ item, depth });
+  }
+
+  const paint = (dx: number) => {
+    const el = frontRef.current;
+    if (!el || still) return;
+    el.style.transition = 'none';
+    el.style.transform = deckDragTransform(dx);
+  };
+
+  const settle = (dir: -1 | 1) => {
+    if (deck.length < 2) return;
+    if (still) {
+      setFade(true);
+      window.setTimeout(() => {
+        setIndex((n) => (n + dir + deck.length) % deck.length);
+        setFade(false);
+        drag.current = 0;
+      }, 180);
+      return;
+    }
+    setFly(dir);
+    window.setTimeout(() => {
+      setIndex((n) => (n + dir + deck.length) % deck.length);
+      setFly(0);
+      drag.current = 0;
+      const el = frontRef.current;
+      if (el) {
+        el.style.transition = '';
+        el.style.transform = '';
+      }
+    }, 280);
+  };
+
+  const release = (dx: number, vx: number, width: number) => {
+    const dir = deckCommit(dx, vx, width);
+    if (dir) settle(dir);
+    else {
+      drag.current = 0;
+      const el = frontRef.current;
+      if (el && !still) {
+        el.style.transition =
+          'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1)';
+        el.style.transform = 'translate3d(0, 0, 0)';
+      }
+      if (!moved.current && front) navigate(itemPath(front));
+    }
+  };
+
+  const frontStyle: React.CSSProperties = still
+    ? { opacity: fade || fly ? 0.2 : 1, transition: 'opacity 180ms ease' }
+    : {
+        transform: fly ? deckFlyTransform(fly) : undefined,
+        transition: fly
+          ? 'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1)'
+          : undefined,
+        willChange: 'transform',
+      };
+
+  return (
+    <section className="relative overflow-x-hidden overflow-y-visible px-4 pb-3 pt-[max(1.1rem,calc(env(safe-area-inset-top)+0.7rem))]">
+      {prevWash && (
+        <img
+          src={prevWash}
+          alt=""
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl"
+        />
+      )}
+      {shownWash && (
+        <img
+          key={shownWash}
+          src={shownWash}
+          alt=""
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl animate-[discover-fade_500ms_ease]"
+        />
+      )}
+      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(31,31,31,0.2),#1f1f1f_94%)]" />
+      <div
+        data-ui="discover-deck"
+        className="relative mx-auto aspect-[2/3] w-[min(80%,20rem)] max-w-full touch-pan-y"
+        onPointerDown={(e) => {
+          if (fly) return;
+          start.current = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+          last.current = { x: e.clientX, t: e.timeStamp };
+          moved.current = false;
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          if (!start.current || fly) return;
+          const dx = e.clientX - start.current.x;
+          if (Math.abs(dx) > DECK_TAP_SLOP) moved.current = true;
+          drag.current = dx;
+          last.current = { x: e.clientX, t: e.timeStamp };
+          if (still) return;
+          cancelAnimationFrame(frame.current);
+          frame.current = requestAnimationFrame(() => paint(dx));
+        }}
+        onPointerUp={(e) => {
+          if (!start.current) return;
+          const dx = e.clientX - start.current.x;
+          const prev = last.current;
+          const dt = prev ? Math.max(1, e.timeStamp - prev.t) : 1;
+          const vx = prev ? (e.clientX - prev.x) / dt : 0;
+          const width = (e.currentTarget as HTMLElement).clientWidth;
+          start.current = null;
+          last.current = null;
+          release(dx, vx, width);
+        }}
+        onPointerCancel={() => {
+          start.current = null;
+          last.current = null;
+          drag.current = 0;
+          paint(0);
+        }}
+      >
+        {layers
+          .slice()
+          .reverse()
+          .map(({ item, depth }) => {
+            const peek =
+              depth === 0
+                ? frontStyle
+                : {
+                    transform:
+                      depth === 1
+                        ? 'translate3d(14px, -10px, 0) rotate(6deg) scale(0.96)'
+                        : 'translate3d(-16px, -16px, 0) rotate(-7deg) scale(0.92)',
+                    opacity: depth === 1 ? 0.92 : 0.78,
+                    willChange: 'transform, opacity',
+                  };
+            return (
+              <div
+                key={`${item.Id}-${depth}`}
+                ref={depth === 0 ? frontRef : undefined}
+                data-deck-depth={depth}
+                className="absolute inset-0"
+                style={{
+                  zIndex: 3 - depth,
+                  ...peek,
+                }}
+              >
+                <DeckCard item={item} client={client} front={depth === 0} />
+              </div>
+            );
+          })}
+        {!front && <Skeleton className="absolute inset-0 rounded-[1.45rem]" />}
+      </div>
+      {front && <DeckActions item={front} />}
+      {deck.length > 0 && (
+        <p
+          data-ui="discover-deck-count"
+          className="relative z-[1] mt-2 text-center text-xs font-medium text-white/70"
+        >
+          {index + 1} / {deck.length}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function ChipBar({
+  chips,
+  value,
+  onChange,
+}: {
+  chips: Chip[];
+  value: string;
+  onChange(id: string): void;
+}) {
+  return (
+    <div
+      data-ui="discover-sticky"
+      className="sticky top-0 z-10 bg-[#1f1f1f]/92 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur-md"
+    >
+      <div
+        data-ui="discover-chips"
+        className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {chips.map((chip) => {
+          const on = chip.id === value;
+          return (
+            <button
+              key={chip.id}
+              type="button"
+              data-ui="discover-chip"
+              data-selected={on || undefined}
+              onClick={() => onChange(chip.id)}
+              className={cn(
+                'h-9 shrink-0 rounded-full px-3.5 text-sm font-medium',
+                on
+                  ? 'bg-[linear-gradient(135deg,#ffffff,#d8d8de)] text-black'
+                  : 'bg-white/10 text-white/80'
+              )}
+            >
+              {chip.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function RowHead({
+  title,
+  seeAll,
+}: {
+  title: React.ReactNode;
+  seeAll?: string;
+}) {
+  return (
+    <div className="mb-2 flex items-center justify-between gap-3 px-4">
+      <h2 className="min-w-0 truncate text-lg font-semibold text-white">
+        {title}
+      </h2>
+      {seeAll && (
+        <button
+          type="button"
+          className="shrink-0 text-sm text-white/55"
+          onClick={() => navigate(seeAll)}
+        >
+          <Trans>See All</Trans>
+        </button>
+      )}
+    </div>
+  );
+}
+
+function SnapRow({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {children}
+    </div>
+  );
+}
+
+function TrendCard({
+  item,
+  client,
+}: {
+  item: BaseItemDto;
+  client: JellyfinClient;
+}) {
+  const art =
+    backdropUrl(client, item, { maxWidth: 480 }) ??
+    posterUrl(client, item, { maxWidth: 320 });
+  return (
+    <ItemMenu item={item}>
+      <Anchor
+        href={href(itemPath(item))}
+        className="relative block w-[66vw] max-w-[17.5rem] shrink-0 snap-start overflow-hidden rounded-[1.15rem]"
+      >
+        <div className="relative aspect-[3/4] bg-zinc-900">
+          {art && (
+            <img
+              src={art}
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
+          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(to_top,rgba(0,0,0,0.55),transparent)]" />
+        </div>
+        <div className="px-0.5 pt-2">
+          <p className="line-clamp-2 text-sm font-semibold text-white">
+            <bdi>{itemTitle(item)}</bdi>
+          </p>
+          <p className="mt-0.5 text-xs text-white/65">
+            {[
+              item.ProductionYear,
+              item.Type === 'Series' ? t`Series` : t`Movie`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        </div>
+      </Anchor>
+    </ItemMenu>
+  );
+}
+
+function PosterTile({
+  item,
+  client,
+}: {
+  item: BaseItemDto;
+  client: JellyfinClient;
+}) {
+  return (
+    <ItemMenu item={item}>
+      <Anchor
+        href={href(itemPath(item))}
+        className="block w-[7.4rem] shrink-0 snap-start"
+      >
+        <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-zinc-900">
+          <Artwork
+            src={cardImages(client, item, 'poster', { maxWidth: 160 })}
+            alt={item.Name ?? ''}
+          />
+        </div>
+        <p className="mt-1 truncate text-xs text-white/85">
+          <bdi>{item.Name}</bdi>
+        </p>
+        <p className="truncate text-[11px] text-white/50">
+          {itemSubtitle(item)}
+        </p>
+      </Anchor>
+    </ItemMenu>
+  );
+}
+
+function GenreTile({
+  name,
+  item,
+  client,
+  onPick,
+}: {
+  name: string;
+  item?: BaseItemDto;
+  client: JellyfinClient;
+  onPick(): void;
+}) {
+  const art = item
+    ? (backdropUrl(client, item, { maxWidth: 320 }) ??
+      posterUrl(client, item, { maxWidth: 160 }))
+    : null;
+  return (
+    <button
+      type="button"
+      onClick={onPick}
+      className="relative h-24 w-40 shrink-0 snap-start overflow-hidden rounded-2xl bg-zinc-800 text-left"
+    >
+      {art && (
+        <img
+          src={art}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(0,0,0,0.25),rgba(0,0,0,0.72))]" />
+      <span className="absolute inset-x-3 bottom-3 text-sm font-semibold text-white">
+        {name}
+      </span>
+    </button>
+  );
+}
+
+function CatalogRow({
+  title,
+  parentId,
+  types,
+  genre,
+  sortBy,
+  descending,
+  seeAll,
+  chip,
+  first,
+  large,
+  excludeId,
+}: {
+  title: React.ReactNode;
+  parentId: string;
+  types?: string;
+  genre?: string;
+  sortBy?: string;
+  descending?: boolean;
+  seeAll: string;
+  chip: Chip;
+  first?: boolean;
+  large?: boolean;
+  excludeId?: string;
+}) {
+  const { client } = useSession();
+  const [ref, near] = useNear<HTMLElement>('500px', !!first);
+  const pages = useItemPages(parentId, {
+    types,
+    genre,
+    recursive: true,
+    sortBy,
+    descending,
+    pageSize: ROW_LIMIT,
+    enabled: near && !!parentId,
+  });
+  const items = (pages.data?.pages.flatMap((p) => p.Items ?? []) ?? []).filter(
+    (item) => matchesChip(item, chip) && item.Id !== excludeId
+  );
+  if (near && !pages.isLoading && !items.length) return null;
+  return (
+    <section ref={ref} className="pt-5">
+      <RowHead title={title} seeAll={seeAll} />
+      {!near || pages.isLoading ? (
+        <div className="flex gap-3 px-4">
+          {Array.from({ length: 3 }, (_, i) => (
+            <Skeleton
+              key={i}
+              className={cn(
+                'shrink-0 rounded-xl',
+                large ? 'h-56 w-[66vw]' : 'h-44 w-[7.4rem]'
+              )}
+            />
+          ))}
+        </div>
+      ) : (
+        <SnapRow>
+          {items.map((item) =>
+            large ? (
+              <TrendCard key={item.Id} item={item} client={client} />
+            ) : (
+              <PosterTile key={item.Id} item={item} client={client} />
+            )
+          )}
+        </SnapRow>
+      )}
+    </section>
+  );
+}
+
+function RecommendationRows({ chip }: { chip: Chip }) {
+  const { client } = useSession();
+  const recommendations = useRecommendations();
+  const rows = recommendations.data?.Rows ?? [];
+  if (!rows.length) return null;
+  return (
+    <>
+      {rows.map((row) => {
+        const items = (row.Items ?? []).filter((item) =>
+          matchesChip(item, chip)
+        );
+        if (!items.length) return null;
+        return (
+          <section key={row.Id} className="pt-5">
+            <RowHead
+              title={
+                row.Kind === 'because' && row.SeedTitle
+                  ? t`Because you watched ${ph({ SeedTitle: row.SeedTitle })}`
+                  : t`Recommended for you`
+              }
+            />
+            <SnapRow>
+              {items.map((item) => (
+                <PosterTile key={item.Id} item={item} client={client} />
+              ))}
+            </SnapRow>
+          </section>
+        );
+      })}
+    </>
+  );
+}
+
+export function PhoneDiscover({
+  skin,
+  moviesId,
+  showsId,
+}: {
+  skin: string;
+  moviesId?: string;
+  showsId?: string;
+}) {
+  const { client } = useSession();
+  const views = useViews();
+  const movies =
+    moviesId ??
+    views.data?.Items?.find((v) => v.CollectionType === 'movies')?.Id;
+  const shows =
+    showsId ??
+    views.data?.Items?.find((v) => v.CollectionType === 'tvshows')?.Id;
+  const movieGenres = useGenres(movies ?? '');
+  const showGenres = useGenres(shows ?? '');
+  const trending = useItemPages(movies ?? '', {
+    types: 'Movie',
+    recursive: true,
+    pageSize: 10,
+    enabled: !!movies,
+  });
+  const featuredItems = trending.data?.pages[0]?.Items ?? [];
+  const [featured, setFeatured] = React.useState<BaseItemDto | undefined>();
+  const [chipId, setChipId] = React.useState('all');
+  const genreNames = React.useMemo(() => {
+    const fromServer = [
+      ...(movieGenres.data?.Items ?? []),
+      ...(showGenres.data?.Items ?? []),
+    ]
+      .map((g) => g.Name)
+      .filter((name): name is string => !!name && name !== 'None');
+    return [...new Set([...GENRE_CHIPS, ...fromServer])];
+  }, [movieGenres.data, showGenres.data]);
+  const chips: Chip[] = [
+    { id: 'all', label: t`All` },
+    { id: 'movies', label: t`Movies` },
+    { id: 'series', label: t`Series` },
+    ...genreNames.map((name) => ({
+      id: `genre:${name}`,
+      label: name === 'Science Fiction' ? t`Sci-Fi` : name,
+      genre: name,
+    })),
+  ];
+  const chip = chips.find((c) => c.id === chipId) ?? chips[0]!;
+  const genre = 'genre' in chip ? chip.genre : undefined;
+  const movieTypes = chip.id === 'series' ? undefined : 'Movie';
+  const showParent = chip.id === 'movies' ? undefined : shows;
+
+  return (
+    <div
+      data-ui="discover-stage"
+      data-layout="phone"
+      data-discover-skin={skin}
+      className="relative min-h-[100dvh] overflow-x-hidden bg-[var(--background,#1f1f1f)] pb-[calc(var(--nav-bar)+2.5rem)]"
+    >
+      <CardDeck items={featuredItems} onFront={setFeatured} />
+      <ChipBar chips={chips} value={chip.id} onChange={setChipId} />
+      {movies && chip.id !== 'series' && (
+        <CatalogRow
+          title={t`Trending Now`}
+          parentId={movies}
+          types="Movie"
+          genre={genre}
+          seeAll={to.discover(movies, { grid: '1', genre })}
+          chip={chip}
+          first
+          large
+          excludeId={featuredItems[0]?.Id}
+        />
+      )}
+      {movies && chip.id !== 'series' && (
+        <CatalogRow
+          title={t`New Releases`}
+          parentId={movies}
+          types="Movie"
+          genre={genre}
+          sortBy="PremiereDate,ProductionYear"
+          descending
+          seeAll={to.discover(movies, { grid: '1', genre, sort: 'released' })}
+          chip={chip}
+          first
+        />
+      )}
+      <RecommendationRows chip={chip} />
+      <section className="pt-5">
+        <RowHead title={t`Genres`} />
+        <SnapRow>
+          {genreNames.map((name) => {
+            const sample =
+              (trending.data?.pages[0]?.Items ?? []).find((item) =>
+                (item.Genres ?? []).some(
+                  (g) => g.toLowerCase() === name.toLowerCase()
+                )
+              ) ?? featured;
+            return (
+              <GenreTile
+                key={name}
+                name={name === 'Science Fiction' ? t`Sci-Fi` : name}
+                item={sample}
+                client={client}
+                onPick={() => setChipId(`genre:${name}`)}
+              />
+            );
+          })}
+        </SnapRow>
+      </section>
+      {movies && chip.id !== 'series' && (
+        <CatalogRow
+          title={t`Top Rated`}
+          parentId={movies}
+          types={movieTypes}
+          genre={genre}
+          sortBy="CommunityRating"
+          descending
+          seeAll={to.discover(movies, { grid: '1', genre, sort: 'rating' })}
+          chip={chip}
+        />
+      )}
+      {showParent && chip.id !== 'movies' && (
+        <CatalogRow
+          title={t`Popular Series`}
+          parentId={showParent}
+          types="Series"
+          genre={genre}
+          seeAll={to.discover(showParent, { grid: '1', kind: 'Series', genre })}
+          chip={chip}
+        />
+      )}
+      {movies && chip.id !== 'series' && (
+        <CatalogRow
+          title={t`Coming Soon`}
+          parentId={movies}
+          types="Movie"
+          genre={genre}
+          sortBy="PremiereDate"
+          descending
+          seeAll={to.discover(movies, { grid: '1', genre })}
+          chip={chip}
+        />
+      )}
+    </div>
+  );
+}

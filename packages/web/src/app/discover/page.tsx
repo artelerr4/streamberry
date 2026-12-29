@@ -1,9 +1,7 @@
-import { plural, t } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import React from 'react';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
-import { useSession } from '@/lib/jellyfin/session';
 import {
   defaultGenre,
   needsGenre,
@@ -24,14 +22,13 @@ import {
   type SortKey,
 } from '@/components/media/sort-picker';
 import { useSearchParam } from '@/hooks/use-search-param';
-import { FilterChip, TABS_ROW } from '@/components/filter-bar';
+import { FilterChip } from '@/components/filter-bar';
 import { PillTabs } from '@/components/pill-tabs';
 import type { MenuSection } from '@/components/option-menu';
-import { MixedGrid } from '@/components/media/mixed-grid';
 import { NoCatalogs } from '@/components/media/no-catalogs';
-import { PageBody, PageHeader, PageMessage } from '@/components/shell/page';
-import { TitlePicker } from '@/components/shell/title-picker';
+import { PageBody, PageMessage } from '@/components/shell/page';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
+import { DiscoverStage } from './_components/stage';
 
 const FILTERS: { value: ItemFilter | undefined; label: string }[] = [
   {
@@ -175,12 +172,13 @@ export function DiscoverPage({
   viewId,
   genre,
   kind,
+  grid,
 }: {
   viewId: string;
   genre?: string;
   kind?: string;
+  grid?: string;
 }) {
-  const { client } = useSession();
   const views = useViews();
   const genres = useGenres(viewId);
   const all = views.data?.Items ?? [];
@@ -301,111 +299,76 @@ export function DiscoverPage({
   );
 
   const name = view?.Name ?? t`Discover`;
+  const needMore = React.useCallback(() => {
+    if (pages.hasNextPage && !pages.isFetchingNextPage)
+      void pages.fetchNextPage();
+  }, [pages.hasNextPage, pages.isFetchingNextPage, pages.fetchNextPage]);
+
+  if (pages.isError) {
+    return (
+      <PageBody>
+        <LuffyError title={t`Could not load this catalog`} />
+      </PageBody>
+    );
+  }
 
   return (
-    <PageBody>
-      <div className="space-y-6">
-        <PageHeader
-          title={
-            all.length > 1 ? (
-              <TitlePicker
-                title={name}
-                label={t`Catalog`}
-                sections={catalogSections(all, current)}
-                value={viewId}
-                onChange={(id) =>
-                  open(id, kindFor(all.find((v) => v.Id === id)))
+    <>
+      <DiscoverStage
+        grid={grid}
+        items={items}
+        loading={pages.isLoading}
+        catalogName={name}
+        catalogSections={catalogSections(all, current)}
+        viewId={viewId}
+        onCatalog={(id) => open(id, kindFor(all.find((v) => v.Id === id)))}
+        kinds={offered}
+        current={current}
+        onKind={switchKind}
+        extra={
+          <>
+            {pickable.length > 0 && (
+              <GenreFilter
+                genres={pickable}
+                withAll={withAll}
+                value={
+                  genreItem?.Name ??
+                  genre ??
+                  (withAll ? null : (opening?.Name ?? null))
+                }
+                onChange={(genreName) =>
+                  navigate(
+                    to.discover(viewId, {
+                      genre: genreName ?? undefined,
+                      kind: kindOf(view) === current ? undefined : current,
+                      ...kept,
+                    })
+                  )
                 }
               />
-            ) : (
-              name
-            )
-          }
-          beside={
-            total != null &&
-            !filter && (
-              <span data-ui="discover-count" className="text-[--muted]">
-                {plural(total, { one: '# title', other: '# titles' })}
-              </span>
-            )
-          }
-          bar={
-            <>
-              {offered.length > 1 && (
-                <PillTabs
-                  pick="press"
-                  name="kind"
-                  options={offered.map((k) => ({
-                    value: k.kind,
-                    label: k.label,
-                  }))}
-                  value={current}
-                  onChange={switchKind}
-                  className={TABS_ROW}
-                />
-              )}
-              {pickable.length > 0 && (
-                <GenreFilter
-                  genres={pickable}
-                  withAll={withAll}
-                  value={
-                    genreItem?.Name ??
-                    genre ??
-                    (withAll ? null : (opening?.Name ?? null))
-                  }
-                  onChange={(name) =>
-                    navigate(
-                      to.discover(viewId, {
-                        genre: name ?? undefined,
-                        kind: kindOf(view) === current ? undefined : current,
-                        ...kept,
-                      })
-                    )
-                  }
-                />
-              )}
-              <PillTabs
-                pick="press"
-                name="filter"
-                options={filters}
-                value={filter}
-                onChange={setFilterParam}
+            )}
+            <PillTabs
+              pick="press"
+              name="filter"
+              options={filters}
+              value={filter}
+              onChange={setFilterParam}
+            />
+            {stock && (
+              <SortPicker
+                keys={LIBRARY_SORTS}
+                value={sort}
+                onChange={setSort}
               />
-              {stock && (
-                <SortPicker
-                  keys={LIBRARY_SORTS}
-                  value={sort}
-                  onChange={setSort}
-                />
-              )}
-            </>
-          }
-        />
-
-        {pages.isError ? (
-          <LuffyError title={t`Could not load this catalog`} />
-        ) : (
-          <>
-            <div data-nav-start>
-              <MixedGrid
-                items={items}
-                client={client}
-                loading={pages.isLoading}
-              />
-            </div>
-            {!pages.isLoading && !items.length && (
-              <p className="text-[--muted]">
-                <Trans>Nothing here.</Trans>
-              </p>
             )}
           </>
-        )}
-        {pages.isFetchingNextPage && (
-          <Skeleton className="h-40 w-full rounded-xl" />
-        )}
-        <div ref={sentinel} />
-      </div>
-    </PageBody>
+        }
+        total={total}
+        hasMore={!!pages.hasNextPage}
+        onNeedMore={needMore}
+      />
+      <div ref={sentinel} />
+    </>
   );
 }
 
