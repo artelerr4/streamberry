@@ -27,12 +27,19 @@ import { useNear } from '@/hooks/use-in-view';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import type { JellyfinClient } from '@/lib/jellyfin/client';
 import {
+  DECK_FLY_MS,
   DECK_TAP_SLOP,
   deckCancelCommit,
   deckCommit,
   deckDragTransform,
-  deckFlyTransform,
+  deckExitTransform,
+  deckPaintAllowed,
+  deckNextRiseTransform,
   deckPeekTransform,
+  deckPrevRiseTransform,
+  deckPrevTransform,
+  deckRiseProgress,
+  deckVelocity,
 } from './deck';
 import {
   assignGenreArt,
@@ -103,7 +110,7 @@ function DeckCard({
   const play = usePlayItem();
   const poster = posterUrl(client, item, { maxWidth: 400 });
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-[1.45rem] bg-zinc-900 shadow-[0_18px_40px_rgba(0,0,0,0.5)]">
+    <div className="relative h-full w-full overflow-hidden rounded-[1.45rem] bg-zinc-900 shadow-[0_8px_18px_rgba(0,0,0,0.38)]">
       {poster && (
         <img
           src={poster}
@@ -130,7 +137,7 @@ function DeckCard({
               type="button"
               data-ui="discover-hero-action"
               data-name="play"
-              className="inline-flex h-11 min-w-11 shrink-0 items-center gap-1 rounded-full border border-white/25 bg-white/20 px-3.5 text-xs font-bold text-white backdrop-blur-md"
+              className="inline-flex h-11 min-w-11 shrink-0 items-center gap-1 rounded-full border border-white/25 bg-white/25 px-3.5 text-xs font-bold text-white"
               onClick={(e) => {
                 e.stopPropagation();
                 play(item);
@@ -156,7 +163,7 @@ function DeckActions({ item }: { item: BaseItemDto }) {
         type="button"
         data-ui="discover-hero-action"
         data-name="watchlist"
-        className="inline-flex h-11 min-w-11 items-center rounded-full border border-white/20 bg-white/12 px-4 text-sm font-semibold text-white/90 backdrop-blur-md"
+        className="inline-flex h-11 min-w-11 items-center rounded-full border border-white/20 bg-white/16 px-4 text-sm font-semibold text-white/90"
         onClick={() =>
           item.Id &&
           setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
@@ -169,7 +176,7 @@ function DeckActions({ item }: { item: BaseItemDto }) {
         data-ui="discover-hero-action"
         data-name="details"
         aria-label={t`Details`}
-        className="inline-flex size-11 items-center justify-center rounded-full border border-white/20 bg-white/12 text-white backdrop-blur-md"
+        className="inline-flex size-11 items-center justify-center rounded-full border border-white/20 bg-white/16 text-white"
         onClick={() => navigate(itemPath(item))}
       >
         <BiInfoCircle className="size-5" />
@@ -212,30 +219,22 @@ function CardDeck({
   const [fly, setFly] = React.useState<0 | -1 | 1>(0);
   const [fade, setFade] = React.useState(false);
   const frontRef = React.useRef<HTMLDivElement>(null);
+  const nextRef = React.useRef<HTMLDivElement>(null);
+  const prevRef = React.useRef<HTMLDivElement>(null);
   const start = React.useRef<{ x: number; y: number; t: number } | null>(null);
-  const last = React.useRef<{ x: number; t: number } | null>(null);
+  const samples = React.useRef<{ x: number; t: number }[]>([]);
   const drag = React.useRef(0);
   const dragY = React.useRef(0);
   const moved = React.useRef(false);
   const ignoreTap = React.useRef(false);
   const frame = React.useRef(0);
+  const paintGen = React.useRef(0);
   const flyTimer = React.useRef(0);
   const flyRef = React.useRef<0 | -1 | 1>(0);
   const indexRef = React.useRef(0);
   const still = useReducedMotion();
   const front = deck[index] ?? deck[0];
   indexRef.current = index;
-  React.useLayoutEffect(() => {
-    if (start.current) paint(drag.current);
-    else if (flyRef.current) {
-      const el = frontRef.current;
-      if (el && !still) {
-        el.style.transition =
-          'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1)';
-        el.style.transform = deckFlyTransform(flyRef.current);
-      }
-    }
-  });
   React.useEffect(() => onFront(front), [front, onFront]);
   React.useEffect(() => {
     setIndex(0);
@@ -244,6 +243,8 @@ function CardDeck({
     setFly(0);
     setFade(false);
     drag.current = 0;
+    paintGen.current += 1;
+    cancelAnimationFrame(frame.current);
     window.clearTimeout(flyTimer.current);
   }, [deckKey]);
   React.useEffect(() => {
@@ -277,26 +278,77 @@ function CardDeck({
     }
   }, [wash, washA, washB, washFront]);
 
-  const layers: { item: BaseItemDto; depth: number }[] = [];
-  const seen = new Set<string>();
-  for (let depth = 0; depth < Math.min(3, deck.length); depth++) {
-    const item = deck[(index + depth) % deck.length];
-    if (!item?.Id || seen.has(item.Id)) continue;
-    seen.add(item.Id);
-    layers.push({ item, depth });
-  }
+  const prevItem =
+    deck.length > 1 ? deck[(index - 1 + deck.length) % deck.length] : undefined;
+  const nextItem =
+    deck.length > 1 ? deck[(index + 1) % deck.length] : undefined;
+  const afterItem =
+    deck.length > 2 ? deck[(index + 2) % deck.length] : undefined;
+
+  const stopPaint = () => {
+    paintGen.current += 1;
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+  };
+
+  const restDeck = (animate = false) => {
+    const ease = `transform ${DECK_FLY_MS}ms cubic-bezier(0.22, 1.15, 0.36, 1)`;
+    const frontEl = frontRef.current;
+    if (frontEl) {
+      frontEl.style.transition = animate ? ease : 'none';
+      frontEl.style.transform = 'translate3d(0, 0, 0)';
+      frontEl.style.opacity = '1';
+      frontEl.style.zIndex = '3';
+    }
+    if (nextRef.current) {
+      nextRef.current.style.transition = animate ? ease : 'none';
+      nextRef.current.style.transform = deckPeekTransform(1);
+      nextRef.current.style.opacity = '0.92';
+      nextRef.current.style.zIndex = '2';
+    }
+    if (prevRef.current) {
+      prevRef.current.style.transition = animate ? ease : 'none';
+      prevRef.current.style.transform = deckPrevTransform();
+      prevRef.current.style.opacity = '0.9';
+      prevRef.current.style.zIndex = '2';
+    }
+  };
+
+  React.useLayoutEffect(() => {
+    if (flyRef.current || start.current) return;
+    restDeck(false);
+  }, [index, fly, deckKey]);
 
   const paint = (dx: number, animate = false) => {
+    if (!deckPaintAllowed(!!flyRef.current, !!start.current) && !animate)
+      return;
+    if (flyRef.current) return;
     const el = frontRef.current;
     if (!el || still) return;
-    el.style.transition = animate
-      ? 'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1)'
-      : 'none';
+    if (!dx && animate) {
+      restDeck(true);
+      return;
+    }
+    const ease = `transform ${DECK_FLY_MS}ms cubic-bezier(0.22, 1.15, 0.36, 1)`;
+    el.style.transition = animate ? ease : 'none';
     el.style.transform = dx ? deckDragTransform(dx) : 'translate3d(0, 0, 0)';
+    const width = el.clientWidth || 300;
+    const progress = deckRiseProgress(dx, width);
+    const back = prevRef.current ?? nextRef.current;
+    const rising = dx < 0 ? nextRef.current : dx > 0 ? back : null;
+    if (rising) {
+      rising.style.transition = animate ? ease : 'none';
+      rising.style.transform =
+        dx < 0
+          ? deckNextRiseTransform(progress)
+          : deckPrevRiseTransform(progress);
+      rising.style.opacity = String(0.92 + 0.08 * progress);
+    }
   };
 
   const finishFly = (dir: -1 | 1) => {
     window.clearTimeout(flyTimer.current);
+    stopPaint();
     const next = nextDeckIndex(indexRef.current, dir, deck.length);
     indexRef.current = next;
     flyRef.current = 0;
@@ -304,15 +356,12 @@ function CardDeck({
     setFly(0);
     setFade(false);
     drag.current = 0;
-    const el = frontRef.current;
-    if (el) {
-      el.style.transition = '';
-      el.style.transform = '';
-    }
   };
 
   const settle = (dir: -1 | 1) => {
     if (deck.length < 2) return;
+    stopPaint();
+    start.current = null;
     if (flyRef.current) finishFly(flyRef.current);
     if (still) {
       setFade(true);
@@ -322,14 +371,28 @@ function CardDeck({
     flyRef.current = dir;
     setFly(dir);
     const el = frontRef.current;
+    const dx = drag.current || (dir === 1 ? -1 : 1);
+    const ease = `transform ${DECK_FLY_MS}ms cubic-bezier(0.22, 1.15, 0.36, 1)`;
     if (el) {
-      el.style.transition = 'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1)';
-      el.style.transform = deckFlyTransform(dir);
+      el.style.transition = 'none';
+      el.style.transform = deckDragTransform(drag.current);
+      void el.offsetWidth;
+      el.style.transition = ease;
+      el.style.transform = deckExitTransform(dx);
     }
-    flyTimer.current = window.setTimeout(() => finishFly(dir), 280);
+    const incoming =
+      dir === 1 ? nextRef.current : (prevRef.current ?? nextRef.current);
+    if (incoming) {
+      incoming.style.transition = ease;
+      incoming.style.transform = 'translate3d(0, 0, 0)';
+      incoming.style.opacity = '1';
+      incoming.style.zIndex = '4';
+    }
+    flyTimer.current = window.setTimeout(() => finishFly(dir), DECK_FLY_MS);
   };
 
   const release = (dx: number, vx: number, width: number) => {
+    stopPaint();
     const dir = deckCommit(dx, vx, width);
     if (dir) settle(dir);
     else {
@@ -346,7 +409,7 @@ function CardDeck({
         <img
           src={washA}
           alt=""
-          className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl transition-opacity duration-500"
+          className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl transition-opacity duration-500"
           style={{ opacity: washFront === 'a' ? 0.7 : 0 }}
         />
       )}
@@ -354,7 +417,7 @@ function CardDeck({
         <img
           src={washB}
           alt=""
-          className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl transition-opacity duration-500"
+          className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl transition-opacity duration-500"
           style={{ opacity: washFront === 'b' ? 0.7 : 0 }}
         />
       )}
@@ -365,42 +428,47 @@ function CardDeck({
         onPointerDown={(e) => {
           ignoreTap.current = !!flyRef.current;
           if (flyRef.current) finishFly(flyRef.current);
+          stopPaint();
           start.current = { x: e.clientX, y: e.clientY, t: e.timeStamp };
-          last.current = { x: e.clientX, t: e.timeStamp };
+          samples.current = [{ x: e.clientX, t: e.timeStamp }];
           moved.current = false;
           drag.current = 0;
           dragY.current = 0;
           (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
         }}
         onPointerMove={(e) => {
-          if (!start.current) return;
+          if (!start.current || flyRef.current) return;
           const dx = e.clientX - start.current.x;
           const dy = e.clientY - start.current.y;
           if (Math.abs(dx) > DECK_TAP_SLOP || Math.abs(dy) > DECK_TAP_SLOP)
             moved.current = true;
           drag.current = dx;
           dragY.current = dy;
-          last.current = { x: e.clientX, t: e.timeStamp };
+          samples.current.push({ x: e.clientX, t: e.timeStamp });
+          if (samples.current.length > 8) samples.current.shift();
           if (still) return;
+          const gen = paintGen.current;
           cancelAnimationFrame(frame.current);
-          frame.current = requestAnimationFrame(() => paint(dx));
+          frame.current = requestAnimationFrame(() => {
+            if (gen !== paintGen.current) return;
+            paint(dx);
+          });
         }}
         onPointerUp={(e) => {
           if (!start.current) return;
           const dx = e.clientX - start.current.x;
-          const prev = last.current;
-          const dt = prev ? Math.max(1, e.timeStamp - prev.t) : 1;
-          const vx = prev ? (e.clientX - prev.x) / dt : 0;
+          const vx = deckVelocity(samples.current, e.clientX, e.timeStamp);
           const width = (e.currentTarget as HTMLElement).clientWidth;
           start.current = null;
-          last.current = null;
+          samples.current = [];
           release(dx, vx, width);
         }}
         onPointerCancel={() => {
           const dx = drag.current;
           const dy = dragY.current;
           start.current = null;
-          last.current = null;
+          samples.current = [];
+          stopPaint();
           const dir = deckCancelCommit(
             dx,
             dy,
@@ -414,39 +482,75 @@ function CardDeck({
           }
         }}
       >
-        {layers
-          .slice()
-          .reverse()
-          .map(({ item, depth }) => (
+        {afterItem &&
+          afterItem.Id !== front?.Id &&
+          afterItem.Id !== nextItem?.Id && (
             <div
-              key={item.Id}
-              ref={(node) => {
-                if (depth === 0) frontRef.current = node;
-              }}
-              data-deck-depth={depth}
+              key={afterItem.Id}
+              data-deck-depth={2}
               className="absolute inset-0"
               style={{
-                zIndex: 3 - depth,
-                opacity:
-                  still && depth === 0 && (fade || fly)
-                    ? 0.25
-                    : depth === 1
-                      ? 0.92
-                      : depth === 2
-                        ? 0.78
-                        : 1,
-                transform:
-                  depth === 0
-                    ? 'translate3d(0, 0, 0)'
-                    : deckPeekTransform(depth),
+                zIndex: 1,
+                opacity: 0.78,
                 transition:
                   'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1), opacity 280ms ease',
-                willChange: 'transform, opacity',
               }}
             >
-              <DeckCard item={item} client={client} front={depth === 0} />
+              <DeckCard item={afterItem} client={client} />
             </div>
-          ))}
+          )}
+        {prevItem &&
+          prevItem.Id !== nextItem?.Id &&
+          prevItem.Id !== front?.Id && (
+            <div
+              key={prevItem.Id}
+              ref={prevRef}
+              data-deck-role="prev"
+              className="absolute inset-0"
+              style={{
+                zIndex: 2,
+                opacity: 0.9,
+                transition:
+                  'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1), opacity 280ms ease',
+              }}
+            >
+              <DeckCard item={prevItem} client={client} front={fly !== 0} />
+            </div>
+          )}
+        {nextItem && nextItem.Id !== front?.Id && (
+          <div
+            key={nextItem.Id}
+            ref={nextRef}
+            data-deck-depth={1}
+            data-deck-role="next"
+            className="absolute inset-0"
+            style={{
+              zIndex: 2,
+              opacity: 0.92,
+              transition:
+                'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1), opacity 280ms ease',
+            }}
+          >
+            <DeckCard item={nextItem} client={client} front={fly !== 0} />
+          </div>
+        )}
+        {front && (
+          <div
+            key={front.Id}
+            ref={frontRef}
+            data-deck-depth={0}
+            className="absolute inset-0"
+            style={{
+              zIndex: 3,
+              opacity: still && (fade || fly) ? 0.25 : 1,
+              transition:
+                'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1), opacity 280ms ease',
+              willChange: 'transform, opacity',
+            }}
+          >
+            <DeckCard item={front} client={client} front />
+          </div>
+        )}
         {(loading || !front) && (
           <Skeleton className="absolute inset-0 rounded-[1.45rem]" />
         )}

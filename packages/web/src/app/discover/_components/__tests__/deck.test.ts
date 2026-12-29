@@ -3,7 +3,9 @@ import {
   deckCancelCommit,
   deckCommit,
   deckDragTransform,
-  deckFlyTransform,
+  deckExitTransform,
+  deckPaintAllowed,
+  deckVelocity,
 } from '../deck';
 
 describe('phone Discover card deck', () => {
@@ -21,9 +23,35 @@ describe('phone Discover card deck', () => {
     expect(deckCancelCommit(80, -12, 300)).toBe(-1);
   });
 
-  it('moves cards with transform only', () => {
+  it('exits in the same direction as the swipe', () => {
     expect(deckDragTransform(-40)).toContain('translate3d(-40px');
-    expect(deckFlyTransform(1)).toContain('translate3d(120%');
-    expect(deckFlyTransform(-1)).toContain('rotate(-14deg)');
+    expect(deckExitTransform(-40)).toContain('translate3d(-120%');
+    expect(deckExitTransform(40)).toContain('translate3d(120%');
+    expect(deckExitTransform(-40)).toContain('rotate(-14deg)');
+  });
+
+  it('ignores a stale drag frame after release or fly', () => {
+    expect(deckPaintAllowed(false, true)).toBe(true);
+    expect(deckPaintAllowed(true, false)).toBe(false);
+    expect(deckPaintAllowed(false, false)).toBe(false);
+    let x = -48;
+    const paint = (dx: number, flying: boolean, dragging: boolean) => {
+      if (!deckPaintAllowed(flying, dragging)) return;
+      x = dx;
+    };
+    paint(-120, true, false);
+    expect(x).toBe(-48);
+    paint(0, false, false);
+    expect(x).toBe(-48);
+  });
+
+  it('reads flick velocity from recent moves, not only the last delta', () => {
+    const samples = [
+      { x: 200, t: 0 },
+      { x: 160, t: 40 },
+      { x: 120, t: 80 },
+    ];
+    expect(deckVelocity(samples, 118, 84)).toBeLessThan(-0.5);
+    expect(deckVelocity([{ x: 10, t: 0 }], 12, 40)).toBeCloseTo(0.05);
   });
 });
