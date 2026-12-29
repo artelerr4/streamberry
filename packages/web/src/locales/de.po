@@ -3219,7 +3219,11 @@ msgid "New playlist"
 msgstr "Neue Playlist"
 
 #: src/app/discover/_components/phone.tsx
-msgid "New Releases"
+msgid "New Release Movies"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
+msgid "New Release Series"
 msgstr ""
 
 #: src/features/player/controls.tsx

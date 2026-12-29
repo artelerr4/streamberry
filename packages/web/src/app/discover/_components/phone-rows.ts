@@ -3,8 +3,10 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
 export type MovieRowId = 'trending' | 'recent' | 'top' | 'upcoming';
 export type CatalogKind = 'movies' | 'tvshows' | 'mixed' | 'other';
 
+export type SeriesRowId = 'series' | 'series-recent';
+
 export interface RowSource {
-  id: MovieRowId | 'series';
+  id: MovieRowId | SeriesRowId;
   viewId: string;
   /** Catalog name when the row cannot honestly use its usual label. */
   catalogName?: string;
@@ -43,6 +45,11 @@ const SERIES_IDS = [
   'tmdb.discover.trending_tv_trending_series',
 ];
 
+const SERIES_RECENT_IDS = [
+  'mdblist.91048',
+  'tmdb.discover.new_series_new_series',
+];
+
 const GENRE_MOVIE_IDS = ['tmdb.top_movie', 'lumiere.popular'];
 const GENRE_SERIES_IDS = ['tmdb.top_series', 'lumiere.popular'];
 
@@ -68,6 +75,14 @@ const MOVIE_PATTERNS: Record<MovieRowId, RegExp[]> = {
 };
 
 const SERIES_PATTERNS = [/\bpopular\b/i, /\btrending\b/i];
+
+const SERIES_RECENT_PATTERNS = [
+  /\bnew releases?\b/i,
+  /\brecently added\b/i,
+  /\blatest\b/i,
+  /\bnewly added\b/i,
+  /\bnew (series|shows)\b/i,
+];
 
 const NICHE_NAME =
   /\b(netflix|hulu|disney\+?|hbo|prime video|apple tv|paramount|peacock|crunchyroll|discovery\+?|amc\+?|mgm\+?|starz|documentary|history releases?|top\s*10|by year|by language)\b/i;
@@ -193,7 +208,7 @@ function matchView(
 }
 
 function rowFor(
-  id: MovieRowId | 'series',
+  id: MovieRowId | SeriesRowId,
   view: BaseItemDto,
   usual: boolean
 ): RowSource {
@@ -246,6 +261,27 @@ export function pickSeriesRow(views: BaseItemDto[]): RowSource | undefined {
   const view = named ?? catalogs[0];
   if (!view?.Id) return undefined;
   return rowFor('series', view, !!named);
+}
+
+/**
+ * Latest series catalog for New Release Series. Prefers the live Latest Shows
+ * id, then the same name fallbacks as New Release Movies. Does not take a
+ * leftover catalog, so Popular Series keeps its own pick.
+ */
+export function pickSeriesRecentRow(
+  views: BaseItemDto[]
+): RowSource | undefined {
+  const catalogs = catalogsOf(views, 'tvshows').filter((view) => {
+    if (catalogKind(view) === 'tvshows') return true;
+    const id = catalogIdOf(view);
+    if (SERIES_RECENT_IDS.includes(id)) return true;
+    return /\b(shows?|series)\b/i.test(view.Name ?? '');
+  });
+  const view =
+    findByIds(catalogs, SERIES_RECENT_IDS, new Set()) ??
+    matchView(catalogs, SERIES_RECENT_PATTERNS, new Set());
+  if (!view?.Id) return undefined;
+  return rowFor('series-recent', view, true);
 }
 
 /** Catalog whose genre extra is real genres, used for chips, tiles, and the deck. */
@@ -301,12 +337,13 @@ export function withoutShown(
 }
 
 export function keepRowItems(
-  row: MovieRowId | 'series',
+  row: MovieRowId | SeriesRowId,
   items: BaseItemDto[],
   now = Date.now()
 ): BaseItemDto[] {
   if (row === 'upcoming')
     return items.filter((item) => isUnreleased(item, now));
-  if (row === 'recent') return items.filter((item) => isReleased(item, now));
+  if (row === 'recent' || row === 'series-recent')
+    return items.filter((item) => isReleased(item, now));
   return items;
 }
