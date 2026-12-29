@@ -3,6 +3,7 @@ import {
   bareCatalogId,
   catalogKind,
   catalogOrder,
+  hideDedupedRow,
   isNicheCatalog,
   isUnreleased,
   keepRowItems,
@@ -80,6 +81,15 @@ describe('phone Discover row sources', () => {
   it('matches each movie row to a distinct catalog and skips live, adult, and collections', () => {
     expect(usableCatalog(views[0]!)).toBe(false);
     expect(usableCatalog(views[1]!)).toBe(false);
+    expect(usableCatalog(view('rated', 'Late Night', 'movies'))).toBe(true);
+    expect(
+      usableCatalog({
+        Id: 'adult-rating',
+        Name: 'Late Night',
+        CollectionType: 'movies',
+        OfficialRating: '18+',
+      })
+    ).toBe(false);
     expect(pickMovieRows(views)).toEqual([
       { id: 'trending', viewId: 'trend' },
       { id: 'recent', viewId: 'recent' },
@@ -131,6 +141,13 @@ describe('phone Discover row sources', () => {
     expect(withoutShown(later, ['a', 'b', 'c']).length < MIN_ROW_ITEMS).toBe(
       true
     );
+  });
+
+  it('hides a short row only after dedupe removed titles', () => {
+    expect(hideDedupedRow(2, false)).toBe(false);
+    expect(hideDedupedRow(2, true)).toBe(true);
+    expect(hideDedupedRow(0, false)).toBe(true);
+    expect(hideDedupedRow(3, true)).toBe(false);
   });
 });
 
