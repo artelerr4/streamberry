@@ -19,16 +19,24 @@ import { FilterChip } from '@/components/filter-bar';
 import { useVersionPicker } from '@/features/versions/version-picker';
 import { useInView } from '@/hooks/use-in-view';
 import { settings, useSetting } from '@/lib/settings';
+import { focusOn, useAction, useStart } from '@/lib/input';
 import type { MenuSection } from '@/components/option-menu';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import type { JellyfinClient } from '@/lib/jellyfin/client';
 import type { Kind } from '../page';
 import { setDiscoverNav } from './nav';
 import { PhoneDiscover } from './phone';
+import {
+  TV_COLS,
+  TV_PAGE,
+  clampPage,
+  readDiscoverSpot,
+  rememberDiscoverSpot,
+  tvFocusSlot,
+  tvPageCount,
+  tvPageSlice,
+} from './tv-grid';
 import './apple.css';
-
-const TV_PAGE = 8;
-const TV_COLS = 4;
 
 export function useDiscoverStage() {
   const phone = useMediaQuery('(max-width: 767px)');
@@ -63,7 +71,7 @@ function HeroArt({
   client: JellyfinClient;
 }) {
   const src = item
-    ? (backdropUrl(client, item, { maxWidth: 1280 }) ??
+    ? (backdropUrl(client, item, { maxWidth: tvLayout() ? 800 : 1280 }) ??
       cardImages(client, item, 'poster', { maxWidth: 640 })[0])
     : null;
   const [shown, setShown] = React.useState(src);
@@ -74,7 +82,10 @@ function HeroArt({
     setShown(src);
   }, [src, shown]);
   return (
-    <div data-ui="discover-hero-art" className="absolute inset-0 overflow-hidden">
+    <div
+      data-ui="discover-hero-art"
+      className="absolute inset-0 overflow-hidden"
+    >
       {prev && (
         <img
           src={prev}
@@ -125,10 +136,7 @@ function HeroActions({
     <div
       data-ui="discover-hero-actions"
       data-nav-group
-      className={cn(
-        'flex flex-wrap gap-2 pt-3',
-        compact && 'gap-1.5'
-      )}
+      className={cn('flex flex-wrap gap-2 pt-3', compact && 'gap-1.5')}
       onKeyDown={(e) => {
         if (e.key !== 'ArrowRight') return;
         const actions = [
@@ -176,11 +184,7 @@ function HeroActions({
           setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
         }
       >
-        {favorite ? (
-          <Trans>✓ In Watchlist</Trans>
-        ) : (
-          <Trans>+ Watchlist</Trans>
-        )}
+        {favorite ? <Trans>✓ In Watchlist</Trans> : <Trans>+ Watchlist</Trans>}
       </button>
       <button
         type="button"
@@ -264,6 +268,7 @@ const DiscoverPoster = React.memo(function DiscoverPoster({
         data-focus="own"
         data-nav-start={start || undefined}
         data-item-id={item.Id}
+        data-row="discover-tv"
         href={href(itemPath(item))}
         title={item.Name ?? ''}
         className={cn(
@@ -278,13 +283,13 @@ const DiscoverPoster = React.memo(function DiscoverPoster({
           data-focus-frame
           className={cn(
             'relative overflow-hidden rounded-xl bg-zinc-900 ring-1 ring-white/10',
-            fill
-              ? 'h-full w-full'
-              : 'aspect-[2/3] w-full'
+            fill ? 'h-full w-full' : 'aspect-[2/3] w-full'
           )}
         >
           <Artwork
-            src={(width) => cardImages(client, item, 'poster', { maxWidth: width })}
+            src={(width) =>
+              cardImages(client, item, 'poster', { maxWidth: width })
+            }
             alt={item.Name ?? ''}
             className="group-hover/poster:scale-[1.04] group-focus-visible/poster:scale-[1.04]"
           />
@@ -391,14 +396,35 @@ export function DiscoverStage({
   const phone = useDiscoverPhone();
   const skin = useDiscoverSkin();
   const { client } = useSession();
+  const root = React.useRef<HTMLDivElement>(null);
+  const saved = viewId ? readDiscoverSpot(viewId) : null;
   const [hero, setHero] = React.useState<BaseItemDto | undefined>(items[0]);
-  const [page, setPage] = React.useState(0);
-  const follow = React.useCallback((item: BaseItemDto) => {
-    setHero(item);
-  }, []);
+  const [page, setPage] = React.useState(saved?.page ?? 0);
+  const pendingSlot = React.useRef<number | null>(
+    saved?.index != null ? saved.index % TV_PAGE : null
+  );
+  const follow = React.useCallback(
+    (item: BaseItemDto) => {
+      setHero(item);
+      if (!viewId || !item.Id) return;
+      const index = items.findIndex((entry) => entry.Id === item.Id);
+      rememberDiscoverSpot({
+        viewId,
+        page: index >= 0 ? Math.floor(index / TV_PAGE) : page,
+        itemId: item.Id,
+        index: index >= 0 ? index : undefined,
+      });
+    },
+    [items, page, viewId]
+  );
+  const catalog = `${viewId ?? ''}:${current}`;
+  const catalogRef = React.useRef(catalog);
   React.useEffect(() => {
+    if (catalogRef.current === catalog) return;
+    catalogRef.current = catalog;
     setPage(0);
-  }, [viewId, current]);
+    pendingSlot.current = 0;
+  }, [catalog]);
   React.useEffect(() => {
     if (!items.length) {
       setHero(undefined);
@@ -409,12 +435,53 @@ export function DiscoverStage({
     }
   }, [items, hero?.Id]);
 
-  const pages = Math.max(1, Math.ceil((total ?? items.length) / TV_PAGE));
-  const pageItems = items.slice(page * TV_PAGE, page * TV_PAGE + TV_PAGE);
+  const pages = tvPageCount(total ?? items.length);
+  const pageItems = tvPageSlice(items, page);
 
   React.useEffect(() => {
-    if (hasMore && (page + 1) * TV_PAGE >= items.length - TV_PAGE) onNeedMore();
+    if (!items.length && total == null) return;
+    setPage((currentPage) => clampPage(currentPage, pages));
+  }, [items.length, pages, total]);
+  React.useEffect(() => {
+    if (hasMore && (page + 1) * TV_PAGE >= items.length) onNeedMore();
   }, [hasMore, page, items.length, onNeedMore]);
+  React.useEffect(() => {
+    if (!stage) return;
+    for (const item of tvPageSlice(items, page + 1)) {
+      const src = cardImages(client, item, 'poster', { maxWidth: 320 })[0];
+      if (!src) continue;
+      const image = new Image();
+      image.src = src;
+    }
+  }, [client, items, page, stage]);
+  React.useLayoutEffect(() => {
+    if (pendingSlot.current == null) return;
+    const cards = [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
+      ),
+    ];
+    if (!cards.length) return;
+    const slot = tvFocusSlot(pendingSlot.current, cards.length);
+    const card = cards[slot];
+    pendingSlot.current = null;
+    if (card) {
+      focusOn(card);
+      const item = pageItems[slot];
+      if (item) follow(item);
+    }
+  }, [page, pageItems, follow]);
+  useStart(root, stage && !loading && pageItems.length > 0);
+  React.useEffect(() => {
+    if (!stage || loading || !pageItems.length) return;
+    const at = document.activeElement;
+    if (at instanceof HTMLElement && at !== document.body) return;
+    const start =
+      root.current?.querySelector<HTMLElement>(
+        '[data-ui="poster-card"][data-nav-start]'
+      ) ?? root.current?.querySelector<HTMLElement>('[data-ui="poster-card"]');
+    if (start) focusOn(start);
+  }, [stage, loading, pageItems.length, page]);
   const sentinel = useInView<HTMLDivElement>(
     () => {
       if (hasMore) onNeedMore();
@@ -443,32 +510,67 @@ export function DiscoverStage({
         item={item}
         client={client}
         showTitle={titles}
-        start={i === 0}
+        start={i === 0 && pendingSlot.current == null}
         fill={fill}
         onFocus={follow}
       />
     ));
 
+  const turnPage = React.useCallback(
+    (next: number, slot: number) => {
+      const target = clampPage(next, pages);
+      if (target === page) return false;
+      if (target * TV_PAGE >= items.length && hasMore) onNeedMore();
+      pendingSlot.current = slot;
+      setPage(target);
+      return true;
+    },
+    [hasMore, items.length, onNeedMore, page, pages]
+  );
+
   React.useEffect(() => {
     if (!stage) return;
+    const cardsOf = () => [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
+      ),
+    ];
+    const play = () =>
+      document.querySelector<HTMLElement>(
+        '[data-ui="discover-hero-action"][data-name="play"]'
+      );
+    const picker = () =>
+      document.querySelector<HTMLElement>(
+        '[data-ui="discover-pickers"] button, [data-ui="discover-pickers"] [data-ui="filter-chip"]'
+      );
+    const rail = () =>
+      document.querySelector<HTMLElement>(
+        '[data-ui="sidebar"] [aria-current="page"], [data-nav-back] [aria-current="page"]'
+      );
     const onKey = (e: KeyboardEvent) => {
       const active = document.activeElement;
       if (!(active instanceof HTMLElement)) return;
+      const cards = cardsOf();
+      const at = cards.indexOf(active);
       if (e.key === 'ArrowLeft') {
-        const card = active.closest<HTMLElement>('[data-ui="poster-card"]');
-        const grid = card?.closest('[data-ui="discover-tv-grid"]');
-        if (!card || !grid) return;
-        const cards = [
-          ...grid.querySelectorAll<HTMLElement>('[data-ui="poster-card"]'),
-        ];
-        if (cards.indexOf(card) % TV_COLS !== 0) return;
-        const play = document.querySelector<HTMLElement>(
-          '[data-ui="discover-hero-action"][data-name="play"]'
-        );
-        if (!play) return;
-        e.preventDefault();
-        e.stopPropagation();
-        play.focus();
+        if (at >= 0 && at % TV_COLS === 0) {
+          const button = play();
+          if (!button) return;
+          e.preventDefault();
+          e.stopPropagation();
+          focusOn(button);
+          return;
+        }
+        if (
+          active.matches('[data-ui="discover-hero-action"][data-name="play"]')
+        ) {
+          const menu = rail();
+          if (!menu) return;
+          e.preventDefault();
+          e.stopPropagation();
+          focusOn(menu);
+        }
+        return;
       }
       if (e.key === 'ArrowRight') {
         const actions = [
@@ -477,57 +579,42 @@ export function DiscoverStage({
           ),
         ];
         if (active !== actions.at(-1)) return;
-        const card = document.querySelector<HTMLElement>(
-          '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
-        );
+        const card = cards[0];
         if (!card) return;
         e.preventDefault();
         e.stopPropagation();
-        card.focus();
+        focusOn(card);
+        return;
       }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        const grid = active.closest('[data-ui="discover-tv-grid"]');
-        if (!grid) return;
-        const cards = [
-          ...grid.querySelectorAll<HTMLElement>('[data-ui="poster-card"]'),
-        ];
-        const at = cards.indexOf(active);
-        if (at < 0) return;
-        if (
-          e.key === 'ArrowDown' &&
-          at >= TV_PAGE - TV_COLS &&
-          page < pages - 1
-        ) {
+      if (e.key === 'ArrowUp') {
+        if (at >= 0 && at < TV_COLS) {
+          if (page > 0) {
+            e.preventDefault();
+            e.stopPropagation();
+            turnPage(page - 1, at + TV_COLS);
+            return;
+          }
+          const chip = picker();
+          if (!chip) return;
           e.preventDefault();
           e.stopPropagation();
-          const next = page + 1;
-          setPage(next);
-          requestAnimationFrame(() => {
-            const first = document.querySelector<HTMLElement>(
-              '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
-            );
-            first?.focus();
-            const item = items[next * TV_PAGE];
-            if (item) follow(item);
-          });
+          focusOn(chip);
         }
-        if (e.key === 'ArrowUp' && at < TV_COLS && page > 0) {
+        return;
+      }
+      if (e.key === 'ArrowDown') {
+        if (active.closest('[data-ui="discover-pickers"]')) {
+          const card = cards[0];
+          if (!card) return;
           e.preventDefault();
           e.stopPropagation();
-          const prev = page - 1;
-          setPage(prev);
-          requestAnimationFrame(() => {
-            const cardsNow = [
-              ...document.querySelectorAll<HTMLElement>(
-                '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
-              ),
-            ];
-            const target = cardsNow[Math.min(at + TV_COLS, cardsNow.length - 1)];
-            target?.focus();
-            const item =
-              items[prev * TV_PAGE + Math.min(at + TV_COLS, TV_PAGE - 1)];
-            if (item) follow(item);
-          });
+          focusOn(card);
+          return;
+        }
+        if (at >= TV_PAGE - TV_COLS && page < pages - 1) {
+          e.preventDefault();
+          e.stopPropagation();
+          turnPage(page + 1, at % TV_COLS);
         }
       }
     };
@@ -536,7 +623,23 @@ export function DiscoverStage({
       return e.defaultPrevented;
     });
     return () => setDiscoverNav(null);
-  }, [stage, page, pages, items, follow]);
+  }, [stage, page, pages, turnPage]);
+
+  useAction(
+    'back',
+    () => {
+      if (!stage || page <= 0) return false;
+      const cards = [
+        ...document.querySelectorAll<HTMLElement>(
+          '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
+        ),
+      ];
+      const at = cards.indexOf(document.activeElement as HTMLElement);
+      turnPage(page - 1, at >= 0 ? at : 0);
+      return true;
+    },
+    stage
+  );
 
   const onGridKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'ArrowLeft') {
@@ -547,50 +650,31 @@ export function DiscoverStage({
       ];
       const at = cards.indexOf(document.activeElement as HTMLElement);
       if (at >= 0 && at % TV_COLS === 0) {
-        const play = document.querySelector<HTMLElement>(
+        const button = document.querySelector<HTMLElement>(
           '[data-ui="discover-hero-action"][data-name="play"]'
         );
-        if (play) {
+        if (button) {
           e.preventDefault();
-          play.focus();
+          focusOn(button);
         }
       }
       return;
     }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     const cards = [
-      ...e.currentTarget.querySelectorAll<HTMLElement>('[data-ui="poster-card"]'),
+      ...e.currentTarget.querySelectorAll<HTMLElement>(
+        '[data-ui="poster-card"]'
+      ),
     ];
     const at = cards.indexOf(document.activeElement as HTMLElement);
     if (at < 0) return;
     if (e.key === 'ArrowDown' && at >= TV_PAGE - TV_COLS && page < pages - 1) {
       e.preventDefault();
-      const next = page + 1;
-      setPage(next);
-      requestAnimationFrame(() => {
-        const first = document.querySelector<HTMLElement>(
-          `[data-ui="discover-tv-grid"] [data-ui="poster-card"]`
-        );
-        first?.focus();
-        const item = items[next * TV_PAGE];
-        if (item) follow(item);
-      });
+      turnPage(page + 1, at % TV_COLS);
     }
     if (e.key === 'ArrowUp' && at < TV_COLS && page > 0) {
       e.preventDefault();
-      const prev = page - 1;
-      setPage(prev);
-      requestAnimationFrame(() => {
-        const cardsNow = [
-          ...document.querySelectorAll<HTMLElement>(
-            '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
-          ),
-        ];
-        const target = cardsNow[Math.min(at + TV_COLS, cardsNow.length - 1)];
-        target?.focus();
-        const item = items[prev * TV_PAGE + Math.min(at + TV_COLS, TV_PAGE - 1)];
-        if (item) follow(item);
-      });
+      turnPage(page - 1, at + TV_COLS);
     }
   };
 
@@ -601,9 +685,11 @@ export function DiscoverStage({
   if (stage) {
     return (
       <div
+        ref={root}
         data-ui="discover-stage"
         data-layout="stage"
         data-discover-skin={skin}
+        data-nav-start
         className="relative flex h-[calc(100dvh-var(--top-bar,0px))] overflow-hidden bg-[var(--background,#09090b)]"
       >
         <section className="relative w-[40%] min-w-[18rem] shrink-0">
@@ -618,6 +704,7 @@ export function DiscoverStage({
           <div
             data-ui="discover-tv-grid"
             data-nav-group
+            data-row="discover-tv"
             onKeyDown={onGridKey}
             className="mt-4 grid min-h-0 min-w-0 flex-1 grid-cols-4 grid-rows-2 gap-3 overflow-hidden"
           >
