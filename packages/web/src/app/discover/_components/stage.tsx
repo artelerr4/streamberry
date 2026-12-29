@@ -2,13 +2,13 @@ import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { IoPlay } from 'react-icons/io5';
-import { Button } from '@aiostreams/ui/button';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { tvLayout } from '@/lib/device';
 import { useSession } from '@/lib/jellyfin/session';
-import { useItem } from '@/lib/jellyfin/queries';
+import { useFetchNextUp, useItem } from '@/lib/jellyfin/queries';
+import { useSetFavorite } from '@/lib/jellyfin/watch-state';
 import { cardImages, backdropUrl } from '@/lib/artwork/urls';
 import { duration, itemTitle, ticksToMs } from '@/lib/format';
 import { href, itemPath, navigate } from '@/lib/paths';
@@ -18,19 +18,27 @@ import { Anchor } from '@/components/anchor';
 import { FilterChip } from '@/components/filter-bar';
 import { useVersionPicker } from '@/features/versions/version-picker';
 import { useInView } from '@/hooks/use-in-view';
+import { settings, useSetting } from '@/lib/settings';
 import type { MenuSection } from '@/components/option-menu';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import type { JellyfinClient } from '@/lib/jellyfin/client';
 import type { Kind } from '../page';
+import { setDiscoverNav } from './nav';
+import './apple.css';
 
-const FOLLOW_MS = 220;
 const TV_PAGE = 8;
+const TV_COLS = 4;
 
 export function useDiscoverStage() {
   const wide = useMediaQuery(
     '(min-width: 1024px) and (min-height: 560px) and (orientation: landscape)'
   );
   return tvLayout() || wide;
+}
+
+function useDiscoverSkin() {
+  const [skin] = useSetting(settings.theme.skin);
+  return skin === 'default' || skin === 'apple-tv' ? 'apple-tv' : skin;
 }
 
 function metaLine(item: BaseItemDto) {
@@ -82,6 +90,111 @@ function HeroArt({
   );
 }
 
+function HeroActions({
+  item,
+  compact,
+}: {
+  item: BaseItemDto;
+  compact?: boolean;
+}) {
+  const picker = useVersionPicker();
+  const fetchNextUp = useFetchNextUp();
+  const setFavorite = useSetFavorite();
+  const favorite = !!item.UserData?.IsFavorite;
+  const playable =
+    item.Type === 'Series' ||
+    ((item.Type === 'Movie' || item.Type === 'Episode') &&
+      item.LocationType !== 'Virtual');
+  const play = () =>
+    item.Type === 'Series'
+      ? void fetchNextUp(item.Id!).then((episode) =>
+          episode
+            ? picker.play(episode, {
+                startMs: ticksToMs(episode.UserData?.PlaybackPositionTicks),
+              })
+            : navigate(itemPath(item))
+        )
+      : picker.play(item, {
+          startMs: ticksToMs(item.UserData?.PlaybackPositionTicks),
+        });
+  return (
+    <div
+      data-ui="discover-hero-actions"
+      data-nav-group
+      className={cn(
+        'flex flex-wrap gap-2 pt-3',
+        compact && 'gap-1.5'
+      )}
+      onKeyDown={(e) => {
+        if (e.key !== 'ArrowRight') return;
+        const actions = [
+          ...e.currentTarget.querySelectorAll<HTMLElement>(
+            '[data-ui="discover-hero-action"]'
+          ),
+        ];
+        if (document.activeElement !== actions.at(-1)) return;
+        const card = document.querySelector<HTMLElement>(
+          '[data-ui="discover-tv-grid"] [data-ui="poster-card"], [data-ui="poster-card"]'
+        );
+        if (card) {
+          e.preventDefault();
+          card.focus();
+        }
+      }}
+    >
+      {playable && (
+        <button
+          type="button"
+          data-ui="discover-hero-action"
+          data-name="play"
+          data-focus="own"
+          className={cn(
+            'inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-black',
+            compact && 'h-10 gap-1.5 px-3 text-[13px]'
+          )}
+          onClick={play}
+        >
+          <IoPlay className="size-5" />
+          <Trans>Play Instant</Trans>
+        </button>
+      )}
+      <button
+        type="button"
+        data-ui="discover-hero-action"
+        data-name="watchlist"
+        data-focus="own"
+        className={cn(
+          'inline-flex h-11 items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white/75 backdrop-blur-md',
+          compact && 'h-10 px-3 text-[13px]'
+        )}
+        onClick={() =>
+          item.Id &&
+          setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
+        }
+      >
+        {favorite ? (
+          <Trans>✓ In Watchlist</Trans>
+        ) : (
+          <Trans>+ Watchlist</Trans>
+        )}
+      </button>
+      <button
+        type="button"
+        data-ui="discover-hero-action"
+        data-name="details"
+        data-focus="own"
+        className={cn(
+          'inline-flex h-11 items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white/75 backdrop-blur-md',
+          compact && 'h-10 px-3 text-[13px]'
+        )}
+        onClick={() => navigate(itemPath(item))}
+      >
+        <Trans>Details</Trans>
+      </button>
+    </div>
+  );
+}
+
 function HeroCopy({
   item,
   compact,
@@ -91,7 +204,6 @@ function HeroCopy({
 }) {
   const details = useItem(item?.Id ?? '');
   const shown = details.data ?? item;
-  const picker = useVersionPicker();
   if (!shown) {
     return (
       <div className="space-y-3">
@@ -120,43 +232,7 @@ function HeroCopy({
           {shown.Overview}
         </p>
       )}
-      {compact ? (
-        <div className="flex gap-2 pt-2">
-          <Button
-            intent="white"
-            className="h-11 min-w-28 rounded-full px-5"
-            onClick={() => picker.play(shown)}
-          >
-            <IoPlay className="size-5" />
-            <Trans>Play</Trans>
-          </Button>
-          <Button
-            intent="gray"
-            className="h-11 min-w-28 rounded-full px-5"
-            onClick={() => navigate(itemPath(shown))}
-          >
-            <Trans>Details</Trans>
-          </Button>
-        </div>
-      ) : (
-        <p
-          data-ui="discover-remote-hints"
-          className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-3 text-sm text-white/80"
-        >
-          <span>
-            <kbd className="me-1.5 rounded-md bg-white px-1.5 py-0.5 text-xs font-bold text-black">
-              OK
-            </kbd>
-            <Trans>Details</Trans>
-          </span>
-          <span>
-            <kbd className="me-1.5 rounded-md bg-white/15 px-1.5 py-0.5 text-xs font-semibold text-white">
-              <Trans>Hold OK</Trans>
-            </kbd>
-            <Trans>Options</Trans>
-          </span>
-        </p>
-      )}
+      <HeroActions item={shown} compact={compact} />
     </div>
   );
 }
@@ -166,12 +242,14 @@ const DiscoverPoster = React.memo(function DiscoverPoster({
   client,
   showTitle,
   start,
+  fill,
   onFocus,
 }: {
   item: BaseItemDto;
   client: JellyfinClient;
   showTitle?: boolean;
   start?: boolean;
+  fill?: boolean;
   onFocus(item: BaseItemDto): void;
 }) {
   return (
@@ -181,16 +259,25 @@ const DiscoverPoster = React.memo(function DiscoverPoster({
         data-shape="poster"
         data-focus="own"
         data-nav-start={start || undefined}
+        data-item-id={item.Id}
         href={href(itemPath(item))}
         title={item.Name ?? ''}
-        className="group/poster block space-y-1.5"
+        className={cn(
+          'group/poster block space-y-1.5',
+          fill && 'flex h-full min-h-0 flex-col items-center justify-center'
+        )}
         onFocus={() => onFocus(item)}
         onPointerEnter={() => onFocus(item)}
       >
         <div
           data-ui="poster-card-image"
           data-focus-frame
-          className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-zinc-900 ring-1 ring-white/10"
+          className={cn(
+            'relative overflow-hidden rounded-xl bg-zinc-900 ring-1 ring-white/10',
+            fill
+              ? 'h-full w-full'
+              : 'aspect-[2/3] w-full'
+          )}
         >
           <Artwork
             src={(width) => cardImages(client, item, 'poster', { maxWidth: width })}
@@ -295,38 +382,32 @@ export function DiscoverStage({
   onNeedMore(): void;
 }) {
   const stage = useDiscoverStage();
+  const skin = useDiscoverSkin();
   const { client } = useSession();
   const [hero, setHero] = React.useState<BaseItemDto | undefined>(items[0]);
-  const [focusId, setFocusId] = React.useState<string | undefined>(items[0]?.Id);
-  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [page, setPage] = React.useState(0);
   const follow = React.useCallback((item: BaseItemDto) => {
-    setFocusId(item.Id);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setHero(item), FOLLOW_MS);
+    setHero(item);
   }, []);
-  React.useEffect(() => () => clearTimeout(timer.current), []);
+  React.useEffect(() => {
+    setPage(0);
+  }, [viewId, current]);
   React.useEffect(() => {
     if (!items.length) {
       setHero(undefined);
-      setFocusId(undefined);
       return;
     }
     if (!items.some((item) => item.Id === hero?.Id)) {
       setHero(items[0]);
-      setFocusId(items[0]?.Id);
     }
   }, [items, hero?.Id]);
 
-  const focusIndex = Math.max(
-    0,
-    items.findIndex((item) => item.Id === focusId)
-  );
-  const page = Math.floor(focusIndex / TV_PAGE) + 1;
   const pages = Math.max(1, Math.ceil((total ?? items.length) / TV_PAGE));
+  const pageItems = items.slice(page * TV_PAGE, page * TV_PAGE + TV_PAGE);
 
   React.useEffect(() => {
-    if (hasMore && focusIndex >= items.length - TV_PAGE) onNeedMore();
-  }, [hasMore, focusIndex, items.length, onNeedMore]);
+    if (hasMore && (page + 1) * TV_PAGE >= items.length - TV_PAGE) onNeedMore();
+  }, [hasMore, page, items.length, onNeedMore]);
   const sentinel = useInView<HTMLDivElement>(
     () => {
       if (hasMore) onNeedMore();
@@ -348,7 +429,7 @@ export function DiscoverStage({
     />
   );
 
-  const posters = (list: BaseItemDto[], titles: boolean) =>
+  const posters = (list: BaseItemDto[], titles: boolean, fill = false) =>
     list.map((item, i) => (
       <DiscoverPoster
         key={item.Id}
@@ -356,16 +437,163 @@ export function DiscoverStage({
         client={client}
         showTitle={titles}
         start={i === 0}
+        fill={fill}
         onFocus={follow}
       />
     ));
+
+  React.useEffect(() => {
+    if (!stage) return;
+    const onKey = (e: KeyboardEvent) => {
+      const active = document.activeElement;
+      if (!(active instanceof HTMLElement)) return;
+      if (e.key === 'ArrowLeft') {
+        const card = active.closest<HTMLElement>('[data-ui="poster-card"]');
+        const grid = card?.closest('[data-ui="discover-tv-grid"]');
+        if (!card || !grid) return;
+        const cards = [
+          ...grid.querySelectorAll<HTMLElement>('[data-ui="poster-card"]'),
+        ];
+        if (cards.indexOf(card) % TV_COLS !== 0) return;
+        const play = document.querySelector<HTMLElement>(
+          '[data-ui="discover-hero-action"][data-name="play"]'
+        );
+        if (!play) return;
+        e.preventDefault();
+        e.stopPropagation();
+        play.focus();
+      }
+      if (e.key === 'ArrowRight') {
+        const actions = [
+          ...document.querySelectorAll<HTMLElement>(
+            '[data-ui="discover-hero-action"]'
+          ),
+        ];
+        if (active !== actions.at(-1)) return;
+        const card = document.querySelector<HTMLElement>(
+          '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
+        );
+        if (!card) return;
+        e.preventDefault();
+        e.stopPropagation();
+        card.focus();
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        const grid = active.closest('[data-ui="discover-tv-grid"]');
+        if (!grid) return;
+        const cards = [
+          ...grid.querySelectorAll<HTMLElement>('[data-ui="poster-card"]'),
+        ];
+        const at = cards.indexOf(active);
+        if (at < 0) return;
+        if (
+          e.key === 'ArrowDown' &&
+          at >= TV_PAGE - TV_COLS &&
+          page < pages - 1
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          const next = page + 1;
+          setPage(next);
+          requestAnimationFrame(() => {
+            const first = document.querySelector<HTMLElement>(
+              '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
+            );
+            first?.focus();
+            const item = items[next * TV_PAGE];
+            if (item) follow(item);
+          });
+        }
+        if (e.key === 'ArrowUp' && at < TV_COLS && page > 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          const prev = page - 1;
+          setPage(prev);
+          requestAnimationFrame(() => {
+            const cardsNow = [
+              ...document.querySelectorAll<HTMLElement>(
+                '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
+              ),
+            ];
+            const target = cardsNow[Math.min(at + TV_COLS, cardsNow.length - 1)];
+            target?.focus();
+            const item =
+              items[prev * TV_PAGE + Math.min(at + TV_COLS, TV_PAGE - 1)];
+            if (item) follow(item);
+          });
+        }
+      }
+    };
+    setDiscoverNav((e) => {
+      onKey(e);
+      return e.defaultPrevented;
+    });
+    return () => setDiscoverNav(null);
+  }, [stage, page, pages, items, follow]);
+
+  const onGridKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') {
+      const cards = [
+        ...e.currentTarget.querySelectorAll<HTMLElement>(
+          '[data-ui="poster-card"]'
+        ),
+      ];
+      const at = cards.indexOf(document.activeElement as HTMLElement);
+      if (at >= 0 && at % TV_COLS === 0) {
+        const play = document.querySelector<HTMLElement>(
+          '[data-ui="discover-hero-action"][data-name="play"]'
+        );
+        if (play) {
+          e.preventDefault();
+          play.focus();
+        }
+      }
+      return;
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const cards = [
+      ...e.currentTarget.querySelectorAll<HTMLElement>('[data-ui="poster-card"]'),
+    ];
+    const at = cards.indexOf(document.activeElement as HTMLElement);
+    if (at < 0) return;
+    if (e.key === 'ArrowDown' && at >= TV_PAGE - TV_COLS && page < pages - 1) {
+      e.preventDefault();
+      const next = page + 1;
+      setPage(next);
+      requestAnimationFrame(() => {
+        const first = document.querySelector<HTMLElement>(
+          `[data-ui="discover-tv-grid"] [data-ui="poster-card"]`
+        );
+        first?.focus();
+        const item = items[next * TV_PAGE];
+        if (item) follow(item);
+      });
+    }
+    if (e.key === 'ArrowUp' && at < TV_COLS && page > 0) {
+      e.preventDefault();
+      const prev = page - 1;
+      setPage(prev);
+      requestAnimationFrame(() => {
+        const cardsNow = [
+          ...document.querySelectorAll<HTMLElement>(
+            '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
+          ),
+        ];
+        const target = cardsNow[Math.min(at + TV_COLS, cardsNow.length - 1)];
+        target?.focus();
+        const item = items[prev * TV_PAGE + Math.min(at + TV_COLS, TV_PAGE - 1)];
+        if (item) follow(item);
+      });
+    }
+  };
 
   if (stage) {
     return (
       <div
         data-ui="discover-stage"
         data-layout="stage"
-        className="relative flex h-[calc(100dvh-var(--top-bar,0px))] overflow-hidden bg-[#09090b]"
+        data-discover-skin={skin}
+        className="relative flex h-[calc(100dvh-var(--top-bar,0px))] overflow-hidden bg-[var(--background,#09090b)]"
       >
         <section className="relative w-[40%] min-w-[18rem] shrink-0">
           <HeroArt item={hero} client={client} />
@@ -377,15 +605,16 @@ export function DiscoverStage({
         <section className="flex min-w-0 flex-1 flex-col px-5 pb-4 pt-[calc(1rem+env(safe-area-inset-top))] lg:pe-8">
           {pickers}
           <div
+            data-ui="discover-tv-grid"
             data-nav-group
-            data-nav-wrap
-            className="mt-4 grid min-h-0 flex-1 grid-cols-4 content-start gap-3 overflow-y-auto pe-1"
+            onKeyDown={onGridKey}
+            className="mt-4 grid min-h-0 min-w-0 flex-1 grid-cols-4 grid-rows-2 gap-3 overflow-hidden"
           >
             {loading &&
               Array.from({ length: TV_PAGE }, (_, i) => (
-                <Skeleton key={i} className="aspect-[2/3] rounded-xl" />
+                <Skeleton key={i} className="h-full rounded-xl" />
               ))}
-            {!loading && posters(items, false)}
+            {!loading && posters(pageItems, false, true)}
           </div>
           {!loading && !items.length && (
             <p className="py-8 text-[--muted]">
@@ -397,17 +626,16 @@ export function DiscoverStage({
             className="mt-3 flex items-center gap-3 text-sm text-white/70"
           >
             <span>
-              {page} / {pages}
+              {page + 1} / {pages}
             </span>
             <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
               <div
-                className="h-full rounded-full bg-[--sb-berry] transition-[width] duration-300"
-                style={{ width: `${(page / pages) * 100}%` }}
+                className="h-full rounded-full bg-white transition-[width] duration-300"
+                style={{ width: `${((page + 1) / pages) * 100}%` }}
               />
             </div>
             <span className="truncate text-white/55">{catalogName}</span>
           </footer>
-          <div ref={sentinel} />
         </section>
       </div>
     );
@@ -417,16 +645,20 @@ export function DiscoverStage({
     <div
       data-ui="discover-stage"
       data-layout="phone"
-      className="relative min-h-[100dvh] bg-[#09090b] pb-[calc(var(--nav-bar)+1rem)]"
+      data-discover-skin={skin}
+      className="relative min-h-[100dvh] bg-[var(--background,#09090b)] pb-[calc(var(--nav-bar)+1rem)]"
     >
-      <section className="relative h-[min(34rem,72svh)] overflow-hidden">
+      <section className="relative h-[min(36rem,74svh)] overflow-hidden">
         <HeroArt item={hero} client={client} />
         <div className="absolute inset-0 bg-[linear-gradient(to_top,#09090b_0%,rgba(9,9,11,0.55)_38%,transparent_70%)]" />
         <div className="absolute inset-x-0 bottom-0 px-4 pb-5 pt-16">
           <HeroCopy item={hero} compact />
         </div>
       </section>
-      <div className="sticky top-0 z-10 border-b border-white/5 bg-[#09090b]/92 px-4 py-2 backdrop-blur-md pt-[max(0.5rem,env(safe-area-inset-top))]">
+      <div
+        data-ui="discover-sticky"
+        className="sticky top-0 z-10 border-b border-white/5 bg-[#09090b]/92 px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur-md"
+      >
         {pickers}
       </div>
       <div data-nav-group className="grid grid-cols-3 gap-2.5 px-3 pt-3">
