@@ -6,8 +6,11 @@ import { landscapeUrls } from '@/lib/artwork/urls';
 import { navigate, to } from '@/lib/paths';
 import { MediaRow } from '@/components/media/media-row';
 import { WideCard } from '@/components/media/cards';
-import { assignGenreArt } from '@/app/discover/_components/phone-filter';
-import { recommendationGenres, recommendationItems } from './based-on-you-data';
+import {
+  recommendationGenres,
+  recommendationItems,
+  recommendationTileArt,
+} from './based-on-you-data';
 
 const GENRE_TILES = 8;
 
@@ -20,8 +23,7 @@ export function BasedOnYouRow() {
   const pending = recommendations.isLoading || !!recommendations.data?.Pending;
   if (!pending && !items.length) return null;
   const genres = recommendationGenres(items).slice(0, GENRE_TILES);
-  const art = assignGenreArt(genres, items);
-  const allArt = items[0];
+  const art = recommendationTileArt(items, genres);
   return (
     <MediaRow
       id={BASED_ON_YOU_ID}
@@ -29,19 +31,23 @@ export function BasedOnYouRow() {
       shape="wide"
       loading={pending && !items.length}
     >
-      {allArt && (
+      {art.all && (
         <WideCard
+          unavailable
           onClick={() => navigate(to.basedOnYou())}
-          image={(width) => landscapeUrls(client, allArt, { maxWidth: width })}
+          image={(width) =>
+            landscapeUrls(client, art.all!, { maxWidth: width })
+          }
           title={t`All`}
         />
       )}
       {genres.map((genre) => {
-        const item = art[genre] ?? allArt;
+        const item = art.genres[genre];
         if (!item) return null;
         return (
           <WideCard
             key={genre}
+            unavailable
             onClick={() => navigate(to.basedOnYou({ genre }))}
             image={(width) => landscapeUrls(client, item, { maxWidth: width })}
             title={genre}

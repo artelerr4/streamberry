@@ -9,6 +9,7 @@ import { useSetFavorite } from '@/lib/jellyfin/watch-state';
 import { backdropUrl, posterUrl } from '@/lib/artwork/urls';
 import { itemTitle, ticksToMs } from '@/lib/format';
 import { itemPath, navigate } from '@/lib/paths';
+import { tvLayout } from '@/lib/device';
 import { useVersionPicker } from '@/features/versions/version-picker';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import {
@@ -20,7 +21,7 @@ import {
   deckRestTransform,
 } from './deck';
 import { nextDeckIndex } from './phone-filter';
-import { setDeckSelect, setDeckTurn } from './nav';
+import type { DeckControl } from './nav';
 
 export function deckPlayable(item: BaseItemDto): boolean {
   return (
@@ -40,11 +41,13 @@ export function TvDeck({
   frontId,
   onFront,
   onLeaveToGrid,
+  controlRef,
 }: {
   items: BaseItemDto[];
   frontId?: string;
   onFront(item: BaseItemDto | undefined): void;
   onLeaveToGrid(): void;
+  controlRef: React.MutableRefObject<DeckControl | null>;
 }) {
   const { client } = useSession();
   const deck = items.slice(0, 8);
@@ -125,25 +128,15 @@ export function TvDeck({
 
   const openFront = React.useCallback(() => {
     if (!front) return;
-    if (deckPlayable(front)) {
-      rootRef.current?.parentElement
-        ?.querySelector<HTMLElement>(
-          '[data-ui="discover-hero-action"][data-name="play"]'
-        )
-        ?.click();
-      return;
-    }
     navigate(itemPath(front));
   }, [front]);
 
   React.useEffect(() => {
-    setDeckTurn(turn);
-    setDeckSelect(openFront);
+    controlRef.current = { turn, select: openFront };
     return () => {
-      setDeckTurn(null);
-      setDeckSelect(null);
+      if (controlRef.current?.turn === turn) controlRef.current = null;
     };
-  }, [turn, openFront]);
+  }, [controlRef, turn, openFront]);
 
   const wash = front
     ? (backdropUrl(client, front, { maxWidth: 480 }) ??
@@ -242,24 +235,28 @@ export function TvDeck({
             );
           })}
         </button>
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={t`Previous card`}
-          className="absolute left-1 top-1/2 z-[7] hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white md:flex"
-          onClick={() => turn(-1)}
-        >
-          <BiChevronLeft className="size-6" />
-        </button>
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={t`Next card`}
-          className="absolute right-1 top-1/2 z-[7] hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white md:flex"
-          onClick={() => turn(1)}
-        >
-          <BiChevronRight className="size-6" />
-        </button>
+        {!tvLayout() && (
+          <>
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label={t`Previous card`}
+              className="absolute left-1 top-1/2 z-[7] hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white md:flex"
+              onClick={() => turn(-1)}
+            >
+              <BiChevronLeft className="size-6" />
+            </button>
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label={t`Next card`}
+              className="absolute right-1 top-1/2 z-[7] hidden size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white md:flex"
+              onClick={() => turn(1)}
+            >
+              <BiChevronRight className="size-6" />
+            </button>
+          </>
+        )}
       </div>
       {front && <TvDeckActions item={front} onLeaveToGrid={onLeaveToGrid} />}
     </section>

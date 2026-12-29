@@ -16,6 +16,41 @@ export function recommendationItems(rows: RecommendationRow[]): BaseItemDto[] {
   return items;
 }
 
+function hasArt(item: BaseItemDto) {
+  return !!(
+    item.BackdropImageTags?.[0] ||
+    item.ParentBackdropImageTags?.[0] ||
+    item.ImageTags?.Primary
+  );
+}
+
+/** One unused title per tile. A later tile does not reuse an earlier cover. */
+export function recommendationTileArt(
+  items: BaseItemDto[],
+  genres: string[]
+): { all?: BaseItemDto; genres: Record<string, BaseItemDto | undefined> } {
+  const used = new Set<string>();
+  const take = (match: (item: BaseItemDto) => boolean) => {
+    const item = items.find(
+      (entry) =>
+        entry.Id && !used.has(entry.Id) && hasArt(entry) && match(entry)
+    );
+    if (item?.Id) used.add(item.Id);
+    return item;
+  };
+  const all = take(() => true);
+  const assigned: Record<string, BaseItemDto | undefined> = {};
+  for (const genre of genres) {
+    assigned[genre] =
+      take((item) =>
+        (item.Genres ?? []).some(
+          (name) => name.toLowerCase() === genre.toLowerCase()
+        )
+      ) ?? take(() => true);
+  }
+  return { all, genres: assigned };
+}
+
 export function recommendationGenres(items: BaseItemDto[]): string[] {
   const names = new Set<string>();
   for (const item of items) {

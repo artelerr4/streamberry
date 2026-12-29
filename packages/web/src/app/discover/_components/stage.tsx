@@ -30,13 +30,14 @@ import type { MenuSection } from '@/components/option-menu';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import type { JellyfinClient } from '@/lib/jellyfin/client';
 import type { Kind } from '../page';
-import { selectDiscoverDeck, turnDiscoverDeck } from './nav';
+import type { DeckControl } from './nav';
 import { PhoneDiscover } from './phone';
 import { TvDeck } from './tv-deck';
 import {
   TV_COLS,
   TV_PAGE,
   clampPage,
+  stageCards,
   readDiscoverSpot,
   rememberDiscoverSpot,
   tvFocusSlot,
@@ -152,9 +153,11 @@ function HeroActions({
           ),
         ];
         if (document.activeElement !== actions.at(-1)) return;
-        const card = document.querySelector<HTMLElement>(
-          '[data-ui="discover-tv-grid"] [data-ui="poster-card"], [data-ui="poster-card"]'
-        );
+        const card = e.currentTarget
+          .closest('[data-ui="discover-stage"]')
+          ?.querySelector<HTMLElement>(
+            '[data-ui="discover-tv-grid"] [data-ui="poster-card"], [data-ui="poster-card"]'
+          );
         if (card) {
           e.preventDefault();
           card.focus();
@@ -470,11 +473,7 @@ export function DiscoverStage({
   }, [client, items, page, stage]);
   React.useLayoutEffect(() => {
     if (loading) return;
-    const cards = [
-      ...document.querySelectorAll<HTMLElement>(
-        '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
-      ),
-    ];
+    const cards = stageCards(root.current);
     if (!cards.length) return;
     if (restoreCatalog.current === catalog) {
       restoreCatalog.current = null;
@@ -558,12 +557,10 @@ export function DiscoverStage({
     [hasMore, items.length, onNeedMore, page, pages]
   );
 
+  const deckControl = React.useRef<DeckControl | null>(null);
+
   const leaveToGrid = React.useCallback(() => {
-    const cards = [
-      ...document.querySelectorAll<HTMLElement>(
-        '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
-      ),
-    ];
+    const cards = stageCards(root.current);
     const match =
       cards.find((card) => card.dataset.itemId === hero?.Id) ?? cards[0];
     if (match) focusOn(match);
@@ -574,25 +571,26 @@ export function DiscoverStage({
       if (!stage || dialogOpen() || overlayOpen()) return false;
       const active = document.activeElement;
       if (!(active instanceof HTMLElement)) return false;
-      if (active.closest('[data-ui="sidebar"]')) return false;
+      if (active.closest('[data-ui="sidebar"], [data-ui="tv-rail"]'))
+        return false;
       if (active.closest('[role="dialog"], [role="menu"], [role="listbox"]'))
         return false;
-      const cards = [
-        ...document.querySelectorAll<HTMLElement>(
-          '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
-        ),
-      ];
+      const host = active.closest('[data-ui="discover-stage"]');
+      if (host && host !== root.current) return false;
+      const scope = root.current;
+      if (!scope) return false;
+      const cards = stageCards(scope);
       const at = cards.indexOf(active);
-      const deck = document.querySelector<HTMLElement>(
+      const deck = scope.querySelector<HTMLElement>(
         '[data-ui="discover-deck"]'
       );
-      const play = document.querySelector<HTMLElement>(
+      const play = scope.querySelector<HTMLElement>(
         '[data-ui="discover-hero-action"][data-name="play"]'
       );
-      const details = document.querySelector<HTMLElement>(
+      const details = scope.querySelector<HTMLElement>(
         '[data-ui="discover-hero-action"][data-name="details"]'
       );
-      const picker = document.querySelector<HTMLElement>(
+      const picker = scope.querySelector<HTMLElement>(
         '[data-ui="discover-pickers"] button, [data-ui="discover-pickers"] [data-ui="filter-chip"]'
       );
       const rail = document.querySelector<HTMLElement>(
@@ -600,7 +598,7 @@ export function DiscoverStage({
       );
       if (dir === 'left' || dir === 'right') {
         if (active.closest('[data-ui="discover-deck"]')) {
-          turnDiscoverDeck(dir === 'right' ? 1 : -1);
+          deckControl.current?.turn(dir === 'right' ? 1 : -1);
           return true;
         }
         if (dir === 'left' && at >= 0 && at % TV_COLS === 0) {
@@ -612,8 +610,7 @@ export function DiscoverStage({
         if (
           dir === 'left' &&
           active.matches('[data-ui="discover-hero-action"]') &&
-          active ===
-            document.querySelector('[data-ui="discover-hero-action"]') &&
+          active === scope.querySelector('[data-ui="discover-hero-action"]') &&
           rail
         ) {
           focusOn(rail);
@@ -621,7 +618,7 @@ export function DiscoverStage({
         }
         if (dir === 'right') {
           const actions = [
-            ...document.querySelectorAll<HTMLElement>(
+            ...scope.querySelectorAll<HTMLElement>(
               '[data-ui="discover-hero-action"]'
             ),
           ];
@@ -706,8 +703,9 @@ export function DiscoverStage({
       if (!stage || dialogOpen() || overlayOpen()) return false;
       const active = document.activeElement;
       if (!(active instanceof HTMLElement)) return false;
+      if (!root.current?.contains(active)) return false;
       if (!active.closest('[data-ui="discover-deck"]')) return false;
-      selectDiscoverDeck();
+      deckControl.current?.select();
       return true;
     },
     stage
@@ -717,11 +715,7 @@ export function DiscoverStage({
     'back',
     () => {
       if (!stage || page <= 0) return false;
-      const cards = [
-        ...document.querySelectorAll<HTMLElement>(
-          '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
-        ),
-      ];
+      const cards = stageCards(root.current);
       const at = cards.indexOf(document.activeElement as HTMLElement);
       turnPage(page - 1, at >= 0 ? at : 0);
       return true;
@@ -738,8 +732,8 @@ export function DiscoverStage({
       ];
       const at = cards.indexOf(document.activeElement as HTMLElement);
       if (at >= 0 && at % TV_COLS === 0) {
-        const button = document.querySelector<HTMLElement>(
-          '[data-ui="discover-hero-action"][data-name="play"]'
+        const button = root.current?.querySelector<HTMLElement>(
+          '[data-ui="discover-hero-action"][data-name="details"], [data-ui="discover-hero-action"][data-name="play"]'
         );
         if (button) {
           e.preventDefault();
@@ -794,6 +788,7 @@ export function DiscoverStage({
             frontId={hero?.Id}
             onFront={follow}
             onLeaveToGrid={leaveToGrid}
+            controlRef={deckControl}
           />
         </section>
         <section className="flex min-h-0 min-w-0 flex-1 flex-col px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:pe-6">

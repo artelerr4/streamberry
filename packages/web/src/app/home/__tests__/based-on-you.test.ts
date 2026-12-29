@@ -6,12 +6,14 @@ import {
   groupItems,
   recommendationGenres,
   recommendationItems,
+  recommendationTileArt,
 } from '../based-on-you-data';
 
 const item = (id: string, genres: string[]): BaseItemDto => ({
   Id: id,
   Name: id,
   Genres: genres,
+  ImageTags: { Primary: 'poster' },
 });
 
 const rows: RecommendationRow[] = [
@@ -55,5 +57,20 @@ describe('Based on You recommendations', () => {
         (entry) => entry.Id
       )
     ).toEqual(['arrival']);
+  });
+
+  it('gives each Based on You tile its own artwork when another title is free', () => {
+    const items = recommendationItems(rows);
+    const art = recommendationTileArt(items, ['Science Fiction', 'Drama']);
+    expect(art.all?.Id).toBe('dune');
+    expect(art.genres['Science Fiction']?.Id).not.toBe(art.all?.Id);
+    expect(art.genres.Drama?.Id).toBe('arrival');
+    expect(
+      new Set([
+        art.all?.Id,
+        art.genres['Science Fiction']?.Id,
+        art.genres.Drama?.Id,
+      ]).size
+    ).toBe(3);
   });
 });
