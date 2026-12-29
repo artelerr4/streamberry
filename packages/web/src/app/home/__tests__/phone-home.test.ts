@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import {
+  hideBigScreenHomeRecommendations,
   hidePhoneHomeRecommendations,
+  homeCatalogRows,
   isCollectionHomeRow,
   phoneHomeCatalogs,
 } from '../phone-home';
@@ -70,10 +72,18 @@ describe('phone Home collection rows', () => {
     expect(hidePhoneHomeRecommendations(home, true)).toBe(true);
   });
 
-  it('leaves desktop and TV Home catalogs unchanged', () => {
+  it('keeps collection rows on big-screen Home and hides regular catalogs', () => {
     const home = [...catalogs, ...collections];
-    expect(phoneHomeCatalogs(home, false)).toEqual(home);
-    expect(hidePhoneHomeRecommendations(home, false)).toBe(false);
+    expect(homeCatalogRows(home).map((row) => row.Id)).toEqual([
+      'streaming',
+      'genres',
+    ]);
+    expect(hideBigScreenHomeRecommendations(false)).toBe(true);
+    expect(hideBigScreenHomeRecommendations(true)).toBe(false);
+  });
+
+  it('leaves phone recommendation rows in place when Home has no collections', () => {
+    expect(hidePhoneHomeRecommendations(catalogs, true)).toBe(false);
   });
 
   it('keeps the normal Home when the account has no collection rows', () => {

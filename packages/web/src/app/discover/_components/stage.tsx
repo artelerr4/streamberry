@@ -24,8 +24,9 @@ import type { MenuSection } from '@/components/option-menu';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import type { JellyfinClient } from '@/lib/jellyfin/client';
 import type { Kind } from '../page';
-import { setDiscoverNav } from './nav';
+import { setDiscoverNav, turnDiscoverDeck } from './nav';
 import { PhoneDiscover } from './phone';
+import { TvDeck } from './tv-deck';
 import {
   TV_COLS,
   TV_PAGE,
@@ -273,7 +274,8 @@ const DiscoverPoster = React.memo(function DiscoverPoster({
         title={item.Name ?? ''}
         className={cn(
           'group/poster block space-y-1.5',
-          fill && 'flex h-full min-h-0 flex-col items-center justify-center'
+          fill &&
+            'flex h-full min-h-0 flex-col items-center justify-center p-1.5'
         )}
         onFocus={() => onFocus(item)}
         onPointerEnter={() => onFocus(item)}
@@ -283,7 +285,9 @@ const DiscoverPoster = React.memo(function DiscoverPoster({
           data-focus-frame
           className={cn(
             'relative overflow-hidden rounded-xl bg-zinc-900 ring-1 ring-white/10',
-            fill ? 'h-full w-full' : 'aspect-[2/3] w-full'
+            fill
+              ? 'aspect-[2/3] h-full max-h-full w-auto max-w-full'
+              : 'aspect-[2/3] w-full'
           )}
         >
           <Artwork
@@ -404,7 +408,8 @@ export function DiscoverStage({
     saved?.index != null ? saved.index % TV_PAGE : null
   );
   const follow = React.useCallback(
-    (item: BaseItemDto) => {
+    (item: BaseItemDto | undefined) => {
+      if (!item) return;
       setHero(item);
       if (!viewId || !item.Id) return;
       const index = items.findIndex((entry) => entry.Id === item.Id);
@@ -424,6 +429,13 @@ export function DiscoverStage({
     catalogRef.current = catalog;
     setPage(0);
     pendingSlot.current = 0;
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLElement &&
+      active.closest('[data-ui="discover-hero-action"]')
+    ) {
+      pendingSlot.current = 0;
+    }
   }, [catalog]);
   React.useEffect(() => {
     if (!items.length) {
@@ -436,6 +448,7 @@ export function DiscoverStage({
   }, [items, hero?.Id]);
 
   const pages = tvPageCount(total ?? items.length);
+  const pageLabel = total == null ? `${page + 1}` : `${page + 1} / ${pages}`;
   const pageItems = tvPageSlice(items, page);
 
   React.useEffect(() => {
@@ -535,14 +548,22 @@ export function DiscoverStage({
         '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
       ),
     ];
+    const deck = () =>
+      document.querySelector<HTMLElement>('[data-ui="discover-deck"]');
     const play = () =>
       document.querySelector<HTMLElement>(
         '[data-ui="discover-hero-action"][data-name="play"]'
+      );
+    const details = () =>
+      document.querySelector<HTMLElement>(
+        '[data-ui="discover-hero-action"][data-name="details"]'
       );
     const picker = () =>
       document.querySelector<HTMLElement>(
         '[data-ui="discover-pickers"] button, [data-ui="discover-pickers"] [data-ui="filter-chip"]'
       );
+    const inMenu = (el: HTMLElement) =>
+      !!el.closest('[data-ui="top-tabs"], [data-ui="sidebar"]');
     const rail = () =>
       document.querySelector<HTMLElement>(
         '[data-ui="sidebar"] [aria-current="page"], [data-nav-back] [aria-current="page"]'
@@ -552,9 +573,18 @@ export function DiscoverStage({
       if (!(active instanceof HTMLElement)) return;
       const cards = cardsOf();
       const at = cards.indexOf(active);
+      if (
+        active.closest('[data-ui="discover-deck"]') &&
+        (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        turnDiscoverDeck(e.key === 'ArrowRight' ? 1 : -1);
+        return;
+      }
       if (e.key === 'ArrowLeft') {
         if (at >= 0 && at % TV_COLS === 0) {
-          const button = play();
+          const button = details() ?? play() ?? deck();
           if (!button) return;
           e.preventDefault();
           e.stopPropagation();
@@ -587,6 +617,22 @@ export function DiscoverStage({
         return;
       }
       if (e.key === 'ArrowUp') {
+        if (active.closest('[data-ui="discover-hero-action"]')) {
+          const target = deck();
+          if (!target) return;
+          e.preventDefault();
+          e.stopPropagation();
+          focusOn(target);
+          return;
+        }
+        if (at >= TV_COLS) {
+          const above = cards[at - TV_COLS];
+          if (!above) return;
+          e.preventDefault();
+          e.stopPropagation();
+          focusOn(above);
+          return;
+        }
         if (at >= 0 && at < TV_COLS) {
           if (page > 0) {
             e.preventDefault();
@@ -603,12 +649,36 @@ export function DiscoverStage({
         return;
       }
       if (e.key === 'ArrowDown') {
+        if (inMenu(active)) {
+          const next = picker() ?? cards[0] ?? deck();
+          if (!next) return;
+          e.preventDefault();
+          e.stopPropagation();
+          focusOn(next);
+          return;
+        }
+        if (active.closest('[data-ui="discover-deck"]')) {
+          const button = play();
+          if (!button) return;
+          e.preventDefault();
+          e.stopPropagation();
+          focusOn(button);
+          return;
+        }
         if (active.closest('[data-ui="discover-pickers"]')) {
-          const card = cards[0];
+          const card = cards[0] ?? deck();
           if (!card) return;
           e.preventDefault();
           e.stopPropagation();
           focusOn(card);
+          return;
+        }
+        if (at >= 0 && at < TV_COLS) {
+          const below = cards[at + TV_COLS];
+          if (!below) return;
+          e.preventDefault();
+          e.stopPropagation();
+          focusOn(below);
           return;
         }
         if (at >= TV_PAGE - TV_COLS && page < pages - 1) {
@@ -668,6 +738,14 @@ export function DiscoverStage({
     ];
     const at = cards.indexOf(document.activeElement as HTMLElement);
     if (at < 0) return;
+    if (e.key === 'ArrowDown' && at < TV_COLS) {
+      const below = cards[at + TV_COLS];
+      if (below) {
+        e.preventDefault();
+        focusOn(below);
+      }
+      return;
+    }
     if (e.key === 'ArrowDown' && at >= TV_PAGE - TV_COLS && page < pages - 1) {
       e.preventDefault();
       turnPage(page + 1, at % TV_COLS);
@@ -692,12 +770,19 @@ export function DiscoverStage({
         data-nav-start
         className="relative flex h-[calc(100dvh-var(--top-bar,0px))] overflow-hidden bg-[var(--background,#09090b)]"
       >
-        <section className="relative w-[40%] min-w-[18rem] shrink-0">
-          <HeroArt item={hero} client={client} />
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,transparent_35%,#09090b_100%),linear-gradient(to_top,#09090b_0%,rgba(9,9,11,0.55)_28%,transparent_62%)]" />
-          <div className="absolute inset-x-0 bottom-0 p-8 pb-10 lg:ps-[var(--page-start,2rem)]">
-            <HeroCopy item={hero} />
-          </div>
+        <section className="relative h-full w-[38%] min-w-[16rem] shrink-0">
+          <TvDeck
+            items={pageItems}
+            frontId={hero?.Id}
+            onFront={follow}
+            onLeaveToGrid={() => {
+              const card =
+                document.querySelector<HTMLElement>(
+                  '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
+                ) ?? null;
+              if (card) focusOn(card);
+            }}
+          />
         </section>
         <section className="flex min-w-0 flex-1 flex-col px-5 pb-4 pt-[calc(1rem+env(safe-area-inset-top))] lg:pe-8">
           {pickers}
@@ -706,11 +791,16 @@ export function DiscoverStage({
             data-nav-group
             data-row="discover-tv"
             onKeyDown={onGridKey}
-            className="mt-4 grid min-h-0 min-w-0 flex-1 grid-cols-4 grid-rows-2 gap-3 overflow-hidden"
+            className="mt-3 grid min-h-0 min-w-0 flex-1 grid-cols-4 grid-rows-2 gap-2 overflow-visible p-1"
           >
             {loading &&
               Array.from({ length: TV_PAGE }, (_, i) => (
-                <Skeleton key={i} className="h-full rounded-xl" />
+                <div
+                  key={i}
+                  className="flex h-full min-h-0 items-center justify-center p-1.5"
+                >
+                  <Skeleton className="aspect-[2/3] h-full max-h-full w-auto max-w-full rounded-xl" />
+                </div>
               ))}
             {!loading && posters(pageItems, false, true)}
           </div>
@@ -723,9 +813,7 @@ export function DiscoverStage({
             data-ui="discover-footer"
             className="mt-3 flex items-center gap-3 text-sm text-white/70"
           >
-            <span>
-              {page + 1} / {pages}
-            </span>
+            <span>{pageLabel}</span>
             <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
               <div
                 className="h-full rounded-full bg-white transition-[width] duration-300"

@@ -343,9 +343,9 @@ export function DiscoverPage({
                 genres={pickable}
                 withAll={withAll}
                 value={
-                  genreItem?.Name ??
-                  genre ??
-                  (withAll ? null : (opening?.Name ?? null))
+                  genreItem?.Name && genreItem.Name !== 'None'
+                    ? genreItem.Name
+                    : (genre ?? (withAll ? null : (opening?.Name ?? null)))
                 }
                 onChange={(genreName) =>
                   navigate(

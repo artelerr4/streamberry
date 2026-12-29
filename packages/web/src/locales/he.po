@@ -376,6 +376,7 @@ msgstr "{who}: הפעלת {title}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -410,6 +411,7 @@ msgstr "−{time}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 msgid "✓ In Watchlist"
 msgstr ""
 
@@ -677,6 +679,7 @@ msgstr "מועד שידור"
 msgid "Airs {day} · {until}"
 msgstr "שידור: {day} · {until}"
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -960,6 +963,12 @@ msgstr "תגים מהקהילה"
 msgid "Bar"
 msgstr "סרגל"
 
+#: src/app/based-on-you/page.tsx
+#: src/app/home/based-on-you.tsx
+msgid "Based on You"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1753,6 +1762,7 @@ msgstr "אפליקציית מחשב"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -1817,6 +1827,7 @@ msgstr "Discord אינו פועל במחשב הזה."
 msgid "Discord refused the status: {message}"
 msgstr "Discord דחה את הסטטוס: {message}"
 
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/discover/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
@@ -2299,6 +2310,10 @@ msgstr "מסך מלא"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "כללי"
+
+#: src/app/based-on-you/page.tsx
+msgid "Genre"
+msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -2806,6 +2821,10 @@ msgstr "יציאה מהאפליקציה"
 #: src/lib/input/actions.ts
 msgid "Left"
 msgstr "שמאל"
+
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Left and Right flip. Right from the last card opens the grid."
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
@@ -3451,6 +3470,7 @@ msgstr "אין כאן עדיין פריטים שנתמכים בגרסה הזו �
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "עדיין אין כאן תוכן. אפשר להוסיף כותרים מהתפריט שלהם או מההצעות למטה."
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
@@ -4074,6 +4094,7 @@ msgid "Play in the background"
 msgstr "הפעלה ברקע"
 
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4514,6 +4535,11 @@ msgstr "אחרונים"
 msgid "Recent searches"
 msgstr "חיפושים אחרונים"
 
+#: src/app/home/based-on-you.tsx
+msgid "Recommendations"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

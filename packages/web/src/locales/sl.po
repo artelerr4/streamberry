@@ -375,6 +375,7 @@ msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -409,6 +410,7 @@ msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 msgid "✓ In Watchlist"
 msgstr ""
 
@@ -676,6 +678,7 @@ msgstr ""
 msgid "Airs {day} · {until}"
 msgstr ""
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -959,6 +962,12 @@ msgstr ""
 msgid "Bar"
 msgstr ""
 
+#: src/app/based-on-you/page.tsx
+#: src/app/home/based-on-you.tsx
+msgid "Based on You"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1752,6 +1761,7 @@ msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -1816,6 +1826,7 @@ msgstr ""
 msgid "Discord refused the status: {message}"
 msgstr ""
 
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/discover/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
@@ -2297,6 +2308,10 @@ msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "General"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
+msgid "Genre"
 msgstr ""
 
 #: src/app/discover/_components/phone.tsx
@@ -2804,6 +2819,10 @@ msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "Left"
+msgstr ""
+
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Left and Right flip. Right from the last card opens the grid."
 msgstr ""
 
 #: src/app/settings/browsing.tsx
@@ -3450,6 +3469,7 @@ msgstr ""
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr ""
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
@@ -4073,6 +4093,7 @@ msgid "Play in the background"
 msgstr ""
 
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4513,6 +4534,11 @@ msgstr ""
 msgid "Recent searches"
 msgstr ""
 
+#: src/app/home/based-on-you.tsx
+msgid "Recommendations"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

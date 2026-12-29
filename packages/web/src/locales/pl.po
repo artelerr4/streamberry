@@ -380,6 +380,7 @@ msgstr "{who} rozpoczyna {title}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -414,6 +415,7 @@ msgstr "−{time}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 msgid "✓ In Watchlist"
 msgstr ""
 
@@ -681,6 +683,7 @@ msgstr "Premiera"
 msgid "Airs {day} · {until}"
 msgstr "Premiera: {day} · {until}"
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -965,6 +968,12 @@ msgstr "Etykiety od społeczności"
 msgid "Bar"
 msgstr "Pasek"
 
+#: src/app/based-on-you/page.tsx
+#: src/app/home/based-on-you.tsx
+msgid "Based on You"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1760,6 +1769,7 @@ msgstr "Aplikacja na komputery"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -1824,6 +1834,7 @@ msgstr "Discord nie jest uruchomiony na tym komputerze."
 msgid "Discord refused the status: {message}"
 msgstr "Discord odrzucił status: {message}"
 
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/discover/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
@@ -2307,6 +2318,10 @@ msgstr "Pełny ekran"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Ogólne"
+
+#: src/app/based-on-you/page.tsx
+msgid "Genre"
+msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -2814,6 +2829,10 @@ msgstr "Opuszczanie aplikacji"
 #: src/lib/input/actions.ts
 msgid "Left"
 msgstr "W lewo"
+
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Left and Right flip. Right from the last card opens the grid."
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
@@ -3459,6 +3478,7 @@ msgstr "Nic z tej listy nie działa jeszcze w tej wersji aplikacji."
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Jeszcze nic tu nie ma. Dodaj tytuły z poziomu ich menu lub z poniższych propozycji."
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
@@ -4083,6 +4103,7 @@ msgid "Play in the background"
 msgstr "Odtwarzaj w tle"
 
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4523,6 +4544,11 @@ msgstr "Ostatnie"
 msgid "Recent searches"
 msgstr "Ostatnie wyszukiwania"
 
+#: src/app/home/based-on-you.tsx
+msgid "Recommendations"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

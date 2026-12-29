@@ -380,6 +380,7 @@ msgstr "Έναρξη του {title} από: {who}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -414,6 +415,7 @@ msgstr "−{time}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 msgid "✓ In Watchlist"
 msgstr ""
 
@@ -682,6 +684,7 @@ msgstr "Προβολή"
 msgid "Airs {day} · {until}"
 msgstr "Προβάλλεται {day} · {until}"
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -966,6 +969,12 @@ msgstr "Ετικέτες από την κοινότητα"
 msgid "Bar"
 msgstr "Γραμμή"
 
+#: src/app/based-on-you/page.tsx
+#: src/app/home/based-on-you.tsx
+msgid "Based on You"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1762,6 +1771,7 @@ msgstr "Εφαρμογή υπολογιστή"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -1826,6 +1836,7 @@ msgstr "Το Discord δεν εκτελείται σε αυτόν τον υπολ
 msgid "Discord refused the status: {message}"
 msgstr "Το Discord απέρριψε την κατάσταση: {message}"
 
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/discover/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
@@ -2310,6 +2321,10 @@ msgstr "Πλήρης οθόνη"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Γενικά"
+
+#: src/app/based-on-you/page.tsx
+msgid "Genre"
+msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -2818,6 +2833,10 @@ msgstr "Κατά την έξοδο από την εφαρμογή"
 #: src/lib/input/actions.ts
 msgid "Left"
 msgstr "Αριστερά"
+
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Left and Right flip. Right from the last card opens the grid."
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
@@ -3463,6 +3482,7 @@ msgstr "Κανένα από αυτά τα στοιχεία δεν είναι α�
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Δεν υπάρχει ακόμη τίποτα εδώ. Πρόσθεσε τίτλους από το μενού τους ή από τις παρακάτω προτάσεις."
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
@@ -4090,6 +4110,7 @@ msgid "Play in the background"
 msgstr "Αναπαραγωγή στο παρασκήνιο"
 
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4532,6 +4553,11 @@ msgstr "Πρόσφατα"
 msgid "Recent searches"
 msgstr "Πρόσφατες αναζητήσεις"
 
+#: src/app/home/based-on-you.tsx
+msgid "Recommendations"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

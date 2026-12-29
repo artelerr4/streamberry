@@ -387,6 +387,7 @@ msgstr "بدأ {who} تشغيل {title}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -421,6 +422,7 @@ msgstr "−{time}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 msgid "✓ In Watchlist"
 msgstr ""
 
@@ -691,6 +693,7 @@ msgstr "موعد العرض"
 msgid "Airs {day} · {until}"
 msgstr "يُعرض {day} · {until}"
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -975,6 +978,12 @@ msgstr ""
 msgid "Bar"
 msgstr "الشريط"
 
+#: src/app/based-on-you/page.tsx
+#: src/app/home/based-on-you.tsx
+msgid "Based on You"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1780,6 +1789,7 @@ msgstr "تطبيق سطح المكتب"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -1844,6 +1854,7 @@ msgstr "ديسكورد غير قيد التشغيل على هذا الحاسوب
 msgid "Discord refused the status: {message}"
 msgstr "رفض ديسكورد الحالة: {message}"
 
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/discover/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
@@ -2331,6 +2342,10 @@ msgstr "ملء الشاشة"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "عام"
+
+#: src/app/based-on-you/page.tsx
+msgid "Genre"
+msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -2843,6 +2858,10 @@ msgstr "مغادرة التطبيق"
 #: src/lib/input/actions.ts
 msgid "Left"
 msgstr "لليسار"
+
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Left and Right flip. Right from the last card opens the grid."
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
@@ -3499,6 +3518,7 @@ msgstr ""
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "لا شيء هنا بعد. أضف عناوين من قائمتها، أو من الاقتراحات أدناه."
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
@@ -4133,6 +4153,7 @@ msgid "Play in the background"
 msgstr "التشغيل في الخلفية"
 
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4581,6 +4602,11 @@ msgstr "الأحدث"
 msgid "Recent searches"
 msgstr "عمليات البحث الأخيرة"
 
+#: src/app/home/based-on-you.tsx
+msgid "Recommendations"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

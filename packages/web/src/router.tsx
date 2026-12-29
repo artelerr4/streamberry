@@ -16,6 +16,7 @@ import { navigate, setNavigator, to } from './lib/paths';
 import { lastCatalog } from './lib/settings';
 import { openStartPage } from './lib/start-page';
 import { HomePage } from './app/home/page';
+import { BasedOnYouPage } from './app/based-on-you/page';
 import { DiscoverIndex, DiscoverPage } from './app/discover/page';
 import { FavouritesPage } from './app/favourites/page';
 import { CalendarPage } from './app/calendar/page';
@@ -180,6 +181,16 @@ const searchRoute = createRoute({
   },
 });
 
+const basedOnYouRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/based-on-you',
+  validateSearch: (search: Record<string, unknown>) => ({
+    group: search.group == null ? undefined : String(search.group),
+    genre: search.genre == null ? undefined : String(search.genre),
+  }),
+  staticData: { page: () => <BasedOnYouPage /> },
+});
+
 const discoverIndexRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/discover',
@@ -328,6 +339,7 @@ const routeTree = rootRoute.addChildren([
     calendarRoute,
     settingsRoute,
     searchRoute,
+    basedOnYouRoute,
     discoverIndexRoute,
     discoverRoute,
     libraryRoute,

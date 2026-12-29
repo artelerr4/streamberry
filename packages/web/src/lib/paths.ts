@@ -33,6 +33,13 @@ export const to = {
   },
   search: (term?: string) =>
     term ? `/search?q=${encodeURIComponent(term)}` : '/search',
+  basedOnYou: (opts: { group?: string; genre?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (opts.group) params.set('group', opts.group);
+    if (opts.genre) params.set('genre', opts.genre);
+    const query = params.toString();
+    return `/based-on-you${query ? `?${query}` : ''}`;
+  },
   discover: (
     viewId?: string,
     opts: {

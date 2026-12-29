@@ -380,6 +380,7 @@ msgstr "{who} pokreće naslov „{title}”"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -414,6 +415,7 @@ msgstr "−{time}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 msgid "✓ In Watchlist"
 msgstr ""
 
@@ -681,6 +683,7 @@ msgstr "Emitiranje"
 msgid "Airs {day} · {until}"
 msgstr "Emitiranje {day} · {until}"
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -965,6 +968,12 @@ msgstr "Značke zajednice"
 msgid "Bar"
 msgstr "Traka"
 
+#: src/app/based-on-you/page.tsx
+#: src/app/home/based-on-you.tsx
+msgid "Based on You"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1760,6 +1769,7 @@ msgstr "Aplikacija za računalo"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -1824,6 +1834,7 @@ msgstr "Discord nije pokrenut na ovom računalu."
 msgid "Discord refused the status: {message}"
 msgstr "Discord je odbio status. {message}"
 
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/discover/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
@@ -2307,6 +2318,10 @@ msgstr "Cijeli zaslon"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Općenito"
+
+#: src/app/based-on-you/page.tsx
+msgid "Genre"
+msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -2815,6 +2830,10 @@ msgstr "Izlazak iz aplikacije"
 #: src/lib/input/actions.ts
 msgid "Left"
 msgstr "Lijevo"
+
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Left and Right flip. Right from the last card opens the grid."
+msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
@@ -3460,6 +3479,7 @@ msgstr "Ova verzija aplikacije još ne podržava ništa od navedenog."
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Ovdje još nema naslova. Dodaj ih iz izbornika naslova ili iz prijedloga u nastavku."
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
@@ -4086,6 +4106,7 @@ msgid "Play in the background"
 msgstr "Reproduciraj u pozadini"
 
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4528,6 +4549,11 @@ msgstr "Nedavno"
 msgid "Recent searches"
 msgstr "Nedavna pretraživanja"
 
+#: src/app/home/based-on-you.tsx
+msgid "Recommendations"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"
