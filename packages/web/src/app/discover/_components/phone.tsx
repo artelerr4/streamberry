@@ -838,7 +838,7 @@ export function PhoneDiscover({
       data-ui="discover-stage"
       data-layout="phone"
       data-discover-skin={skin}
-      className="relative min-h-[100dvh] overflow-x-hidden bg-[var(--background,#1f1f1f)] pb-[calc(var(--nav-bar)+2.5rem)]"
+      className="relative -mb-[var(--nav-bar)] min-h-[100dvh] overflow-x-hidden bg-[var(--background,#1f1f1f)] pb-[calc(var(--nav-bar)+1rem)]"
     >
       <CardDeck
         items={featuredItems}
