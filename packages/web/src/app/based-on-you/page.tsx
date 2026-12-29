@@ -36,7 +36,13 @@ export function BasedOnYouPage() {
   const loading = genre
     ? pages.isLoading
     : recommendations.isLoading || !!recommendations.data?.Pending;
-  const failed = genre ? pages.isError : recommendations.isError;
+  const failed = genre
+    ? pages.isError && !items.length
+    : recommendations.isError;
+  const loadMoreFailed =
+    !!genre &&
+    items.length > 0 &&
+    (pages.isFetchNextPageError || pages.isError);
   const canLoadMore =
     !!genre &&
     !!pages.hasNextPage &&
@@ -125,6 +131,11 @@ export function BasedOnYouPage() {
           {failed && (
             <p className="text-[--muted]">
               <Trans>Could not load these titles.</Trans>
+            </p>
+          )}
+          {loadMoreFailed && (
+            <p className="text-[--muted]">
+              <Trans>Could not load more titles.</Trans>
             </p>
           )}
         </div>

@@ -1505,6 +1505,10 @@ msgstr "Could not load channels"
 msgid "Could not load Live TV"
 msgstr "Could not load Live TV"
 
+#: src/app/based-on-you/page.tsx
+msgid "Could not load more titles."
+msgstr "Could not load more titles."
+
 #: src/app/calendar/page.tsx
 msgid "Could not load the calendar"
 msgstr "Could not load the calendar"

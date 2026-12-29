@@ -126,6 +126,10 @@ function poolCacheKey(scope: WatchScope, historyKey: string): string {
   return `based-on-you-pool:${scope.uuid}:${scope.profile || 'owner'}:${historyKey}`;
 }
 
+function pagingPoolKey(scope: WatchScope, historyKey: string): string {
+  return `based-on-you-page:${scope.uuid}:${scope.profile || 'owner'}:${historyKey}`;
+}
+
 async function readPool(
   key: string
 ): Promise<{ value: TMDBTitle[]; fetchedAt: number } | null> {
@@ -190,6 +194,24 @@ async function fetchRankedPool(
   );
   if (failed) throw new Error('genre pool incomplete');
   return rankCandidates(seeds, lists, watched, POOL_CAP);
+}
+
+/**
+ * Pool used while a genre page is open. The first page freezes the current
+ * ranked list so a later background refresh cannot shift the cursor.
+ */
+export async function pagingGenrePool(
+  scope: WatchScope,
+  userData: UserData
+): Promise<TMDBTitle[]> {
+  const history = await loadHistory(scope);
+  if (!history.length) return [];
+  const key = pagingPoolKey(scope, historyFingerprint(history));
+  const frozen = await readPool(key);
+  if (frozen && isFresh(frozen.fetchedAt, POOL_FRESH_MS)) return frozen.value;
+  const pool = await personalizedGenrePool(scope, userData);
+  if (pool.length) await writePool(key, pool);
+  return pool;
 }
 
 /** Personalized candidates ranked like the Home recommender, including a second TMDB page. */
@@ -398,7 +420,7 @@ export async function serveBasedOnYouGenre(
     : await loadHistory(scope);
   const watched = watchedSetOf(history);
   const pool = (
-    deps.pool ? await deps.pool() : await personalizedGenrePool(scope, userData)
+    deps.pool ? await deps.pool() : await pagingGenrePool(scope, userData)
   ).filter(
     (title) =>
       !isWatchedTitle(title, watched) &&

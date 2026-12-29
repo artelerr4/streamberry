@@ -965,7 +965,7 @@ export class TMDBMetadata {
   ): Promise<TMDBTitle[]> {
     if (!genreIds.length) return [];
     const releasedBy = new Date().toISOString().slice(0, 10);
-    const key = `${mediaType}:${genreIds.join('|')}:p${page}:v20:${releasedBy}`;
+    const key = `discover:${mediaType}:${genreIds.join('|')}:p${page}:v20:${releasedBy}`;
     return TMDBMetadata.recommendationCache.wrap(
       async () => {
         const json = await this.getJson(`/discover/${mediaType}`, {
