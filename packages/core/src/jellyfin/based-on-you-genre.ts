@@ -12,7 +12,7 @@ import {
   primaryGenre,
   tmdbGenreNames,
 } from './tmdb-genres.js';
-import { titlePreviews, tmdbFor } from './tmdb-titles.js';
+import { titlePreviewSlots, tmdbFor } from './tmdb-titles.js';
 import {
   historyFingerprint,
   isWatchedTitle,
@@ -210,6 +210,12 @@ export async function pagingGenrePool(
   const frozen = await readPool(key);
   if (frozen && isFresh(frozen.fetchedAt, POOL_FRESH_MS)) return frozen.value;
   const pool = await personalizedGenrePool(scope, userData);
+  const cached = await readPool(
+    poolCacheKey(scope, historyFingerprint(history))
+  );
+  if (!cached && weighSeeds(history).length) {
+    throw new Error('genre pool unavailable');
+  }
   if (pool.length) await writePool(key, pool);
   return pool;
 }
@@ -252,12 +258,20 @@ export function genreCountsOf(
 }
 
 const warming = new Set<string>();
+const warmFailedAt = new Map<string, number>();
+const WARM_RETRY_MS = 60_000;
 
 function warmGenrePool(scope: WatchScope, userData: UserData, key: string) {
   if (warming.has(key)) return;
   warming.add(key);
   void personalizedGenrePool(scope, userData)
+    .then(async () => {
+      const cached = await readPool(key);
+      if (cached) warmFailedAt.delete(key);
+      else warmFailedAt.set(key, Date.now());
+    })
     .catch((error) => {
+      warmFailedAt.set(key, Date.now());
       logger.debug(
         { err: error instanceof Error ? error.message : String(error) },
         'genre pool warm failed'
@@ -276,6 +290,7 @@ export async function cachedBasedOnYouGenreCounts(
 ): Promise<{ counts: GenreCount[] | null; pending: boolean }> {
   const history = await loadHistory(scope);
   if (!history.length) return { counts: [], pending: false };
+  if (!weighSeeds(history).length) return { counts: [], pending: false };
   const key = poolCacheKey(scope, historyFingerprint(history));
   const cached = await readPool(key);
   if (cached) {
@@ -286,6 +301,10 @@ export async function cachedBasedOnYouGenreCounts(
       counts: genreCountsOf(cached.value, watchedSetOf(history)),
       pending: false,
     };
+  }
+  const failedAt = warmFailedAt.get(key);
+  if (failedAt && Date.now() - failedAt < WARM_RETRY_MS) {
+    return { counts: null, pending: false };
   }
   warmGenrePool(scope, userData, key);
   return { counts: null, pending: true };
@@ -298,17 +317,13 @@ async function openTitles(
 ): Promise<BecauseYouWatchedItem[]> {
   const tmdb = tmdbFor(userData);
   if (!engine || !tmdb || !titles.length) return [];
-  const previews = await titlePreviews(engine, tmdb, titles);
-  const unused = [...previews];
+  const previews = await titlePreviewSlots(engine, tmdb, titles);
   const opened: BecauseYouWatchedItem[] = [];
-  for (const title of titles) {
-    const index = unused.findIndex(
-      (preview) =>
-        preview.id === `tmdb:${title.tmdbId}` || preview.name === title.title
-    );
-    if (index < 0) continue;
-    const [preview] = unused.splice(index, 1);
+  for (const [index, title] of titles.entries()) {
+    const preview = previews[index];
     if (!preview) continue;
+    const type = title.mediaType === 'movie' ? 'movie' : 'series';
+    if (preview.type !== type) continue;
     opened.push({
       ...preview,
       tmdbId: title.tmdbId,

@@ -35,13 +35,13 @@ export function isoDate(date: string | undefined): string | undefined {
  * own where a meta addon takes them, else the IMDb id. One nothing opens is
  * left out.
  */
-export async function titlePreviews(
+export async function titlePreviewSlots(
   engine: AIOStreams,
   tmdb: TMDBMetadata,
   titles: TMDBTitle[]
-): Promise<MetaPreview[]> {
+): Promise<(MetaPreview | null)[]> {
   const pool = pLimit(ID_LOOKUPS);
-  const previews = await Promise.all(
+  return Promise.all(
     titles.map((title) =>
       pool(async (): Promise<MetaPreview | null> => {
         const type = title.mediaType === 'movie' ? 'movie' : 'series';
@@ -77,6 +77,14 @@ export async function titlePreviews(
       })
     )
   );
+}
+
+export async function titlePreviews(
+  engine: AIOStreams,
+  tmdb: TMDBMetadata,
+  titles: TMDBTitle[]
+): Promise<MetaPreview[]> {
+  const previews = await titlePreviewSlots(engine, tmdb, titles);
   return previews.filter((p): p is MetaPreview => !!p);
 }
 
