@@ -332,10 +332,6 @@ msgstr "Tittat i {time}"
 msgid "{title} isn't on your server."
 msgstr "{title} finns inte på din server."
 
-#: src/app/discover/page.tsx
-msgid "{total, plural, one {# title} other {# titles}}"
-msgstr "{total, plural, one {# titel} other {# titlar}}"
-
 #: src/app/item/_components/seasons.tsx
 msgid "{unairedCount, plural, one {# unaired} other {# unaired}}"
 msgstr "{unairedCount, plural, one {# osänt avsnitt} other {# osända avsnitt}}"
@@ -382,6 +378,8 @@ msgstr "{who} återupptog"
 msgid "{who} started {title}"
 msgstr "{who} började spela upp {title}"
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -413,6 +411,11 @@ msgstr "−{seconds}s"
 #: src/lib/subtitles/delay.ts
 msgid "−{time}"
 msgstr "−{time}"
+
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
+msgid "✓ In Watchlist"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "0 to 9"
@@ -678,6 +681,7 @@ msgstr "Sänds"
 msgid "Airs {day} · {until}"
 msgstr "Sänds {day} · {until}"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/components/media/kind-tabs.tsx
@@ -961,6 +965,7 @@ msgstr "Märken från gemenskapen"
 msgid "Bar"
 msgstr "Fält"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
 msgstr ""
@@ -1137,7 +1142,7 @@ msgstr "Rollista"
 msgid "Casual"
 msgstr "Avslappnad"
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 msgid "Catalog"
 msgstr "Katalog"
 
@@ -1321,6 +1326,10 @@ msgstr "Färger, glas och anpassad CSS"
 #: src/app/settings/browsing.tsx
 msgid "Combine movie and show results"
 msgstr "Visa filmer och serier tillsammans i sökresultaten"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Coming Soon"
+msgstr ""
 
 #: src/app/settings/audio.tsx
 #: src/lib/playback/controller.ts
@@ -1749,6 +1758,8 @@ msgstr "Öken"
 msgid "Desktop app"
 msgstr "Skrivbordsappen"
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -2296,6 +2307,10 @@ msgstr "Helskärm"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Allmänt"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Genres"
+msgstr ""
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Gestures"
@@ -3084,6 +3099,11 @@ msgstr "Flytta uppåt"
 msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
 msgstr "Flyttar mellan det som visas på skärmen samt till Sök och Hem. Handkontrollens styrkors och vänstra styrspak fungerar också."
 
+#: src/app/discover/_components/phone.tsx
+msgid "Movie"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/search/page.tsx
@@ -3168,6 +3188,10 @@ msgstr ""
 #: src/features/playlists/playlists.tsx
 msgid "New playlist"
 msgstr "Ny spellista"
+
+#: src/app/discover/_components/phone.tsx
+msgid "New Releases"
+msgstr ""
 
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
@@ -3431,7 +3455,7 @@ msgstr "Inget här fungerar med den här appversionen ännu."
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Inget här ännu. Lägg till titlar via deras meny eller förslagen nedan."
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "Inget här."
@@ -4008,6 +4032,7 @@ msgstr "Nyp för att fylla skärmen"
 msgid "Pink"
 msgstr "Rosa"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/item/_components/header.tsx
 #: src/app/item/_components/no-details.tsx
 #: src/app/live-tv/_components/channel-details.tsx
@@ -4051,6 +4076,7 @@ msgstr "Spela upp om {seconds} s"
 msgid "Play in the background"
 msgstr "Spela upp i bakgrunden"
 
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4252,6 +4278,10 @@ msgstr "Spelar upp höjdkanalerna i TrueHD Atmos och DTS:X, via en receiver med 
 #: src/app/settings/about.tsx
 msgid "Plays the video."
 msgstr "Spelar upp videon."
+
+#: src/app/discover/_components/phone.tsx
+msgid "Popular Series"
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Position"
@@ -4487,6 +4517,7 @@ msgstr "Senaste"
 msgid "Recent searches"
 msgstr "Senaste sökningar"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"
 msgstr ""
@@ -4866,6 +4897,10 @@ msgstr "Sett dess undertext"
 msgid "Scan the code with your phone, or open this address in a browser."
 msgstr "Skanna koden med din telefon, eller öppna den här adressen i en webbläsare."
 
+#: src/app/discover/_components/phone.tsx
+msgid "Sci-Fi"
+msgstr ""
+
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr "Rulla uppåt för uppspelningskontroller"
@@ -4934,6 +4969,10 @@ msgstr "Säsong {season}"
 #, fuzzy
 msgid "Seasons"
 msgstr "Säsong {season}"
+
+#: src/app/discover/_components/phone.tsx
+msgid "See All"
+msgstr ""
 
 #: src/components/media/item-menu.tsx
 msgid "See the download"
@@ -5014,6 +5053,10 @@ msgstr "Skickar enhetens torrent- och Usenet-trafik via ett VPN. Om VPN-anslutni
 #: src/app/settings/streaming.tsx
 msgid "Sent when this device downloads a release's NZB. Some indexers only answer download programs they know."
 msgstr "Skickas när enheten hämtar en NZB-fil. Vissa indexerare svarar bara på hämtningsprogram de känner igen."
+
+#: src/app/discover/_components/phone.tsx
+msgid "Series"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Serif"
@@ -6352,6 +6395,10 @@ msgstr "För många försök. Vänta en stund och försök sedan igen."
 msgid "Top bar"
 msgstr "Övre fält"
 
+#: src/app/discover/_components/phone.tsx
+msgid "Top Rated"
+msgstr ""
+
 #: src/app/settings/interface.tsx
 msgid "Top tabs"
 msgstr "Toppflikar"
@@ -6382,6 +6429,10 @@ msgstr "Trailer"
 #: src/app/settings/browsing.tsx
 msgid "Trailers"
 msgstr "Trailrar"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Trending Now"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Tried in order for the subtitles the setting below shows."
@@ -6450,6 +6501,10 @@ msgstr "TV layout"
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
 msgstr "Två veckor"
+
+#: src/app/discover/_components/stage.tsx
+msgid "Type"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Type a release name to see the badges it gets."

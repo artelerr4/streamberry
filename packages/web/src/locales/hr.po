@@ -332,10 +332,6 @@ msgstr "Vrijeme gledanja · {time}"
 msgid "{title} isn't on your server."
 msgstr "Na tvojem poslužitelju nema naslova „{title}”."
 
-#: src/app/discover/page.tsx
-msgid "{total, plural, one {# title} other {# titles}}"
-msgstr "{total, plural, one {# naslov} few {# naslova} other {# naslova}}"
-
 #: src/app/item/_components/seasons.tsx
 msgid "{unairedCount, plural, one {# unaired} other {# unaired}}"
 msgstr "{unairedCount, plural, one {# neemitirana epizoda} few {# neemitirane epizode} other {# neemitiranih epizoda}}"
@@ -382,6 +378,8 @@ msgstr "{who} nastavlja reprodukciju"
 msgid "{who} started {title}"
 msgstr "{who} pokreće naslov „{title}”"
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -413,6 +411,11 @@ msgstr "−{seconds} s"
 #: src/lib/subtitles/delay.ts
 msgid "−{time}"
 msgstr "−{time}"
+
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
+msgid "✓ In Watchlist"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "0 to 9"
@@ -678,6 +681,7 @@ msgstr "Emitiranje"
 msgid "Airs {day} · {until}"
 msgstr "Emitiranje {day} · {until}"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/components/media/kind-tabs.tsx
@@ -961,6 +965,7 @@ msgstr "Značke zajednice"
 msgid "Bar"
 msgstr "Traka"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
 msgstr ""
@@ -1137,7 +1142,7 @@ msgstr "Glumačka postava"
 msgid "Casual"
 msgstr "Ležerno"
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 msgid "Catalog"
 msgstr "Katalog"
 
@@ -1321,6 +1326,10 @@ msgstr "Boje, efekt stakla i prilagođeni CSS"
 #: src/app/settings/browsing.tsx
 msgid "Combine movie and show results"
 msgstr "Objedini rezultate za filmove i serije"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Coming Soon"
+msgstr ""
 
 #: src/app/settings/audio.tsx
 #: src/lib/playback/controller.ts
@@ -1749,6 +1758,8 @@ msgstr "Pustinja"
 msgid "Desktop app"
 msgstr "Aplikacija za računalo"
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -2296,6 +2307,10 @@ msgstr "Cijeli zaslon"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Općenito"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Genres"
+msgstr ""
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Gestures"
@@ -3085,6 +3100,11 @@ msgstr "Pomakni gore"
 msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
 msgstr "Služi za kretanje među elementima na zaslonu i odlazak na pretraživanje i početnu stranicu. Možeš upotrijebiti i tipke za smjer te lijevu palicu igraćeg kontrolera."
 
+#: src/app/discover/_components/phone.tsx
+msgid "Movie"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/search/page.tsx
@@ -3169,6 +3189,10 @@ msgstr ""
 #: src/features/playlists/playlists.tsx
 msgid "New playlist"
 msgstr "Novi popis za reprodukciju"
+
+#: src/app/discover/_components/phone.tsx
+msgid "New Releases"
+msgstr ""
 
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
@@ -3432,7 +3456,7 @@ msgstr "Ova verzija aplikacije još ne podržava ništa od navedenog."
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Ovdje još nema naslova. Dodaj ih iz izbornika naslova ili iz prijedloga u nastavku."
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "Ovdje nema sadržaja."
@@ -4012,6 +4036,7 @@ msgstr "Raširi prste za prikaz preko cijelog zaslona"
 msgid "Pink"
 msgstr "Ružičasta"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/item/_components/header.tsx
 #: src/app/item/_components/no-details.tsx
 #: src/app/live-tv/_components/channel-details.tsx
@@ -4055,6 +4080,7 @@ msgstr "Pokreni za {seconds} s"
 msgid "Play in the background"
 msgstr "Reproduciraj u pozadini"
 
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4256,6 +4282,10 @@ msgstr ""
 #: src/app/settings/about.tsx
 msgid "Plays the video."
 msgstr "Pokreće reprodukciju videozapisa."
+
+#: src/app/discover/_components/phone.tsx
+msgid "Popular Series"
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Position"
@@ -4493,6 +4523,7 @@ msgstr "Nedavno"
 msgid "Recent searches"
 msgstr "Nedavna pretraživanja"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"
 msgstr ""
@@ -4873,6 +4904,10 @@ msgstr "Vidim titl"
 msgid "Scan the code with your phone, or open this address in a browser."
 msgstr "Promijeni ove postavke na telefonu, računalu ili u pregledniku."
 
+#: src/app/discover/_components/phone.tsx
+msgid "Sci-Fi"
+msgstr ""
+
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr "Pomakni se prema gore za kontrole reprodukcije"
@@ -4941,6 +4976,10 @@ msgstr "Sezona {season}"
 #, fuzzy
 msgid "Seasons"
 msgstr "Sezona {season}"
+
+#: src/app/discover/_components/phone.tsx
+msgid "See All"
+msgstr ""
 
 #: src/components/media/item-menu.tsx
 msgid "See the download"
@@ -5021,6 +5060,10 @@ msgstr "Usmjerava promet torrenta i Useneta s ovog uređaja kroz VPN. Dok VPN ni
 #: src/app/settings/streaming.tsx
 msgid "Sent when this device downloads a release's NZB. Some indexers only answer download programs they know."
 msgstr "Šalje se kad uređaj preuzima NZB datoteku izdanja. Neki indeksatori odgovaraju samo programima za preuzimanje koje prepoznaju."
+
+#: src/app/discover/_components/phone.tsx
+msgid "Series"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Serif"
@@ -6359,6 +6402,10 @@ msgstr "Previše pokušaja. Pričekaj trenutak pa pokušaj ponovno."
 msgid "Top bar"
 msgstr "Gornja traka"
 
+#: src/app/discover/_components/phone.tsx
+msgid "Top Rated"
+msgstr ""
+
 #: src/app/settings/interface.tsx
 msgid "Top tabs"
 msgstr "Gornje kartice"
@@ -6389,6 +6436,10 @@ msgstr "Najava"
 #: src/app/settings/browsing.tsx
 msgid "Trailers"
 msgstr "Najave"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Trending Now"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Tried in order for the subtitles the setting below shows."
@@ -6458,6 +6509,10 @@ msgstr "Raspored epizoda"
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
 msgstr "Dva tjedna"
+
+#: src/app/discover/_components/stage.tsx
+msgid "Type"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Type a release name to see the badges it gets."
