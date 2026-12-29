@@ -941,16 +941,45 @@ export class TMDBMetadata {
    */
   public async getRecommendations(
     mediaType: 'movie' | 'tv',
-    tmdbId: number
+    tmdbId: number,
+    page = 1
   ): Promise<TMDBTitle[]> {
     return TMDBMetadata.recommendationCache.wrap(
       async () => {
         const json = await this.getJson(
-          `/${mediaType}/${tmdbId}/recommendations`
+          `/${mediaType}/${tmdbId}/recommendations`,
+          page > 1 ? { page: String(page) } : {}
         );
         return this.parseTitleList(mediaType, json);
       },
-      `${mediaType}:${tmdbId}`,
+      page > 1 ? `${mediaType}:${tmdbId}:p${page}` : `${mediaType}:${tmdbId}`,
+      RECOMMENDATION_CACHE_TTL
+    );
+  }
+
+  /** One discover page for a genre. Movie and TV ids differ, so the caller picks the list. */
+  public async discoverByGenre(
+    mediaType: 'movie' | 'tv',
+    genreIds: number[],
+    page = 1
+  ): Promise<TMDBTitle[]> {
+    if (!genreIds.length) return [];
+    const releasedBy = new Date().toISOString().slice(0, 10);
+    const key = `discover:${mediaType}:${genreIds.join('|')}:p${page}:v20:${releasedBy}`;
+    return TMDBMetadata.recommendationCache.wrap(
+      async () => {
+        const json = await this.getJson(`/discover/${mediaType}`, {
+          with_genres: genreIds.join('|'),
+          page: String(page),
+          sort_by: 'popularity.desc',
+          'vote_count.gte': '20',
+          ...(mediaType === 'movie'
+            ? { 'primary_release_date.lte': releasedBy }
+            : { 'first_air_date.lte': releasedBy }),
+        });
+        return this.parseTitleList(mediaType, json);
+      },
+      key,
       RECOMMENDATION_CACHE_TTL
     );
   }

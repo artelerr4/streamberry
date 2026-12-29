@@ -692,7 +692,6 @@ msgstr "Airs"
 msgid "Airs {day} · {until}"
 msgstr "Airs {day} · {until}"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -983,7 +982,6 @@ msgstr "Bar"
 msgid "Based on You"
 msgstr ""
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1534,6 +1532,10 @@ msgstr ""
 msgid "Could not load Live TV"
 msgstr "Could not load Live TV"
 
+#: src/app/based-on-you/page.tsx
+msgid "Could not load more titles."
+msgstr ""
+
 #: src/app/calendar/page.tsx
 msgid "Could not load the calendar"
 msgstr "Could not load the calendar"
@@ -1561,6 +1563,10 @@ msgstr "Could not load the versions: {loadError}"
 #: src/app/person/page.tsx
 msgid "Could not load their work"
 msgstr "Could not load their work"
+
+#: src/app/based-on-you/page.tsx
+msgid "Could not load these titles."
+msgstr ""
 
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
@@ -2340,10 +2346,6 @@ msgstr "Full screen"
 msgid "General"
 msgstr "General"
 
-#: src/app/based-on-you/page.tsx
-msgid "Genre"
-msgstr ""
-
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
 msgstr ""
@@ -2938,6 +2940,10 @@ msgstr "Loading"
 
 #: src/app/live-tv/organize.tsx
 msgid "Loading channels…"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
+msgid "Loading more…"
 msgstr ""
 
 #: src/app/settings/_components/pack-list.tsx
@@ -4591,7 +4597,6 @@ msgstr "Recent"
 msgid "Recent searches"
 msgstr "Recent searches"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

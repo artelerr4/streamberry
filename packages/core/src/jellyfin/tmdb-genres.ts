@@ -40,6 +40,54 @@ const TV: Record<number, string> = {
   37: 'Western',
 };
 
+const CANONICAL: Record<string, string> = {
+  Action: 'Action & Adventure',
+  'Action & Adventure': 'Action & Adventure',
+  'Science Fiction': 'Sci-Fi & Fantasy',
+  Fantasy: 'Sci-Fi & Fantasy',
+  'Sci-Fi & Fantasy': 'Sci-Fi & Fantasy',
+};
+
+/** Movie and TV names that mean the same shelf. */
+export function canonicalGenre(name: string): string {
+  return CANONICAL[name] ?? name;
+}
+
+/**
+ * One genre for a title. Drama is skipped when a more specific genre is
+ * present; otherwise the first TMDB genre wins.
+ */
+export function primaryGenre(
+  genres: readonly string[] | undefined
+): string | undefined {
+  const names: string[] = [];
+  for (const genre of genres ?? []) {
+    const name = canonicalGenre(genre);
+    if (name && !names.includes(name)) names.push(name);
+  }
+  return names.find((name) => name !== 'Drama') ?? names[0];
+}
+
+/** TMDB discover ids for a canonical genre, movies and shows separately. */
+export function discoverGenreIds(genre: string): {
+  movie: number[];
+  tv: number[];
+} {
+  const name = canonicalGenre(genre);
+  if (name === 'Action & Adventure') return { movie: [28, 12], tv: [10759] };
+  if (name === 'Sci-Fi & Fantasy') return { movie: [878, 14], tv: [10765] };
+  const movie = Object.entries(MOVIE).find(
+    ([, label]) => canonicalGenre(label) === name
+  );
+  const tv = Object.entries(TV).find(
+    ([, label]) => canonicalGenre(label) === name
+  );
+  return {
+    movie: movie ? [Number(movie[0])] : [],
+    tv: tv ? [Number(tv[0])] : [],
+  };
+}
+
 /** Genre names for the ids on a TMDB recommendation or similar title. */
 export function tmdbGenreNames(
   mediaType: 'movie' | 'tv',

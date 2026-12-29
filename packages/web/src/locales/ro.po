@@ -693,7 +693,6 @@ msgstr "Difuzare"
 msgid "Airs {day} · {until}"
 msgstr "Difuzare {day} · {until}"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -984,7 +983,6 @@ msgstr "Bară"
 msgid "Based on You"
 msgstr ""
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1537,6 +1535,10 @@ msgstr ""
 msgid "Could not load Live TV"
 msgstr "Nu s-a putut încărca televiziunea în direct"
 
+#: src/app/based-on-you/page.tsx
+msgid "Could not load more titles."
+msgstr ""
+
 #: src/app/calendar/page.tsx
 msgid "Could not load the calendar"
 msgstr "Nu s-a putut încărca calendarul"
@@ -1564,6 +1566,10 @@ msgstr "Nu s-au putut încărca versiunile: {loadError}"
 #: src/app/person/page.tsx
 msgid "Could not load their work"
 msgstr "Nu s-a putut încărca opera lor"
+
+#: src/app/based-on-you/page.tsx
+msgid "Could not load these titles."
+msgstr ""
 
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
@@ -2344,10 +2350,6 @@ msgstr "Ecran complet"
 msgid "General"
 msgstr "General"
 
-#: src/app/based-on-you/page.tsx
-msgid "Genre"
-msgstr ""
-
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
 msgstr ""
@@ -2945,6 +2947,10 @@ msgstr "Se încarcă"
 
 #: src/app/live-tv/organize.tsx
 msgid "Loading channels…"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
+msgid "Loading more…"
 msgstr ""
 
 #: src/app/settings/_components/pack-list.tsx
@@ -4607,7 +4613,6 @@ msgstr "Recente"
 msgid "Recent searches"
 msgstr "Căutări recente"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

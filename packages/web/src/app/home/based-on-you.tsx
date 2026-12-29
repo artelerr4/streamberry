@@ -22,7 +22,12 @@ export function BasedOnYouRow() {
   const items = recommendationItems(rows);
   const pending = recommendations.isLoading || !!recommendations.data?.Pending;
   if (!pending && !items.length) return null;
-  const genres = recommendationGenres(items).slice(0, GENRE_TILES);
+  const serverGenres = recommendations.data?.Genres;
+  const genres = (
+    serverGenres && !recommendations.data?.GenresPending
+      ? serverGenres.map((entry) => entry.Name)
+      : recommendationGenres(items)
+  ).slice(0, GENRE_TILES);
   const art = recommendationTileArt(items, genres);
   return (
     <MediaRow

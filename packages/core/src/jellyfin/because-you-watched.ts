@@ -432,7 +432,7 @@ async function openDefault(
   } as BecauseYouWatchedItem;
 }
 
-async function loadHistory(scope: WatchScope): Promise<WatchedTitle[]> {
+export async function loadHistory(scope: WatchScope): Promise<WatchedTitle[]> {
   const rows = await WatchStateRepository.listHistory(
     scope.uuid,
     [scope.profile],
