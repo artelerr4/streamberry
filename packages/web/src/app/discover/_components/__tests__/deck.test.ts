@@ -15,6 +15,8 @@ describe('phone Discover card deck', () => {
     expect(deckCommit(80, 0, 300)).toBe(-1);
     expect(deckCommit(-20, -0.8, 300)).toBe(1);
     expect(deckCommit(20, 0.8, 300)).toBe(-1);
+    expect(deckCommit(-20, 0.8, 300)).toBe(0);
+    expect(deckCommit(20, -0.8, 300)).toBe(0);
   });
 
   it('ignores a cancelled scroll and still commits a sideways swipe', () => {
@@ -28,6 +30,8 @@ describe('phone Discover card deck', () => {
     expect(deckExitTransform(-40)).toContain('translate3d(-120%');
     expect(deckExitTransform(40)).toContain('translate3d(120%');
     expect(deckExitTransform(-40)).toContain('rotate(-14deg)');
+    expect(deckExitTransform(-40)).toContain('scale(1)');
+    expect(deckDragTransform(-40)).toContain('scale(1)');
   });
 
   it('ignores a stale drag frame after release or fly', () => {
