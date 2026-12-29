@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  bareCatalogId,
   catalogKind,
   catalogOrder,
   isNicheCatalog,
@@ -198,6 +199,13 @@ describe('phone Discover untyped AIOMetadata catalogs', () => {
       'flixpatrol.crunchyroll.us.all'
     ),
   ];
+  const prefixed = live.map((entry) => ({
+    ...entry,
+    Path: entry.Path?.replace(
+      /\/aiostreams\/([^/]+)\//,
+      '/aiostreams/$1/31de3b0.'
+    ),
+  }));
 
   it('reads Films and Shows from Path when CollectionType is absent', () => {
     expect(catalogKind(live[1]!)).toBe('movies');
@@ -232,6 +240,41 @@ describe('phone Discover untyped AIOMetadata catalogs', () => {
   it('strips a catalog prefix when a fallback name is shown', () => {
     expect(plainCatalogName('Studio - Library Picks')).toBe('Library Picks');
   });
+
+  it('accepts addon instance prefixes on real view paths', () => {
+    expect(bareCatalogId('31de3b0.tmdb.trending_movie')).toBe(
+      'tmdb.trending_movie'
+    );
+    expect(bareCatalogId('tmdb.trending_movie')).toBe('tmdb.trending_movie');
+    expect(isNicheCatalog(prefixed[9]!)).toBe(true);
+    expect(pickMovieRows(prefixed)).toEqual([
+      { id: 'trending', viewId: 'tr-m' },
+      { id: 'recent', viewId: 'latest' },
+      { id: 'top', viewId: 'top-m' },
+    ]);
+    expect(pickSeriesRow(prefixed)).toEqual({ id: 'series', viewId: 'pop-s' });
+    expect(pickGenreSource(prefixed, 'movies')?.Id).toBe('pop-m');
+    expect(pickGenreSource(prefixed, 'tvshows')?.Id).toBe('pop-s');
+  });
+});
+
+describe('phone Discover mixed catalog fallback', () => {
+  it('still fills rows and genre sources when every catalog is mixed', () => {
+    const mixed = [
+      untyped('trend', 'Trending', 'all', 'tmdb.trending_movie'),
+      untyped('latest', 'Latest Movies', 'all', 'mdblist.1'),
+      untyped('top', 'Top Rated', 'all', 'tmdb.top_rated_movie'),
+      untyped('pop', 'Popular', 'all', 'tmdb.top_movie'),
+    ];
+    expect(catalogKind(mixed[0]!)).toBe('mixed');
+    expect(pickMovieRows(mixed)).toEqual([
+      { id: 'trending', viewId: 'trend' },
+      { id: 'recent', viewId: 'latest' },
+      { id: 'top', viewId: 'top' },
+    ]);
+    expect(pickGenreSource(mixed, 'movies')?.Id).toBe('pop');
+    expect(pickSeriesRow(mixed)?.viewId).toBe('pop');
+  });
 });
 
 describe('phone Discover genre options', () => {
@@ -263,8 +306,14 @@ describe('phone Discover genre options', () => {
     expect(catalogSupportsGenre(['None', 'Action', 'Comedy'], 'Action')).toBe(
       true
     );
-    expect(catalogSupportsGenre(['Action', 'Anime', 'Comedy'], 'Horror')).toBe(
+    expect(catalogSupportsGenre(['Day', 'Week'], 'Action & Adventure')).toBe(
       false
     );
+    expect(
+      catalogSupportsGenre(
+        ['Action & Adventure', 'Drama'],
+        'Action & Adventure'
+      )
+    ).toBe(true);
   });
 });

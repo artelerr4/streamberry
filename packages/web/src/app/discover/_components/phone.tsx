@@ -50,6 +50,7 @@ import {
   pickGenreSource,
   pickMovieRows,
   pickSeriesRow,
+  plainCatalogName,
   type MovieRowId,
 } from './phone-rows';
 
@@ -655,6 +656,35 @@ function GenreTile({
   );
 }
 
+interface RowFallback {
+  parentId: string;
+  view?: BaseItemDto;
+  title: React.ReactNode;
+  types: string;
+  seeAll: string;
+}
+
+function genresSettled(query: { isSuccess: boolean; isError: boolean }) {
+  return query.isSuccess || query.isError;
+}
+
+function offersGenre(
+  query: {
+    isSuccess: boolean;
+    isError: boolean;
+    data?: { Items?: Array<{ Name?: string | null }> | null };
+  },
+  genre?: string
+) {
+  if (!genre) return true;
+  if (query.isError) return true;
+  if (!query.isSuccess) return false;
+  return catalogSupportsGenre(
+    (query.data?.Items ?? []).map((entry) => entry.Name),
+    genre
+  );
+}
+
 function CatalogRow({
   title,
   parentId,
@@ -668,6 +698,8 @@ function CatalogRow({
   excludeId,
   row,
   hideIds,
+  fallback,
+  seriesFallback,
   onItems,
 }: {
   title: React.ReactNode;
@@ -682,28 +714,56 @@ function CatalogRow({
   excludeId?: string;
   row?: MovieRowId | 'series';
   hideIds?: string[];
+  fallback?: RowFallback;
+  seriesFallback?: RowFallback;
   onItems?(ids: string[]): void;
 }) {
   const { client } = useSession();
   const [ref, near] = useNear<HTMLElement>('500px', !!first);
-  const genres = useGenres(parentId);
-  const offered = (genres.data?.Items ?? []).map((entry) => entry.Name);
-  const required = needsGenre(view);
-  const opening = defaultGenre(genres.data?.Items, required)?.Name ?? undefined;
-  const genresSettled = genres.isSuccess || genres.isError;
-  const supported =
-    !genre || (genres.isSuccess && catalogSupportsGenre(offered, genre));
+  const primaryGenres = useGenres(parentId);
+  const fallbackGenres = useGenres(fallback?.parentId ?? '');
+  const seriesGenres = useGenres(seriesFallback?.parentId ?? '');
+  const primaryOk = offersGenre(primaryGenres, genre);
+  const fallbackOk = !!fallback && offersGenre(fallbackGenres, genre);
+  const seriesOk = !!seriesFallback && offersGenre(seriesGenres, genre);
+  const pendingChoice =
+    !!genre &&
+    (!genresSettled(primaryGenres) ||
+      (!primaryOk && !!fallback && !genresSettled(fallbackGenres)) ||
+      (!primaryOk &&
+        !fallbackOk &&
+        !!seriesFallback &&
+        !genresSettled(seriesGenres)));
+  const active = pendingChoice
+    ? undefined
+    : !genre || primaryOk
+      ? {
+          parentId,
+          view,
+          title,
+          types,
+          seeAll,
+          genres: primaryGenres,
+        }
+      : fallbackOk
+        ? { ...fallback, genres: fallbackGenres }
+        : seriesOk
+          ? { ...seriesFallback, genres: seriesGenres }
+          : undefined;
+  const required = needsGenre(active?.view);
+  const opening =
+    defaultGenre(active?.genres.data?.Items, required)?.Name ?? undefined;
   const requestGenre = genre ?? (required ? opening : undefined);
   const genreReady =
-    genresSettled &&
-    supported &&
-    (!required || !!requestGenre || !!genre || genres.isError);
-  const pages = useItemPages(parentId, {
-    types,
+    !!active &&
+    genresSettled(active.genres) &&
+    (!required || !!requestGenre || !!genre || active.genres.isError);
+  const pages = useItemPages(active?.parentId ?? '', {
+    types: active?.types ?? types,
     genre: requestGenre,
     recursive: true,
     pageSize: ROW_LIMIT,
-    enabled: near && !!parentId && genreReady,
+    enabled: near && !!active?.parentId && genreReady,
   });
   const hidden = new Set(hideIds ?? []);
   const items = keepRowItems(
@@ -721,7 +781,7 @@ function CatalogRow({
     // itemKey is the loaded identity; onItems is a stable setter from the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemKey]);
-  if (genre && genres.isSuccess && !supported) return null;
+  if (!pendingChoice && genre && !active) return null;
   if (
     near &&
     genreReady &&
@@ -732,8 +792,11 @@ function CatalogRow({
     return null;
   return (
     <section ref={ref} className="pt-5">
-      <RowHead title={title} seeAll={seeAll} />
-      {!near || !genreReady || pages.isLoading ? (
+      <RowHead
+        title={active?.title ?? title}
+        seeAll={active?.seeAll ?? seeAll}
+      />
+      {!near || pendingChoice || !genreReady || pages.isLoading ? (
         <div className="flex gap-3 px-4">
           {Array.from({ length: 3 }, (_, i) => (
             <Skeleton
@@ -827,9 +890,8 @@ export function PhoneDiscover({
   const movieGenres = useGenres(movies ?? '');
   const showGenres = useGenres(shows ?? '');
   const [chipId, setChipId] = React.useState('all');
-  React.useEffect(() => {
-    setRowIds({});
-  }, [chipId]);
+  const rowKey = (id: string) => `${chipId}:${id}`;
+  const idsFor = (id: string) => rowIds[rowKey(id)] ?? [];
   const genreNames = React.useMemo(() => {
     const fromServer = [
       ...(movieGenres.data?.Items ?? []),
@@ -852,49 +914,62 @@ export function PhoneDiscover({
   const chip = chips.find((c) => c.id === chipId) ?? chips[0]!;
   const genre = 'genre' in chip ? chip.genre : undefined;
   const query = deckQuery(chip);
-  const deckParent = query.parent === 'series' ? shows : movies;
-  const deckView = query.parent === 'series' ? showView : movieView;
-  const deckGenres = query.parent === 'series' ? showGenres : movieGenres;
   const movieOpening =
     defaultGenre(movieGenres.data?.Items, needsGenre(movieView))?.Name ??
     undefined;
   const showOpening =
     defaultGenre(showGenres.data?.Items, needsGenre(showView))?.Name ??
     undefined;
-  const deckOpening = query.parent === 'series' ? showOpening : movieOpening;
-  const deckOffered = (deckGenres.data?.Items ?? []).map((entry) => entry.Name);
-  const deckSupportsGenre =
-    !query.genre ||
-    (deckGenres.isSuccess && catalogSupportsGenre(deckOffered, query.genre));
-  const deckGenre =
-    query.genre ?? (needsGenre(deckView) ? deckOpening : undefined);
-  const deckReady =
-    !!deckParent &&
-    deckGenres.isSuccess &&
-    deckSupportsGenre &&
-    (!needsGenre(deckView) || !!deckGenre);
-  const deckPages = useItemPages(deckParent ?? '', {
-    types: query.types,
-    genre: deckGenre,
+  const movieGenreSettled = !movies || genresSettled(movieGenres);
+  const showGenreSettled = !shows || genresSettled(showGenres);
+  const movieSupportsGenre = offersGenre(movieGenres, query.genre);
+  const showsSupportGenre = offersGenre(showGenres, query.genre);
+  const movieDeckGenre =
+    query.genre ?? (needsGenre(movieView) ? movieOpening : undefined);
+  const showDeckGenre =
+    query.genre ?? (needsGenre(showView) ? showOpening : undefined);
+  const movieDeckEnabled =
+    query.parent === 'movies' &&
+    !!movies &&
+    movieGenreSettled &&
+    movieSupportsGenre &&
+    (!needsGenre(movieView) || !!movieDeckGenre || movieGenres.isError);
+  const seriesDeckEnabled =
+    !!shows &&
+    showGenreSettled &&
+    (query.parent === 'series' || !!query.genre) &&
+    showsSupportGenre &&
+    (!needsGenre(showView) || !!showDeckGenre || showGenres.isError);
+  const deckPages = useItemPages(movies ?? '', {
+    types: 'Movie',
+    genre: movieDeckGenre,
     recursive: true,
     pageSize: 10,
-    enabled: deckReady,
+    enabled: movieDeckEnabled,
   });
-  const showOffered = (showGenres.data?.Items ?? []).map((entry) => entry.Name);
-  const showsSupportGenre =
-    !query.genre ||
-    (showGenres.isSuccess && catalogSupportsGenre(showOffered, query.genre));
   const deckShows = useItemPages(shows ?? '', {
     types: 'Series',
-    genre: query.genre ?? (needsGenre(showView) ? showOpening : undefined),
+    genre: showDeckGenre,
     recursive: true,
     pageSize: 10,
-    enabled: !!shows && !!query.genre && showsSupportGenre,
+    enabled: seriesDeckEnabled,
   });
+  const deckPending =
+    views.isLoading ||
+    (query.parent === 'movies' && !!movies && movieGenres.isLoading) ||
+    ((query.parent === 'series' || !!query.genre) &&
+      !!shows &&
+      showGenres.isLoading) ||
+    (movieDeckEnabled && deckPages.isLoading) ||
+    (seriesDeckEnabled && deckShows.isLoading);
   const featuredItems = deckItems(
     [
-      ...(deckPages.data?.pages.flatMap((page) => page.Items ?? []) ?? []),
-      ...(deckShows.data?.pages.flatMap((page) => page.Items ?? []) ?? []),
+      ...(movieDeckEnabled
+        ? (deckPages.data?.pages.flatMap((page) => page.Items ?? []) ?? [])
+        : []),
+      ...(seriesDeckEnabled
+        ? (deckShows.data?.pages.flatMap((page) => page.Items ?? []) ?? [])
+        : []),
     ],
     chip
   );
@@ -938,11 +1013,7 @@ export function PhoneDiscover({
     >
       <CardDeck
         items={featuredItems}
-        loading={
-          !deckReady ||
-          deckPages.isLoading ||
-          (!!query.genre && deckShows.isLoading)
-        }
+        loading={deckPending}
         resetKey={chip.id}
         onFront={() => undefined}
       />
@@ -958,7 +1029,10 @@ export function PhoneDiscover({
                   ['trending', 'recent', 'top', 'upcoming'].indexOf(other.id) <
                     ['trending', 'recent', 'top', 'upcoming'].indexOf(row.id)
               )
-              .flatMap((other) => rowIds[other.id] ?? []);
+              .flatMap((other) => idsFor(other.id));
+            const deckIds = featuredItems
+              .map((item) => item.Id)
+              .filter((id): id is string => !!id);
             return (
               <CatalogRow
                 key={`${chip.id}:${row.id}`}
@@ -977,9 +1051,45 @@ export function PhoneDiscover({
                 excludeId={
                   row.id === 'trending' ? featuredItems[0]?.Id : undefined
                 }
-                hideIds={earlier}
+                hideIds={
+                  row.id === 'trending' && genre
+                    ? [...earlier, ...deckIds]
+                    : earlier
+                }
+                fallback={
+                  row.id === 'trending' && movies && movies !== row.viewId
+                    ? {
+                        parentId: movies,
+                        view: movieView,
+                        title:
+                          plainCatalogName(movieView?.Name) ??
+                          movieView?.Name ??
+                          '',
+                        types: 'Movie',
+                        seeAll: to.discover(movies, { grid: '1', genre }),
+                      }
+                    : undefined
+                }
+                seriesFallback={
+                  row.id === 'trending' && shows
+                    ? {
+                        parentId: shows,
+                        view: showView,
+                        title:
+                          plainCatalogName(showView?.Name) ??
+                          showView?.Name ??
+                          '',
+                        types: 'Series',
+                        seeAll: to.discover(shows, {
+                          grid: '1',
+                          kind: 'Series',
+                          genre,
+                        }),
+                      }
+                    : undefined
+                }
                 row={row.id}
-                onItems={(ids) => noteRow(row.id, ids)}
+                onItems={(ids) => noteRow(rowKey(row.id), ids)}
               />
             );
           })}
@@ -1006,7 +1116,7 @@ export function PhoneDiscover({
               .filter(
                 (other) => other.id === 'trending' || other.id === 'recent'
               )
-              .flatMap((other) => rowIds[other.id] ?? []);
+              .flatMap((other) => idsFor(other.id));
             return (
               <CatalogRow
                 key={`${chip.id}:${row.id}`}
@@ -1019,7 +1129,7 @@ export function PhoneDiscover({
                 chip={chip}
                 hideIds={earlier}
                 row={row.id}
-                onItems={(ids) => noteRow(row.id, ids)}
+                onItems={(ids) => noteRow(rowKey(row.id), ids)}
               />
             );
           })}
@@ -1037,7 +1147,9 @@ export function PhoneDiscover({
             genre,
           })}
           chip={chip}
+          hideIds={idsFor('trending')}
           row="series"
+          onItems={(ids) => noteRow(rowKey('series'), ids)}
         />
       )}
       {chip.id !== 'series' &&
@@ -1046,7 +1158,7 @@ export function PhoneDiscover({
           .map((row) => {
             const earlier = movieRows
               .filter((other) => other.id !== 'upcoming')
-              .flatMap((other) => rowIds[other.id] ?? []);
+              .flatMap((other) => idsFor(other.id));
             return (
               <CatalogRow
                 key={`${chip.id}:${row.id}`}
@@ -1059,7 +1171,7 @@ export function PhoneDiscover({
                 chip={chip}
                 hideIds={earlier}
                 row={row.id}
-                onItems={(ids) => noteRow(row.id, ids)}
+                onItems={(ids) => noteRow(rowKey(row.id), ids)}
               />
             );
           })}

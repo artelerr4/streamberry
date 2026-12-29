@@ -64,6 +64,8 @@ const NICHE_NAME =
 
 const MOVIE_TYPES = new Set(['movie', 'films', 'film']);
 const SERIES_TYPES = new Set(['series', 'shows', 'show', 'anime', 'tv']);
+const CATALOG_FAMILY =
+  /^(tmdb|tvdb|lumiere|streaming|flixpatrol|mdblist|tvmaze|aiom)\./i;
 
 /** Catalog sorts the Jellyfin facade ignores, kept here so tests can show it. */
 export function catalogOrder(
@@ -81,6 +83,14 @@ export function viewCatalog(
   const match = /^\/aiostreams\/([^/]+)\/(.+)$/.exec(path);
   if (!match) return undefined;
   return { type: match[1]!, catalogId: match[2]! };
+}
+
+/** Drop the addon instance prefix (`31de3b0.tmdb.top_movie` → `tmdb.top_movie`). */
+export function bareCatalogId(catalogId: string): string {
+  if (!catalogId.includes('.') || CATALOG_FAMILY.test(catalogId))
+    return catalogId;
+  const rest = catalogId.slice(catalogId.indexOf('.') + 1);
+  return CATALOG_FAMILY.test(rest) ? rest : catalogId;
 }
 
 export function catalogKind(view: BaseItemDto): CatalogKind {
@@ -113,7 +123,7 @@ export function usableCatalog(view: BaseItemDto): boolean {
 }
 
 function catalogIdOf(view: BaseItemDto): string {
-  return viewCatalog(view)?.catalogId ?? '';
+  return bareCatalogId(viewCatalog(view)?.catalogId ?? '');
 }
 
 export function isNicheCatalog(view: BaseItemDto): boolean {
@@ -129,10 +139,12 @@ export function isNicheCatalog(view: BaseItemDto): boolean {
 }
 
 function catalogsOf(views: BaseItemDto[], kind: 'movies' | 'tvshows') {
-  return views.filter(
-    (view) =>
-      usableCatalog(view) && catalogKind(view) === kind && !isNicheCatalog(view)
+  const usable = views.filter(
+    (view) => usableCatalog(view) && !isNicheCatalog(view)
   );
+  const exact = usable.filter((view) => catalogKind(view) === kind);
+  if (exact.length) return exact;
+  return usable.filter((view) => catalogKind(view) === 'mixed');
 }
 
 function findByIds(
@@ -147,6 +159,10 @@ function findByIds(
     if (found) return found;
   }
   return undefined;
+}
+
+export function catalogIdsMatch(view: BaseItemDto, id: string): boolean {
+  return catalogIdOf(view) === id;
 }
 
 function matchView(
@@ -234,15 +250,17 @@ export function pickGenreSource(
     new Set()
   );
   if (preferred) return preferred;
-  return catalogs.find((view) => {
-    const id = catalogIdOf(view);
-    return (
-      id !== 'tmdb.trending_movie' &&
-      id !== 'tmdb.trending_series' &&
-      id !== 'tvdb.trending_movie' &&
-      id !== 'tvdb.trending_series'
-    );
-  });
+  return (
+    catalogs.find((view) => {
+      const id = catalogIdOf(view);
+      return (
+        id !== 'tmdb.trending_movie' &&
+        id !== 'tmdb.trending_series' &&
+        id !== 'tvdb.trending_movie' &&
+        id !== 'tvdb.trending_series'
+      );
+    }) ?? catalogs[0]
+  );
 }
 
 function premiereMs(item: BaseItemDto): number | null {
