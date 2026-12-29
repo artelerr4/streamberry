@@ -388,6 +388,7 @@ msgstr "{who} 开始播放《{title}》"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -422,6 +423,7 @@ msgstr "−{time}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 msgid "✓ In Watchlist"
 msgstr ""
 
@@ -693,9 +695,11 @@ msgstr "播出时间"
 msgid "Airs {day} · {until}"
 msgstr "{day} 播出 · 至 {until}"
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
+#: src/app/home/based-on-you.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
@@ -981,6 +985,12 @@ msgstr ""
 msgid "Bar"
 msgstr "栏"
 
+#: src/app/based-on-you/page.tsx
+#: src/app/home/based-on-you.tsx
+msgid "Based on You"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1791,6 +1801,7 @@ msgstr "桌面应用"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -1855,6 +1866,7 @@ msgstr "此电脑上未运行 Discord。"
 msgid "Discord refused the status: {message}"
 msgstr "Discord 拒绝了状态更新：{message}"
 
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/discover/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
@@ -2348,6 +2360,10 @@ msgstr "全屏"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "常规"
+
+#: src/app/based-on-you/page.tsx
+msgid "Genre"
+msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -3265,6 +3281,10 @@ msgstr "下一项"
 msgid "Next audio track"
 msgstr "下一条音轨"
 
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Next card"
+msgstr ""
+
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
 #: src/lib/input/actions.ts
@@ -3525,6 +3545,7 @@ msgstr ""
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "这里还没有内容。可从内容菜单添加，或从下方建议中选择。"
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
@@ -4163,6 +4184,7 @@ msgid "Play in the background"
 msgstr "后台播放"
 
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4432,6 +4454,10 @@ msgstr "预览片段"
 msgid "Previous"
 msgstr "上一项"
 
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Previous card"
+msgstr ""
+
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
 #: src/features/player/live.tsx
@@ -4620,6 +4646,7 @@ msgstr "强调色"
 msgid "Recent searches"
 msgstr "最近搜索"
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

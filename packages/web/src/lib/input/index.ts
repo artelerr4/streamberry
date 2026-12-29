@@ -42,6 +42,7 @@ export {
   navWait,
   navigationBack,
   openMenu,
+  overlayOpen,
   pageTop,
   scrollStep,
   type Direction,

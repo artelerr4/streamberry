@@ -12,20 +12,30 @@ export function isCollectionHomeRow(view: BaseItemDto): boolean {
   return /^\/aiostreams\/collections?\//i.test(path);
 }
 
+/** Home keeps collection rows when the account has any; otherwise the usual catalogs. */
+export function homeCatalogRows(views: BaseItemDto[]): BaseItemDto[] {
+  const collections = views.filter(isCollectionHomeRow);
+  return collections.length ? collections : views;
+}
+
 /** Phone Home keeps collection rows when the account has any; otherwise the usual catalogs. */
 export function phoneHomeCatalogs(
   views: BaseItemDto[],
   phone: boolean
 ): BaseItemDto[] {
   if (!phone) return views;
-  const collections = views.filter(isCollectionHomeRow);
-  return collections.length ? collections : views;
+  return homeCatalogRows(views);
 }
 
-/** Recommendation rows stay on Home unless phone Home is showing collections. */
+/** Phone hides recommendation rows when Home is showing collections. */
 export function hidePhoneHomeRecommendations(
   views: BaseItemDto[],
   phone: boolean
 ): boolean {
   return phone && views.some(isCollectionHomeRow);
+}
+
+/** Big-screen Home replaces the recommendation rows with Based on You. */
+export function hideBigScreenHomeRecommendations(phone: boolean): boolean {
+  return !phone;
 }

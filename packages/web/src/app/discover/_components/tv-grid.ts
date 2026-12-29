@@ -1,3 +1,13 @@
+/** Poster cards that belong to one Discover stage, not a hidden page behind it. */
+export function stageCards(root: ParentNode | null): HTMLElement[] {
+  if (!root) return [];
+  return [
+    ...root.querySelectorAll<HTMLElement>(
+      '[data-ui="discover-tv-grid"] [data-ui="poster-card"]'
+    ),
+  ];
+}
+
 /** TV Discover shows a 4×2 poster page and pages with the D-pad. */
 export const TV_PAGE = 8;
 export const TV_COLS = 4;

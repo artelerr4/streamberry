@@ -376,6 +376,7 @@ msgstr "{who}: הפעלת {title}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -410,6 +411,7 @@ msgstr "−{time}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 msgid "✓ In Watchlist"
 msgstr ""
 
@@ -677,9 +679,11 @@ msgstr "מועד שידור"
 msgid "Airs {day} · {until}"
 msgstr "שידור: {day} · {until}"
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
+#: src/app/home/based-on-you.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
@@ -960,6 +964,12 @@ msgstr "תגים מהקהילה"
 msgid "Bar"
 msgstr "סרגל"
 
+#: src/app/based-on-you/page.tsx
+#: src/app/home/based-on-you.tsx
+msgid "Based on You"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1753,6 +1763,7 @@ msgstr "אפליקציית מחשב"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -1817,6 +1828,7 @@ msgstr "Discord אינו פועל במחשב הזה."
 msgid "Discord refused the status: {message}"
 msgstr "Discord דחה את הסטטוס: {message}"
 
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/discover/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
@@ -2299,6 +2311,10 @@ msgstr "מסך מלא"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "כללי"
+
+#: src/app/based-on-you/page.tsx
+msgid "Genre"
+msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -3199,6 +3215,10 @@ msgstr "הבא"
 msgid "Next audio track"
 msgstr "רצועת השמע הבאה"
 
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Next card"
+msgstr ""
+
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
 #: src/lib/input/actions.ts
@@ -3451,6 +3471,7 @@ msgstr "אין כאן עדיין פריטים שנתמכים בגרסה הזו �
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "עדיין אין כאן תוכן. אפשר להוסיף כותרים מהתפריט שלהם או מההצעות למטה."
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
@@ -4074,6 +4095,7 @@ msgid "Play in the background"
 msgstr "הפעלה ברקע"
 
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4332,6 +4354,10 @@ msgstr "תצוגות מקדימות"
 msgid "Previous"
 msgstr "הקודם"
 
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Previous card"
+msgstr ""
+
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
 #: src/features/player/live.tsx
@@ -4514,6 +4540,7 @@ msgstr "אחרונים"
 msgid "Recent searches"
 msgstr "חיפושים אחרונים"
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

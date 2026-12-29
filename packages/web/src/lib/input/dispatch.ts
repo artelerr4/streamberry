@@ -18,7 +18,6 @@ import {
 } from './focus';
 import { keyInput } from './keys';
 import { setRepeating } from './glide';
-import { runDiscoverNav } from '@/app/discover/_components/nav';
 
 /** False passes the input on; a function a `Hold+` handler returns runs when the key is let go. */
 export type ActionHandler = (
@@ -304,11 +303,6 @@ function onKey(e: KeyboardEvent, early: boolean): void {
     down.set(e.key, e.timeStamp);
   }
   if (early && takesHold(e, input)) return;
-  if (early && runDiscoverNav(e)) {
-    e.preventDefault();
-    e.stopPropagation();
-    return;
-  }
   if (recorder) {
     if (!early) return;
     e.preventDefault();

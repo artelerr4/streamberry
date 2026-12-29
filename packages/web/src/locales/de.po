@@ -387,6 +387,7 @@ msgstr "{who} spielt jetzt \"{title}\" ab"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -421,6 +422,7 @@ msgstr "−{time}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 msgid "✓ In Watchlist"
 msgstr ""
 
@@ -691,9 +693,11 @@ msgstr "Ausstrahlung"
 msgid "Airs {day} · {until}"
 msgstr "Ausstrahlung: {day} · {until}"
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
+#: src/app/home/based-on-you.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
@@ -975,6 +979,12 @@ msgstr ""
 msgid "Bar"
 msgstr "Leiste"
 
+#: src/app/based-on-you/page.tsx
+#: src/app/home/based-on-you.tsx
+msgid "Based on You"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1777,6 +1787,7 @@ msgstr "Desktop-App"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -1841,6 +1852,7 @@ msgstr "Discord ist auf diesem Gerät nicht geöffnet."
 msgid "Discord refused the status: {message}"
 msgstr "Status von Discord abgelehnt: {message}"
 
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/discover/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
@@ -2328,6 +2340,10 @@ msgstr "Vollbild"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Allgemein"
+
+#: src/app/based-on-you/page.tsx
+msgid "Genre"
+msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -3236,6 +3252,10 @@ msgstr "Weiter"
 msgid "Next audio track"
 msgstr "Nächste Tonspur"
 
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Next card"
+msgstr ""
+
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
 #: src/lib/input/actions.ts
@@ -3491,6 +3511,7 @@ msgstr ""
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Noch nichts vorhanden. Füge Titel über deren Menü oder aus den Vorschlägen unten hinzu."
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
@@ -4123,6 +4144,7 @@ msgid "Play in the background"
 msgstr "Im Hintergrund abspielen"
 
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4385,6 +4407,10 @@ msgstr "Vorschauen"
 msgid "Previous"
 msgstr "Vorherige"
 
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Previous card"
+msgstr ""
+
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
 #: src/features/player/live.tsx
@@ -4569,6 +4595,7 @@ msgstr "Zuletzt gesehen"
 msgid "Recent searches"
 msgstr "Letzte Suchanfragen"
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

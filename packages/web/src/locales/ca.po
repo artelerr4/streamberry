@@ -376,6 +376,7 @@ msgstr "{who} ha començat {title}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -410,6 +411,7 @@ msgstr "−{time}"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 msgid "✓ In Watchlist"
 msgstr ""
 
@@ -677,9 +679,11 @@ msgstr "S'emet"
 msgid "Airs {day} · {until}"
 msgstr "S'emet {day} · {until}"
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
+#: src/app/home/based-on-you.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
@@ -960,6 +964,12 @@ msgstr "Distintius de la comunitat"
 msgid "Bar"
 msgstr "Barra"
 
+#: src/app/based-on-you/page.tsx
+#: src/app/home/based-on-you.tsx
+msgid "Based on You"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1753,6 +1763,7 @@ msgstr "Aplicació d'escriptori"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -1817,6 +1828,7 @@ msgstr "No s'està executant Discord en aquest ordinador."
 msgid "Discord refused the status: {message}"
 msgstr "Discord ha refusat l'estat: {message}"
 
+#: src/app/discover/_components/tv-deck.tsx
 #: src/app/discover/page.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/interface.tsx
@@ -2299,6 +2311,10 @@ msgstr "Pantalla sencera"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "General"
+
+#: src/app/based-on-you/page.tsx
+msgid "Genre"
+msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -3199,6 +3215,10 @@ msgstr "Següent"
 msgid "Next audio track"
 msgstr "Següent pista d'àudio"
 
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Next card"
+msgstr ""
+
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
 #: src/lib/input/actions.ts
@@ -3451,6 +3471,7 @@ msgstr "Res d'aquí funciona encara amb aquesta versió de l'aplicació."
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Aquí encara no hi ha res. Afegeix títols des del seu menú, o dels suggeriments de sota."
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
@@ -4075,6 +4096,7 @@ msgid "Play in the background"
 msgstr "Reprodueix en segon pla"
 
 #: src/app/discover/_components/stage.tsx
+#: src/app/discover/_components/tv-deck.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4333,6 +4355,10 @@ msgstr "Avançaments"
 msgid "Previous"
 msgstr "Anterior"
 
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Previous card"
+msgstr ""
+
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
 #: src/features/player/live.tsx
@@ -4516,6 +4542,7 @@ msgstr "Recent"
 msgid "Recent searches"
 msgstr "Cerques recents"
 
+#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

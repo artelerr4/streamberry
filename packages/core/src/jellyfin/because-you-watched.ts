@@ -14,6 +14,7 @@ import { seriesIdOf, type WatchScope } from '../watch-state/types.js';
 import { staleWhileRevalidate } from '../local-cache/swr.js';
 import { isFresh } from '../local-cache/timeout.js';
 import { tmdbFor, titlePreviews } from './tmdb-titles.js';
+import { tmdbGenreNames } from './tmdb-genres.js';
 
 const logger = createLogger('because-you-watched');
 
@@ -87,7 +88,7 @@ export interface BecauseYouWatchedDeps {
 }
 
 interface CachedProfilePayload {
-  v: 1;
+  v: 2;
   historyKey: string;
   rows: BecauseYouWatchedRow[];
 }
@@ -427,6 +428,7 @@ async function openDefault(
     name: title.title,
     tmdbId: title.tmdbId,
     mediaType: title.mediaType,
+    genres: tmdbGenreNames(title.mediaType, title.genreIds),
   } as BecauseYouWatchedItem;
 }
 
@@ -543,7 +545,7 @@ async function refreshProfile(
         cacheKey,
         'profile-recs',
         scope.profile || 'owner',
-        { v: 1, ...result } satisfies CachedProfilePayload,
+        { v: 2, ...result } satisfies CachedProfilePayload,
         PROFILE_RECS_FRESH_MS,
         'tmdb'
       ).catch((error) => {
@@ -596,7 +598,7 @@ export async function serveBecauseYouWatched(
   }
 
   const usable =
-    cached?.value?.v === 1 && Array.isArray(cached.value.rows) ? cached : null;
+    cached?.value?.v === 2 && Array.isArray(cached.value.rows) ? cached : null;
 
   if (usable) {
     const stale =
