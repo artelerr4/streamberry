@@ -332,10 +332,6 @@ msgstr "Χρόνος παρακολούθησης: {time}"
 msgid "{title} isn't on your server."
 msgstr "Το {title} δεν υπάρχει στον διακομιστή σου."
 
-#: src/app/discover/page.tsx
-msgid "{total, plural, one {# title} other {# titles}}"
-msgstr "{total, plural, one {# τίτλος} other {# τίτλοι}}"
-
 #: src/app/item/_components/seasons.tsx
 msgid "{unairedCount, plural, one {# unaired} other {# unaired}}"
 msgstr "{unairedCount, plural, one {# δεν έχει προβληθεί ακόμη} other {# δεν έχουν προβληθεί ακόμη}}"
@@ -382,6 +378,8 @@ msgstr "Συνέχιση από: {who}"
 msgid "{who} started {title}"
 msgstr "Έναρξη του {title} από: {who}"
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -413,6 +411,11 @@ msgstr "−{seconds} δευτ."
 #: src/lib/subtitles/delay.ts
 msgid "−{time}"
 msgstr "−{time}"
+
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
+msgid "✓ In Watchlist"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "0 to 9"
@@ -679,6 +682,7 @@ msgstr "Προβολή"
 msgid "Airs {day} · {until}"
 msgstr "Προβάλλεται {day} · {until}"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/components/media/kind-tabs.tsx
@@ -962,6 +966,7 @@ msgstr "Ετικέτες από την κοινότητα"
 msgid "Bar"
 msgstr "Γραμμή"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
 msgstr ""
@@ -1139,7 +1144,7 @@ msgstr "Ηθοποιοί"
 msgid "Casual"
 msgstr "Χειρόγραφη"
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 msgid "Catalog"
 msgstr "Κατάλογος"
 
@@ -1323,6 +1328,10 @@ msgstr "Χρώματα, γυαλί και προσαρμοσμένο CSS"
 #: src/app/settings/browsing.tsx
 msgid "Combine movie and show results"
 msgstr "Ενιαία αποτελέσματα για ταινίες και σειρές"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Coming Soon"
+msgstr ""
 
 #: src/app/settings/audio.tsx
 #: src/lib/playback/controller.ts
@@ -1751,6 +1760,8 @@ msgstr "Έρημος"
 msgid "Desktop app"
 msgstr "Εφαρμογή υπολογιστή"
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -2299,6 +2310,10 @@ msgstr "Πλήρης οθόνη"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Γενικά"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Genres"
+msgstr ""
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Gestures"
@@ -3088,6 +3103,11 @@ msgstr "Μετακίνηση πάνω"
 msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
 msgstr "Μετακινεί την επιλογή ανάμεσα στα στοιχεία της οθόνης, καθώς και στην Αναζήτηση και την Αρχική. Λειτουργούν επίσης τα πλήκτρα κατεύθυνσης και ο αριστερός μοχλός χειριστηρίου παιχνιδιών."
 
+#: src/app/discover/_components/phone.tsx
+msgid "Movie"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/search/page.tsx
@@ -3172,6 +3192,10 @@ msgstr ""
 #: src/features/playlists/playlists.tsx
 msgid "New playlist"
 msgstr "Νέα λίστα αναπαραγωγής"
+
+#: src/app/discover/_components/phone.tsx
+msgid "New Releases"
+msgstr ""
 
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
@@ -3435,7 +3459,7 @@ msgstr "Κανένα από αυτά τα στοιχεία δεν είναι α�
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Δεν υπάρχει ακόμη τίποτα εδώ. Πρόσθεσε τίτλους από το μενού τους ή από τις παρακάτω προτάσεις."
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "Δεν υπάρχει τίποτα εδώ."
@@ -4016,6 +4040,7 @@ msgstr "Ζουμ με δύο δάχτυλα για γέμισμα της οθό�
 msgid "Pink"
 msgstr "Ροζ"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/item/_components/header.tsx
 #: src/app/item/_components/no-details.tsx
 #: src/app/live-tv/_components/channel-details.tsx
@@ -4059,6 +4084,7 @@ msgstr "Αναπαραγωγή σε {seconds} δευτ."
 msgid "Play in the background"
 msgstr "Αναπαραγωγή στο παρασκήνιο"
 
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4260,6 +4286,10 @@ msgstr ""
 #: src/app/settings/about.tsx
 msgid "Plays the video."
 msgstr "Αναπαράγει το βίντεο."
+
+#: src/app/discover/_components/phone.tsx
+msgid "Popular Series"
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Position"
@@ -4497,6 +4527,7 @@ msgstr "Πρόσφατα"
 msgid "Recent searches"
 msgstr "Πρόσφατες αναζητήσεις"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"
 msgstr ""
@@ -4877,6 +4908,10 @@ msgstr "Εμφανίστηκε ο υπότιτλος"
 msgid "Scan the code with your phone, or open this address in a browser."
 msgstr "Άλλαξέ τα από κινητό, υπολογιστή ή πρόγραμμα περιήγησης."
 
+#: src/app/discover/_components/phone.tsx
+msgid "Sci-Fi"
+msgstr ""
+
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr "Κύλησε προς τα πάνω για τα στοιχεία ελέγχου"
@@ -4945,6 +4980,10 @@ msgstr "Σεζόν {season}"
 #, fuzzy
 msgid "Seasons"
 msgstr "Σεζόν {season}"
+
+#: src/app/discover/_components/phone.tsx
+msgid "See All"
+msgstr ""
 
 #: src/components/media/item-menu.tsx
 msgid "See the download"
@@ -5025,6 +5064,10 @@ msgstr "Δρομολογεί την κίνηση torrent και Usenet αυτή�
 #: src/app/settings/streaming.tsx
 msgid "Sent when this device downloads a release's NZB. Some indexers only answer download programs they know."
 msgstr "Αποστέλλεται όταν η συσκευή κατεβάζει το NZB μιας κυκλοφορίας. Ορισμένα ευρετήρια απαντούν μόνο σε προγράμματα λήψης που αναγνωρίζουν."
+
+#: src/app/discover/_components/phone.tsx
+msgid "Series"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Serif"
@@ -6364,6 +6407,10 @@ msgstr "Πάρα πολλές προσπάθειες. Περίμενε λίγο 
 msgid "Top bar"
 msgstr "Επάνω γραμμή"
 
+#: src/app/discover/_components/phone.tsx
+msgid "Top Rated"
+msgstr ""
+
 #: src/app/settings/interface.tsx
 msgid "Top tabs"
 msgstr "Επάνω καρτέλες"
@@ -6394,6 +6441,10 @@ msgstr "Τρέιλερ"
 #: src/app/settings/browsing.tsx
 msgid "Trailers"
 msgstr "Τρέιλερ"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Trending Now"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Tried in order for the subtitles the setting below shows."
@@ -6463,6 +6514,10 @@ msgstr "Διάταξη επεισοδίων"
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
 msgstr "Δύο εβδομάδες"
+
+#: src/app/discover/_components/stage.tsx
+msgid "Type"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Type a release name to see the badges it gets."

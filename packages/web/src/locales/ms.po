@@ -332,10 +332,6 @@ msgstr "{time} ditonton"
 msgid "{title} isn't on your server."
 msgstr "{title} tiada di pelayan anda."
 
-#: src/app/discover/page.tsx
-msgid "{total, plural, one {# title} other {# titles}}"
-msgstr "{total, plural, other {# tajuk}}"
-
 #: src/app/item/_components/seasons.tsx
 msgid "{unairedCount, plural, one {# unaired} other {# unaired}}"
 msgstr "{unairedCount, plural, one {# lum disiarkan} other {# belum disiarkan}}"
@@ -382,6 +378,8 @@ msgstr "{who} menyambung semula"
 msgid "{who} started {title}"
 msgstr "{who} memulakan {title}"
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -413,6 +411,11 @@ msgstr "−{seconds}s"
 #: src/lib/subtitles/delay.ts
 msgid "−{time}"
 msgstr "−{time}"
+
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
+msgid "✓ In Watchlist"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "0 to 9"
@@ -678,6 +681,7 @@ msgstr "Bersiaran"
 msgid "Airs {day} · {until}"
 msgstr "Bersiaran {day} · {until}"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/components/media/kind-tabs.tsx
@@ -961,6 +965,7 @@ msgstr "Lencana daripada komuniti"
 msgid "Bar"
 msgstr "Bar"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
 msgstr ""
@@ -1137,7 +1142,7 @@ msgstr "Pelakon"
 msgid "Casual"
 msgstr "Santai"
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 msgid "Catalog"
 msgstr "Katalog"
 
@@ -1321,6 +1326,10 @@ msgstr "Warna, kaca dan CSS tersuai"
 #: src/app/settings/browsing.tsx
 msgid "Combine movie and show results"
 msgstr "Gabungkan hasil filem dan rancangan"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Coming Soon"
+msgstr ""
 
 #: src/app/settings/audio.tsx
 #: src/lib/playback/controller.ts
@@ -1749,6 +1758,8 @@ msgstr "Gurun"
 msgid "Desktop app"
 msgstr "Aplikasi Desktop"
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -2296,6 +2307,10 @@ msgstr "Skrin penuh"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Umum"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Genres"
+msgstr ""
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Gestures"
@@ -3084,6 +3099,11 @@ msgstr "Alih ke atas"
 msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
 msgstr "Bergerak antara kandungan pada skrin, serta ke Carian dan Laman Utama. D-pad pad permainan dan kayu bedik kiri turut bergerak."
 
+#: src/app/discover/_components/phone.tsx
+msgid "Movie"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/search/page.tsx
@@ -3168,6 +3188,10 @@ msgstr ""
 #: src/features/playlists/playlists.tsx
 msgid "New playlist"
 msgstr "Senarai main baharu"
+
+#: src/app/discover/_components/phone.tsx
+msgid "New Releases"
+msgstr ""
 
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
@@ -3431,7 +3455,7 @@ msgstr "Tiada apa-apa di sini yang berjalan pada versi aplikasi ini buat masa in
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Belum ada apa-apa di sini. Tambah tajuk daripada menu atau cadangan di bawah."
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "Tiada apa-apa di sini."
@@ -4008,6 +4032,7 @@ msgstr "Cubit untuk memenuhi skrin"
 msgid "Pink"
 msgstr "Merah Jambu"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/item/_components/header.tsx
 #: src/app/item/_components/no-details.tsx
 #: src/app/live-tv/_components/channel-details.tsx
@@ -4051,6 +4076,7 @@ msgstr "Main dalam {seconds}s"
 msgid "Play in the background"
 msgstr "Main di latar belakang"
 
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4252,6 +4278,10 @@ msgstr "Memainkan saluran ketinggian dalam TrueHD Atmos dan DTS:X, pada penerima
 #: src/app/settings/about.tsx
 msgid "Plays the video."
 msgstr "Memainkan video."
+
+#: src/app/discover/_components/phone.tsx
+msgid "Popular Series"
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Position"
@@ -4487,6 +4517,7 @@ msgstr "Terkini"
 msgid "Recent searches"
 msgstr "Carian terkini"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"
 msgstr ""
@@ -4866,6 +4897,10 @@ msgstr "Melihat sarikatanya"
 msgid "Scan the code with your phone, or open this address in a browser."
 msgstr "Imbas kod dengan telefon anda, atau buka alamat ini dalam pelayar."
 
+#: src/app/discover/_components/phone.tsx
+msgid "Sci-Fi"
+msgstr ""
+
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr "Tatal ke atas untuk kawalan main balik"
@@ -4934,6 +4969,10 @@ msgstr "Musim {season}"
 #, fuzzy
 msgid "Seasons"
 msgstr "Musim {season}"
+
+#: src/app/discover/_components/phone.tsx
+msgid "See All"
+msgstr ""
 
 #: src/components/media/item-menu.tsx
 msgid "See the download"
@@ -5014,6 +5053,10 @@ msgstr "Menghantar trafik torrent dan Usenet peranti ini melalui VPN. Semasa VPN
 #: src/app/settings/streaming.tsx
 msgid "Sent when this device downloads a release's NZB. Some indexers only answer download programs they know."
 msgstr "Dihantar apabila peranti ini memuat turun NZB keluaran tersebut. Sesetengah pengindeks hanya membalas program muat turun yang dikenalinya."
+
+#: src/app/discover/_components/phone.tsx
+msgid "Series"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Serif"
@@ -6352,6 +6395,10 @@ msgstr "Terlalu banyak percubaan. Tunggu sebentar, kemudian cuba lagi."
 msgid "Top bar"
 msgstr "Bar atas"
 
+#: src/app/discover/_components/phone.tsx
+msgid "Top Rated"
+msgstr ""
+
 #: src/app/settings/interface.tsx
 msgid "Top tabs"
 msgstr "Tab atas"
@@ -6382,6 +6429,10 @@ msgstr "Treler"
 #: src/app/settings/browsing.tsx
 msgid "Trailers"
 msgstr "Treler"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Trending Now"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Tried in order for the subtitles the setting below shows."
@@ -6450,6 +6501,10 @@ msgstr "Susun atur TV"
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
 msgstr "Dua minggu"
+
+#: src/app/discover/_components/stage.tsx
+msgid "Type"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Type a release name to see the badges it gets."

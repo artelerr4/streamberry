@@ -329,10 +329,6 @@ msgstr "{time} vist"
 msgid "{title} isn't on your server."
 msgstr "{title} no és al teu servidor."
 
-#: src/app/discover/page.tsx
-msgid "{total, plural, one {# title} other {# titles}}"
-msgstr "{total, plural, one {# títol} other {# títols}}"
-
 #: src/app/item/_components/seasons.tsx
 msgid "{unairedCount, plural, one {# unaired} other {# unaired}}"
 msgstr "{unairedCount, plural, one {# no emès} other {# no emesos}}"
@@ -378,6 +374,8 @@ msgstr "{who} ha reprès"
 msgid "{who} started {title}"
 msgstr "{who} ha començat {title}"
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -409,6 +407,11 @@ msgstr "−{seconds}s"
 #: src/lib/subtitles/delay.ts
 msgid "−{time}"
 msgstr "−{time}"
+
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
+msgid "✓ In Watchlist"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "0 to 9"
@@ -674,6 +677,7 @@ msgstr "S'emet"
 msgid "Airs {day} · {until}"
 msgstr "S'emet {day} · {until}"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/components/media/kind-tabs.tsx
@@ -956,6 +960,7 @@ msgstr "Distintius de la comunitat"
 msgid "Bar"
 msgstr "Barra"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
 msgstr ""
@@ -1132,7 +1137,7 @@ msgstr "Repartiment"
 msgid "Casual"
 msgstr "Casual"
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 msgid "Catalog"
 msgstr "Catàleg"
 
@@ -1315,6 +1320,10 @@ msgstr "Colors, vidre i CSS personalitzats"
 #: src/app/settings/browsing.tsx
 msgid "Combine movie and show results"
 msgstr "Combina resultats de pel·lícules i sèries"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Coming Soon"
+msgstr ""
 
 #: src/app/settings/audio.tsx
 #: src/lib/playback/controller.ts
@@ -1742,6 +1751,8 @@ msgstr "Desert"
 msgid "Desktop app"
 msgstr "Aplicació d'escriptori"
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -2288,6 +2299,10 @@ msgstr "Pantalla sencera"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "General"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Genres"
+msgstr ""
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Gestures"
@@ -3076,6 +3091,11 @@ msgstr "Mou cap a dalt"
 msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
 msgstr "Alterna entre el que hi ha en pantalla, i Cerca i Inici. En un comandament de consola, el control direccional i la palanca de control esquerra també serveixen."
 
+#: src/app/discover/_components/phone.tsx
+msgid "Movie"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/search/page.tsx
@@ -3160,6 +3180,10 @@ msgstr ""
 #: src/features/playlists/playlists.tsx
 msgid "New playlist"
 msgstr "Nova llista de reproducció"
+
+#: src/app/discover/_components/phone.tsx
+msgid "New Releases"
+msgstr ""
 
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
@@ -3423,7 +3447,7 @@ msgstr "Res d'aquí funciona encara amb aquesta versió de l'aplicació."
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Aquí encara no hi ha res. Afegeix títols des del seu menú, o dels suggeriments de sota."
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "Res per aquí."
@@ -4001,6 +4025,7 @@ msgstr "Pessiga la pantalla per omplir-la"
 msgid "Pink"
 msgstr "Rosa"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/item/_components/header.tsx
 #: src/app/item/_components/no-details.tsx
 #: src/app/live-tv/_components/channel-details.tsx
@@ -4044,6 +4069,7 @@ msgstr "Reprodueix en {seconds} s"
 msgid "Play in the background"
 msgstr "Reprodueix en segon pla"
 
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4245,6 +4271,10 @@ msgstr ""
 #: src/app/settings/about.tsx
 msgid "Plays the video."
 msgstr "Reprodueix el vídeo."
+
+#: src/app/discover/_components/phone.tsx
+msgid "Popular Series"
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Position"
@@ -4481,6 +4511,7 @@ msgstr "Recent"
 msgid "Recent searches"
 msgstr "Cerques recents"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"
 msgstr ""
@@ -4859,6 +4890,10 @@ msgstr "Subtítols vistos"
 msgid "Scan the code with your phone, or open this address in a browser."
 msgstr "Escaneja el codi amb el teu telèfon, o obre aquest enllaç en un navegador."
 
+#: src/app/discover/_components/phone.tsx
+msgid "Sci-Fi"
+msgstr ""
+
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr "Vés cap amunt per veure els controls de reproducció"
@@ -4927,6 +4962,10 @@ msgstr "Temporada {season}"
 #: src/app/item/_components/seasons.tsx
 msgid "Seasons"
 msgstr "Temporades"
+
+#: src/app/discover/_components/phone.tsx
+msgid "See All"
+msgstr ""
 
 #: src/components/media/item-menu.tsx
 msgid "See the download"
@@ -5007,6 +5046,10 @@ msgstr "Envia el torrent d'aquest dispositiu i el trànsit d'usenet a través d'
 #: src/app/settings/streaming.tsx
 msgid "Sent when this device downloads a release's NZB. Some indexers only answer download programs they know."
 msgstr "Enviat quan aquest dispositiu descarrega el NZB d'una descàrrega. Alguns rastrejadors només responen als programes de descàrregues que coneixen."
+
+#: src/app/discover/_components/phone.tsx
+msgid "Series"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Serif"
@@ -6344,6 +6387,10 @@ msgstr "Massa intents. Espera una estona, i després torna-hi."
 msgid "Top bar"
 msgstr "Barra superior"
 
+#: src/app/discover/_components/phone.tsx
+msgid "Top Rated"
+msgstr ""
+
 #: src/app/settings/interface.tsx
 msgid "Top tabs"
 msgstr "Pestanyes superiors"
@@ -6373,6 +6420,10 @@ msgstr ""
 #: src/app/item/_components/trailers.tsx
 #: src/app/settings/browsing.tsx
 msgid "Trailers"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
+msgid "Trending Now"
 msgstr ""
 
 #: src/app/settings/subtitles.tsx
@@ -6442,6 +6493,10 @@ msgstr "Arranjament dels episodis"
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
+msgstr ""
+
+#: src/app/discover/_components/stage.tsx
+msgid "Type"
 msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx

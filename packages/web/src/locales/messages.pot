@@ -324,10 +324,6 @@ msgstr ""
 msgid "{title} isn't on your server."
 msgstr ""
 
-#: src/app/discover/page.tsx
-msgid "{total, plural, one {# title} other {# titles}}"
-msgstr ""
-
 #: src/app/item/_components/seasons.tsx
 msgid "{unairedCount, plural, one {# unaired} other {# unaired}}"
 msgstr ""
@@ -373,6 +369,8 @@ msgstr ""
 msgid "{who} started {title}"
 msgstr ""
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -403,6 +401,11 @@ msgstr ""
 
 #: src/lib/subtitles/delay.ts
 msgid "−{time}"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
+msgid "✓ In Watchlist"
 msgstr ""
 
 #: src/lib/input/actions.ts
@@ -669,6 +672,7 @@ msgstr ""
 msgid "Airs {day} · {until}"
 msgstr ""
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/components/media/kind-tabs.tsx
@@ -951,6 +955,7 @@ msgstr ""
 msgid "Bar"
 msgstr ""
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
 msgstr ""
@@ -1127,7 +1132,7 @@ msgstr ""
 msgid "Casual"
 msgstr ""
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 msgid "Catalog"
 msgstr ""
 
@@ -1309,6 +1314,10 @@ msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Combine movie and show results"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
+msgid "Coming Soon"
 msgstr ""
 
 #: src/app/settings/audio.tsx
@@ -1737,6 +1746,8 @@ msgstr ""
 msgid "Desktop app"
 msgstr ""
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -2282,6 +2293,10 @@ msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "General"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
+msgid "Genres"
 msgstr ""
 
 #: src/app/settings/_components/gesture-settings.tsx
@@ -3071,6 +3086,11 @@ msgstr ""
 msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
 msgstr ""
 
+#: src/app/discover/_components/phone.tsx
+msgid "Movie"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/search/page.tsx
@@ -3154,6 +3174,10 @@ msgstr ""
 
 #: src/features/playlists/playlists.tsx
 msgid "New playlist"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
+msgid "New Releases"
 msgstr ""
 
 #: src/features/player/controls.tsx
@@ -3418,7 +3442,7 @@ msgstr ""
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr ""
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr ""
@@ -3995,6 +4019,7 @@ msgstr ""
 msgid "Pink"
 msgstr ""
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/item/_components/header.tsx
 #: src/app/item/_components/no-details.tsx
 #: src/app/live-tv/_components/channel-details.tsx
@@ -4038,6 +4063,7 @@ msgstr ""
 msgid "Play in the background"
 msgstr ""
 
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4238,6 +4264,10 @@ msgstr ""
 
 #: src/app/settings/about.tsx
 msgid "Plays the video."
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
+msgid "Popular Series"
 msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
@@ -4474,6 +4504,7 @@ msgstr ""
 msgid "Recent searches"
 msgstr ""
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"
 msgstr ""
@@ -4852,6 +4883,10 @@ msgstr ""
 msgid "Scan the code with your phone, or open this address in a browser."
 msgstr ""
 
+#: src/app/discover/_components/phone.tsx
+msgid "Sci-Fi"
+msgstr ""
+
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr ""
@@ -4918,6 +4953,10 @@ msgstr ""
 
 #: src/app/item/_components/seasons.tsx
 msgid "Seasons"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
+msgid "See All"
 msgstr ""
 
 #: src/components/media/item-menu.tsx
@@ -4998,6 +5037,10 @@ msgstr ""
 
 #: src/app/settings/streaming.tsx
 msgid "Sent when this device downloads a release's NZB. Some indexers only answer download programs they know."
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
+msgid "Series"
 msgstr ""
 
 #: src/app/settings/subtitles.tsx
@@ -6335,6 +6378,10 @@ msgstr ""
 msgid "Top bar"
 msgstr ""
 
+#: src/app/discover/_components/phone.tsx
+msgid "Top Rated"
+msgstr ""
+
 #: src/app/settings/interface.tsx
 msgid "Top tabs"
 msgstr ""
@@ -6364,6 +6411,10 @@ msgstr ""
 #: src/app/item/_components/trailers.tsx
 #: src/app/settings/browsing.tsx
 msgid "Trailers"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
+msgid "Trending Now"
 msgstr ""
 
 #: src/app/settings/subtitles.tsx
@@ -6432,6 +6483,10 @@ msgstr ""
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
+msgstr ""
+
+#: src/app/discover/_components/stage.tsx
+msgid "Type"
 msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx

@@ -339,10 +339,6 @@ msgstr "已观看 {time}"
 msgid "{title} isn't on your server."
 msgstr "你的服务器上没有《{title}》。"
 
-#: src/app/discover/page.tsx
-msgid "{total, plural, one {# title} other {# titles}}"
-msgstr "{total, plural, one {# 个内容} other {# 个内容}}"
-
 #: src/app/item/_components/seasons.tsx
 #, fuzzy
 msgid "{unairedCount, plural, one {# unaired} other {# unaired}}"
@@ -390,6 +386,8 @@ msgstr "{who} 已继续播放"
 msgid "{who} started {title}"
 msgstr "{who} 开始播放《{title}》"
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -421,6 +419,11 @@ msgstr "−{seconds} 秒"
 #: src/lib/subtitles/delay.ts
 msgid "−{time}"
 msgstr "−{time}"
+
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
+msgid "✓ In Watchlist"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "0 to 9"
@@ -690,6 +693,7 @@ msgstr "播出时间"
 msgid "Airs {day} · {until}"
 msgstr "{day} 播出 · 至 {until}"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/components/media/kind-tabs.tsx
@@ -977,6 +981,7 @@ msgstr ""
 msgid "Bar"
 msgstr "栏"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
 msgstr ""
@@ -1154,7 +1159,7 @@ msgstr "投放"
 msgid "Casual"
 msgstr "休闲"
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 msgid "Catalog"
 msgstr "目录"
 
@@ -1344,6 +1349,10 @@ msgstr "颜色和自定义 CSS"
 #: src/app/settings/browsing.tsx
 msgid "Combine movie and show results"
 msgstr "合并电影和剧集的搜索结果"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Coming Soon"
+msgstr ""
 
 #: src/app/settings/audio.tsx
 #: src/lib/playback/controller.ts
@@ -1780,6 +1789,8 @@ msgstr "沙漠"
 msgid "Desktop app"
 msgstr "桌面应用"
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -2337,6 +2348,10 @@ msgstr "全屏"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "常规"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Genres"
+msgstr ""
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Gestures"
@@ -3138,6 +3153,11 @@ msgstr "上移"
 msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
 msgstr "可在屏幕上的项目之间移动，也可前往「搜索」和「首页」。游戏手柄的方向键和左摇杆也可用于导航。"
 
+#: src/app/discover/_components/phone.tsx
+msgid "Movie"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/search/page.tsx
@@ -3226,6 +3246,10 @@ msgstr ""
 #: src/features/playlists/playlists.tsx
 msgid "New playlist"
 msgstr "新建播放列表"
+
+#: src/app/discover/_components/phone.tsx
+msgid "New Releases"
+msgstr ""
 
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
@@ -3497,7 +3521,7 @@ msgstr ""
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "这里还没有内容。可从内容菜单添加，或从下方建议中选择。"
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "这里没有内容。"
@@ -4086,6 +4110,7 @@ msgstr "退出全屏"
 msgid "Pink"
 msgstr "粉色"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/item/_components/header.tsx
 #: src/app/item/_components/no-details.tsx
 #: src/app/live-tv/_components/channel-details.tsx
@@ -4132,6 +4157,7 @@ msgstr "在 {seconds} 秒后播放"
 msgid "Play in the background"
 msgstr "后台播放"
 
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4342,6 +4368,10 @@ msgstr ""
 #: src/app/settings/about.tsx
 msgid "Plays the video."
 msgstr "播放视频。"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Popular Series"
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Position"
@@ -4585,6 +4615,7 @@ msgstr "强调色"
 msgid "Recent searches"
 msgstr "最近搜索"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"
 msgstr ""
@@ -4967,6 +4998,10 @@ msgstr "已看到对应字幕"
 msgid "Scan the code with your phone, or open this address in a browser."
 msgstr "可在手机、电脑或浏览器中更改这些设置。"
 
+#: src/app/discover/_components/phone.tsx
+msgid "Sci-Fi"
+msgstr ""
+
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr ""
@@ -5037,6 +5072,10 @@ msgstr "为整季评分"
 #, fuzzy
 msgid "Seasons"
 msgstr "为整季评分"
+
+#: src/app/discover/_components/phone.tsx
+msgid "See All"
+msgstr ""
 
 #: src/components/media/item-menu.tsx
 msgid "See the download"
@@ -5117,6 +5156,10 @@ msgstr ""
 
 #: src/app/settings/streaming.tsx
 msgid "Sent when this device downloads a release's NZB. Some indexers only answer download programs they know."
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
+msgid "Series"
 msgstr ""
 
 #: src/app/settings/subtitles.tsx
@@ -6492,6 +6535,10 @@ msgstr "尝试次数过多，请稍等片刻后重试。"
 msgid "Top bar"
 msgstr "顶部栏"
 
+#: src/app/discover/_components/phone.tsx
+msgid "Top Rated"
+msgstr ""
+
 #: src/app/settings/interface.tsx
 msgid "Top tabs"
 msgstr "顶部标签页"
@@ -6522,6 +6569,10 @@ msgstr "预告片"
 #: src/app/settings/browsing.tsx
 msgid "Trailers"
 msgstr "预告片"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Trending Now"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Tried in order for the subtitles the setting below shows."
@@ -6592,6 +6643,10 @@ msgstr "剧集布局"
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
 msgstr "两周"
+
+#: src/app/discover/_components/stage.tsx
+msgid "Type"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Type a release name to see the badges it gets."

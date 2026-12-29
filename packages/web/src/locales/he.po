@@ -329,10 +329,6 @@ msgstr "זמן צפייה: {time}"
 msgid "{title} isn't on your server."
 msgstr "{title} אינו נמצא בשרת שלך."
 
-#: src/app/discover/page.tsx
-msgid "{total, plural, one {# title} other {# titles}}"
-msgstr "{total, plural, one {כותר אחד} two {# כותרים} other {# כותרים}}"
-
 #: src/app/item/_components/seasons.tsx
 msgid "{unairedCount, plural, one {# unaired} other {# unaired}}"
 msgstr "{unairedCount, plural, one {פרק אחד טרם שודר} two {# פרקים טרם שודרו} other {# פרקים טרם שודרו}}"
@@ -378,6 +374,8 @@ msgstr "{who}: המשך הצפייה"
 msgid "{who} started {title}"
 msgstr "{who}: הפעלת {title}"
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "+ Watchlist"
 msgstr ""
@@ -409,6 +407,11 @@ msgstr "−{seconds} שנ׳"
 #: src/lib/subtitles/delay.ts
 msgid "−{time}"
 msgstr "−{time}"
+
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
+msgid "✓ In Watchlist"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "0 to 9"
@@ -674,6 +677,7 @@ msgstr "מועד שידור"
 msgid "Airs {day} · {until}"
 msgstr "שידור: {day} · {until}"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/components/media/kind-tabs.tsx
@@ -956,6 +960,7 @@ msgstr "תגים מהקהילה"
 msgid "Bar"
 msgstr "סרגל"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
 msgstr ""
@@ -1132,7 +1137,7 @@ msgstr "צוות שחקנים"
 msgid "Casual"
 msgstr "יומיומי"
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 msgid "Catalog"
 msgstr "קטלוג"
 
@@ -1315,6 +1320,10 @@ msgstr "צבעים, אפקט זכוכית ו-CSS מותאם אישית"
 #: src/app/settings/browsing.tsx
 msgid "Combine movie and show results"
 msgstr "איחוד תוצאות החיפוש לסרטים ולסדרות"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Coming Soon"
+msgstr ""
 
 #: src/app/settings/audio.tsx
 #: src/lib/playback/controller.ts
@@ -1742,6 +1751,8 @@ msgstr "מדבר"
 msgid "Desktop app"
 msgstr "אפליקציית מחשב"
 
+#: src/app/discover/_components/phone.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/details.tsx
 #: src/components/media/item-menu.tsx
 #: src/features/versions/version-list.tsx
@@ -2288,6 +2299,10 @@ msgstr "מסך מלא"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "כללי"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Genres"
+msgstr ""
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Gestures"
@@ -3076,6 +3091,11 @@ msgstr "הזזה למעלה"
 msgid "Moves between what's on screen, and to Search and Home. A gamepad's d-pad and left stick move too."
 msgstr "מעבר בין הפריטים על המסך, ולחיפוש ולדף הבית. אפשר לנווט גם באמצעות לחצני הכיוון והמוט השמאלי בבקר משחק."
 
+#: src/app/discover/_components/phone.tsx
+msgid "Movie"
+msgstr ""
+
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/search/page.tsx
@@ -3160,6 +3180,10 @@ msgstr ""
 #: src/features/playlists/playlists.tsx
 msgid "New playlist"
 msgstr "רשימת צפייה חדשה"
+
+#: src/app/discover/_components/phone.tsx
+msgid "New Releases"
+msgstr ""
 
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
@@ -3423,7 +3447,7 @@ msgstr "אין כאן עדיין פריטים שנתמכים בגרסה הזו �
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "עדיין אין כאן תוכן. אפשר להוסיף כותרים מהתפריט שלהם או מההצעות למטה."
 
-#: src/app/discover/page.tsx
+#: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "אין כאן תוכן כרגע."
@@ -4000,6 +4024,7 @@ msgstr "צביטה למילוי המסך"
 msgid "Pink"
 msgstr "ורוד"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/item/_components/header.tsx
 #: src/app/item/_components/no-details.tsx
 #: src/app/live-tv/_components/channel-details.tsx
@@ -4043,6 +4068,7 @@ msgstr "הפעלה בעוד {seconds} שנ׳"
 msgid "Play in the background"
 msgstr "הפעלה ברקע"
 
+#: src/app/discover/_components/stage.tsx
 #: src/components/media/hero.tsx
 msgid "Play Instant"
 msgstr ""
@@ -4244,6 +4270,10 @@ msgstr "מפעיל את ערוצי הגובה בפורמטים TrueHD Atmos ו-D
 #: src/app/settings/about.tsx
 msgid "Plays the video."
 msgstr "ניגון הווידאו."
+
+#: src/app/discover/_components/phone.tsx
+msgid "Popular Series"
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Position"
@@ -4479,6 +4509,7 @@ msgstr "אחרונים"
 msgid "Recent searches"
 msgstr "חיפושים אחרונים"
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"
 msgstr ""
@@ -4857,6 +4888,10 @@ msgstr "ראיתי את הכתובית"
 msgid "Scan the code with your phone, or open this address in a browser."
 msgstr "יש לסרוק את הקוד באמצעות הטלפון או לפתוח את הכתובת הזאת בדפדפן."
 
+#: src/app/discover/_components/phone.tsx
+msgid "Sci-Fi"
+msgstr ""
+
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr "יש לגלול למעלה כדי להציג את פקדי הנגן"
@@ -4924,6 +4959,10 @@ msgstr "עונה {season}"
 #: src/app/item/_components/seasons.tsx
 msgid "Seasons"
 msgstr "עונות"
+
+#: src/app/discover/_components/phone.tsx
+msgid "See All"
+msgstr ""
 
 #: src/components/media/item-menu.tsx
 msgid "See the download"
@@ -5004,6 +5043,10 @@ msgstr "מנתב דרך VPN את תעבורת הטורנטים ו-Usenet של ה
 #: src/app/settings/streaming.tsx
 msgid "Sent when this device downloads a release's NZB. Some indexers only answer download programs they know."
 msgstr "המזהה נשלח כשהמכשיר מוריד קובץ NZB של גרסת הפצה. יש אינדקסים שעונים רק לתוכנות הורדה שהם מזהים."
+
+#: src/app/discover/_components/phone.tsx
+msgid "Series"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Serif"
@@ -6340,6 +6383,10 @@ msgstr "יותר מדי ניסיונות. יש להמתין רגע ואז לנס
 msgid "Top bar"
 msgstr "סרגל עליון"
 
+#: src/app/discover/_components/phone.tsx
+msgid "Top Rated"
+msgstr ""
+
 #: src/app/settings/interface.tsx
 msgid "Top tabs"
 msgstr "לשוניות עליונות"
@@ -6370,6 +6417,10 @@ msgstr "טריילר"
 #: src/app/settings/browsing.tsx
 msgid "Trailers"
 msgstr "טריילרים"
+
+#: src/app/discover/_components/phone.tsx
+msgid "Trending Now"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Tried in order for the subtitles the setting below shows."
@@ -6438,6 +6489,10 @@ msgstr "תצוגה מותאמת לטלוויזיה"
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
 msgstr "שבועיים"
+
+#: src/app/discover/_components/stage.tsx
+msgid "Type"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Type a release name to see the badges it gets."
