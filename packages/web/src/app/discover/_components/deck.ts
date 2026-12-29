@@ -19,3 +19,9 @@ export function deckDragTransform(dx: number): string {
 export function deckFlyTransform(dir: -1 | 1): string {
   return `translate3d(${dir * 120}%, 0, 0) rotate(${dir * 14}deg)`;
 }
+
+export function deckPeekTransform(depth: number): string {
+  return depth === 1
+    ? 'translate3d(14px, -10px, 0) rotate(6deg) scale(0.96)'
+    : 'translate3d(-16px, -16px, 0) rotate(-7deg) scale(0.92)';
+}
