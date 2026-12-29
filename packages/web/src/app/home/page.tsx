@@ -7,6 +7,7 @@ import { Badge } from '@aiostreams/ui/badge';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { cn } from '@aiostreams/ui/core/styling';
 import { tvLayout } from '@/lib/device';
+import { hidePhoneHomeRecommendations, phoneHomeCatalogs } from './phone-home';
 import { useSession } from '@/lib/jellyfin/session';
 import {
   libraryTypes,
@@ -108,6 +109,9 @@ export function HomePage() {
   const noCatalogs = views.isSuccess && !all.length;
   const genreRequired = useFeature('genreRequired');
   const onHome = genreRequired ? all.filter((v) => !needsGenre(v)) : all;
+  const phoneHome = useMediaQuery('(max-width: 767px)') && !tvLayout();
+  const homeViews = phoneHomeCatalogs(onHome, phoneHome);
+  const hideRecommendations = hidePhoneHomeRecommendations(onHome, phoneHome);
   // A removed catalog is skipped, and a list left without any is automatic.
   const live =
     featured === 'auto' || !views.data
@@ -179,13 +183,13 @@ export function HomePage() {
       )}
       <LiveRow />
       <UpcomingRow />
-      <RecommendationRows />
+      {!hideRecommendations && <RecommendationRows />}
       {noCatalogs ? (
         <div className="flex flex-1 flex-col justify-center">
           <NoCatalogs />
         </div>
       ) : (
-        onHome.map((view, i) => (
+        homeViews.map((view, i) => (
           <LibraryRow key={view.Id} view={view} first={i === 0} />
         ))
       )}

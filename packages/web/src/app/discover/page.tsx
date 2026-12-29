@@ -191,7 +191,7 @@ export function DiscoverPage({
   const filter = filters.find((f) => f.value === filterParam)?.value;
   const [sort, setSort] = useSortParam(LIBRARY_SORTS, 'name');
   const [sortParam] = useSearchParam('sort');
-  const kept = { filter: filterParam, sort: sortParam };
+  const kept = { filter: filterParam, sort: sortParam, grid };
 
   const current: Kind = (KINDS.find((k) => k.kind === kind)?.kind ??
     kindOf(view) ??
@@ -243,7 +243,12 @@ export function DiscoverPage({
   React.useEffect(() => {
     if (genre && genres.isSuccess && !genreItem)
       navigate(
-        to.discover(viewId, { kind, filter: filterParam, sort: sortParam }),
+        to.discover(viewId, {
+          kind,
+          filter: filterParam,
+          sort: sortParam,
+          grid,
+        }),
         { replace: true }
       );
   }, [
@@ -254,6 +259,7 @@ export function DiscoverPage({
     kind,
     filterParam,
     sortParam,
+    grid,
   ]);
 
   // Collections excepted, which a catalog with no kind rarely holds.
@@ -265,8 +271,10 @@ export function DiscoverPage({
       to.discover(id, {
         genre: genre ?? undefined,
         kind: kindOf(all.find((v) => v.Id === id)) === next ? undefined : next,
+        grid,
         ...(id === viewId && kept),
-      })
+      }),
+      { replace: true }
     );
 
   /*
@@ -342,7 +350,8 @@ export function DiscoverPage({
                       genre: genreName ?? undefined,
                       kind: kindOf(view) === current ? undefined : current,
                       ...kept,
-                    })
+                    }),
+                    { replace: true }
                   )
                 }
               />

@@ -10,6 +10,7 @@ import {
   MIN_ROW_ITEMS,
   pickGenreSource,
   pickMovieRows,
+  pickSeriesRecentRow,
   pickSeriesRow,
   plainCatalogName,
   usableCatalog,
@@ -97,6 +98,20 @@ describe('phone Discover row sources', () => {
       { id: 'upcoming', viewId: 'soon' },
     ]);
     expect(pickSeriesRow(views)).toEqual({ id: 'series', viewId: 'shows' });
+    expect(pickSeriesRecentRow(views)).toBeUndefined();
+  });
+
+  it('picks Latest Shows for New Release Series without changing Popular Series', () => {
+    const withLatest = [...views, view('latest-s', 'Latest Shows', 'tvshows')];
+    expect(pickSeriesRecentRow(withLatest)).toEqual({
+      id: 'series-recent',
+      viewId: 'latest-s',
+    });
+    expect(pickSeriesRow(withLatest)).toEqual({
+      id: 'series',
+      viewId: 'shows',
+    });
+    expect(pickMovieRows(withLatest)).toEqual(pickMovieRows(views));
   });
 
   it('hides rows with no fitting catalog and labels a lone catalog with its real name', () => {
@@ -189,6 +204,7 @@ describe('phone Discover untyped AIOMetadata catalogs', () => {
       'flixpatrol.netflix.us.movie'
     ),
     untyped('latest', 'Studio - Latest Movies', 'Films', 'mdblist.1'),
+    untyped('latest-s', 'Studio - Latest Shows', 'Shows', 'mdblist.91048'),
     untyped('docs', 'Studio - Top Documentary Shows', 'Shows', 'mdblist.2'),
     untyped('hist', 'Studio - Recent History Releases', 'Shows', 'mdblist.3'),
     untyped(
@@ -232,15 +248,21 @@ describe('phone Discover untyped AIOMetadata catalogs', () => {
   });
 
   it('picks general catalogs by id and ignores niche, service, and per-genre lists', () => {
-    expect(isNicheCatalog(live[9]!)).toBe(true);
-    expect(isNicheCatalog(live[13]!)).toBe(true);
-    expect(isNicheCatalog(live[15]!)).toBe(true);
+    const byId = (id: string) => live.find((entry) => entry.Id === id)!;
+    expect(isNicheCatalog(byId('nfx'))).toBe(true);
+    expect(isNicheCatalog(byId('new-sf'))).toBe(true);
+    expect(isNicheCatalog(byId('niche-pop'))).toBe(true);
+    expect(isNicheCatalog(byId('latest-s'))).toBe(false);
     expect(pickMovieRows(live)).toEqual([
       { id: 'trending', viewId: 'tr-m' },
       { id: 'recent', viewId: 'latest' },
       { id: 'top', viewId: 'top-m' },
     ]);
     expect(pickSeriesRow(live)).toEqual({ id: 'series', viewId: 'pop-s' });
+    expect(pickSeriesRecentRow(live)).toEqual({
+      id: 'series-recent',
+      viewId: 'latest-s',
+    });
     expect(pickGenreSource(live, 'movies')?.Id).toBe('pop-m');
     expect(pickGenreSource(live, 'tvshows')?.Id).toBe('pop-s');
   });
@@ -263,13 +285,19 @@ describe('phone Discover untyped AIOMetadata catalogs', () => {
       'tmdb.trending_movie'
     );
     expect(bareCatalogId('tmdb.trending_movie')).toBe('tmdb.trending_movie');
-    expect(isNicheCatalog(prefixed[9]!)).toBe(true);
+    expect(isNicheCatalog(prefixed.find((entry) => entry.Id === 'nfx')!)).toBe(
+      true
+    );
     expect(pickMovieRows(prefixed)).toEqual([
       { id: 'trending', viewId: 'tr-m' },
       { id: 'recent', viewId: 'latest' },
       { id: 'top', viewId: 'top-m' },
     ]);
     expect(pickSeriesRow(prefixed)).toEqual({ id: 'series', viewId: 'pop-s' });
+    expect(pickSeriesRecentRow(prefixed)).toEqual({
+      id: 'series-recent',
+      viewId: 'latest-s',
+    });
     expect(pickGenreSource(prefixed, 'movies')?.Id).toBe('pop-m');
     expect(pickGenreSource(prefixed, 'tvshows')?.Id).toBe('pop-s');
   });

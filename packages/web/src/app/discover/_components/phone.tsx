@@ -60,9 +60,11 @@ import {
   keepRowItems,
   pickGenreSource,
   pickMovieRows,
+  pickSeriesRecentRow,
   pickSeriesRow,
   plainCatalogName,
   type MovieRowId,
+  type SeriesRowId,
 } from './phone-rows';
 
 const ROW_LIMIT = 16;
@@ -857,7 +859,7 @@ function CatalogRow({
   first?: boolean;
   large?: boolean;
   excludeId?: string;
-  row?: MovieRowId | 'series';
+  row?: MovieRowId | SeriesRowId;
   hideIds?: string[];
   fallback?: RowFallback;
   seriesFallback?: RowFallback;
@@ -1045,6 +1047,7 @@ export function PhoneDiscover({
   const allViews = views.data?.Items ?? [];
   const movieRows = pickMovieRows(allViews);
   const seriesRow = pickSeriesRow(allViews);
+  const seriesRecentRow = pickSeriesRecentRow(allViews);
   const movieGenreView = pickGenreSource(allViews, 'movies');
   const seriesGenreView = pickGenreSource(allViews, 'tvshows');
   const movies = moviesId ?? movieGenreView?.Id;
@@ -1281,7 +1284,9 @@ export function PhoneDiscover({
                 key={`${chip.id}:${row.id}`}
                 title={
                   row.catalogName ??
-                  (row.id === 'trending' ? t`Trending Now` : t`New Releases`)
+                  (row.id === 'trending'
+                    ? t`Trending Now`
+                    : t`New Release Movies`)
                 }
                 parentId={row.viewId}
                 view={viewById.get(row.viewId)}
@@ -1336,6 +1341,26 @@ export function PhoneDiscover({
               />
             );
           })}
+      {seriesRecentRow &&
+        seriesRecentRow.viewId !== seriesRow?.viewId &&
+        chip.id !== 'movies' && (
+          <CatalogRow
+            key={`${chip.id}:series-recent`}
+            title={seriesRecentRow.catalogName ?? t`New Release Series`}
+            parentId={seriesRecentRow.viewId}
+            view={viewById.get(seriesRecentRow.viewId)}
+            types="Series"
+            genre={genre}
+            seeAll={to.discover(seriesRecentRow.viewId, {
+              grid: '1',
+              kind: 'Series',
+              genre,
+            })}
+            chip={chip}
+            row="series-recent"
+            onItems={(ids) => noteRow(rowKey('series-recent'), ids)}
+          />
+        )}
       <RecommendationRows chip={chip} />
       <section ref={genreRef} className="pt-5">
         <RowHead title={t`Genres`} />

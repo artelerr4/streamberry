@@ -3178,8 +3178,12 @@ msgid "New playlist"
 msgstr "New playlist"
 
 #: src/app/discover/_components/phone.tsx
-msgid "New Releases"
-msgstr "New Releases"
+msgid "New Release Movies"
+msgstr "New Release Movies"
+
+#: src/app/discover/_components/phone.tsx
+msgid "New Release Series"
+msgstr "New Release Series"
 
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
