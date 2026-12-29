@@ -1415,7 +1415,7 @@ export function PhoneDiscover({
             genre,
           })}
           chip={chip}
-          hideIds={idsFor('trending')}
+          hideIds={[...idsFor('trending'), ...idsFor('series-recent')]}
           row="series"
           onItems={(ids) => noteRow(rowKey('series'), ids)}
         />
