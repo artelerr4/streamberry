@@ -24,16 +24,20 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
 import type { JellyfinClient } from '@/lib/jellyfin/client';
 import type { Kind } from '../page';
 import { setDiscoverNav } from './nav';
+import { PhoneDiscover } from './phone';
 import './apple.css';
 
 const TV_PAGE = 8;
 const TV_COLS = 4;
 
 export function useDiscoverStage() {
-  const wide = useMediaQuery(
-    '(min-width: 1024px) and (min-height: 560px) and (orientation: landscape)'
-  );
-  return tvLayout() || wide;
+  const phone = useMediaQuery('(max-width: 767px)');
+  return tvLayout() || !phone;
+}
+
+export function useDiscoverPhone() {
+  const phone = useMediaQuery('(max-width: 767px)');
+  return phone && !tvLayout();
 }
 
 function useDiscoverSkin() {
@@ -353,6 +357,7 @@ function Pickers({
 }
 
 export function DiscoverStage({
+  grid,
   items,
   loading,
   catalogName,
@@ -367,6 +372,7 @@ export function DiscoverStage({
   hasMore,
   onNeedMore,
 }: {
+  grid?: string;
   items: BaseItemDto[];
   loading: boolean;
   catalogName: string;
@@ -382,6 +388,7 @@ export function DiscoverStage({
   onNeedMore(): void;
 }) {
   const stage = useDiscoverStage();
+  const phone = useDiscoverPhone();
   const skin = useDiscoverSkin();
   const { client } = useSession();
   const [hero, setHero] = React.useState<BaseItemDto | undefined>(items[0]);
@@ -586,6 +593,10 @@ export function DiscoverStage({
       });
     }
   };
+
+  if (phone && !grid) {
+    return <PhoneDiscover skin={skin} />;
+  }
 
   if (stage) {
     return (

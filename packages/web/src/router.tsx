@@ -194,6 +194,7 @@ const discoverRoute = createRoute({
   validateSearch: (search: Record<string, unknown>) => ({
     genre: search.genre == null ? undefined : String(search.genre),
     kind: search.kind == null ? undefined : String(search.kind),
+    grid: search.grid == null ? undefined : String(search.grid),
   }),
   staticData: {
     page: ({ params, search }) => (
@@ -201,6 +202,7 @@ const discoverRoute = createRoute({
         viewId={params.viewId}
         genre={search.genre}
         kind={search.kind}
+        grid={search.grid}
       />
     ),
   },

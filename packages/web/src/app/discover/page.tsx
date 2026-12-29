@@ -172,10 +172,12 @@ export function DiscoverPage({
   viewId,
   genre,
   kind,
+  grid,
 }: {
   viewId: string;
   genre?: string;
   kind?: string;
+  grid?: string;
 }) {
   const views = useViews();
   const genres = useGenres(viewId);
@@ -313,6 +315,7 @@ export function DiscoverPage({
   return (
     <>
       <DiscoverStage
+        grid={grid}
         items={items}
         loading={pages.isLoading}
         catalogName={name}
