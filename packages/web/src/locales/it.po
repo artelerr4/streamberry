@@ -3457,6 +3457,7 @@ msgstr "Nessun elemento funzionante con questa versione dell'app."
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Nessun elemento presente. Aggiungi dei titoli dal loro menu o dai suggerimenti qui sotto."
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Nothing here."

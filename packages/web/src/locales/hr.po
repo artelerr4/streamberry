@@ -3456,6 +3456,7 @@ msgstr "Ova verzija aplikacije još ne podržava ništa od navedenog."
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Ovdje još nema naslova. Dodaj ih iz izbornika naslova ili iz prijedloga u nastavku."
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Nothing here."

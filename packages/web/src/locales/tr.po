@@ -3520,6 +3520,7 @@ msgstr ""
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Burada henüz içerik yok. İçerikleri menülerinden veya aşağıdaki önerilerden ekle."
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Nothing here."

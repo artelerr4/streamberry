@@ -3455,6 +3455,7 @@ msgstr "Nic z tej listy nie działa jeszcze w tej wersji aplikacji."
 msgid "Nothing here yet. Add titles from their menu, or from the suggestions below."
 msgstr "Jeszcze nic tu nie ma. Dodaj tytuły z poziomu ich menu lub z poniższych propozycji."
 
+#: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Nothing here."

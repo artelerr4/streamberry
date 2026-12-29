@@ -29,38 +29,22 @@ import {
   deckCommit,
   deckDragTransform,
   deckFlyTransform,
+  deckPeekTransform,
 } from './deck';
+import {
+  assignGenreArt,
+  deckItems,
+  deckQuery,
+  matchesChip,
+  nextDeckIndex,
+  orderGenreNames,
+  type PhoneChip,
+} from './phone-filter';
 
 const ROW_LIMIT = 16;
-const GENRE_CHIPS = [
-  'Action',
-  'Comedy',
-  'Drama',
-  'Horror',
-  'Science Fiction',
-  'Romance',
-  'Animation',
-  'Documentary',
-  'Thriller',
-  'Adventure',
-];
+const GENRE_ART_LIMIT = 80;
 
-type Chip =
-  | { id: 'all'; label: string }
-  | { id: 'movies'; label: string }
-  | { id: 'series'; label: string }
-  | { id: string; label: string; genre: string };
-
-function matchesChip(item: BaseItemDto, chip: Chip) {
-  if (chip.id === 'all') return true;
-  if (chip.id === 'movies') return item.Type === 'Movie';
-  if (chip.id === 'series') return item.Type === 'Series';
-  if ('genre' in chip)
-    return (item.Genres ?? []).some(
-      (g) => g.toLowerCase() === chip.genre.toLowerCase()
-    );
-  return true;
-}
+type Chip = PhoneChip;
 
 function metaLine(item: BaseItemDto) {
   const genre = (item.Genres ?? [])[0];
@@ -115,7 +99,7 @@ function DeckCard({
       )}
       {front && (
         <>
-          <div className="absolute inset-x-0 bottom-0 h-[46%] bg-[linear-gradient(to_top,rgba(0,0,0,0.88),rgba(0,0,0,0.35)_55%,transparent)]" />
+          <div className="absolute inset-x-0 bottom-0 h-[58%] bg-[linear-gradient(to_top,rgba(0,0,0,0.96),rgba(0,0,0,0.72)_42%,rgba(0,0,0,0.28)_70%,transparent)]" />
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5">
             <div className="min-w-0">
               <p className="truncate text-lg font-semibold text-white">
@@ -195,13 +179,18 @@ function useReducedMotion() {
 
 function CardDeck({
   items,
+  loading,
+  resetKey,
   onFront,
 }: {
   items: BaseItemDto[];
+  loading?: boolean;
+  resetKey: string;
   onFront(item: BaseItemDto | undefined): void;
 }) {
   const { client } = useSession();
   const deck = items.slice(0, 10);
+  const deckKey = `${resetKey}:${deck.map((item) => item.Id).join('|')}`;
   const [index, setIndex] = React.useState(0);
   const [fly, setFly] = React.useState<0 | -1 | 1>(0);
   const [fade, setFade] = React.useState(false);
@@ -211,9 +200,33 @@ function CardDeck({
   const drag = React.useRef(0);
   const moved = React.useRef(false);
   const frame = React.useRef(0);
+  const flyTimer = React.useRef(0);
+  const flyRef = React.useRef<0 | -1 | 1>(0);
+  const indexRef = React.useRef(0);
   const still = useReducedMotion();
   const front = deck[index] ?? deck[0];
+  indexRef.current = index;
+  React.useLayoutEffect(() => {
+    if (start.current) paint(drag.current);
+    else if (flyRef.current) {
+      const el = frontRef.current;
+      if (el && !still) {
+        el.style.transition =
+          'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1)';
+        el.style.transform = deckFlyTransform(flyRef.current);
+      }
+    }
+  });
   React.useEffect(() => onFront(front), [front, onFront]);
+  React.useEffect(() => {
+    setIndex(0);
+    indexRef.current = 0;
+    flyRef.current = 0;
+    setFly(0);
+    setFade(false);
+    drag.current = 0;
+    window.clearTimeout(flyTimer.current);
+  }, [deckKey]);
   React.useEffect(() => {
     if (!deck.length) return;
     for (const offset of [1, -1, 2]) {
@@ -223,19 +236,27 @@ function CardDeck({
       const image = new Image();
       image.src = src;
     }
-  }, [client, deck, index]);
+  }, [client, deckKey, index]);
 
   const wash = front
     ? (backdropUrl(client, front, { maxWidth: 480 }) ??
       posterUrl(client, front, { maxWidth: 320 }))
     : null;
-  const [shownWash, setShownWash] = React.useState(wash);
-  const [prevWash, setPrevWash] = React.useState<string | null>(null);
+  const [washA, setWashA] = React.useState(wash);
+  const [washB, setWashB] = React.useState<string | null>(null);
+  const [washFront, setWashFront] = React.useState<'a' | 'b'>('a');
   React.useEffect(() => {
-    if (!wash || wash === shownWash) return;
-    setPrevWash(shownWash);
-    setShownWash(wash);
-  }, [wash, shownWash]);
+    if (!wash) return;
+    const current = washFront === 'a' ? washA : washB;
+    if (wash === current) return;
+    if (washFront === 'a') {
+      setWashB(wash);
+      setWashFront('b');
+    } else {
+      setWashA(wash);
+      setWashFront('a');
+    }
+  }, [wash, washA, washB, washFront]);
 
   const layers: { item: BaseItemDto; depth: number }[] = [];
   const seen = new Set<string>();
@@ -246,35 +267,47 @@ function CardDeck({
     layers.push({ item, depth });
   }
 
-  const paint = (dx: number) => {
+  const paint = (dx: number, animate = false) => {
     const el = frontRef.current;
     if (!el || still) return;
-    el.style.transition = 'none';
-    el.style.transform = deckDragTransform(dx);
+    el.style.transition = animate
+      ? 'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1)'
+      : 'none';
+    el.style.transform = dx ? deckDragTransform(dx) : 'translate3d(0, 0, 0)';
+  };
+
+  const finishFly = (dir: -1 | 1) => {
+    window.clearTimeout(flyTimer.current);
+    const next = nextDeckIndex(indexRef.current, dir, deck.length);
+    indexRef.current = next;
+    flyRef.current = 0;
+    setIndex(next);
+    setFly(0);
+    setFade(false);
+    drag.current = 0;
+    const el = frontRef.current;
+    if (el) {
+      el.style.transition = 'none';
+      el.style.transform = 'translate3d(0, 0, 0)';
+    }
   };
 
   const settle = (dir: -1 | 1) => {
     if (deck.length < 2) return;
+    if (flyRef.current) finishFly(flyRef.current);
     if (still) {
       setFade(true);
-      window.setTimeout(() => {
-        setIndex((n) => (n + dir + deck.length) % deck.length);
-        setFade(false);
-        drag.current = 0;
-      }, 180);
+      flyTimer.current = window.setTimeout(() => finishFly(dir), 180);
       return;
     }
+    flyRef.current = dir;
     setFly(dir);
-    window.setTimeout(() => {
-      setIndex((n) => (n + dir + deck.length) % deck.length);
-      setFly(0);
-      drag.current = 0;
-      const el = frontRef.current;
-      if (el) {
-        el.style.transition = '';
-        el.style.transform = '';
-      }
-    }, 280);
+    const el = frontRef.current;
+    if (el) {
+      el.style.transition = 'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1)';
+      el.style.transform = deckFlyTransform(dir);
+    }
+    flyTimer.current = window.setTimeout(() => finishFly(dir), 280);
   };
 
   const release = (dx: number, vx: number, width: number) => {
@@ -282,41 +315,27 @@ function CardDeck({
     if (dir) settle(dir);
     else {
       drag.current = 0;
-      const el = frontRef.current;
-      if (el && !still) {
-        el.style.transition =
-          'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1)';
-        el.style.transform = 'translate3d(0, 0, 0)';
-      }
+      paint(0, true);
       if (!moved.current && front) navigate(itemPath(front));
     }
   };
 
-  const frontStyle: React.CSSProperties = still
-    ? { opacity: fade || fly ? 0.2 : 1, transition: 'opacity 180ms ease' }
-    : {
-        transform: fly ? deckFlyTransform(fly) : undefined,
-        transition: fly
-          ? 'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1)'
-          : undefined,
-        willChange: 'transform',
-      };
-
   return (
     <section className="relative overflow-x-hidden overflow-y-visible px-4 pb-3 pt-[max(1.1rem,calc(env(safe-area-inset-top)+0.7rem))]">
-      {prevWash && (
+      {washA && (
         <img
-          src={prevWash}
+          src={washA}
           alt=""
-          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl"
+          className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl transition-opacity duration-500"
+          style={{ opacity: washFront === 'a' ? 0.7 : 0 }}
         />
       )}
-      {shownWash && (
+      {washB && (
         <img
-          key={shownWash}
-          src={shownWash}
+          src={washB}
           alt=""
-          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl animate-[discover-fade_500ms_ease]"
+          className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl transition-opacity duration-500"
+          style={{ opacity: washFront === 'b' ? 0.7 : 0 }}
         />
       )}
       <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(31,31,31,0.2),#1f1f1f_94%)]" />
@@ -324,14 +343,14 @@ function CardDeck({
         data-ui="discover-deck"
         className="relative mx-auto aspect-[2/3] w-[min(80%,20rem)] max-w-full touch-pan-y"
         onPointerDown={(e) => {
-          if (fly) return;
+          if (flyRef.current) finishFly(flyRef.current);
           start.current = { x: e.clientX, y: e.clientY, t: e.timeStamp };
           last.current = { x: e.clientX, t: e.timeStamp };
           moved.current = false;
           (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
         }}
         onPointerMove={(e) => {
-          if (!start.current || fly) return;
+          if (!start.current) return;
           const dx = e.clientX - start.current.x;
           if (Math.abs(dx) > DECK_TAP_SLOP) moved.current = true;
           drag.current = dx;
@@ -352,45 +371,60 @@ function CardDeck({
           release(dx, vx, width);
         }}
         onPointerCancel={() => {
+          const dx = drag.current;
           start.current = null;
           last.current = null;
-          drag.current = 0;
-          paint(0);
+          if (Math.abs(dx) > DECK_TAP_SLOP) moved.current = true;
+          const dir = deckCommit(dx, 0, frontRef.current?.clientWidth ?? 300);
+          if (dir) settle(dir);
+          else {
+            drag.current = 0;
+            paint(0, true);
+          }
         }}
       >
         {layers
           .slice()
           .reverse()
-          .map(({ item, depth }) => {
-            const peek =
-              depth === 0
-                ? frontStyle
-                : {
-                    transform:
-                      depth === 1
-                        ? 'translate3d(14px, -10px, 0) rotate(6deg) scale(0.96)'
-                        : 'translate3d(-16px, -16px, 0) rotate(-7deg) scale(0.92)',
-                    opacity: depth === 1 ? 0.92 : 0.78,
-                    willChange: 'transform, opacity',
-                  };
-            return (
-              <div
-                key={`${item.Id}-${depth}`}
-                ref={depth === 0 ? frontRef : undefined}
-                data-deck-depth={depth}
-                className="absolute inset-0"
-                style={{
-                  zIndex: 3 - depth,
-                  ...peek,
-                }}
-              >
-                <DeckCard item={item} client={client} front={depth === 0} />
-              </div>
-            );
-          })}
-        {!front && <Skeleton className="absolute inset-0 rounded-[1.45rem]" />}
+          .map(({ item, depth }) => (
+            <div
+              key={item.Id}
+              ref={(node) => {
+                if (depth === 0) frontRef.current = node;
+              }}
+              data-deck-depth={depth}
+              className="absolute inset-0"
+              style={{
+                zIndex: 3 - depth,
+                opacity:
+                  still && depth === 0 && (fade || fly)
+                    ? 0.25
+                    : depth === 1
+                      ? 0.92
+                      : depth === 2
+                        ? 0.78
+                        : 1,
+                transform: depth === 0 ? undefined : deckPeekTransform(depth),
+                transition:
+                  depth === 0
+                    ? undefined
+                    : 'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1), opacity 280ms ease',
+                willChange: 'transform, opacity',
+              }}
+            >
+              <DeckCard item={item} client={client} front={depth === 0} />
+            </div>
+          ))}
+        {(loading || !front) && (
+          <Skeleton className="absolute inset-0 rounded-[1.45rem]" />
+        )}
       </div>
       {front && <DeckActions item={front} />}
+      {!loading && !front && (
+        <p className="relative z-[1] mt-3 text-center text-sm text-white/65">
+          <Trans>Nothing here.</Trans>
+        </p>
+      )}
       {deck.length > 0 && (
         <p
           data-ui="discover-deck-count"
@@ -412,12 +446,19 @@ function ChipBar({
   value: string;
   onChange(id: string): void;
 }) {
+  const row = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    row.current
+      ?.querySelector<HTMLElement>('[data-selected]')
+      ?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [value]);
   return (
     <div
       data-ui="discover-sticky"
       className="sticky top-0 z-10 bg-[#1f1f1f]/92 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur-md"
     >
       <div
+        ref={row}
         data-ui="discover-chips"
         className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
@@ -473,7 +514,7 @@ function RowHead({
 
 function SnapRow({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scroll-px-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {children}
     </div>
   );
@@ -554,6 +595,13 @@ function PosterTile({
   );
 }
 
+function genreWash(name: string) {
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  const hue = hash % 360;
+  return `linear-gradient(135deg, hsl(${hue} 42% 28%), hsl(${(hue + 40) % 360} 38% 14%))`;
+}
+
 function GenreTile({
   name,
   item,
@@ -572,14 +620,18 @@ function GenreTile({
   return (
     <button
       type="button"
+      data-ui="discover-genre-tile"
+      data-genre={name}
       onClick={onPick}
-      className="relative h-24 w-40 shrink-0 snap-start overflow-hidden rounded-2xl bg-zinc-800 text-left"
+      className="relative h-24 w-40 shrink-0 snap-start overflow-hidden rounded-2xl text-left"
+      style={{ background: genreWash(name) }}
     >
       {art && (
         <img
           src={art}
           alt=""
           loading="lazy"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
         />
       )}
@@ -713,14 +765,6 @@ export function PhoneDiscover({
     views.data?.Items?.find((v) => v.CollectionType === 'tvshows')?.Id;
   const movieGenres = useGenres(movies ?? '');
   const showGenres = useGenres(shows ?? '');
-  const trending = useItemPages(movies ?? '', {
-    types: 'Movie',
-    recursive: true,
-    pageSize: 10,
-    enabled: !!movies,
-  });
-  const featuredItems = trending.data?.pages[0]?.Items ?? [];
-  const [featured, setFeatured] = React.useState<BaseItemDto | undefined>();
   const [chipId, setChipId] = React.useState('all');
   const genreNames = React.useMemo(() => {
     const fromServer = [
@@ -729,7 +773,7 @@ export function PhoneDiscover({
     ]
       .map((g) => g.Name)
       .filter((name): name is string => !!name && name !== 'None');
-    return [...new Set([...GENRE_CHIPS, ...fromServer])];
+    return orderGenreNames(fromServer);
   }, [movieGenres.data, showGenres.data]);
   const chips: Chip[] = [
     { id: 'all', label: t`All` },
@@ -745,6 +789,49 @@ export function PhoneDiscover({
   const genre = 'genre' in chip ? chip.genre : undefined;
   const movieTypes = chip.id === 'series' ? undefined : 'Movie';
   const showParent = chip.id === 'movies' ? undefined : shows;
+  const query = deckQuery(chip);
+  const deckParent = query.parent === 'series' ? shows : movies;
+  const deckPages = useItemPages(deckParent ?? '', {
+    types: query.types,
+    genre: query.genre,
+    recursive: true,
+    pageSize: 10,
+    enabled: !!deckParent,
+  });
+  const deckShows = useItemPages(shows ?? '', {
+    types: 'Series',
+    genre: query.genre,
+    recursive: true,
+    pageSize: 10,
+    enabled: !!shows && !!query.genre,
+  });
+  const featuredItems = deckItems(
+    [
+      ...(deckPages.data?.pages.flatMap((page) => page.Items ?? []) ?? []),
+      ...(deckShows.data?.pages.flatMap((page) => page.Items ?? []) ?? []),
+    ],
+    chip
+  );
+  const [genreRef, genresNear] = useNear<HTMLElement>('400px');
+  const genreMovies = useItemPages(movies ?? '', {
+    types: 'Movie',
+    recursive: true,
+    pageSize: GENRE_ART_LIMIT,
+    enabled: genresNear && !!movies,
+  });
+  const genreShows = useItemPages(shows ?? '', {
+    types: 'Series',
+    recursive: true,
+    pageSize: GENRE_ART_LIMIT,
+    enabled: genresNear && !!shows,
+  });
+  const genreArt = React.useMemo(() => {
+    const pool = [
+      ...(genreMovies.data?.pages.flatMap((page) => page.Items ?? []) ?? []),
+      ...(genreShows.data?.pages.flatMap((page) => page.Items ?? []) ?? []),
+    ];
+    return assignGenreArt(genreNames, pool);
+  }, [genreMovies.data, genreShows.data, genreNames]);
 
   return (
     <div
@@ -753,7 +840,12 @@ export function PhoneDiscover({
       data-discover-skin={skin}
       className="relative min-h-[100dvh] overflow-x-hidden bg-[var(--background,#1f1f1f)] pb-[calc(var(--nav-bar)+2.5rem)]"
     >
-      <CardDeck items={featuredItems} onFront={setFeatured} />
+      <CardDeck
+        items={featuredItems}
+        loading={deckPages.isLoading || (!!query.genre && deckShows.isLoading)}
+        resetKey={chip.id}
+        onFront={() => undefined}
+      />
       <ChipBar chips={chips} value={chip.id} onChange={setChipId} />
       {movies && chip.id !== 'series' && (
         <CatalogRow
@@ -782,26 +874,18 @@ export function PhoneDiscover({
         />
       )}
       <RecommendationRows chip={chip} />
-      <section className="pt-5">
+      <section ref={genreRef} className="pt-5">
         <RowHead title={t`Genres`} />
         <SnapRow>
-          {genreNames.map((name) => {
-            const sample =
-              (trending.data?.pages[0]?.Items ?? []).find((item) =>
-                (item.Genres ?? []).some(
-                  (g) => g.toLowerCase() === name.toLowerCase()
-                )
-              ) ?? featured;
-            return (
-              <GenreTile
-                key={name}
-                name={name === 'Science Fiction' ? t`Sci-Fi` : name}
-                item={sample}
-                client={client}
-                onPick={() => setChipId(`genre:${name}`)}
-              />
-            );
-          })}
+          {genreNames.map((name) => (
+            <GenreTile
+              key={name}
+              name={name === 'Science Fiction' ? t`Sci-Fi` : name}
+              item={genresNear ? genreArt[name] : undefined}
+              client={client}
+              onPick={() => setChipId(`genre:${name}`)}
+            />
+          ))}
         </SnapRow>
       </section>
       {movies && chip.id !== 'series' && (
