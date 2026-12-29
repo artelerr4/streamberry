@@ -7,6 +7,8 @@ import { Skeleton } from '@aiostreams/ui/skeleton';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useSession } from '@/lib/jellyfin/session';
 import {
+  defaultGenre,
+  needsGenre,
   useFetchNextUp,
   useGenres,
   useItemPages,
@@ -33,8 +35,10 @@ import {
 } from './deck';
 import {
   assignGenreArt,
+  catalogSupportsGenre,
   deckItems,
   deckQuery,
+  isCatalogGenre,
   matchesChip,
   nextDeckIndex,
   orderGenreNames,
@@ -42,9 +46,10 @@ import {
 } from './phone-filter';
 import {
   keepRowItems,
+  MIN_ROW_ITEMS,
+  pickGenreSource,
   pickMovieRows,
   pickSeriesRow,
-  substantiallySame,
   type MovieRowId,
 } from './phone-rows';
 
@@ -653,6 +658,7 @@ function GenreTile({
 function CatalogRow({
   title,
   parentId,
+  view,
   types,
   genre,
   seeAll,
@@ -666,6 +672,7 @@ function CatalogRow({
 }: {
   title: React.ReactNode;
   parentId: string;
+  view?: BaseItemDto;
   types?: string;
   genre?: string;
   seeAll: string;
@@ -679,12 +686,24 @@ function CatalogRow({
 }) {
   const { client } = useSession();
   const [ref, near] = useNear<HTMLElement>('500px', !!first);
+  const genres = useGenres(parentId);
+  const offered = (genres.data?.Items ?? []).map((entry) => entry.Name);
+  const required = needsGenre(view);
+  const opening = defaultGenre(genres.data?.Items, required)?.Name ?? undefined;
+  const genresSettled = genres.isSuccess || genres.isError;
+  const supported =
+    !genre || (genres.isSuccess && catalogSupportsGenre(offered, genre));
+  const requestGenre = genre ?? (required ? opening : undefined);
+  const genreReady =
+    genresSettled &&
+    supported &&
+    (!required || !!requestGenre || !!genre || genres.isError);
   const pages = useItemPages(parentId, {
     types,
-    genre,
+    genre: requestGenre,
     recursive: true,
     pageSize: ROW_LIMIT,
-    enabled: near && !!parentId,
+    enabled: near && !!parentId && genreReady,
   });
   const hidden = new Set(hideIds ?? []);
   const items = keepRowItems(
@@ -702,11 +721,19 @@ function CatalogRow({
     // itemKey is the loaded identity; onItems is a stable setter from the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemKey]);
-  if (near && !pages.isLoading && !items.length) return null;
+  if (genre && genres.isSuccess && !supported) return null;
+  if (
+    near &&
+    genreReady &&
+    !pages.isLoading &&
+    (!items.length ||
+      ((hideIds?.length ?? 0) > 0 && items.length < MIN_ROW_ITEMS))
+  )
+    return null;
   return (
     <section ref={ref} className="pt-5">
       <RowHead title={title} seeAll={seeAll} />
-      {!near || pages.isLoading ? (
+      {!near || !genreReady || pages.isLoading ? (
         <div className="flex gap-3 px-4">
           {Array.from({ length: 3 }, (_, i) => (
             <Skeleton
@@ -777,11 +804,20 @@ export function PhoneDiscover({
 }) {
   const { client } = useSession();
   const views = useViews();
-  const movieRows = pickMovieRows(views.data?.Items ?? []);
-  const seriesRow = pickSeriesRow(views.data?.Items ?? []);
-  const trendingSource = movieRows.find((row) => row.id === 'trending');
-  const movies = moviesId ?? trendingSource?.viewId;
-  const shows = showsId ?? seriesRow?.viewId;
+  const allViews = views.data?.Items ?? [];
+  const movieRows = pickMovieRows(allViews);
+  const seriesRow = pickSeriesRow(allViews);
+  const movieGenreView = pickGenreSource(allViews, 'movies');
+  const seriesGenreView = pickGenreSource(allViews, 'tvshows');
+  const movies = moviesId ?? movieGenreView?.Id;
+  const shows = showsId ?? seriesGenreView?.Id ?? seriesRow?.viewId;
+  const movieView = allViews.find((view) => view.Id === movies);
+  const showView = allViews.find((view) => view.Id === shows);
+  const viewById = React.useMemo(() => {
+    const map = new Map<string, BaseItemDto>();
+    for (const view of allViews) if (view.Id) map.set(view.Id, view);
+    return map;
+  }, [allViews]);
   const [rowIds, setRowIds] = React.useState<Record<string, string[]>>({});
   const noteRow = React.useCallback((key: string, ids: string[]) => {
     setRowIds((prev) =>
@@ -791,13 +827,16 @@ export function PhoneDiscover({
   const movieGenres = useGenres(movies ?? '');
   const showGenres = useGenres(shows ?? '');
   const [chipId, setChipId] = React.useState('all');
+  React.useEffect(() => {
+    setRowIds({});
+  }, [chipId]);
   const genreNames = React.useMemo(() => {
     const fromServer = [
       ...(movieGenres.data?.Items ?? []),
       ...(showGenres.data?.Items ?? []),
     ]
       .map((g) => g.Name)
-      .filter((name): name is string => !!name && name !== 'None');
+      .filter((name): name is string => !!name && isCatalogGenre(name));
     return orderGenreNames(fromServer);
   }, [movieGenres.data, showGenres.data]);
   const chips: Chip[] = [
@@ -814,19 +853,43 @@ export function PhoneDiscover({
   const genre = 'genre' in chip ? chip.genre : undefined;
   const query = deckQuery(chip);
   const deckParent = query.parent === 'series' ? shows : movies;
+  const deckView = query.parent === 'series' ? showView : movieView;
+  const deckGenres = query.parent === 'series' ? showGenres : movieGenres;
+  const movieOpening =
+    defaultGenre(movieGenres.data?.Items, needsGenre(movieView))?.Name ??
+    undefined;
+  const showOpening =
+    defaultGenre(showGenres.data?.Items, needsGenre(showView))?.Name ??
+    undefined;
+  const deckOpening = query.parent === 'series' ? showOpening : movieOpening;
+  const deckOffered = (deckGenres.data?.Items ?? []).map((entry) => entry.Name);
+  const deckSupportsGenre =
+    !query.genre ||
+    (deckGenres.isSuccess && catalogSupportsGenre(deckOffered, query.genre));
+  const deckGenre =
+    query.genre ?? (needsGenre(deckView) ? deckOpening : undefined);
+  const deckReady =
+    !!deckParent &&
+    deckGenres.isSuccess &&
+    deckSupportsGenre &&
+    (!needsGenre(deckView) || !!deckGenre);
   const deckPages = useItemPages(deckParent ?? '', {
     types: query.types,
-    genre: query.genre,
+    genre: deckGenre,
     recursive: true,
     pageSize: 10,
-    enabled: !!deckParent,
+    enabled: deckReady,
   });
+  const showOffered = (showGenres.data?.Items ?? []).map((entry) => entry.Name);
+  const showsSupportGenre =
+    !query.genre ||
+    (showGenres.isSuccess && catalogSupportsGenre(showOffered, query.genre));
   const deckShows = useItemPages(shows ?? '', {
     types: 'Series',
-    genre: query.genre,
+    genre: query.genre ?? (needsGenre(showView) ? showOpening : undefined),
     recursive: true,
     pageSize: 10,
-    enabled: !!shows && !!query.genre,
+    enabled: !!shows && !!query.genre && showsSupportGenre,
   });
   const featuredItems = deckItems(
     [
@@ -838,15 +901,25 @@ export function PhoneDiscover({
   const [genreRef, genresNear] = useNear<HTMLElement>('400px');
   const genreMovies = useItemPages(movies ?? '', {
     types: 'Movie',
+    genre: needsGenre(movieView) ? movieOpening : undefined,
     recursive: true,
     pageSize: GENRE_ART_LIMIT,
-    enabled: genresNear && !!movies,
+    enabled:
+      genresNear &&
+      !!movies &&
+      movieGenres.isSuccess &&
+      (!needsGenre(movieView) || !!movieOpening),
   });
   const genreShows = useItemPages(shows ?? '', {
     types: 'Series',
+    genre: needsGenre(showView) ? showOpening : undefined,
     recursive: true,
     pageSize: GENRE_ART_LIMIT,
-    enabled: genresNear && !!shows,
+    enabled:
+      genresNear &&
+      !!shows &&
+      showGenres.isSuccess &&
+      (!needsGenre(showView) || !!showOpening),
   });
   const genreArt = React.useMemo(() => {
     const pool = [
@@ -865,7 +938,11 @@ export function PhoneDiscover({
     >
       <CardDeck
         items={featuredItems}
-        loading={deckPages.isLoading || (!!query.genre && deckShows.isLoading)}
+        loading={
+          !deckReady ||
+          deckPages.isLoading ||
+          (!!query.genre && deckShows.isLoading)
+        }
         resetKey={chip.id}
         onFront={() => undefined}
       />
@@ -882,15 +959,15 @@ export function PhoneDiscover({
                     ['trending', 'recent', 'top', 'upcoming'].indexOf(row.id)
               )
               .flatMap((other) => rowIds[other.id] ?? []);
-            if (substantiallySame(earlier, rowIds[row.id] ?? [])) return null;
             return (
               <CatalogRow
-                key={row.id}
+                key={`${chip.id}:${row.id}`}
                 title={
                   row.catalogName ??
                   (row.id === 'trending' ? t`Trending Now` : t`New Releases`)
                 }
                 parentId={row.viewId}
+                view={viewById.get(row.viewId)}
                 types="Movie"
                 genre={genre}
                 seeAll={to.discover(row.viewId, { grid: '1', genre })}
@@ -900,6 +977,7 @@ export function PhoneDiscover({
                 excludeId={
                   row.id === 'trending' ? featuredItems[0]?.Id : undefined
                 }
+                hideIds={earlier}
                 row={row.id}
                 onItems={(ids) => noteRow(row.id, ids)}
               />
@@ -925,18 +1003,21 @@ export function PhoneDiscover({
           .filter((row) => row.id === 'top')
           .map((row) => {
             const earlier = movieRows
-              .filter((other) => other.id !== row.id)
+              .filter(
+                (other) => other.id === 'trending' || other.id === 'recent'
+              )
               .flatMap((other) => rowIds[other.id] ?? []);
-            if (substantiallySame(earlier, rowIds[row.id] ?? [])) return null;
             return (
               <CatalogRow
-                key={row.id}
+                key={`${chip.id}:${row.id}`}
                 title={row.catalogName ?? t`Top Rated`}
                 parentId={row.viewId}
+                view={viewById.get(row.viewId)}
                 types="Movie"
                 genre={genre}
                 seeAll={to.discover(row.viewId, { grid: '1', genre })}
                 chip={chip}
+                hideIds={earlier}
                 row={row.id}
                 onItems={(ids) => noteRow(row.id, ids)}
               />
@@ -944,8 +1025,10 @@ export function PhoneDiscover({
           })}
       {seriesRow && chip.id !== 'movies' && (
         <CatalogRow
+          key={`${chip.id}:series`}
           title={seriesRow.catalogName ?? t`Popular Series`}
           parentId={seriesRow.viewId}
+          view={viewById.get(seriesRow.viewId)}
           types="Series"
           genre={genre}
           seeAll={to.discover(seriesRow.viewId, {
@@ -962,18 +1045,19 @@ export function PhoneDiscover({
           .filter((row) => row.id === 'upcoming')
           .map((row) => {
             const earlier = movieRows
-              .filter((other) => other.id !== row.id)
+              .filter((other) => other.id !== 'upcoming')
               .flatMap((other) => rowIds[other.id] ?? []);
-            if (substantiallySame(earlier, rowIds[row.id] ?? [])) return null;
             return (
               <CatalogRow
-                key={row.id}
+                key={`${chip.id}:${row.id}`}
                 title={row.catalogName ?? t`Coming Soon`}
                 parentId={row.viewId}
+                view={viewById.get(row.viewId)}
                 types="Movie"
                 genre={genre}
                 seeAll={to.discover(row.viewId, { grid: '1', genre })}
                 chip={chip}
+                hideIds={earlier}
                 row={row.id}
                 onItems={(ids) => noteRow(row.id, ids)}
               />

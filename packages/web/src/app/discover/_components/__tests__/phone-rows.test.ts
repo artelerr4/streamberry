@@ -1,23 +1,46 @@
 import { describe, expect, it } from 'vitest';
 import {
+  catalogKind,
   catalogOrder,
+  isNicheCatalog,
   isUnreleased,
   keepRowItems,
+  MIN_ROW_ITEMS,
+  pickGenreSource,
   pickMovieRows,
   pickSeriesRow,
-  substantiallySame,
+  plainCatalogName,
   usableCatalog,
+  withoutShown,
 } from '../phone-rows';
+import {
+  catalogSupportsGenre,
+  isCatalogGenre,
+  orderGenreNames,
+} from '../phone-filter';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 
 const view = (
   id: string,
   name: string,
-  collectionType: BaseItemDto['CollectionType'] = 'movies'
+  collectionType: BaseItemDto['CollectionType'] = 'movies',
+  path?: string
 ): BaseItemDto => ({
   Id: id,
   Name: name,
   CollectionType: collectionType,
+  Path: path,
+});
+
+const untyped = (
+  id: string,
+  name: string,
+  type: string,
+  catalogId: string
+): BaseItemDto => ({
+  Id: id,
+  Name: name,
+  Path: `/aiostreams/${type}/${catalogId}`,
 });
 
 const title = (id: string, premiere: string, year: number): BaseItemDto => ({
@@ -93,8 +116,155 @@ describe('phone Discover row sources', () => {
     ]);
   });
 
-  it('treats two rows as duplicates when most titles repeat', () => {
-    expect(substantiallySame(['a', 'b', 'c'], ['a', 'b', 'd'])).toBe(true);
-    expect(substantiallySame(['a', 'b', 'c'], ['d', 'e', 'f'])).toBe(false);
+  it('drops titles already shown above and keeps the later row when enough remain', () => {
+    const later = [
+      title('a', '2024-01-01', 2024),
+      title('b', '2024-01-02', 2024),
+      title('c', '2024-01-03', 2024),
+      title('d', '2024-01-04', 2024),
+      title('e', '2024-01-05', 2024),
+    ];
+    const kept = withoutShown(later, ['a', 'b']);
+    expect(kept.map((item) => item.Id)).toEqual(['c', 'd', 'e']);
+    expect(kept.length >= MIN_ROW_ITEMS).toBe(true);
+    expect(withoutShown(later, ['a', 'b', 'c']).length < MIN_ROW_ITEMS).toBe(
+      true
+    );
+  });
+});
+
+describe('phone Discover untyped AIOMetadata catalogs', () => {
+  const live = [
+    untyped(
+      'col',
+      'Studio - Discover',
+      'collection',
+      'aiom.collection.discover'
+    ),
+    untyped('pop-m', 'Studio - TMDB Popular', 'Films', 'tmdb.top_movie'),
+    untyped('pop-s', 'Studio - TMDB Popular', 'Shows', 'tmdb.top_series'),
+    untyped('tr-m', 'Studio - TMDB Trending', 'Films', 'tmdb.trending_movie'),
+    untyped('tr-s', 'Studio - TMDB Trending', 'Shows', 'tmdb.trending_series'),
+    untyped(
+      'top-m',
+      'Studio - TMDB Top Rated',
+      'Films',
+      'tmdb.top_rated_movie'
+    ),
+    untyped(
+      'top-s',
+      'Studio - TMDB Top Rated',
+      'Shows',
+      'tmdb.top_rated_series'
+    ),
+    untyped('year', 'Studio - TMDB By Year', 'Films', 'tmdb.year_movie'),
+    untyped(
+      'lang',
+      'Studio - TMDB By Language',
+      'Films',
+      'tmdb.language_movie'
+    ),
+    untyped(
+      'nfx',
+      'Studio - Netflix Top 10',
+      'Films',
+      'flixpatrol.netflix.us.movie'
+    ),
+    untyped('latest', 'Studio - Latest Movies', 'Films', 'mdblist.1'),
+    untyped('docs', 'Studio - Top Documentary Shows', 'Shows', 'mdblist.2'),
+    untyped('hist', 'Studio - Recent History Releases', 'Shows', 'mdblist.3'),
+    untyped(
+      'new-sf',
+      'Studio - New Movies',
+      'Films',
+      'tmdb.discover.science_fiction_new_movies'
+    ),
+    untyped(
+      'new-m',
+      'Studio - New Movies',
+      'Films',
+      'tmdb.discover.new_movies_new_movies'
+    ),
+    untyped(
+      'niche-pop',
+      'Studio - Popular Movies',
+      'Films',
+      'tmdb.discover.action_popular_movies'
+    ),
+    untyped(
+      'all',
+      'Studio - Crunchyroll Top 10',
+      'all',
+      'flixpatrol.crunchyroll.us.all'
+    ),
+  ];
+
+  it('reads Films and Shows from Path when CollectionType is absent', () => {
+    expect(catalogKind(live[1]!)).toBe('movies');
+    expect(catalogKind(live[2]!)).toBe('tvshows');
+    expect(catalogKind(live[0]!)).toBe('other');
+    expect(usableCatalog(live[0]!)).toBe(false);
+  });
+
+  it('picks general catalogs by id and ignores niche, service, and per-genre lists', () => {
+    expect(isNicheCatalog(live[9]!)).toBe(true);
+    expect(isNicheCatalog(live[13]!)).toBe(true);
+    expect(isNicheCatalog(live[15]!)).toBe(true);
+    expect(pickMovieRows(live)).toEqual([
+      { id: 'trending', viewId: 'tr-m' },
+      { id: 'recent', viewId: 'latest' },
+      { id: 'top', viewId: 'top-m' },
+    ]);
+    expect(pickSeriesRow(live)).toEqual({ id: 'series', viewId: 'pop-s' });
+    expect(pickGenreSource(live, 'movies')?.Id).toBe('pop-m');
+    expect(pickGenreSource(live, 'tvshows')?.Id).toBe('pop-s');
+  });
+
+  it('does not treat a Shows catalog as a movie row', () => {
+    expect(pickMovieRows(live).some((row) => row.viewId === 'pop-s')).toBe(
+      false
+    );
+    expect(pickMovieRows(live).some((row) => row.viewId === 'docs')).toBe(
+      false
+    );
+  });
+
+  it('strips a catalog prefix when a fallback name is shown', () => {
+    expect(plainCatalogName('Studio - Library Picks')).toBe('Library Picks');
+  });
+});
+
+describe('phone Discover genre options', () => {
+  it('rejects windows, years, and languages as genres', () => {
+    expect(isCatalogGenre('Day')).toBe(false);
+    expect(isCatalogGenre('Week')).toBe(false);
+    expect(isCatalogGenre('2024')).toBe(false);
+    expect(isCatalogGenre('English')).toBe(false);
+    expect(isCatalogGenre('Action')).toBe(true);
+    expect(orderGenreNames(['Day', 'Week', '2024', 'English', 'Noir'])).toEqual(
+      [
+        'Action',
+        'Comedy',
+        'Drama',
+        'Horror',
+        'Science Fiction',
+        'Romance',
+        'Animation',
+        'Documentary',
+        'Thriller',
+        'Adventure',
+        'Noir',
+      ]
+    );
+  });
+
+  it('knows when a catalog cannot filter by the selected chip', () => {
+    expect(catalogSupportsGenre(['Day', 'Week'], 'Action')).toBe(false);
+    expect(catalogSupportsGenre(['None', 'Action', 'Comedy'], 'Action')).toBe(
+      true
+    );
+    expect(catalogSupportsGenre(['Action', 'Anime', 'Comedy'], 'Horror')).toBe(
+      false
+    );
   });
 });
