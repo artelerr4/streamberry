@@ -200,6 +200,8 @@ async function fetchRankedPool(
  * Pool used while a genre page is open. The first page freezes the current
  * ranked list so a later background refresh cannot shift the cursor.
  */
+const freezing = new Map<string, Promise<TMDBTitle[]>>();
+
 export async function pagingGenrePool(
   scope: WatchScope,
   userData: UserData
@@ -209,6 +211,23 @@ export async function pagingGenrePool(
   const key = pagingPoolKey(scope, historyFingerprint(history));
   const frozen = await readPool(key);
   if (frozen && isFresh(frozen.fetchedAt, POOL_FRESH_MS)) return frozen.value;
+  const pending = freezing.get(key);
+  if (pending) return pending;
+  const next = freezePagingPool(scope, userData, history, key).finally(() => {
+    freezing.delete(key);
+  });
+  freezing.set(key, next);
+  return next;
+}
+
+async function freezePagingPool(
+  scope: WatchScope,
+  userData: UserData,
+  history: Awaited<ReturnType<typeof loadHistory>>,
+  key: string
+): Promise<TMDBTitle[]> {
+  const again = await readPool(key);
+  if (again && isFresh(again.fetchedAt, POOL_FRESH_MS)) return again.value;
   const pool = await personalizedGenrePool(scope, userData);
   const cached = await readPool(
     poolCacheKey(scope, historyFingerprint(history))
@@ -216,7 +235,16 @@ export async function pagingGenrePool(
   if (!cached && weighSeeds(history).length) {
     throw new Error('genre pool unavailable');
   }
-  if (pool.length) await writePool(key, pool);
+  if (pool.length) {
+    const raced = await readPool(key);
+    if (raced && isFresh(raced.fetchedAt, POOL_FRESH_MS)) return raced.value;
+    await writePool(key, pool).catch((error) => {
+      logger.debug(
+        { err: error instanceof Error ? error.message : String(error) },
+        'genre paging snapshot write failed'
+      );
+    });
+  }
   return pool;
 }
 
