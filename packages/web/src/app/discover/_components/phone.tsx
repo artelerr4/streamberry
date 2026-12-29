@@ -28,6 +28,7 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
 import type { JellyfinClient } from '@/lib/jellyfin/client';
 import {
   DECK_TAP_SLOP,
+  deckCancelCommit,
   deckCommit,
   deckDragTransform,
   deckFlyTransform,
@@ -36,8 +37,8 @@ import {
 import {
   assignGenreArt,
   catalogSupportsGenre,
-  deckItems,
   deckQuery,
+  interleaveDeck,
   isCatalogGenre,
   matchesChip,
   nextDeckIndex,
@@ -45,8 +46,8 @@ import {
   type PhoneChip,
 } from './phone-filter';
 import {
+  hideDedupedRow,
   keepRowItems,
-  MIN_ROW_ITEMS,
   pickGenreSource,
   pickMovieRows,
   pickSeriesRow,
@@ -56,6 +57,8 @@ import {
 
 const ROW_LIMIT = 16;
 const GENRE_ART_LIMIT = 80;
+const GENRE_ART_PAGES = 4;
+const DEDUPE_PAGES = 3;
 
 type Chip = PhoneChip;
 
@@ -211,7 +214,9 @@ function CardDeck({
   const start = React.useRef<{ x: number; y: number; t: number } | null>(null);
   const last = React.useRef<{ x: number; t: number } | null>(null);
   const drag = React.useRef(0);
+  const dragY = React.useRef(0);
   const moved = React.useRef(false);
+  const ignoreTap = React.useRef(false);
   const frame = React.useRef(0);
   const flyTimer = React.useRef(0);
   const flyRef = React.useRef<0 | -1 | 1>(0);
@@ -300,8 +305,8 @@ function CardDeck({
     drag.current = 0;
     const el = frontRef.current;
     if (el) {
-      el.style.transition = 'none';
-      el.style.transform = 'translate3d(0, 0, 0)';
+      el.style.transition = '';
+      el.style.transform = '';
     }
   };
 
@@ -329,7 +334,8 @@ function CardDeck({
     else {
       drag.current = 0;
       paint(0, true);
-      if (!moved.current && front) navigate(itemPath(front));
+      if (!moved.current && !ignoreTap.current && front)
+        navigate(itemPath(front));
     }
   };
 
@@ -356,17 +362,23 @@ function CardDeck({
         data-ui="discover-deck"
         className="relative mx-auto aspect-[2/3] w-[min(80%,20rem)] max-w-full touch-pan-y"
         onPointerDown={(e) => {
+          ignoreTap.current = !!flyRef.current;
           if (flyRef.current) finishFly(flyRef.current);
           start.current = { x: e.clientX, y: e.clientY, t: e.timeStamp };
           last.current = { x: e.clientX, t: e.timeStamp };
           moved.current = false;
+          drag.current = 0;
+          dragY.current = 0;
           (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
         }}
         onPointerMove={(e) => {
           if (!start.current) return;
           const dx = e.clientX - start.current.x;
-          if (Math.abs(dx) > DECK_TAP_SLOP) moved.current = true;
+          const dy = e.clientY - start.current.y;
+          if (Math.abs(dx) > DECK_TAP_SLOP || Math.abs(dy) > DECK_TAP_SLOP)
+            moved.current = true;
           drag.current = dx;
+          dragY.current = dy;
           last.current = { x: e.clientX, t: e.timeStamp };
           if (still) return;
           cancelAnimationFrame(frame.current);
@@ -385,13 +397,18 @@ function CardDeck({
         }}
         onPointerCancel={() => {
           const dx = drag.current;
+          const dy = dragY.current;
           start.current = null;
           last.current = null;
-          if (Math.abs(dx) > DECK_TAP_SLOP) moved.current = true;
-          const dir = deckCommit(dx, 0, frontRef.current?.clientWidth ?? 300);
+          const dir = deckCancelCommit(
+            dx,
+            dy,
+            frontRef.current?.clientWidth ?? 300
+          );
           if (dir) settle(dir);
           else {
             drag.current = 0;
+            dragY.current = 0;
             paint(0, true);
           }
         }}
@@ -417,11 +434,12 @@ function CardDeck({
                       : depth === 2
                         ? 0.78
                         : 1,
-                transform: depth === 0 ? undefined : deckPeekTransform(depth),
-                transition:
+                transform:
                   depth === 0
-                    ? undefined
-                    : 'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1), opacity 280ms ease',
+                    ? 'translate3d(0, 0, 0)'
+                    : deckPeekTransform(depth),
+                transition:
+                  'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1), opacity 280ms ease',
                 willChange: 'transform, opacity',
               }}
             >
@@ -766,37 +784,54 @@ function CatalogRow({
     enabled: near && !!active?.parentId && genreReady,
   });
   const hidden = new Set(hideIds ?? []);
-  const items = keepRowItems(
+  const loaded = keepRowItems(
     row ?? 'series',
     (pages.data?.pages.flatMap((p) => p.Items ?? []) ?? []).filter(
-      (item) =>
-        matchesChip(item, chip) &&
-        item.Id !== excludeId &&
-        !hidden.has(item.Id ?? '')
+      (item) => matchesChip(item, chip) && item.Id !== excludeId
     )
   );
-  const itemKey = items.map((item) => item.Id).join('|');
+  const items = loaded.filter((item) => !hidden.has(item.Id ?? ''));
+  const removed = items.length < loaded.length;
+  const pageCount = pages.data?.pages.length ?? 0;
+  const needsMore =
+    removed &&
+    items.length < 3 &&
+    !!pages.hasNextPage &&
+    pageCount < DEDUPE_PAGES;
   React.useEffect(() => {
-    onItems?.(items.map((item) => item.Id).filter((id): id is string => !!id));
+    if (needsMore && !pages.isFetchingNextPage) void pages.fetchNextPage();
+  }, [needsMore, pages.isFetchingNextPage, pages.fetchNextPage]);
+  const hideRow =
+    (!pendingChoice && !!genre && !active) ||
+    (near &&
+      genreReady &&
+      !pages.isLoading &&
+      !pages.isFetchingNextPage &&
+      !needsMore &&
+      hideDedupedRow(items.length, removed));
+  const itemKey = `${hideRow ? '' : items.map((item) => item.Id).join('|')}`;
+  React.useEffect(() => {
+    onItems?.(
+      hideRow
+        ? []
+        : items.map((item) => item.Id).filter((id): id is string => !!id)
+    );
     // itemKey is the loaded identity; onItems is a stable setter from the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemKey]);
-  if (!pendingChoice && genre && !active) return null;
-  if (
-    near &&
-    genreReady &&
-    !pages.isLoading &&
-    (!items.length ||
-      ((hideIds?.length ?? 0) > 0 && items.length < MIN_ROW_ITEMS))
-  )
-    return null;
+  if (hideRow) return null;
   return (
     <section ref={ref} className="pt-5">
       <RowHead
         title={active?.title ?? title}
         seeAll={active?.seeAll ?? seeAll}
       />
-      {!near || pendingChoice || !genreReady || pages.isLoading ? (
+      {!near ||
+      pendingChoice ||
+      !genreReady ||
+      pages.isLoading ||
+      pages.isFetchingNextPage ||
+      needsMore ? (
         <div className="flex gap-3 px-4">
           {Array.from({ length: 3 }, (_, i) => (
             <Skeleton
@@ -962,15 +997,13 @@ export function PhoneDiscover({
       showGenres.isLoading) ||
     (movieDeckEnabled && deckPages.isLoading) ||
     (seriesDeckEnabled && deckShows.isLoading);
-  const featuredItems = deckItems(
-    [
-      ...(movieDeckEnabled
-        ? (deckPages.data?.pages.flatMap((page) => page.Items ?? []) ?? [])
-        : []),
-      ...(seriesDeckEnabled
-        ? (deckShows.data?.pages.flatMap((page) => page.Items ?? []) ?? [])
-        : []),
-    ],
+  const featuredItems = interleaveDeck(
+    movieDeckEnabled
+      ? (deckPages.data?.pages.flatMap((page) => page.Items ?? []) ?? [])
+      : [],
+    seriesDeckEnabled
+      ? (deckShows.data?.pages.flatMap((page) => page.Items ?? []) ?? [])
+      : [],
     chip
   );
   const [genreRef, genresNear] = useNear<HTMLElement>('400px');
@@ -1003,6 +1036,46 @@ export function PhoneDiscover({
     ];
     return assignGenreArt(genreNames, pool);
   }, [genreMovies.data, genreShows.data, genreNames]);
+  React.useEffect(() => {
+    if (!genresNear) return;
+    if (genreNames.every((name) => genreArt[name])) return;
+    const movieCount =
+      genreMovies.data?.pages.reduce(
+        (n, page) => n + (page.Items?.length ?? 0),
+        0
+      ) ?? 0;
+    const showCount =
+      genreShows.data?.pages.reduce(
+        (n, page) => n + (page.Items?.length ?? 0),
+        0
+      ) ?? 0;
+    if (
+      genreMovies.hasNextPage &&
+      !genreMovies.isFetchingNextPage &&
+      movieCount < GENRE_ART_LIMIT &&
+      (genreMovies.data?.pages.length ?? 0) < GENRE_ART_PAGES
+    )
+      void genreMovies.fetchNextPage();
+    if (
+      genreShows.hasNextPage &&
+      !genreShows.isFetchingNextPage &&
+      showCount < GENRE_ART_LIMIT &&
+      (genreShows.data?.pages.length ?? 0) < GENRE_ART_PAGES
+    )
+      void genreShows.fetchNextPage();
+  }, [
+    genresNear,
+    genreNames,
+    genreArt,
+    genreMovies.hasNextPage,
+    genreMovies.isFetchingNextPage,
+    genreMovies.data,
+    genreMovies.fetchNextPage,
+    genreShows.hasNextPage,
+    genreShows.isFetchingNextPage,
+    genreShows.data,
+    genreShows.fetchNextPage,
+  ]);
 
   return (
     <div

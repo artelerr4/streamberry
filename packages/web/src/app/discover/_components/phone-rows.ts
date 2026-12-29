@@ -13,7 +13,17 @@ export interface RowSource {
 /** Hide a later row only when subtracting earlier titles leaves fewer than this. */
 export const MIN_ROW_ITEMS = 3;
 
-const BLOCKED = /\b(live\s*tv|adult|nsfw|xxx|porn|erotic|18\+|onlyfans)\b/i;
+const BLOCKED = /\b(?:live\s*tv|adult|nsfw|xxx|porn|erotic|onlyfans)\b|18\+/i;
+
+/** Hide a later row only when dedupe actually removed titles and too few remain. */
+export function hideDedupedRow(
+  shown: number,
+  removed: boolean,
+  min = MIN_ROW_ITEMS
+): boolean {
+  if (shown <= 0) return true;
+  return removed && shown < min;
+}
 
 const MOVIE_IDS: Record<MovieRowId, string[]> = {
   upcoming: [],

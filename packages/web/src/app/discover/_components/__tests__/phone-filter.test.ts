@@ -4,6 +4,7 @@ import {
   assignGenreArt,
   deckItems,
   deckQuery,
+  interleaveDeck,
   orderGenreNames,
 } from '../phone-filter';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
@@ -11,12 +12,14 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
 const item = (
   id: string,
   genres: string[],
-  type: BaseItemDto['Type'] = 'Movie'
+  type: BaseItemDto['Type'] = 'Movie',
+  art = true
 ): BaseItemDto => ({
   Id: id,
   Name: id,
   Type: type,
   Genres: genres,
+  ImageTags: art ? { Primary: 'poster' } : undefined,
 });
 
 describe('phone Discover deck filtering', () => {
@@ -87,6 +90,31 @@ describe('phone Discover deck filtering', () => {
     expect(art.Animation?.Id).toBe('spider');
     expect(art.Short).toBeUndefined();
     expect(art.Comedy?.Id).not.toBe(art.Animation?.Id);
+  });
+
+  it('interleaves movies and series in a genre deck', () => {
+    const movies = Array.from({ length: 10 }, (_, i) =>
+      item(`m${i}`, ['Action'])
+    );
+    const series = [
+      item('s0', ['Action'], 'Series'),
+      item('s1', ['Action'], 'Series'),
+    ];
+    expect(
+      interleaveDeck(movies, series, {
+        id: 'genre:Action',
+        label: 'Action',
+        genre: 'Action',
+      }).map((entry) => entry.Id)
+    ).toEqual(['m0', 's0', 'm1', 's1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']);
+  });
+
+  it('skips artless titles when assigning genre covers', () => {
+    const art = assignGenreArt(
+      ['Comedy'],
+      [item('blank', ['Comedy'], 'Movie', false), item('cover', ['Comedy'])]
+    );
+    expect(art.Comedy?.Id).toBe('cover');
   });
 });
 

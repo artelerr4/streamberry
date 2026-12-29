@@ -11,6 +11,16 @@ export function deckCommit(dx: number, vx: number, width: number): -1 | 0 | 1 {
   return 0;
 }
 
+/** A cancelled pointer is a swipe only when horizontal travel clearly wins. */
+export function deckCancelCommit(
+  dx: number,
+  dy: number,
+  width: number
+): -1 | 0 | 1 {
+  if (Math.abs(dy) >= Math.abs(dx)) return 0;
+  return deckCommit(dx, 0, width);
+}
+
 export function deckDragTransform(dx: number): string {
   const tilt = Math.max(-14, Math.min(14, dx / 22));
   return `translate3d(${dx}px, 0, 0) rotate(${tilt}deg)`;

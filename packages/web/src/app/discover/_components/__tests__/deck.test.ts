@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { deckCommit, deckDragTransform, deckFlyTransform } from '../deck';
+import {
+  deckCancelCommit,
+  deckCommit,
+  deckDragTransform,
+  deckFlyTransform,
+} from '../deck';
 
 describe('phone Discover card deck', () => {
   it('turns on a long drag or a flick, and ignores a tap', () => {
@@ -8,6 +13,12 @@ describe('phone Discover card deck', () => {
     expect(deckCommit(80, 0, 300)).toBe(-1);
     expect(deckCommit(-20, -0.8, 300)).toBe(1);
     expect(deckCommit(20, 0.8, 300)).toBe(-1);
+  });
+
+  it('ignores a cancelled scroll and still commits a sideways swipe', () => {
+    expect(deckCancelCommit(-80, 90, 300)).toBe(0);
+    expect(deckCancelCommit(-80, 10, 300)).toBe(1);
+    expect(deckCancelCommit(80, -12, 300)).toBe(-1);
   });
 
   it('moves cards with transform only', () => {

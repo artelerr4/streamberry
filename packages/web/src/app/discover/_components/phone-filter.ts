@@ -118,6 +118,40 @@ export function deckItems(items: BaseItemDto[], chip: PhoneChip, limit = 10) {
   return items.filter((item) => matchesChip(item, chip)).slice(0, limit);
 }
 
+/** Alternate movies and series so a genre deck is not filled by movies alone. */
+export function interleaveDeck(
+  movies: BaseItemDto[],
+  series: BaseItemDto[],
+  chip: PhoneChip,
+  limit = 10
+) {
+  const left = movies.filter((item) => matchesChip(item, chip));
+  const right = series.filter((item) => matchesChip(item, chip));
+  if (!right.length) return left.slice(0, limit);
+  if (!left.length) return right.slice(0, limit);
+  const out: BaseItemDto[] = [];
+  const seen = new Set<string>();
+  let i = 0;
+  let j = 0;
+  while (out.length < limit && (i < left.length || j < right.length)) {
+    const takeLeft = i < left.length && (j >= right.length || i <= j);
+    const next = takeLeft ? left[i++] : right[j++];
+    if (!next) continue;
+    if (next.Id && seen.has(next.Id)) continue;
+    if (next.Id) seen.add(next.Id);
+    out.push(next);
+  }
+  return out;
+}
+
+export function hasGenreArt(item: BaseItemDto): boolean {
+  return !!(
+    item.BackdropImageTags?.[0] ||
+    item.ParentBackdropImageTags?.[0] ||
+    item.ImageTags?.Primary
+  );
+}
+
 /**
  * One unused title per genre. A tile with no unused match gets no artwork,
  * rather than the current hero or another genre's cover.
@@ -130,7 +164,7 @@ export function assignGenreArt(
   const assigned: Record<string, BaseItemDto | undefined> = {};
   for (const genre of genres) {
     const match = items.find((item) => {
-      if (!item.Id || used.has(item.Id)) return false;
+      if (!item.Id || used.has(item.Id) || !hasGenreArt(item)) return false;
       return (item.Genres ?? []).some(
         (name) => name.toLowerCase() === genre.toLowerCase()
       );
