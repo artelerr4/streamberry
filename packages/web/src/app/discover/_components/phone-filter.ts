@@ -30,13 +30,69 @@ export function matchesChip(item: BaseItemDto, chip: PhoneChip) {
   return true;
 }
 
+const NON_GENRE = new Set(
+  [
+    'none',
+    'day',
+    'week',
+    'month',
+    'today',
+    'weekend',
+    'year',
+    'english',
+    'spanish',
+    'french',
+    'german',
+    'italian',
+    'portuguese',
+    'japanese',
+    'korean',
+    'chinese',
+    'hindi',
+    'arabic',
+    'russian',
+    'dutch',
+    'swedish',
+    'norwegian',
+    'danish',
+    'finnish',
+    'polish',
+    'turkish',
+    'thai',
+    'vietnamese',
+    'indonesian',
+    'hebrew',
+    'greek',
+    'czech',
+    'hungarian',
+    'romanian',
+    'ukrainian',
+  ].map((name) => name.toLowerCase())
+);
+
+/** Catalog extras named genre can be windows, years, or languages. */
+export function isCatalogGenre(name: string): boolean {
+  const key = name.trim();
+  if (!key) return false;
+  if (/^\d{4}$/.test(key)) return false;
+  return !NON_GENRE.has(key.toLowerCase());
+}
+
+export function catalogSupportsGenre(
+  offered: Array<string | null | undefined>,
+  genre: string
+): boolean {
+  const want = genre.trim().toLowerCase();
+  return offered.some((name) => name?.trim().toLowerCase() === want);
+}
+
 /** Mainstream genres stay first; obscure catalog genres follow, none dropped. */
 export function orderGenreNames(fromServer: string[]): string[] {
   const seen = new Set<string>();
   const ordered: string[] = [];
   for (const name of [...MAINSTREAM_GENRES, ...fromServer]) {
     const key = name.trim();
-    if (!key || key === 'None') continue;
+    if (!isCatalogGenre(key)) continue;
     const id = key.toLowerCase();
     if (seen.has(id)) continue;
     seen.add(id);
