@@ -6,6 +6,7 @@ import { TMDBMetadata, type TMDBTitle } from '../metadata/tmdb.js';
 import { IdMappingDataset } from '../metadata/id-mappings.js';
 import { readEnrichment } from './enrichment.js';
 import { providerIdsFor } from './dto.js';
+import { tmdbGenreNames } from './tmdb-genres.js';
 
 const logger = createLogger('jellyfin');
 
@@ -71,6 +72,7 @@ export async function titlePreviews(
           description: title.overview,
           releaseInfo: title.date?.slice(0, 4),
           released: isoDate(title.date),
+          genres: tmdbGenreNames(title.mediaType, title.genreIds),
         } as MetaPreview;
       })
     )

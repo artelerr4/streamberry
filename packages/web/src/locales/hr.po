@@ -687,6 +687,7 @@ msgstr "Emitiranje {day} · {until}"
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
+#: src/app/home/based-on-you.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
@@ -2831,10 +2832,6 @@ msgstr "Izlazak iz aplikacije"
 msgid "Left"
 msgstr "Lijevo"
 
-#: src/app/discover/_components/tv-deck.tsx
-msgid "Left and Right flip. Right from the last card opens the grid."
-msgstr ""
-
 #: src/app/settings/browsing.tsx
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
 msgstr "Ako ništa ne odabereš, prikazuju se samo plakati. Ako nema slike, na plakatu se i dalje prikazuje naslov."
@@ -3226,6 +3223,10 @@ msgstr "Sljedeće"
 #: src/lib/input/actions.ts
 msgid "Next audio track"
 msgstr "Sljedeći zvučni zapis"
+
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Next card"
+msgstr ""
 
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
@@ -4365,6 +4366,10 @@ msgstr "Najave sljedeće epizode"
 msgid "Previous"
 msgstr "Prethodno"
 
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Previous card"
+msgstr ""
+
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
 #: src/features/player/live.tsx
@@ -4548,10 +4553,6 @@ msgstr "Nedavno"
 #: src/app/search/page.tsx
 msgid "Recent searches"
 msgstr "Nedavna pretraživanja"
-
-#: src/app/home/based-on-you.tsx
-msgid "Recommendations"
-msgstr ""
 
 #: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx

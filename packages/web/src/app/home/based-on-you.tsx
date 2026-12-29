@@ -6,9 +6,12 @@ import { landscapeUrls } from '@/lib/artwork/urls';
 import { navigate, to } from '@/lib/paths';
 import { MediaRow } from '@/components/media/media-row';
 import { WideCard } from '@/components/media/cards';
-import { recommendationItems } from './based-on-you-data';
+import { assignGenreArt } from '@/app/discover/_components/phone-filter';
+import { recommendationGenres, recommendationItems } from './based-on-you-data';
 
-/** One collection-style Home entry for the profile's recommendations. */
+const GENRE_TILES = 8;
+
+/** Collection row of recommendation genres, matching the other Home collection rows. */
 export function BasedOnYouRow() {
   const { client } = useSession();
   const recommendations = useRecommendations();
@@ -16,7 +19,9 @@ export function BasedOnYouRow() {
   const items = recommendationItems(rows);
   const pending = recommendations.isLoading || !!recommendations.data?.Pending;
   if (!pending && !items.length) return null;
-  const art = items[0];
+  const genres = recommendationGenres(items).slice(0, GENRE_TILES);
+  const art = assignGenreArt(genres, items);
+  const allArt = items[0];
   return (
     <MediaRow
       id={BASED_ON_YOU_ID}
@@ -24,14 +29,25 @@ export function BasedOnYouRow() {
       shape="wide"
       loading={pending && !items.length}
     >
-      {art && (
+      {allArt && (
         <WideCard
           onClick={() => navigate(to.basedOnYou())}
-          image={(width) => landscapeUrls(client, art, { maxWidth: width })}
-          title={t`Based on You`}
-          subtitle={t`Recommendations`}
+          image={(width) => landscapeUrls(client, allArt, { maxWidth: width })}
+          title={t`All`}
         />
       )}
+      {genres.map((genre) => {
+        const item = art[genre] ?? allArt;
+        if (!item) return null;
+        return (
+          <WideCard
+            key={genre}
+            onClick={() => navigate(to.basedOnYou({ genre }))}
+            image={(width) => landscapeUrls(client, item, { maxWidth: width })}
+            title={genre}
+          />
+        );
+      })}
     </MediaRow>
   );
 }

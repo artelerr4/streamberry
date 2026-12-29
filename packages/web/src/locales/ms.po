@@ -687,6 +687,7 @@ msgstr "Bersiaran {day} · {until}"
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
+#: src/app/home/based-on-you.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
@@ -2830,10 +2831,6 @@ msgstr "Meninggalkan aplikasi"
 msgid "Left"
 msgstr "Kiri"
 
-#: src/app/discover/_components/tv-deck.tsx
-msgid "Left and Right flip. Right from the last card opens the grid."
-msgstr ""
-
 #: src/app/settings/browsing.tsx
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
 msgstr "Dibiarkan kosong, poster berdiri sendiri. Poster tanpa karya seni masih memaparkan tajuknya."
@@ -3225,6 +3222,10 @@ msgstr "Seterusnya"
 #: src/lib/input/actions.ts
 msgid "Next audio track"
 msgstr "Trek audio seterusnya"
+
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Next card"
+msgstr ""
 
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
@@ -4361,6 +4362,10 @@ msgstr "Pratonton"
 msgid "Previous"
 msgstr "Sebelumnya"
 
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Previous card"
+msgstr ""
+
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
 #: src/features/player/live.tsx
@@ -4542,10 +4547,6 @@ msgstr "Terkini"
 #: src/app/search/page.tsx
 msgid "Recent searches"
 msgstr "Carian terkini"
-
-#: src/app/home/based-on-you.tsx
-msgid "Recommendations"
-msgstr ""
 
 #: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx

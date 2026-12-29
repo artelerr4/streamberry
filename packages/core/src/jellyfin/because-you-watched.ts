@@ -14,6 +14,7 @@ import { seriesIdOf, type WatchScope } from '../watch-state/types.js';
 import { staleWhileRevalidate } from '../local-cache/swr.js';
 import { isFresh } from '../local-cache/timeout.js';
 import { tmdbFor, titlePreviews } from './tmdb-titles.js';
+import { tmdbGenreNames } from './tmdb-genres.js';
 
 const logger = createLogger('because-you-watched');
 
@@ -427,6 +428,7 @@ async function openDefault(
     name: title.title,
     tmdbId: title.tmdbId,
     mediaType: title.mediaType,
+    genres: tmdbGenreNames(title.mediaType, title.genreIds),
   } as BecauseYouWatchedItem;
 }
 

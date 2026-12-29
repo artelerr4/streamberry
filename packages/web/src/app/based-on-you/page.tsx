@@ -93,7 +93,9 @@ export function BasedOnYouPage() {
             </ItemMenu>
           ))}
         </div>
-        {!recommendations.isLoading && !items.length && (
+        {!recommendations.isLoading &&
+          !recommendations.data?.Pending &&
+          !items.length && (
           <p className="text-[--muted]">
             <Trans>Nothing here.</Trans>
           </p>

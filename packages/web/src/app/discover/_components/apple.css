@@ -52,11 +52,11 @@
 
 [data-discover-skin='apple-tv'][data-layout='stage']
   [data-ui='discover-hero-action'] {
-  height: 2.75rem;
-  padding-inline: 1.25rem;
+  height: 2.25rem;
+  padding-inline: 0.7rem;
   border: 0;
   border-radius: 9999px;
-  font-size: 0.95rem;
+  font-size: 0.75rem;
   font-weight: 600;
   transition:
     background-color 200ms var(--apple-ease),
@@ -95,6 +95,19 @@
   [data-ui='discover-hero-action']:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
+}
+
+[data-discover-skin='apple-tv'] [data-ui='discover-deck']:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+[data-discover-skin='apple-tv']
+  [data-ui='discover-deck']:focus-visible
+  [data-deck-role='front'] {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 12px 28px rgb(0 0 0 / 0.75);
 }
 
 [data-discover-skin='apple-tv'] [data-ui='discover-sticky'] {

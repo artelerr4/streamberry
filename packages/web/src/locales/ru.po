@@ -689,6 +689,7 @@ msgstr ""
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
+#: src/app/home/based-on-you.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
@@ -2828,10 +2829,6 @@ msgstr ""
 msgid "Left"
 msgstr ""
 
-#: src/app/discover/_components/tv-deck.tsx
-msgid "Left and Right flip. Right from the last card opens the grid."
-msgstr ""
-
 #: src/app/settings/browsing.tsx
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
 msgstr ""
@@ -3222,6 +3219,10 @@ msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "Next audio track"
+msgstr ""
+
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Next card"
 msgstr ""
 
 #: src/app/player/page.tsx
@@ -4359,6 +4360,10 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Previous card"
+msgstr ""
+
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
 #: src/features/player/live.tsx
@@ -4539,10 +4544,6 @@ msgstr ""
 
 #: src/app/search/page.tsx
 msgid "Recent searches"
-msgstr ""
-
-#: src/app/home/based-on-you.tsx
-msgid "Recommendations"
 msgstr ""
 
 #: src/app/based-on-you/page.tsx

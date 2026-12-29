@@ -80,7 +80,27 @@ const IGNORED = new Set([
   'Unidentified',
 ]);
 
+/** Android TV sends the D-pad as key codes 19–22, which this map otherwise leaves out or treats as MediaPause. */
+const ANDROID_DPAD: Record<number, string> = {
+  19: 'ArrowUp',
+  20: 'ArrowDown',
+  21: 'ArrowLeft',
+  22: 'ArrowRight',
+};
+
 function keyName(e: KeyboardEvent): string | null {
+  const dpad = ANDROID_DPAD[e.keyCode];
+  if (
+    dpad &&
+    (e.key === dpad ||
+      e.key === 'Unidentified' ||
+      e.key === '' ||
+      e.key === 'Up' ||
+      e.key === 'Down' ||
+      e.key === 'Left' ||
+      e.key === 'Right')
+  )
+    return dpad;
   const coded = KEY_CODES[e.keyCode];
   if (coded) return coded;
   const key = ALIASES[e.key] ?? e.key;

@@ -693,6 +693,7 @@ msgstr "Se emite {day} · {until}"
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
+#: src/app/home/based-on-you.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
@@ -2842,10 +2843,6 @@ msgstr "Salir de la aplicación"
 msgid "Left"
 msgstr "Izquierda"
 
-#: src/app/discover/_components/tv-deck.tsx
-msgid "Left and Right flip. Right from the last card opens the grid."
-msgstr ""
-
 #: src/app/settings/browsing.tsx
 msgid "Left empty, posters stand alone. A poster without artwork still shows its title."
 msgstr "Si se dejan vacíos, los pósters quedan solos. Un póster sin arte sigue mostrando su título."
@@ -3242,6 +3239,10 @@ msgstr "Siguiente"
 #: src/lib/input/actions.ts
 msgid "Next audio track"
 msgstr "Siguiente pisto de audio"
+
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Next card"
+msgstr ""
 
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
@@ -4388,6 +4389,10 @@ msgstr "Adelantos"
 msgid "Previous"
 msgstr "Anterior"
 
+#: src/app/discover/_components/tv-deck.tsx
+msgid "Previous card"
+msgstr ""
+
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
 #: src/features/player/live.tsx
@@ -4571,10 +4576,6 @@ msgstr "Reciente"
 #: src/app/search/page.tsx
 msgid "Recent searches"
 msgstr "Búsquedas recientes"
-
-#: src/app/home/based-on-you.tsx
-msgid "Recommendations"
-msgstr ""
 
 #: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
