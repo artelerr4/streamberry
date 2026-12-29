@@ -50,7 +50,8 @@
     0 12px 28px rgb(0 0 0 / 0.75);
 }
 
-[data-discover-skin='apple-tv'] [data-ui='discover-hero-action'] {
+[data-discover-skin='apple-tv'][data-layout='stage']
+  [data-ui='discover-hero-action'] {
   height: 2.75rem;
   padding-inline: 1.25rem;
   border: 0;
@@ -62,35 +63,35 @@
     transform 200ms var(--apple-ease);
 }
 
-[data-discover-skin='apple-tv']
+[data-discover-skin='apple-tv'][data-layout='stage']
   [data-ui='discover-hero-action'][data-name='play'] {
   background: #fff;
   color: #111;
 }
 
-[data-discover-skin='apple-tv']
+[data-discover-skin='apple-tv'][data-layout='stage']
   [data-ui='discover-hero-action'][data-name='play']:hover,
-[data-discover-skin='apple-tv']
+[data-discover-skin='apple-tv'][data-layout='stage']
   [data-ui='discover-hero-action'][data-name='play']:focus-visible {
   background: rgb(255 255 255 / 0.82);
 }
 
-[data-discover-skin='apple-tv']
+[data-discover-skin='apple-tv'][data-layout='stage']
   [data-ui='discover-hero-action']:not([data-name='play']) {
   background: rgb(255 255 255 / 0.12);
   color: rgb(255 255 255 / 0.78);
   backdrop-filter: blur(16px);
 }
 
-[data-discover-skin='apple-tv']
+[data-discover-skin='apple-tv'][data-layout='stage']
   [data-ui='discover-hero-action']:not([data-name='play']):hover,
-[data-discover-skin='apple-tv']
+[data-discover-skin='apple-tv'][data-layout='stage']
   [data-ui='discover-hero-action']:not([data-name='play']):focus-visible {
   background: rgb(255 255 255 / 0.2);
   color: #fff;
 }
 
-[data-discover-skin='apple-tv']
+[data-discover-skin='apple-tv'][data-layout='stage']
   [data-ui='discover-hero-action']:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
@@ -99,6 +100,15 @@
 [data-discover-skin='apple-tv'] [data-ui='discover-sticky'] {
   background: rgb(31 31 31 / 0.82);
   backdrop-filter: blur(18px);
+}
+
+@keyframes discover-ken {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
 }
 
 html[data-tv] [data-discover-skin='apple-tv'] [data-ui='discover-sticky'],

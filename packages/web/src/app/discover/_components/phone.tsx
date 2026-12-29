@@ -18,6 +18,7 @@ import { useSetFavorite } from '@/lib/jellyfin/watch-state';
 import {
   backdropUrl,
   cardImages,
+  logoUrl,
   posterUrl,
 } from '@/lib/artwork/urls';
 import { itemSubtitle, itemTitle, ticksToMs } from '@/lib/format';
@@ -61,7 +62,13 @@ function matchesChip(item: BaseItemDto, chip: Chip) {
   return true;
 }
 
-function HeroActions({ item }: { item: BaseItemDto }) {
+function HeroActions({
+  item,
+  compact,
+}: {
+  item: BaseItemDto;
+  compact?: boolean;
+}) {
   const picker = useVersionPicker();
   const fetchNextUp = useFetchNextUp();
   const setFavorite = useSetFavorite();
@@ -85,17 +92,23 @@ function HeroActions({ item }: { item: BaseItemDto }) {
   return (
     <div
       data-ui="discover-hero-actions"
-      className="flex flex-nowrap items-center gap-1 pt-2"
+      className={cn(
+        'flex flex-nowrap items-center justify-center pt-3',
+        compact ? 'w-full gap-1' : 'gap-2'
+      )}
     >
       {playable && (
         <button
           type="button"
           data-ui="discover-hero-action"
           data-name="play"
-          className="inline-flex h-8 shrink-0 items-center gap-0.5 rounded-full bg-white px-2 text-[11px] font-bold text-black"
+          className={cn(
+            'inline-flex shrink-0 items-center gap-1 rounded-full bg-white font-bold text-black',
+            compact ? 'h-8 px-1.5 text-[11px]' : 'h-10 px-3.5 text-[13px]'
+          )}
           onClick={play}
         >
-          <IoPlay className="size-3.5" />
+          <IoPlay className={compact ? 'size-3.5' : 'size-4'} />
           <Trans>Play Instant</Trans>
         </button>
       )}
@@ -103,7 +116,10 @@ function HeroActions({ item }: { item: BaseItemDto }) {
         type="button"
         data-ui="discover-hero-action"
         data-name="watchlist"
-        className="inline-flex h-8 shrink-0 items-center rounded-full bg-white/12 px-2 text-[11px] font-semibold text-white/80"
+        className={cn(
+          'inline-flex shrink-0 items-center rounded-full bg-black/35 font-semibold text-white/90 backdrop-blur-md',
+          compact ? 'h-8 px-1.5 text-[11px]' : 'h-10 px-3.5 text-[13px]'
+        )}
         onClick={() =>
           item.Id &&
           setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
@@ -115,52 +131,222 @@ function HeroActions({ item }: { item: BaseItemDto }) {
         type="button"
         data-ui="discover-hero-action"
         data-name="details"
-        className="inline-flex h-8 shrink-0 items-center gap-0.5 rounded-full bg-white/12 px-2 text-[11px] font-semibold text-white/80"
+        aria-label={t`Details`}
+        className={cn(
+          'inline-flex shrink-0 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md',
+          compact ? 'size-8' : 'size-10'
+        )}
+        style={{ border: '1px solid rgba(255,255,255,0.28)' }}
         onClick={() => navigate(itemPath(item))}
       >
-        <BiInfoCircle className="size-3.5" />
-        <Trans>Details</Trans>
+        <BiInfoCircle className="size-5 text-white" />
       </button>
     </div>
   );
 }
 
-function PhoneHero({ item }: { item: BaseItemDto | undefined }) {
+function genreDots(item: BaseItemDto) {
+  return (item.Genres ?? [])
+    .slice(0, 3)
+    .map((g) => (g === 'Science Fiction' ? t`Sci-Fi` : g))
+    .join('  •  ');
+}
+
+function TitleMark({
+  item,
+  client,
+}: {
+  item: BaseItemDto;
+  client: JellyfinClient;
+}) {
+  const details = useItem(item.Id ?? '');
+  const shown = details.data ?? item;
+  const src = logoUrl(client, shown, { maxWidth: 320 });
+  const [failed, setFailed] = React.useState(false);
+  React.useEffect(() => setFailed(false), [src]);
+  if (src && !failed) {
+    return (
+      <img
+        src={src}
+        alt={itemTitle(shown)}
+        className="mx-auto max-h-16 max-w-[78%] object-contain drop-shadow"
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+  return (
+    <h1 className="px-3 text-center text-[1.7rem] font-bold tracking-tight text-white">
+      <bdi>{itemTitle(shown)}</bdi>
+    </h1>
+  );
+}
+
+function HeroSwitch({
+  value,
+  onChange,
+}: {
+  value: 'a' | 'b';
+  onChange(next: 'a' | 'b'): void;
+}) {
+  return (
+    <div className="absolute end-3 top-[max(0.6rem,env(safe-area-inset-top))] z-20 flex rounded-full bg-black/45 p-0.5 text-[11px] font-semibold text-white/80 backdrop-blur">
+      {(['a', 'b'] as const).map((id) => (
+        <button
+          key={id}
+          type="button"
+          data-ui="discover-hero-switch"
+          data-hero={id}
+          onClick={() => onChange(id)}
+          className={cn(
+            'rounded-full px-2.5 py-1',
+            value === id && 'bg-white text-black'
+          )}
+        >
+          {id.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function NetflixHero({ item }: { item: BaseItemDto | undefined }) {
   const { client } = useSession();
   const details = useItem(item?.Id ?? '');
   const shown = details.data ?? item;
-  const src = shown
-    ? (backdropUrl(client, shown, { maxWidth: 640 }) ??
-      posterUrl(client, shown, { maxWidth: 320 }))
+  const poster = shown ? posterUrl(client, shown, { maxWidth: 400 }) : null;
+  const wash = shown
+    ? (backdropUrl(client, shown, { maxWidth: 480 }) ?? poster)
     : null;
   return (
-    <section className="relative h-[min(22.5rem,46svh)] overflow-hidden">
-      {src && (
+    <section className="relative overflow-hidden px-4 pb-4 pt-[max(2.6rem,calc(env(safe-area-inset-top)+2.2rem))]">
+      {wash && (
         <img
-          src={src}
+          src={wash}
           alt=""
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl"
         />
       )}
-      <div className="absolute inset-0 bg-[linear-gradient(to_top,#1f1f1f_0%,rgba(31,31,31,0.55)_42%,transparent_72%)]" />
-      <div className="absolute inset-x-0 bottom-0 px-3 pb-3">
+      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(31,31,31,0.25),#1f1f1f_92%)]" />
+      {shown && poster ? (
+        <div className="relative mx-auto w-[85%] overflow-hidden rounded-[1.35rem] shadow-[0_18px_40px_rgba(0,0,0,0.55)]">
+          <img
+            src={poster}
+            alt=""
+            className="aspect-[2/3] w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.92)_0%,rgba(0,0,0,0.35)_38%,transparent_62%)]" />
+          <div className="absolute inset-x-0 bottom-0 px-2 pb-3">
+            <TitleMark item={shown} client={client} />
+            {!!genreDots(shown) && (
+              <p className="mt-2 text-center text-xs text-white/80">
+                {genreDots(shown)}
+              </p>
+            )}
+            <HeroActions item={shown} compact />
+          </div>
+        </div>
+      ) : (
+        <Skeleton className="relative mx-auto aspect-[2/3] w-[85%] rounded-[1.35rem]" />
+      )}
+    </section>
+  );
+}
+
+function AppleHero({
+  items,
+  onIndex,
+}: {
+  items: BaseItemDto[];
+  onIndex(index: number): void;
+}) {
+  const { client } = useSession();
+  const [index, setIndex] = React.useState(0);
+  const startX = React.useRef<number | null>(null);
+  const still =
+    typeof matchMedia === 'function' &&
+    matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const featured = items.slice(0, 5);
+  const item = featured[index] ?? featured[0];
+  React.useEffect(() => onIndex(index), [index, onIndex]);
+  const details = useItem(item?.Id ?? '');
+  const shown = details.data ?? item;
+  React.useEffect(() => {
+    if (featured.length < 2 || still) return;
+    const timer = window.setInterval(
+      () => setIndex((n) => (n + 1) % featured.length),
+      6000
+    );
+    return () => window.clearInterval(timer);
+  }, [featured.length, still]);
+  const go = (step: number) => {
+    if (!featured.length) return;
+    setIndex((n) => (n + step + featured.length) % featured.length);
+  };
+  const art = shown
+    ? (backdropUrl(client, shown, { maxWidth: 800 }) ??
+      posterUrl(client, shown, { maxWidth: 400 }))
+    : null;
+  return (
+    <section
+      className="relative h-[min(28rem,58svh)] overflow-hidden"
+      onPointerDown={(e) => {
+        startX.current = e.clientX;
+      }}
+      onPointerUp={(e) => {
+        if (startX.current == null) return;
+        const dx = e.clientX - startX.current;
+        startX.current = null;
+        if (dx > 40) go(-1);
+        if (dx < -40) go(1);
+      }}
+    >
+      {art && (
+        <img
+          key={art}
+          src={art}
+          alt=""
+          className={cn(
+            'absolute inset-0 h-full w-full object-cover',
+            !still && 'animate-[discover-ken_12s_ease-in-out_infinite_alternate]'
+          )}
+        />
+      )}
+      <div className="absolute inset-0 bg-[linear-gradient(to_top,#1f1f1f_0%,rgba(31,31,31,0.72)_28%,transparent_62%)]" />
+      <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
         {shown ? (
           <>
-            <h1 className="text-[1.65rem] font-bold tracking-tight text-white">
-              <bdi>{itemTitle(shown)}</bdi>
-            </h1>
-            <p className="mt-0.5 text-xs text-white/75">
+            <TitleMark item={shown} client={client} />
+            <p className="mt-2 text-center text-xs text-white/80">
               {[
                 shown.ProductionYear,
-                shown.Type === 'Series' ? t`Series` : t`Movie`,
+                shown.CommunityRating
+                  ? shown.CommunityRating.toFixed(1)
+                  : null,
+                (shown.Genres ?? [])[0] === 'Science Fiction'
+                  ? t`Sci-Fi`
+                  : (shown.Genres ?? [])[0],
               ]
                 .filter(Boolean)
-                .join('  ·  ')}
+                .join('  •  ')}
             </p>
             <HeroActions item={shown} />
+            <div className="mt-3 flex justify-center gap-1.5">
+              {featured.map((entry, i) => (
+                <button
+                  key={entry.Id}
+                  type="button"
+                  aria-label={entry.Name ?? ''}
+                  onClick={() => setIndex(i)}
+                  className={cn(
+                    'h-1.5 rounded-full transition-all',
+                    i === index ? 'w-4 bg-white' : 'w-1.5 bg-white/40'
+                  )}
+                />
+              ))}
+            </div>
           </>
         ) : (
-          <Skeleton className="h-16 w-48" />
+          <Skeleton className="mx-auto h-16 w-48" />
         )}
       </div>
     </section>
@@ -268,17 +454,17 @@ function TrendCard({
               className="absolute inset-0 h-full w-full object-cover"
             />
           )}
-          <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.2)_42%,transparent_68%)]" />
-          <div className="absolute inset-x-0 bottom-0 p-3">
-            <p className="line-clamp-2 text-base font-semibold text-white">
-              <bdi>{itemTitle(item)}</bdi>
-            </p>
-            <p className="mt-0.5 text-xs text-white/70">
-              {[item.ProductionYear, item.Type === 'Series' ? t`Series` : t`Movie`]
-                .filter(Boolean)
-                .join(' · ')}
-            </p>
-          </div>
+          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(to_top,rgba(0,0,0,0.55),transparent)]" />
+        </div>
+        <div className="px-0.5 pt-2">
+          <p className="line-clamp-2 text-sm font-semibold text-white">
+            <bdi>{itemTitle(item)}</bdi>
+          </p>
+          <p className="mt-0.5 text-xs text-white/65">
+            {[item.ProductionYear, item.Type === 'Series' ? t`Series` : t`Movie`]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
         </div>
       </Anchor>
     </ItemMenu>
@@ -363,6 +549,7 @@ function CatalogRow({
   chip,
   first,
   large,
+  excludeId,
 }: {
   title: React.ReactNode;
   parentId: string;
@@ -374,6 +561,7 @@ function CatalogRow({
   chip: Chip;
   first?: boolean;
   large?: boolean;
+  excludeId?: string;
 }) {
   const { client } = useSession();
   const [ref, near] = useNear<HTMLElement>('500px', !!first);
@@ -387,7 +575,7 @@ function CatalogRow({
     enabled: near && !!parentId,
   });
   const items = (pages.data?.pages.flatMap((p) => p.Items ?? []) ?? []).filter(
-    (item) => matchesChip(item, chip)
+    (item) => matchesChip(item, chip) && item.Id !== excludeId
   );
   if (near && !pages.isLoading && !items.length) return null;
   return (
@@ -474,9 +662,13 @@ export function PhoneDiscover({
     pageSize: 8,
     enabled: !!movies,
   });
+  const featuredItems = trending.data?.pages[0]?.Items ?? [];
+  const [hero, setHero] = React.useState<'a' | 'b'>('a');
+  const [heroIndex, setHeroIndex] = React.useState(0);
   const featured =
-    trending.data?.pages[0]?.Items?.[0] ??
-    undefined;
+    hero === 'b'
+      ? (featuredItems[heroIndex] ?? featuredItems[0])
+      : featuredItems[0];
   const [chipId, setChipId] = React.useState('all');
   const genreNames = React.useMemo(() => {
     const fromServer = [
@@ -507,9 +699,16 @@ export function PhoneDiscover({
       data-ui="discover-stage"
       data-layout="phone"
       data-discover-skin={skin}
-      className="relative min-h-[100dvh] bg-[var(--background,#1f1f1f)] pb-[calc(var(--nav-bar)+1rem)]"
+      className="relative min-h-[100dvh] bg-[var(--background,#1f1f1f)] pb-[calc(var(--nav-bar)+2.5rem)]"
     >
-      <PhoneHero item={featured} />
+      <div className="relative">
+        <HeroSwitch value={hero} onChange={setHero} />
+        {hero === 'b' ? (
+          <AppleHero items={featuredItems} onIndex={setHeroIndex} />
+        ) : (
+          <NetflixHero item={featuredItems[0]} />
+        )}
+      </div>
       <ChipBar chips={chips} value={chip.id} onChange={setChipId} />
       {movies && chip.id !== 'series' && (
         <CatalogRow
@@ -521,6 +720,7 @@ export function PhoneDiscover({
           chip={chip}
           first
           large
+          excludeId={featured?.Id}
         />
       )}
       {movies && chip.id !== 'series' && (
