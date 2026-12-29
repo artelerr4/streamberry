@@ -144,6 +144,20 @@ export function interleaveDeck(
   return out;
 }
 
+/** Keep the first copy of each id when catalog pages overlap. */
+export function uniqueItems(items: BaseItemDto[]): BaseItemDto[] {
+  const seen = new Set<string>();
+  const out: BaseItemDto[] = [];
+  for (const item of items) {
+    if (item.Id) {
+      if (seen.has(item.Id)) continue;
+      seen.add(item.Id);
+    }
+    out.push(item);
+  }
+  return out;
+}
+
 export function hasGenreArt(item: BaseItemDto): boolean {
   return !!(
     item.BackdropImageTags?.[0] ||

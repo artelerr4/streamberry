@@ -6,6 +6,7 @@ import {
   deckQuery,
   interleaveDeck,
   orderGenreNames,
+  uniqueItems,
 } from '../phone-filter';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 
@@ -107,6 +108,16 @@ describe('phone Discover deck filtering', () => {
         genre: 'Action',
       }).map((entry) => entry.Id)
     ).toEqual(['m0', 's0', 'm1', 's1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7']);
+  });
+
+  it('drops repeated ids when catalog pages overlap', () => {
+    expect(
+      uniqueItems([
+        item('a', ['Drama']),
+        item('a', ['Drama']),
+        item('b', []),
+      ]).map((entry) => entry.Id)
+    ).toEqual(['a', 'b']);
   });
 
   it('skips artless titles when assigning genre covers', () => {

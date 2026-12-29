@@ -40,6 +40,7 @@ import {
   deckQuery,
   interleaveDeck,
   isCatalogGenre,
+  uniqueItems,
   matchesChip,
   nextDeckIndex,
   orderGenreNames,
@@ -786,21 +787,34 @@ function CatalogRow({
   const hidden = new Set(hideIds ?? []);
   const loaded = keepRowItems(
     row ?? 'series',
-    (pages.data?.pages.flatMap((p) => p.Items ?? []) ?? []).filter(
+    uniqueItems(pages.data?.pages.flatMap((p) => p.Items ?? []) ?? []).filter(
       (item) => matchesChip(item, chip) && item.Id !== excludeId
     )
   );
   const items = loaded.filter((item) => !hidden.has(item.Id ?? ''));
   const removed = items.length < loaded.length;
   const pageCount = pages.data?.pages.length ?? 0;
+  const pageKey = `${active?.parentId ?? ''}:${requestGenre ?? ''}`;
+  const triedPages = React.useRef({ key: pageKey, pages: new Set<number>() });
+  if (triedPages.current.key !== pageKey)
+    triedPages.current = { key: pageKey, pages: new Set() };
   const needsMore =
     removed &&
     items.length < 3 &&
     !!pages.hasNextPage &&
-    pageCount < DEDUPE_PAGES;
+    pageCount < DEDUPE_PAGES &&
+    !pages.isFetchNextPageError &&
+    !triedPages.current.pages.has(pageCount);
   React.useEffect(() => {
-    if (needsMore && !pages.isFetchingNextPage) void pages.fetchNextPage();
-  }, [needsMore, pages.isFetchingNextPage, pages.fetchNextPage]);
+    if (
+      !needsMore ||
+      pages.isFetchingNextPage ||
+      triedPages.current.pages.has(pageCount)
+    )
+      return;
+    triedPages.current.pages.add(pageCount);
+    void pages.fetchNextPage();
+  }, [needsMore, pageCount, pages.isFetchingNextPage, pages.fetchNextPage]);
   const hideRow =
     (!pendingChoice && !!genre && !active) ||
     (near &&
@@ -999,10 +1013,14 @@ export function PhoneDiscover({
     (seriesDeckEnabled && deckShows.isLoading);
   const featuredItems = interleaveDeck(
     movieDeckEnabled
-      ? (deckPages.data?.pages.flatMap((page) => page.Items ?? []) ?? [])
+      ? uniqueItems(
+          deckPages.data?.pages.flatMap((page) => page.Items ?? []) ?? []
+        )
       : [],
     seriesDeckEnabled
-      ? (deckShows.data?.pages.flatMap((page) => page.Items ?? []) ?? [])
+      ? uniqueItems(
+          deckShows.data?.pages.flatMap((page) => page.Items ?? []) ?? []
+        )
       : [],
     chip
   );
@@ -1030,12 +1048,26 @@ export function PhoneDiscover({
       (!needsGenre(showView) || !!showOpening),
   });
   const genreArt = React.useMemo(() => {
-    const pool = [
+    const pool = uniqueItems([
       ...(genreMovies.data?.pages.flatMap((page) => page.Items ?? []) ?? []),
       ...(genreShows.data?.pages.flatMap((page) => page.Items ?? []) ?? []),
-    ];
+    ]);
     return assignGenreArt(genreNames, pool);
   }, [genreMovies.data, genreShows.data, genreNames]);
+  const movieArtPages = genreMovies.data?.pages.length ?? 0;
+  const showArtPages = genreShows.data?.pages.length ?? 0;
+  const triedMovieArt = React.useRef({
+    key: movies ?? '',
+    pages: new Set<number>(),
+  });
+  const triedShowArt = React.useRef({
+    key: shows ?? '',
+    pages: new Set<number>(),
+  });
+  if (triedMovieArt.current.key !== (movies ?? ''))
+    triedMovieArt.current = { key: movies ?? '', pages: new Set() };
+  if (triedShowArt.current.key !== (shows ?? ''))
+    triedShowArt.current = { key: shows ?? '', pages: new Set() };
   React.useEffect(() => {
     if (!genresNear) return;
     if (genreNames.every((name) => genreArt[name])) return;
@@ -1052,27 +1084,39 @@ export function PhoneDiscover({
     if (
       genreMovies.hasNextPage &&
       !genreMovies.isFetchingNextPage &&
+      !genreMovies.isFetchNextPageError &&
       movieCount < GENRE_ART_LIMIT &&
-      (genreMovies.data?.pages.length ?? 0) < GENRE_ART_PAGES
-    )
+      movieArtPages < GENRE_ART_PAGES &&
+      !triedMovieArt.current.pages.has(movieArtPages)
+    ) {
+      triedMovieArt.current.pages.add(movieArtPages);
       void genreMovies.fetchNextPage();
+    }
     if (
       genreShows.hasNextPage &&
       !genreShows.isFetchingNextPage &&
+      !genreShows.isFetchNextPageError &&
       showCount < GENRE_ART_LIMIT &&
-      (genreShows.data?.pages.length ?? 0) < GENRE_ART_PAGES
-    )
+      showArtPages < GENRE_ART_PAGES &&
+      !triedShowArt.current.pages.has(showArtPages)
+    ) {
+      triedShowArt.current.pages.add(showArtPages);
       void genreShows.fetchNextPage();
+    }
   }, [
     genresNear,
     genreNames,
     genreArt,
+    movieArtPages,
+    showArtPages,
     genreMovies.hasNextPage,
     genreMovies.isFetchingNextPage,
+    genreMovies.isFetchNextPageError,
     genreMovies.data,
     genreMovies.fetchNextPage,
     genreShows.hasNextPage,
     genreShows.isFetchingNextPage,
+    genreShows.isFetchNextPageError,
     genreShows.data,
     genreShows.fetchNextPage,
   ]);
