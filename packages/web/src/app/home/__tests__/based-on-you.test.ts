@@ -3,6 +3,7 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
 import type { RecommendationRow } from '@/lib/jellyfin/queries';
 import {
   appendUniqueItems,
+  shouldContinueGenrePages,
   filterRecommendationItems,
   groupItems,
   primaryGenre,
@@ -121,5 +122,11 @@ describe('Based on You recommendations', () => {
         item('c', ['Crime']),
       ]).map((entry) => entry.Id)
     ).toEqual(['a', 'b', 'c']);
+  });
+
+  it('keeps loading after an empty page that still has a cursor', () => {
+    expect(shouldContinueGenrePages(0, 'd:2:1:0:0', false)).toBe(true);
+    expect(shouldContinueGenrePages(0, null, false)).toBe(false);
+    expect(shouldContinueGenrePages(3, 'p:18', false)).toBe(false);
   });
 });

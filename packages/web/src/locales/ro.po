@@ -2030,10 +2030,6 @@ msgstr "Editează"
 msgid "Embedded"
 msgstr "Data adăugării"
 
-#: src/app/based-on-you/page.tsx
-msgid "End of this genre."
-msgstr ""
-
 #: src/lib/format.ts
 msgid "Ended"
 msgstr ""

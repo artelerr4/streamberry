@@ -129,11 +129,12 @@ export interface RecommendationsResult {
   Rows: RecommendationRow[];
   Pending?: boolean;
   Genres?: { Name: string; Count: number }[];
+  GenresPending?: boolean;
 }
 
 export interface BasedOnYouGenreResult {
   Items: BaseItemDto[];
-  NextIndex: number | null;
+  NextCursor: string | null;
 }
 
 /** Home rows built from this profile's watch history. Empty when nothing has been watched. */
@@ -148,7 +149,10 @@ export function useRecommendations() {
         Limit: 40,
       }),
     staleTime: 5 * 60_000,
-    refetchInterval: (query) => (query.state.data?.Pending ? 2000 : false),
+    refetchInterval: (query) =>
+      query.state.data?.Pending || query.state.data?.GenresPending
+        ? 2000
+        : false,
   });
 }
 
@@ -160,16 +164,15 @@ export function useBasedOnYouGenre(genre: string | undefined) {
   return useInfiniteQuery({
     queryKey: [...useKey(), 'based-on-you-genre', genre],
     enabled: !!genre,
-    initialPageParam: 0,
+    initialPageParam: '',
     queryFn: ({ pageParam }) =>
       client.get<BasedOnYouGenreResult>('/AIOStreams/Recommendations/Genre', {
         userId: user.Id,
         Genre: genre,
-        StartIndex: pageParam,
+        Cursor: pageParam || undefined,
         Limit: GENRE_PAGE,
       }),
-    getNextPageParam: (last) =>
-      last.NextIndex == null ? undefined : last.NextIndex,
+    getNextPageParam: (last) => last.NextCursor || undefined,
     staleTime: 5 * 60_000,
     retry: 1,
   });

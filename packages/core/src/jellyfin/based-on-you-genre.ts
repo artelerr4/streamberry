@@ -1,8 +1,11 @@
+import pLimit from 'p-limit';
 import type { AIOStreams } from '../main/index.js';
 import type { UserData } from '../db/schemas.js';
 import type { TMDBTitle } from '../metadata/tmdb.js';
 import { staleWhileRevalidate } from '../local-cache/swr.js';
+import { isFresh } from '../local-cache/timeout.js';
 import { LocalCacheRepository } from '../db/repositories/local-cache.js';
+import { createLogger } from '../logging/logger.js';
 import {
   canonicalGenre,
   discoverGenreIds,
@@ -11,18 +14,28 @@ import {
 } from './tmdb-genres.js';
 import { titlePreviews, tmdbFor } from './tmdb-titles.js';
 import {
+  historyFingerprint,
   isWatchedTitle,
   loadHistory,
+  rankCandidates,
   watchedSetOf,
   weighSeeds,
   type BecauseYouWatchedItem,
+  type WatchedSet,
+  type WeightedSeed,
 } from './because-you-watched.js';
 import type { WatchScope } from '../watch-state/types.js';
 
+const logger = createLogger('based-on-you-genre');
+
 export const GENRE_PAGE = 18;
 export const GENRE_MIN_TITLES = 4;
+export const DISCOVER_VOTE_FLOOR = 20;
+export const DISCOVER_PAGE_LIMIT = 500;
 const POOL_FRESH_MS = 6 * 60 * 60 * 1000;
-const DISCOVER_PAGE_CAP = 12;
+const POOL_FETCH_CONCURRENCY = 4;
+const POOL_CAP = 640;
+const DISCOVER_FETCH_BUDGET = 8;
 
 export interface GenreCount {
   Name: string;
@@ -31,7 +44,7 @@ export interface GenreCount {
 
 export interface BasedOnYouGenrePage {
   Items: BecauseYouWatchedItem[];
-  NextIndex: number | null;
+  NextCursor: string | null;
 }
 
 export interface GenrePageDeps {
@@ -43,7 +56,23 @@ export interface GenrePageDeps {
   ) => Promise<TMDBTitle[]>;
   open?: (titles: TMDBTitle[]) => Promise<BecauseYouWatchedItem[]>;
   history?: () => Promise<Awaited<ReturnType<typeof loadHistory>>>;
+  now?: () => Date;
 }
+
+interface PoolCursor {
+  kind: 'pool';
+  index: number;
+}
+
+interface DiscoverCursor {
+  kind: 'discover';
+  moviePage: number;
+  tvPage: number;
+  movieAt: number;
+  tvAt: number;
+}
+
+type GenreCursor = PoolCursor | DiscoverCursor;
 
 function titleGenres(title: TMDBTitle): string[] {
   return tmdbGenreNames(title.mediaType, title.genreIds);
@@ -53,8 +82,48 @@ function titleKey(title: Pick<TMDBTitle, 'mediaType' | 'tmdbId'>): string {
   return `${title.mediaType}|${title.tmdbId}`;
 }
 
-function carriesGenre(title: TMDBTitle, genre: string): boolean {
-  return titleGenres(title).some((name) => canonicalGenre(name) === genre);
+function released(title: TMDBTitle, today: string): boolean {
+  return !!title.date && title.date <= today;
+}
+
+function discoverEligible(
+  title: TMDBTitle,
+  want: string,
+  today: string
+): boolean {
+  return (
+    primaryGenre(titleGenres(title)) === want &&
+    title.voteCount >= DISCOVER_VOTE_FLOOR &&
+    released(title, today)
+  );
+}
+
+export function encodeGenreCursor(cursor: GenreCursor): string {
+  if (cursor.kind === 'pool') return `p:${cursor.index}`;
+  return `d:${cursor.moviePage}:${cursor.tvPage}:${cursor.movieAt}:${cursor.tvAt}`;
+}
+
+export function decodeGenreCursor(raw: string | undefined): GenreCursor {
+  if (!raw) return { kind: 'pool', index: 0 };
+  const parts = raw.split(':');
+  if (parts[0] === 'd' && parts.length === 5) {
+    return {
+      kind: 'discover',
+      moviePage: Math.max(1, Number(parts[1]) || 1),
+      tvPage: Math.max(1, Number(parts[2]) || 1),
+      movieAt: Math.max(0, Number(parts[3]) || 0),
+      tvAt: Math.max(0, Number(parts[4]) || 0),
+    };
+  }
+  const index = parts[0] === 'p' ? Number(parts[1]) : Number(raw);
+  return {
+    kind: 'pool',
+    index: Math.max(0, Number.isFinite(index) ? index : 0),
+  };
+}
+
+function poolCacheKey(scope: WatchScope, historyKey: string): string {
+  return `based-on-you-pool:${scope.uuid}:${scope.profile || 'owner'}:${historyKey}`;
 }
 
 async function readPool(
@@ -63,10 +132,9 @@ async function readPool(
   const row = await LocalCacheRepository.getMetadata(key);
   if (!row) return null;
   try {
-    return {
-      value: JSON.parse(row.payload) as TMDBTitle[],
-      fetchedAt: row.fetchedAt,
-    };
+    const value = JSON.parse(row.payload) as TMDBTitle[];
+    if (!Array.isArray(value)) return null;
+    return { value, fetchedAt: row.fetchedAt };
   } catch {
     return null;
   }
@@ -87,49 +155,66 @@ async function writePool(key: string, titles: TMDBTitle[]): Promise<void> {
   });
 }
 
-/** Personalized candidates, including a second TMDB page, without changing the Home rows. */
+async function fetchRankedPool(
+  userData: UserData,
+  seeds: WeightedSeed[],
+  watched: WatchedSet
+): Promise<TMDBTitle[]> {
+  const tmdb = tmdbFor(userData);
+  if (!tmdb || !seeds.length) return [];
+  const limit = pLimit(POOL_FETCH_CONCURRENCY);
+  const lists = new Map<string, TMDBTitle[]>();
+  let failed = false;
+  await Promise.all(
+    seeds.map((seed) =>
+      limit(async () => {
+        const mediaType = seed.kind === 'movie' ? 'movie' : 'tv';
+        try {
+          const [first, second] = await Promise.all([
+            tmdb.getRecommendations(mediaType, seed.tmdbId, 1),
+            tmdb.getRecommendations(mediaType, seed.tmdbId, 2),
+          ]);
+          lists.set(seed.key, [...first, ...second]);
+        } catch (error) {
+          failed = true;
+          logger.debug(
+            {
+              tmdbId: seed.tmdbId,
+              err: error instanceof Error ? error.message : String(error),
+            },
+            'genre pool TMDB list failed'
+          );
+        }
+      })
+    )
+  );
+  if (failed) throw new Error('genre pool incomplete');
+  return rankCandidates(seeds, lists, watched, POOL_CAP);
+}
+
+/** Personalized candidates ranked like the Home recommender, including a second TMDB page. */
 export async function personalizedGenrePool(
   scope: WatchScope,
   userData: UserData
 ): Promise<TMDBTitle[]> {
-  const tmdb = tmdbFor(userData);
-  if (!tmdb) return [];
   const history = await loadHistory(scope);
   const seeds = weighSeeds(history);
   if (!seeds.length) return [];
-  const key = `based-on-you-pool:${scope.uuid}:${scope.profile || 'owner'}`;
+  const key = poolCacheKey(scope, historyFingerprint(history));
   return staleWhileRevalidate({
     key,
     freshMs: POOL_FRESH_MS,
-    timeoutMs: 8000,
+    timeoutMs: 15000,
     read: () => readPool(key),
     write: (value) => writePool(key, value),
-    fetch: async () => {
-      const seen = new Set<string>();
-      const titles: TMDBTitle[] = [];
-      for (const seed of seeds) {
-        const mediaType = seed.kind === 'movie' ? 'movie' : 'tv';
-        for (const page of [1, 2]) {
-          const list = await tmdb
-            .getRecommendations(mediaType, seed.tmdbId, page)
-            .catch(() => []);
-          for (const title of list) {
-            const id = titleKey(title);
-            if (seen.has(id)) continue;
-            seen.add(id);
-            titles.push(title);
-          }
-        }
-      }
-      return titles;
-    },
+    fetch: () => fetchRankedPool(userData, seeds, watchedSetOf(history)),
     empty: [],
   });
 }
 
 export function genreCountsOf(
   pool: TMDBTitle[],
-  watched: ReturnType<typeof watchedSetOf>
+  watched: WatchedSet
 ): GenreCount[] {
   const counts = new Map<string, number>();
   for (const title of pool) {
@@ -144,13 +229,44 @@ export function genreCountsOf(
     .map(([Name, Count]) => ({ Name, Count }));
 }
 
-export async function basedOnYouGenreCounts(
+const warming = new Set<string>();
+
+function warmGenrePool(scope: WatchScope, userData: UserData, key: string) {
+  if (warming.has(key)) return;
+  warming.add(key);
+  void personalizedGenrePool(scope, userData)
+    .catch((error) => {
+      logger.debug(
+        { err: error instanceof Error ? error.message : String(error) },
+        'genre pool warm failed'
+      );
+    })
+    .finally(() => warming.delete(key));
+}
+
+/**
+ * Genre counts for Home. Reads the cached pool only; a miss warms in the
+ * background so `/Recommendations` is not held on TMDB.
+ */
+export async function cachedBasedOnYouGenreCounts(
   scope: WatchScope,
   userData: UserData
-): Promise<GenreCount[]> {
+): Promise<{ counts: GenreCount[] | null; pending: boolean }> {
   const history = await loadHistory(scope);
-  const pool = await personalizedGenrePool(scope, userData);
-  return genreCountsOf(pool, watchedSetOf(history));
+  if (!history.length) return { counts: [], pending: false };
+  const key = poolCacheKey(scope, historyFingerprint(history));
+  const cached = await readPool(key);
+  if (cached) {
+    if (!isFresh(cached.fetchedAt, POOL_FRESH_MS)) {
+      warmGenrePool(scope, userData, key);
+    }
+    return {
+      counts: genreCountsOf(cached.value, watchedSetOf(history)),
+      pending: false,
+    };
+  }
+  warmGenrePool(scope, userData, key);
+  return { counts: null, pending: true };
 }
 
 async function openTitles(
@@ -160,9 +276,16 @@ async function openTitles(
 ): Promise<BecauseYouWatchedItem[]> {
   const tmdb = tmdbFor(userData);
   if (!engine || !tmdb || !titles.length) return [];
+  const previews = await titlePreviews(engine, tmdb, titles);
+  const unused = [...previews];
   const opened: BecauseYouWatchedItem[] = [];
   for (const title of titles) {
-    const [preview] = await titlePreviews(engine, tmdb, [title]);
+    const index = unused.findIndex(
+      (preview) =>
+        preview.id === `tmdb:${title.tmdbId}` || preview.name === title.title
+    );
+    if (index < 0) continue;
+    const [preview] = unused.splice(index, 1);
     if (!preview) continue;
     opened.push({
       ...preview,
@@ -173,66 +296,99 @@ async function openTitles(
   return opened;
 }
 
-async function discoverMatches(
-  want: string,
-  watched: ReturnType<typeof watchedSetOf>,
-  seen: Set<string>,
-  skip: number,
-  limit: number,
-  discover: NonNullable<GenrePageDeps['discover']>
-): Promise<{ titles: TMDBTitle[]; exhausted: boolean; taken: number }> {
-  const ids = discoverGenreIds(want);
-  const titles: TMDBTitle[] = [];
-  let matched = 0;
-  let exhausted = false;
-  for (let page = 1; page <= DISCOVER_PAGE_CAP; page++) {
-    const [movies, shows] = await Promise.all([
-      discover('movie', ids.movie, page).catch(() => []),
-      discover('tv', ids.tv, page).catch(() => []),
-    ]);
-    if (!movies.length && !shows.length) {
-      exhausted = true;
-      break;
-    }
-    const batch: TMDBTitle[] = [];
-    const n = Math.max(movies.length, shows.length);
-    for (let i = 0; i < n; i++) {
-      if (movies[i]) batch.push(movies[i]!);
-      if (shows[i]) batch.push(shows[i]!);
-    }
-    for (const title of batch) {
-      const id = titleKey(title);
-      if (seen.has(id) || isWatchedTitle(title, watched)) continue;
-      if (!carriesGenre(title, want)) continue;
-      seen.add(id);
-      if (matched < skip) {
-        matched++;
-        continue;
-      }
-      titles.push(title);
-      matched++;
-      if (titles.length >= limit) {
-        return { titles, exhausted: false, taken: matched };
-      }
-    }
-    if (movies.length < 20 && shows.length < 20) {
-      exhausted = true;
-      break;
-    }
+async function fillFrom(
+  candidates: TMDBTitle[],
+  start: number,
+  need: number,
+  open: (titles: TMDBTitle[]) => Promise<BecauseYouWatchedItem[]>
+): Promise<{ items: BecauseYouWatchedItem[]; next: number }> {
+  const items: BecauseYouWatchedItem[] = [];
+  let index = start;
+  while (items.length < need && index < candidates.length) {
+    const slice = candidates.slice(index, index + (need - items.length));
+    const opened = await open(slice);
+    items.push(...opened);
+    index += slice.length;
   }
-  return { titles, exhausted, taken: matched };
+  return { items, next: index };
+}
+
+async function nextDiscoverTitle(
+  cursor: DiscoverCursor,
+  want: string,
+  today: string,
+  watched: WatchedSet,
+  seen: Set<string>,
+  discover: NonNullable<GenrePageDeps['discover']>,
+  pages: {
+    movie: TMDBTitle[] | null;
+    tv: TMDBTitle[] | null;
+    fetches: number;
+  }
+): Promise<TMDBTitle | null | 'budget'> {
+  const ids = discoverGenreIds(want);
+  while (pages.fetches < DISCOVER_FETCH_BUDGET) {
+    if (cursor.moviePage <= DISCOVER_PAGE_LIMIT && pages.movie == null) {
+      pages.movie = ids.movie.length
+        ? await discover('movie', ids.movie, cursor.moviePage)
+        : [];
+      pages.fetches++;
+    }
+    if (cursor.tvPage <= DISCOVER_PAGE_LIMIT && pages.tv == null) {
+      pages.tv = ids.tv.length
+        ? await discover('tv', ids.tv, cursor.tvPage)
+        : [];
+      pages.fetches++;
+    }
+    const movie = pages.movie ?? [];
+    const show = pages.tv ?? [];
+    const movieDone =
+      cursor.moviePage > DISCOVER_PAGE_LIMIT ||
+      (pages.movie != null && cursor.movieAt >= movie.length);
+    const tvDone =
+      cursor.tvPage > DISCOVER_PAGE_LIMIT ||
+      (pages.tv != null && cursor.tvAt >= show.length);
+    if (movieDone && tvDone) {
+      const movieMore =
+        cursor.moviePage < DISCOVER_PAGE_LIMIT && movie.length >= 20;
+      const tvMore = cursor.tvPage < DISCOVER_PAGE_LIMIT && show.length >= 20;
+      if (!movieMore && !tvMore) return null;
+      if (movieMore) {
+        cursor.moviePage += 1;
+        cursor.movieAt = 0;
+        pages.movie = null;
+      }
+      if (tvMore) {
+        cursor.tvPage += 1;
+        cursor.tvAt = 0;
+        pages.tv = null;
+      }
+      continue;
+    }
+    const takeMovie = !movieDone && (tvDone || cursor.movieAt <= cursor.tvAt);
+    const title = takeMovie ? movie[cursor.movieAt] : show[cursor.tvAt];
+    if (takeMovie) cursor.movieAt += 1;
+    else cursor.tvAt += 1;
+    if (!title) continue;
+    const id = titleKey(title);
+    if (seen.has(id) || isWatchedTitle(title, watched)) continue;
+    if (!discoverEligible(title, want, today)) continue;
+    seen.add(id);
+    return title;
+  }
+  return 'budget';
 }
 
 /**
  * One bounded page of a Based on You genre. Personalized titles come first;
- * TMDB discover continues the list after those run out.
+ * TMDB discover continues from a cursor after those run out.
  */
 export async function serveBasedOnYouGenre(
   scope: WatchScope,
   userData: UserData,
   engine: AIOStreams | null,
   genre: string,
-  startIndex: number,
+  cursorRaw: string | undefined,
   limit: number,
   deps: GenrePageDeps = {}
 ): Promise<BasedOnYouGenrePage> {
@@ -249,14 +405,32 @@ export async function serveBasedOnYouGenre(
       primaryGenre(titleGenres(title)) === want
   );
   const pageSize = Math.min(Math.max(1, limit), GENRE_PAGE);
-  const start = Math.max(0, startIndex);
   const open =
     deps.open ??
     ((titles: TMDBTitle[]) => openTitles(engine, userData, titles));
+  const today = (deps.now?.() ?? new Date()).toISOString().slice(0, 10);
+  let cursor = decodeGenreCursor(cursorRaw);
+  const items: BecauseYouWatchedItem[] = [];
 
-  if (start < pool.length) {
-    const slice = pool.slice(start, start + pageSize);
-    return { Items: await open(slice), NextIndex: start + slice.length };
+  if (cursor.kind === 'pool') {
+    const filled = await fillFrom(pool, cursor.index, pageSize, open);
+    items.push(...filled.items);
+    if (filled.next < pool.length) {
+      return {
+        Items: items,
+        NextCursor: encodeGenreCursor({ kind: 'pool', index: filled.next }),
+      };
+    }
+    cursor = {
+      kind: 'discover',
+      moviePage: 1,
+      tvPage: 1,
+      movieAt: 0,
+      tvAt: 0,
+    };
+    if (items.length >= pageSize) {
+      return { Items: items, NextCursor: encodeGenreCursor(cursor) };
+    }
   }
 
   const tmdb = tmdbFor(userData);
@@ -266,20 +440,39 @@ export async function serveBasedOnYouGenre(
       ? (mediaType, genreIds, page) =>
           tmdb.discoverByGenre(mediaType, genreIds, page)
       : null);
-  if (!discover) return { Items: [], NextIndex: null };
+  if (!discover || cursor.kind !== 'discover') {
+    return { Items: items, NextCursor: null };
+  }
 
   const seen = new Set(pool.map(titleKey));
-  const found = await discoverMatches(
-    want,
-    watched,
-    seen,
-    start - pool.length,
-    pageSize,
-    discover
-  );
-  const next = start + found.titles.length;
-  return {
-    Items: await open(found.titles),
-    NextIndex: found.exhausted || !found.titles.length ? null : next,
+  const pages = {
+    movie: null as TMDBTitle[] | null,
+    tv: null as TMDBTitle[] | null,
+    fetches: 0,
   };
+  while (items.length < pageSize) {
+    const batch: TMDBTitle[] = [];
+    while (batch.length < pageSize - items.length) {
+      const next = await nextDiscoverTitle(
+        cursor,
+        want,
+        today,
+        watched,
+        seen,
+        discover,
+        pages
+      );
+      if (next === 'budget') {
+        if (batch.length) items.push(...(await open(batch)));
+        return { Items: items, NextCursor: encodeGenreCursor(cursor) };
+      }
+      if (!next) {
+        if (batch.length) items.push(...(await open(batch)));
+        return { Items: items, NextCursor: null };
+      }
+      batch.push(next);
+    }
+    items.push(...(await open(batch)));
+  }
+  return { Items: items, NextCursor: encodeGenreCursor(cursor) };
 }

@@ -964,13 +964,18 @@ export class TMDBMetadata {
     page = 1
   ): Promise<TMDBTitle[]> {
     if (!genreIds.length) return [];
-    const key = `${mediaType}:${genreIds.join('|')}:p${page}`;
+    const releasedBy = new Date().toISOString().slice(0, 10);
+    const key = `${mediaType}:${genreIds.join('|')}:p${page}:v20:${releasedBy}`;
     return TMDBMetadata.recommendationCache.wrap(
       async () => {
         const json = await this.getJson(`/discover/${mediaType}`, {
           with_genres: genreIds.join('|'),
           page: String(page),
           sort_by: 'popularity.desc',
+          'vote_count.gte': '20',
+          ...(mediaType === 'movie'
+            ? { 'primary_release_date.lte': releasedBy }
+            : { 'first_air_date.lte': releasedBy }),
         });
         return this.parseTitleList(mediaType, json);
       },

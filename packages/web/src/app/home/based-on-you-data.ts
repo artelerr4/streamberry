@@ -96,6 +96,15 @@ export function filterRecommendationItems(
   return items.filter((item) => primaryGenre(item.Genres) === want);
 }
 
+/** Keep asking while a genre page is empty but the server still has a cursor. */
+export function shouldContinueGenrePages(
+  items: number,
+  nextCursor: string | null | undefined,
+  failed: boolean
+): boolean {
+  return !failed && items === 0 && !!nextCursor;
+}
+
 /** Append a page without repeating a title already on screen. */
 export function appendUniqueItems(
   seen: BaseItemDto[],

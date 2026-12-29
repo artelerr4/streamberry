@@ -13,7 +13,7 @@ import {
   similarPreviews,
   serveBecauseYouWatched,
   serveBasedOnYouGenre,
-  basedOnYouGenreCounts,
+  cachedBasedOnYouGenreCounts,
   movieRecommendationRows,
   seriesRecommendationRows,
   type BecauseYouWatchedRow,
@@ -1615,8 +1615,21 @@ router.get(
         Items: items.map(stripInternal),
       });
     }
-    const genres = await basedOnYouGenreCounts(ctx.watch, ctx.userData);
-    res.json({ Rows: rows, Pending: !!result.pending, Genres: genres });
+    let genres: { Name: string; Count: number }[] | undefined;
+    let genresPending = false;
+    try {
+      const cached = await cachedBasedOnYouGenreCounts(ctx.watch, ctx.userData);
+      if (cached.counts) genres = cached.counts;
+      genresPending = cached.pending;
+    } catch {
+      genresPending = false;
+    }
+    res.json({
+      Rows: rows,
+      Pending: !!result.pending,
+      ...(genres ? { Genres: genres } : {}),
+      GenresPending: genresPending,
+    });
   })
 );
 
@@ -1630,21 +1643,21 @@ router.get(
     }
     refreshWatchState(ctx);
     const engine = await ctx.engine();
-    const start = Math.max(0, qi(req, 'StartIndex', 0));
+    const cursor = qs(req, 'Cursor');
     const limit = Math.min(Math.max(1, qi(req, 'Limit', 18)), 18);
     const page = await serveBasedOnYouGenre(
       ctx.watch,
       ctx.userData,
       engine,
       genre,
-      start,
+      cursor,
       limit
     );
     const items = await itemsFromPreviews(ctx, page.Items);
     rememberListMarkers(ctx, items);
     res.json({
       Items: items.map(stripInternal),
-      NextIndex: page.NextIndex,
+      NextCursor: page.NextCursor,
     });
   })
 );
