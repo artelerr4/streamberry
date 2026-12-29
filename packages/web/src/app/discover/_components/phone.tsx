@@ -9,7 +9,6 @@ import { useSession } from '@/lib/jellyfin/session';
 import {
   useFetchNextUp,
   useGenres,
-  useItem,
   useItemPages,
   useRecommendations,
   useViews,
@@ -18,10 +17,9 @@ import { useSetFavorite } from '@/lib/jellyfin/watch-state';
 import {
   backdropUrl,
   cardImages,
-  logoUrl,
   posterUrl,
 } from '@/lib/artwork/urls';
-import { itemSubtitle, itemTitle, ticksToMs } from '@/lib/format';
+import { duration, itemSubtitle, itemTitle, ticksToMs } from '@/lib/format';
 import { href, itemPath, navigate, to } from '@/lib/paths';
 import { Artwork } from '@/components/media/cards';
 import { ItemMenu } from '@/components/media/item-menu';
@@ -62,22 +60,21 @@ function matchesChip(item: BaseItemDto, chip: Chip) {
   return true;
 }
 
-function HeroActions({
-  item,
-  compact,
-}: {
-  item: BaseItemDto;
-  compact?: boolean;
-}) {
+function metaLine(item: BaseItemDto) {
+  const genre = (item.Genres ?? [])[0];
+  return [
+    item.ProductionYear,
+    genre === 'Science Fiction' ? t`Sci-Fi` : genre,
+    duration(ticksToMs(item.RunTimeTicks)),
+  ]
+    .filter(Boolean)
+    .join('  •  ');
+}
+
+function usePlayItem() {
   const picker = useVersionPicker();
   const fetchNextUp = useFetchNextUp();
-  const setFavorite = useSetFavorite();
-  const favorite = !!item.UserData?.IsFavorite;
-  const playable =
-    item.Type === 'Series' ||
-    ((item.Type === 'Movie' || item.Type === 'Episode') &&
-      item.LocationType !== 'Virtual');
-  const play = () =>
+  return (item: BaseItemDto) =>
     item.Type === 'Series'
       ? void fetchNextUp(item.Id!).then((episode) =>
           episode
@@ -89,37 +86,71 @@ function HeroActions({
       : picker.play(item, {
           startMs: ticksToMs(item.UserData?.PlaybackPositionTicks),
         });
+}
+
+function DeckCard({
+  item,
+  client,
+  front,
+}: {
+  item: BaseItemDto;
+  client: JellyfinClient;
+  front?: boolean;
+}) {
+  const play = usePlayItem();
+  const poster = posterUrl(client, item, { maxWidth: 400 });
   return (
-    <div
-      data-ui="discover-hero-actions"
-      className={cn(
-        'flex flex-nowrap items-center justify-center pt-3',
-        compact ? 'w-full gap-1' : 'gap-2'
+    <div className="relative h-full w-full overflow-hidden rounded-[1.45rem] bg-zinc-900 shadow-[0_18px_40px_rgba(0,0,0,0.5)]">
+      {poster && (
+        <img
+          src={poster}
+          alt=""
+          draggable={false}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
       )}
-    >
-      {playable && (
-        <button
-          type="button"
-          data-ui="discover-hero-action"
-          data-name="play"
-          className={cn(
-            'inline-flex shrink-0 items-center gap-1 rounded-full bg-white font-bold text-black',
-            compact ? 'h-8 px-1.5 text-[11px]' : 'h-10 px-3.5 text-[13px]'
-          )}
-          onClick={play}
-        >
-          <IoPlay className={compact ? 'size-3.5' : 'size-4'} />
-          <Trans>Play Instant</Trans>
-        </button>
+      {front && (
+        <>
+          <div className="absolute inset-x-0 bottom-0 h-[46%] bg-[linear-gradient(to_top,rgba(0,0,0,0.88),rgba(0,0,0,0.35)_55%,transparent)]" />
+          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5">
+            <div className="min-w-0">
+              <p className="truncate text-lg font-semibold text-white">
+                <bdi>{itemTitle(item)}</bdi>
+              </p>
+              <p className="mt-0.5 truncate text-xs text-white/75">
+                {metaLine(item)}
+              </p>
+            </div>
+            <button
+              type="button"
+              data-ui="discover-hero-action"
+              data-name="play"
+              className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-white/25 bg-white/20 px-3 text-xs font-bold text-white backdrop-blur-md"
+              onClick={(e) => {
+                e.stopPropagation();
+                play(item);
+              }}
+            >
+              <IoPlay className="size-3.5" />
+              <Trans>Play</Trans>
+            </button>
+          </div>
+        </>
       )}
+    </div>
+  );
+}
+
+function DeckActions({ item }: { item: BaseItemDto }) {
+  const setFavorite = useSetFavorite();
+  const favorite = !!item.UserData?.IsFavorite;
+  return (
+    <div className="mt-3 flex items-center justify-center gap-2">
       <button
         type="button"
         data-ui="discover-hero-action"
         data-name="watchlist"
-        className={cn(
-          'inline-flex shrink-0 items-center rounded-full bg-black/35 font-semibold text-white/90 backdrop-blur-md',
-          compact ? 'h-8 px-1.5 text-[11px]' : 'h-10 px-3.5 text-[13px]'
-        )}
+        className="inline-flex h-10 items-center rounded-full border border-white/20 bg-white/12 px-4 text-sm font-semibold text-white/90 backdrop-blur-md"
         onClick={() =>
           item.Id &&
           setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
@@ -132,223 +163,171 @@ function HeroActions({
         data-ui="discover-hero-action"
         data-name="details"
         aria-label={t`Details`}
-        className={cn(
-          'inline-flex shrink-0 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md',
-          compact ? 'size-8' : 'size-10'
-        )}
-        style={{ border: '1px solid rgba(255,255,255,0.28)' }}
+        className="inline-flex size-10 items-center justify-center rounded-full border border-white/20 bg-white/12 text-white backdrop-blur-md"
         onClick={() => navigate(itemPath(item))}
       >
-        <BiInfoCircle className="size-5 text-white" />
+        <BiInfoCircle className="size-5" />
       </button>
     </div>
   );
 }
 
-function genreDots(item: BaseItemDto) {
-  return (item.Genres ?? [])
-    .slice(0, 3)
-    .map((g) => (g === 'Science Fiction' ? t`Sci-Fi` : g))
-    .join('  •  ');
-}
-
-function TitleMark({
-  item,
-  client,
-}: {
-  item: BaseItemDto;
-  client: JellyfinClient;
-}) {
-  const details = useItem(item.Id ?? '');
-  const shown = details.data ?? item;
-  const src = logoUrl(client, shown, { maxWidth: 320 });
-  const [failed, setFailed] = React.useState(false);
-  React.useEffect(() => setFailed(false), [src]);
-  if (src && !failed) {
-    return (
-      <img
-        src={src}
-        alt={itemTitle(shown)}
-        className="mx-auto max-h-16 max-w-[78%] object-contain drop-shadow"
-        onError={() => setFailed(true)}
-      />
-    );
-  }
-  return (
-    <h1 className="px-3 text-center text-[1.7rem] font-bold tracking-tight text-white">
-      <bdi>{itemTitle(shown)}</bdi>
-    </h1>
-  );
-}
-
-function HeroSwitch({
-  value,
-  onChange,
-}: {
-  value: 'a' | 'b';
-  onChange(next: 'a' | 'b'): void;
-}) {
-  return (
-    <div className="absolute end-3 top-[max(0.6rem,env(safe-area-inset-top))] z-20 flex rounded-full bg-black/45 p-0.5 text-[11px] font-semibold text-white/80 backdrop-blur">
-      {(['a', 'b'] as const).map((id) => (
-        <button
-          key={id}
-          type="button"
-          data-ui="discover-hero-switch"
-          data-hero={id}
-          onClick={() => onChange(id)}
-          className={cn(
-            'rounded-full px-2.5 py-1',
-            value === id && 'bg-white text-black'
-          )}
-        >
-          {id.toUpperCase()}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function NetflixHero({ item }: { item: BaseItemDto | undefined }) {
-  const { client } = useSession();
-  const details = useItem(item?.Id ?? '');
-  const shown = details.data ?? item;
-  const poster = shown ? posterUrl(client, shown, { maxWidth: 400 }) : null;
-  const wash = shown
-    ? (backdropUrl(client, shown, { maxWidth: 480 }) ?? poster)
-    : null;
-  return (
-    <section className="relative overflow-hidden px-4 pb-4 pt-[max(2.6rem,calc(env(safe-area-inset-top)+2.2rem))]">
-      {wash && (
-        <img
-          src={wash}
-          alt=""
-          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl"
-        />
-      )}
-      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(31,31,31,0.25),#1f1f1f_92%)]" />
-      {shown && poster ? (
-        <div className="relative mx-auto w-[85%] overflow-hidden rounded-[1.35rem] shadow-[0_18px_40px_rgba(0,0,0,0.55)]">
-          <img
-            src={poster}
-            alt=""
-            className="aspect-[2/3] w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.92)_0%,rgba(0,0,0,0.35)_38%,transparent_62%)]" />
-          <div className="absolute inset-x-0 bottom-0 px-2 pb-3">
-            <TitleMark item={shown} client={client} />
-            {!!genreDots(shown) && (
-              <p className="mt-2 text-center text-xs text-white/80">
-                {genreDots(shown)}
-              </p>
-            )}
-            <HeroActions item={shown} compact />
-          </div>
-        </div>
-      ) : (
-        <Skeleton className="relative mx-auto aspect-[2/3] w-[85%] rounded-[1.35rem]" />
-      )}
-    </section>
-  );
-}
-
-function AppleHero({
+function CardDeck({
   items,
-  onIndex,
+  onFront,
 }: {
   items: BaseItemDto[];
-  onIndex(index: number): void;
+  onFront(item: BaseItemDto | undefined): void;
 }) {
   const { client } = useSession();
+  const deck = items.slice(0, 10);
   const [index, setIndex] = React.useState(0);
-  const startX = React.useRef<number | null>(null);
+  const [drag, setDrag] = React.useState(0);
+  const [fly, setFly] = React.useState<0 | -1 | 1>(0);
+  const start = React.useRef<{ x: number; y: number } | null>(null);
+  const moved = React.useRef(false);
   const still =
     typeof matchMedia === 'function' &&
     matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const featured = items.slice(0, 5);
-  const item = featured[index] ?? featured[0];
-  React.useEffect(() => onIndex(index), [index, onIndex]);
-  const details = useItem(item?.Id ?? '');
-  const shown = details.data ?? item;
+  const front = deck[index] ?? deck[0];
+  React.useEffect(() => onFront(front), [front, onFront]);
   React.useEffect(() => {
-    if (featured.length < 2 || still) return;
-    const timer = window.setInterval(
-      () => setIndex((n) => (n + 1) % featured.length),
-      6000
-    );
-    return () => window.clearInterval(timer);
-  }, [featured.length, still]);
-  const go = (step: number) => {
-    if (!featured.length) return;
-    setIndex((n) => (n + step + featured.length) % featured.length);
-  };
-  const art = shown
-    ? (backdropUrl(client, shown, { maxWidth: 800 }) ??
-      posterUrl(client, shown, { maxWidth: 400 }))
+    const next = deck[(index + 1) % Math.max(deck.length, 1)];
+    const src = next ? posterUrl(client, next, { maxWidth: 400 }) : null;
+    if (!src) return;
+    const image = new Image();
+    image.src = src;
+  }, [client, deck, index]);
+
+  const wash = front
+    ? (backdropUrl(client, front, { maxWidth: 480 }) ??
+      posterUrl(client, front, { maxWidth: 320 }))
     : null;
+  const [shownWash, setShownWash] = React.useState(wash);
+  const [prevWash, setPrevWash] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (!wash || wash === shownWash) return;
+    setPrevWash(shownWash);
+    setShownWash(wash);
+  }, [wash, shownWash]);
+
+  const layers: { item: BaseItemDto; depth: number }[] = [];
+  const seen = new Set<string>();
+  for (let depth = 0; depth < Math.min(3, deck.length); depth++) {
+    const item = deck[(index + depth) % deck.length];
+    if (!item?.Id || seen.has(item.Id)) continue;
+    seen.add(item.Id);
+    layers.push({ item, depth });
+  }
+
+  const settle = (dir: -1 | 1) => {
+    if (deck.length < 2) return;
+    if (still) {
+      setIndex((n) => (n + dir + deck.length) % deck.length);
+      setDrag(0);
+      return;
+    }
+    setFly(dir);
+    window.setTimeout(() => {
+      setIndex((n) => (n + dir + deck.length) % deck.length);
+      setFly(0);
+      setDrag(0);
+    }, 280);
+  };
+
+  const frontStyle: React.CSSProperties = still
+    ? { opacity: fly ? 0.2 : 1, transition: 'opacity 180ms ease' }
+    : {
+        transform: fly
+          ? `translate3d(${fly * 120}%, 0, 0) rotate(${fly * 12}deg)`
+          : `translate3d(${drag}px, 0, 0) rotate(${drag / 28}deg)`,
+        transition: drag && !fly ? 'none' : 'transform 280ms cubic-bezier(0.22, 1.15, 0.36, 1)',
+      };
+
   return (
-    <section
-      className="relative h-[min(28rem,58svh)] overflow-hidden"
-      onPointerDown={(e) => {
-        startX.current = e.clientX;
-      }}
-      onPointerUp={(e) => {
-        if (startX.current == null) return;
-        const dx = e.clientX - startX.current;
-        startX.current = null;
-        if (dx > 40) go(-1);
-        if (dx < -40) go(1);
-      }}
-    >
-      {art && (
+    <section className="relative overflow-hidden px-4 pb-3 pt-[max(1.1rem,calc(env(safe-area-inset-top)+0.7rem))]">
+      {prevWash && (
         <img
-          key={art}
-          src={art}
+          src={prevWash}
           alt=""
-          className={cn(
-            'absolute inset-0 h-full w-full object-cover',
-            !still && 'animate-[discover-ken_12s_ease-in-out_infinite_alternate]'
-          )}
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl"
         />
       )}
-      <div className="absolute inset-0 bg-[linear-gradient(to_top,#1f1f1f_0%,rgba(31,31,31,0.72)_28%,transparent_62%)]" />
-      <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
-        {shown ? (
-          <>
-            <TitleMark item={shown} client={client} />
-            <p className="mt-2 text-center text-xs text-white/80">
-              {[
-                shown.ProductionYear,
-                shown.CommunityRating
-                  ? shown.CommunityRating.toFixed(1)
-                  : null,
-                (shown.Genres ?? [])[0] === 'Science Fiction'
-                  ? t`Sci-Fi`
-                  : (shown.Genres ?? [])[0],
-              ]
-                .filter(Boolean)
-                .join('  •  ')}
-            </p>
-            <HeroActions item={shown} />
-            <div className="mt-3 flex justify-center gap-1.5">
-              {featured.map((entry, i) => (
-                <button
-                  key={entry.Id}
-                  type="button"
-                  aria-label={entry.Name ?? ''}
-                  onClick={() => setIndex(i)}
-                  className={cn(
-                    'h-1.5 rounded-full transition-all',
-                    i === index ? 'w-4 bg-white' : 'w-1.5 bg-white/40'
-                  )}
-                />
-              ))}
-            </div>
-          </>
-        ) : (
-          <Skeleton className="mx-auto h-16 w-48" />
+      {shownWash && (
+        <img
+          key={shownWash}
+          src={shownWash}
+          alt=""
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl animate-[discover-fade_500ms_ease]"
+        />
+      )}
+      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(31,31,31,0.2),#1f1f1f_94%)]" />
+      <div
+        data-ui="discover-deck"
+        className="relative mx-auto aspect-[2/3] w-[80%] touch-pan-y"
+        onPointerDown={(e) => {
+          start.current = { x: e.clientX, y: e.clientY };
+          moved.current = false;
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          if (!start.current || fly) return;
+          const dx = e.clientX - start.current.x;
+          if (Math.abs(dx) > 8) moved.current = true;
+          if (!still) setDrag(dx);
+        }}
+        onPointerUp={(e) => {
+          if (!start.current) return;
+          const dx = e.clientX - start.current.x;
+          start.current = null;
+          if (Math.abs(dx) > 56) settle(dx < 0 ? 1 : -1);
+          else {
+            setDrag(0);
+            if (!moved.current && front) navigate(itemPath(front));
+          }
+        }}
+      >
+        {layers
+          .slice()
+          .reverse()
+          .map(({ item, depth }) => {
+            const peek =
+              depth === 0
+                ? frontStyle
+                : {
+                    transform:
+                      depth === 1
+                        ? 'translate3d(14px, -10px, 0) rotate(6deg) scale(0.96)'
+                        : 'translate3d(-16px, -16px, 0) rotate(-7deg) scale(0.92)',
+                    opacity: depth === 1 ? 0.92 : 0.78,
+                  };
+            return (
+              <div
+                key={`${item.Id}-${depth}`}
+                data-deck-depth={depth}
+                className="absolute inset-0"
+                style={{
+                  zIndex: 3 - depth,
+                  ...peek,
+                }}
+              >
+                <DeckCard item={item} client={client} front={depth === 0} />
+              </div>
+            );
+          })}
+        {!front && (
+          <Skeleton className="absolute inset-0 rounded-[1.45rem]" />
         )}
       </div>
+      {front && <DeckActions item={front} />}
+      {deck.length > 0 && (
+        <p
+          data-ui="discover-deck-count"
+          className="relative z-[1] mt-2 text-center text-xs font-medium text-white/70"
+        >
+          {index + 1} / {deck.length}
+        </p>
+      )}
     </section>
   );
 }
@@ -659,16 +638,11 @@ export function PhoneDiscover({
   const trending = useItemPages(movies ?? '', {
     types: 'Movie',
     recursive: true,
-    pageSize: 8,
+    pageSize: 10,
     enabled: !!movies,
   });
   const featuredItems = trending.data?.pages[0]?.Items ?? [];
-  const [hero, setHero] = React.useState<'a' | 'b'>('a');
-  const [heroIndex, setHeroIndex] = React.useState(0);
-  const featured =
-    hero === 'b'
-      ? (featuredItems[heroIndex] ?? featuredItems[0])
-      : featuredItems[0];
+  const [featured, setFeatured] = React.useState<BaseItemDto | undefined>();
   const [chipId, setChipId] = React.useState('all');
   const genreNames = React.useMemo(() => {
     const fromServer = [
@@ -701,14 +675,7 @@ export function PhoneDiscover({
       data-discover-skin={skin}
       className="relative min-h-[100dvh] bg-[var(--background,#1f1f1f)] pb-[calc(var(--nav-bar)+2.5rem)]"
     >
-      <div className="relative">
-        <HeroSwitch value={hero} onChange={setHero} />
-        {hero === 'b' ? (
-          <AppleHero items={featuredItems} onIndex={setHeroIndex} />
-        ) : (
-          <NetflixHero item={featuredItems[0]} />
-        )}
-      </div>
+      <CardDeck items={featuredItems} onFront={setFeatured} />
       <ChipBar chips={chips} value={chip.id} onChange={setChipId} />
       {movies && chip.id !== 'series' && (
         <CatalogRow
