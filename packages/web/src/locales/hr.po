@@ -683,7 +683,6 @@ msgstr "Emitiranje"
 msgid "Airs {day} · {until}"
 msgstr "Emitiranje {day} · {until}"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -974,7 +973,6 @@ msgstr "Traka"
 msgid "Based on You"
 msgstr ""
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1546,6 +1544,10 @@ msgstr "Učitavanje verzija nije uspjelo. {loadError}"
 msgid "Could not load their work"
 msgstr "Učitavanje filmografije nije uspjelo"
 
+#: src/app/based-on-you/page.tsx
+msgid "Could not load these titles."
+msgstr ""
+
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "Učitavanje ovog kataloga nije uspjelo"
@@ -2007,6 +2009,10 @@ msgstr "Uredi"
 msgid "Embedded"
 msgstr "Dodano"
 
+#: src/app/based-on-you/page.tsx
+msgid "End of this genre."
+msgstr ""
+
 #: src/lib/format.ts
 msgid "Ended"
 msgstr ""
@@ -2319,10 +2325,6 @@ msgstr "Cijeli zaslon"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Općenito"
-
-#: src/app/based-on-you/page.tsx
-msgid "Genre"
-msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -2916,6 +2918,10 @@ msgstr "Učitavanje"
 
 #: src/app/live-tv/organize.tsx
 msgid "Loading channels…"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
+msgid "Loading more…"
 msgstr ""
 
 #: src/app/settings/_components/pack-list.tsx
@@ -4554,7 +4560,6 @@ msgstr "Nedavno"
 msgid "Recent searches"
 msgstr "Nedavna pretraživanja"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

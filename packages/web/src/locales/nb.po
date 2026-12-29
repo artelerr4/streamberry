@@ -692,7 +692,6 @@ msgstr "Sendes"
 msgid "Airs {day} · {until}"
 msgstr "Sendes {day} · {until}"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -983,7 +982,6 @@ msgstr "Linje"
 msgid "Based on You"
 msgstr ""
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1562,6 +1560,10 @@ msgstr "Kunne ikke laste versjonene: {loadError}"
 msgid "Could not load their work"
 msgstr "Kunne ikke laste verkene deres"
 
+#: src/app/based-on-you/page.tsx
+msgid "Could not load these titles."
+msgstr ""
+
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "Kunne ikke laste denne katalogen"
@@ -2024,6 +2026,10 @@ msgstr "Rediger"
 msgid "Embedded"
 msgstr "Dato lagt til"
 
+#: src/app/based-on-you/page.tsx
+msgid "End of this genre."
+msgstr ""
+
 #: src/lib/format.ts
 msgid "Ended"
 msgstr ""
@@ -2339,10 +2345,6 @@ msgstr "Fullskjerm"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Generelt"
-
-#: src/app/based-on-you/page.tsx
-msgid "Genre"
-msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -2938,6 +2940,10 @@ msgstr "Laster"
 
 #: src/app/live-tv/organize.tsx
 msgid "Loading channels…"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
+msgid "Loading more…"
 msgstr ""
 
 #: src/app/settings/_components/pack-list.tsx
@@ -4592,7 +4598,6 @@ msgstr "Nylige"
 msgid "Recent searches"
 msgstr "Nylige søk"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

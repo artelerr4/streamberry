@@ -19,6 +19,7 @@ export * from './season-ids.js';
 export * from './tmdb-titles.js';
 export * from './tmdb-genres.js';
 export * from './because-you-watched.js';
+export * from './based-on-you-genre.js';
 export * from './suggestions/index.js';
 export * from './livetv.js';
 export * from './channel-name.js';

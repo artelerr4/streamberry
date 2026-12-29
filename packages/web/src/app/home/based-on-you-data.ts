@@ -42,23 +42,49 @@ export function recommendationTileArt(
   const assigned: Record<string, BaseItemDto | undefined> = {};
   for (const genre of genres) {
     assigned[genre] =
-      take((item) =>
-        (item.Genres ?? []).some(
-          (name) => name.toLowerCase() === genre.toLowerCase()
-        )
-      ) ?? take(() => true);
+      take((item) => primaryGenre(item.Genres) === canonicalGenre(genre)) ??
+      take(() => true);
   }
   return { all, genres: assigned };
 }
 
-export function recommendationGenres(items: BaseItemDto[]): string[] {
-  const names = new Set<string>();
-  for (const item of items) {
-    for (const genre of item.Genres ?? []) {
-      if (genre) names.add(genre);
-    }
+const CANONICAL: Record<string, string> = {
+  Action: 'Action & Adventure',
+  'Action & Adventure': 'Action & Adventure',
+  'Science Fiction': 'Sci-Fi & Fantasy',
+  Fantasy: 'Sci-Fi & Fantasy',
+  'Sci-Fi & Fantasy': 'Sci-Fi & Fantasy',
+};
+
+export function canonicalGenre(name: string): string {
+  return CANONICAL[name] ?? name;
+}
+
+/** One genre per title: skip Drama when a more specific genre is present. */
+export function primaryGenre(
+  genres: readonly string[] | null | undefined
+): string | undefined {
+  const names: string[] = [];
+  for (const genre of genres ?? []) {
+    const name = canonicalGenre(genre);
+    if (name && !names.includes(name)) names.push(name);
   }
-  return [...names].sort((a, b) => a.localeCompare(b));
+  return names.find((name) => name !== 'Drama') ?? names[0];
+}
+
+export const GENRE_MIN_TITLES = 4;
+
+export function recommendationGenres(items: BaseItemDto[]): string[] {
+  const counts = new Map<string, number>();
+  for (const item of items) {
+    const genre = primaryGenre(item.Genres);
+    if (!genre) continue;
+    counts.set(genre, (counts.get(genre) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .filter(([, count]) => count >= GENRE_MIN_TITLES)
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([name]) => name);
 }
 
 export function filterRecommendationItems(
@@ -66,10 +92,23 @@ export function filterRecommendationItems(
   genre?: string | null
 ): BaseItemDto[] {
   if (!genre) return items;
-  const want = genre.toLowerCase();
-  return items.filter((item) =>
-    (item.Genres ?? []).some((name) => name.toLowerCase() === want)
-  );
+  const want = canonicalGenre(genre);
+  return items.filter((item) => primaryGenre(item.Genres) === want);
+}
+
+/** Append a page without repeating a title already on screen. */
+export function appendUniqueItems(
+  seen: BaseItemDto[],
+  next: BaseItemDto[]
+): BaseItemDto[] {
+  const ids = new Set(seen.map((item) => item.Id).filter(Boolean));
+  const out = [...seen];
+  for (const item of next) {
+    if (!item.Id || ids.has(item.Id)) continue;
+    ids.add(item.Id);
+    out.push(item);
+  }
+  return out;
 }
 
 export function groupItems(

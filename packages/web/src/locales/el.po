@@ -684,7 +684,6 @@ msgstr "Προβολή"
 msgid "Airs {day} · {until}"
 msgstr "Προβάλλεται {day} · {until}"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -975,7 +974,6 @@ msgstr "Γραμμή"
 msgid "Based on You"
 msgstr ""
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1548,6 +1546,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των εκδόσεων: 
 msgid "Could not load their work"
 msgstr "Δεν ήταν δυνατή η φόρτωση των έργων"
 
+#: src/app/based-on-you/page.tsx
+msgid "Could not load these titles."
+msgstr ""
+
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "Δεν ήταν δυνατή η φόρτωση αυτού του καταλόγου"
@@ -2009,6 +2011,10 @@ msgstr "Επεξεργασία"
 msgid "Embedded"
 msgstr "Προστέθηκε"
 
+#: src/app/based-on-you/page.tsx
+msgid "End of this genre."
+msgstr ""
+
 #: src/lib/format.ts
 msgid "Ended"
 msgstr ""
@@ -2322,10 +2328,6 @@ msgstr "Πλήρης οθόνη"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Γενικά"
-
-#: src/app/based-on-you/page.tsx
-msgid "Genre"
-msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -2919,6 +2921,10 @@ msgstr "Φόρτωση"
 
 #: src/app/live-tv/organize.tsx
 msgid "Loading channels…"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
+msgid "Loading more…"
 msgstr ""
 
 #: src/app/settings/_components/pack-list.tsx
@@ -4558,7 +4564,6 @@ msgstr "Πρόσφατα"
 msgid "Recent searches"
 msgstr "Πρόσφατες αναζητήσεις"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

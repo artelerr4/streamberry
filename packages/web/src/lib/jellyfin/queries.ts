@@ -128,6 +128,12 @@ export interface RecommendationRow {
 export interface RecommendationsResult {
   Rows: RecommendationRow[];
   Pending?: boolean;
+  Genres?: { Name: string; Count: number }[];
+}
+
+export interface BasedOnYouGenreResult {
+  Items: BaseItemDto[];
+  NextIndex: number | null;
 }
 
 /** Home rows built from this profile's watch history. Empty when nothing has been watched. */
@@ -143,6 +149,29 @@ export function useRecommendations() {
       }),
     staleTime: 5 * 60_000,
     refetchInterval: (query) => (query.state.data?.Pending ? 2000 : false),
+  });
+}
+
+const GENRE_PAGE = 18;
+
+/** One Based on You genre, personalized titles first and TMDB discover after. */
+export function useBasedOnYouGenre(genre: string | undefined) {
+  const { client, user } = useSession();
+  return useInfiniteQuery({
+    queryKey: [...useKey(), 'based-on-you-genre', genre],
+    enabled: !!genre,
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
+      client.get<BasedOnYouGenreResult>('/AIOStreams/Recommendations/Genre', {
+        userId: user.Id,
+        Genre: genre,
+        StartIndex: pageParam,
+        Limit: GENRE_PAGE,
+      }),
+    getNextPageParam: (last) =>
+      last.NextIndex == null ? undefined : last.NextIndex,
+    staleTime: 5 * 60_000,
+    retry: 1,
   });
 }
 

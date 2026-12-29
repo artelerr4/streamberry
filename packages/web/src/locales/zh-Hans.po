@@ -695,7 +695,6 @@ msgstr "播出时间"
 msgid "Airs {day} · {until}"
 msgstr "{day} 播出 · 至 {until}"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -990,7 +989,6 @@ msgstr "栏"
 msgid "Based on You"
 msgstr ""
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1574,6 +1572,10 @@ msgstr "无法加载版本：{loadError}"
 msgid "Could not load their work"
 msgstr "无法加载其作品"
 
+#: src/app/based-on-you/page.tsx
+msgid "Could not load these titles."
+msgstr ""
+
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "无法加载此目录"
@@ -2041,6 +2043,10 @@ msgstr "编辑"
 msgid "Embedded"
 msgstr "已观看 {time}"
 
+#: src/app/based-on-you/page.tsx
+msgid "End of this genre."
+msgstr ""
+
 #: src/lib/format.ts
 msgid "Ended"
 msgstr ""
@@ -2360,10 +2366,6 @@ msgstr "全屏"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "常规"
-
-#: src/app/based-on-you/page.tsx
-msgid "Genre"
-msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -2965,6 +2967,10 @@ msgstr "正在加载"
 
 #: src/app/live-tv/organize.tsx
 msgid "Loading channels…"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
+msgid "Loading more…"
 msgstr ""
 
 #: src/app/settings/_components/pack-list.tsx
@@ -4646,7 +4652,6 @@ msgstr "强调色"
 msgid "Recent searches"
 msgstr "最近搜索"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

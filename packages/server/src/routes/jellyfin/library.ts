@@ -12,6 +12,8 @@ import {
   searchPeople,
   similarPreviews,
   serveBecauseYouWatched,
+  serveBasedOnYouGenre,
+  basedOnYouGenreCounts,
   movieRecommendationRows,
   seriesRecommendationRows,
   type BecauseYouWatchedRow,
@@ -1613,7 +1615,37 @@ router.get(
         Items: items.map(stripInternal),
       });
     }
-    res.json({ Rows: rows, Pending: !!result.pending });
+    const genres = await basedOnYouGenreCounts(ctx.watch, ctx.userData);
+    res.json({ Rows: rows, Pending: !!result.pending, Genres: genres });
+  })
+);
+
+router.get(
+  '/AIOStreams/Recommendations/Genre',
+  jf(async (req, res, ctx) => {
+    const genre = qs(req, 'Genre');
+    if (!genre) {
+      res.status(400).json({ Message: 'Genre is required' });
+      return;
+    }
+    refreshWatchState(ctx);
+    const engine = await ctx.engine();
+    const start = Math.max(0, qi(req, 'StartIndex', 0));
+    const limit = Math.min(Math.max(1, qi(req, 'Limit', 18)), 18);
+    const page = await serveBasedOnYouGenre(
+      ctx.watch,
+      ctx.userData,
+      engine,
+      genre,
+      start,
+      limit
+    );
+    const items = await itemsFromPreviews(ctx, page.Items);
+    rememberListMarkers(ctx, items);
+    res.json({
+      Items: items.map(stripInternal),
+      NextIndex: page.NextIndex,
+    });
   })
 );
 

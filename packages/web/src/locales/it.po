@@ -683,7 +683,6 @@ msgstr "Va in onda"
 msgid "Airs {day} · {until}"
 msgstr "Va in onda {day} · {until}"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -975,7 +974,6 @@ msgstr "Barra"
 msgid "Based on You"
 msgstr ""
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1547,6 +1545,10 @@ msgstr "Impossibile caricare le versioni: {loadError}"
 msgid "Could not load their work"
 msgstr "Impossibile caricare la filmografia"
 
+#: src/app/based-on-you/page.tsx
+msgid "Could not load these titles."
+msgstr ""
+
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "Impossibile caricare questo catalogo"
@@ -2008,6 +2010,10 @@ msgstr "Modifica"
 msgid "Embedded"
 msgstr "Aggiunto"
 
+#: src/app/based-on-you/page.tsx
+msgid "End of this genre."
+msgstr ""
+
 #: src/lib/format.ts
 msgid "Ended"
 msgstr ""
@@ -2320,10 +2326,6 @@ msgstr "A schermo intero"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Generale"
-
-#: src/app/based-on-you/page.tsx
-msgid "Genre"
-msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -2917,6 +2919,10 @@ msgstr "Caricamento"
 
 #: src/app/live-tv/organize.tsx
 msgid "Loading channels…"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
+msgid "Loading more…"
 msgstr ""
 
 #: src/app/settings/_components/pack-list.tsx
@@ -4554,7 +4560,6 @@ msgstr "Recenti"
 msgid "Recent searches"
 msgstr "Ricerche recenti"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

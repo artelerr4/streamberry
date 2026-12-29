@@ -683,7 +683,6 @@ msgstr "Bersiaran"
 msgid "Airs {day} · {until}"
 msgstr "Bersiaran {day} · {until}"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -974,7 +973,6 @@ msgstr "Bar"
 msgid "Based on You"
 msgstr ""
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1546,6 +1544,10 @@ msgstr "Tidak dapat memuatkan versi: {loadError}"
 msgid "Could not load their work"
 msgstr "Tidak dapat memuatkan karya mereka"
 
+#: src/app/based-on-you/page.tsx
+msgid "Could not load these titles."
+msgstr ""
+
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "Tidak dapat memuatkan katalog ini"
@@ -2007,6 +2009,10 @@ msgstr "Sunting"
 msgid "Embedded"
 msgstr "Ditambah"
 
+#: src/app/based-on-you/page.tsx
+msgid "End of this genre."
+msgstr ""
+
 #: src/lib/format.ts
 msgid "Ended"
 msgstr "Tamat"
@@ -2319,10 +2325,6 @@ msgstr "Skrin penuh"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Umum"
-
-#: src/app/based-on-you/page.tsx
-msgid "Genre"
-msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -2915,6 +2917,10 @@ msgstr "Memuatkan"
 
 #: src/app/live-tv/organize.tsx
 msgid "Loading channels…"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
+msgid "Loading more…"
 msgstr ""
 
 #: src/app/settings/_components/pack-list.tsx
@@ -4548,7 +4554,6 @@ msgstr "Terkini"
 msgid "Recent searches"
 msgstr "Carian terkini"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

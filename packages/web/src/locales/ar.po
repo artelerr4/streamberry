@@ -693,7 +693,6 @@ msgstr "موعد العرض"
 msgid "Airs {day} · {until}"
 msgstr "يُعرض {day} · {until}"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -984,7 +983,6 @@ msgstr "الشريط"
 msgid "Based on You"
 msgstr ""
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1565,6 +1563,10 @@ msgstr "تعذّر تحميل النسخ: {loadError}"
 msgid "Could not load their work"
 msgstr "تعذّر تحميل أعمالهم"
 
+#: src/app/based-on-you/page.tsx
+msgid "Could not load these titles."
+msgstr ""
+
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "تعذّر تحميل هذا الكتالوج"
@@ -2028,6 +2030,10 @@ msgstr "تعديل"
 msgid "Embedded"
 msgstr "تاريخ الإضافة"
 
+#: src/app/based-on-you/page.tsx
+msgid "End of this genre."
+msgstr ""
+
 #: src/lib/format.ts
 msgid "Ended"
 msgstr ""
@@ -2343,10 +2349,6 @@ msgstr "ملء الشاشة"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "عام"
-
-#: src/app/based-on-you/page.tsx
-msgid "Genre"
-msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -2945,6 +2947,10 @@ msgstr "جارٍ التحميل"
 
 #: src/app/live-tv/organize.tsx
 msgid "Loading channels…"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
+msgid "Loading more…"
 msgstr ""
 
 #: src/app/settings/_components/pack-list.tsx
@@ -4607,7 +4613,6 @@ msgstr "الأحدث"
 msgid "Recent searches"
 msgstr "عمليات البحث الأخيرة"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"

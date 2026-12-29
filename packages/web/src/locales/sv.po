@@ -683,7 +683,6 @@ msgstr "Sänds"
 msgid "Airs {day} · {until}"
 msgstr "Sänds {day} · {until}"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -974,7 +973,6 @@ msgstr "Fält"
 msgid "Based on You"
 msgstr ""
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Because you watched {SeedTitle}"
@@ -1546,6 +1544,10 @@ msgstr "Det gick inte att läsa in versionerna: {loadError}"
 msgid "Could not load their work"
 msgstr "Det gick inte att läsa in personens verk"
 
+#: src/app/based-on-you/page.tsx
+msgid "Could not load these titles."
+msgstr ""
+
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "Det gick inte att läsa in katalogen"
@@ -2007,6 +2009,10 @@ msgstr "Redigera"
 msgid "Embedded"
 msgstr "Tillagt"
 
+#: src/app/based-on-you/page.tsx
+msgid "End of this genre."
+msgstr ""
+
 #: src/lib/format.ts
 msgid "Ended"
 msgstr "Slutade"
@@ -2319,10 +2325,6 @@ msgstr "Helskärm"
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Allmänt"
-
-#: src/app/based-on-you/page.tsx
-msgid "Genre"
-msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Genres"
@@ -2915,6 +2917,10 @@ msgstr "Läser in"
 
 #: src/app/live-tv/organize.tsx
 msgid "Loading channels…"
+msgstr ""
+
+#: src/app/based-on-you/page.tsx
+msgid "Loading more…"
 msgstr ""
 
 #: src/app/settings/_components/pack-list.tsx
@@ -4548,7 +4554,6 @@ msgstr "Senaste"
 msgid "Recent searches"
 msgstr "Senaste sökningar"
 
-#: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
 msgid "Recommended for you"
