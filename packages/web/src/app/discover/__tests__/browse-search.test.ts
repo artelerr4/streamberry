@@ -17,9 +17,12 @@ describe('Discover See All browse search', () => {
     expect(page).toContain('...kept,');
   });
 
-  it('replaces browse filter history so Back returns to Discover', () => {
+  it('replaces phone See All filter history and leaves desktop Discover pushes alone', () => {
+    expect(page).toContain(
+      'const browseNav = grid ? { replace: true } : undefined'
+    );
     const genreNav = page.slice(page.indexOf('onChange={(genreName)'));
-    expect(genreNav).toContain('replace: true');
-    expect(page).toMatch(/\{\s*replace:\s*true\s*\}/);
+    expect(genreNav).toContain('browseNav');
+    expect(page).toContain('browseNav');
   });
 });

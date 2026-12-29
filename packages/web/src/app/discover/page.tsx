@@ -266,6 +266,9 @@ export function DiscoverPage({
   const kindFor = (target: BaseItemDto | undefined): Kind =>
     kindOf(target) ?? (current === 'BoxSet' ? 'Movie' : current);
 
+  // Phone See All is a grid over Discover; replacing keeps Back on Discover.
+  // Desktop and TV still push, so Back restores the previous catalog or type.
+  const browseNav = grid ? { replace: true } : undefined;
   const open = (id: string, next: Kind) =>
     navigate(
       to.discover(id, {
@@ -274,7 +277,7 @@ export function DiscoverPage({
         grid,
         ...(id === viewId && kept),
       }),
-      { replace: true }
+      browseNav
     );
 
   /*
@@ -351,7 +354,7 @@ export function DiscoverPage({
                       kind: kindOf(view) === current ? undefined : current,
                       ...kept,
                     }),
-                    { replace: true }
+                    browseNav
                   )
                 }
               />
