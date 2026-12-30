@@ -125,7 +125,10 @@ export function ChannelDetails({
     ? episodeCode(current.ParentIndexNumber, current.IndexNumber)
     : '';
   return (
-    <section data-ui="channel-details" className="flex min-h-0 flex-col gap-4">
+    <section
+      data-ui="channel-details"
+      className="flex min-h-0 flex-col gap-4 [[data-tv]_&]:gap-3"
+    >
       <div className="space-y-2">
         <p
           data-name="channel"
@@ -153,7 +156,7 @@ export function ChannelDetails({
               />
             </div>
             {current.Overview && (
-              <p className="line-clamp-3 text-sm text-gray-300">
+              <p className="line-clamp-3 text-sm text-gray-300 [[data-tv]_&]:line-clamp-2">
                 {current.Overview}
               </p>
             )}
@@ -244,6 +247,8 @@ export function ProgrammeDetails({
       ? dayLabel(programme.StartDate)
       : '';
   const left = programme && airing ? duration(endOf(programme) - now) : '';
+  const later = programme && startOf(programme) > now;
+  const playable = airing || caughtUp(programme);
   return (
     <section
       data-ui="programme-details"
@@ -251,63 +256,68 @@ export function ProgrammeDetails({
       // Above the guide on a short screen, a line of title and no overview leave room for the buttons.
       className={cn(
         'flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden [&>*]:flex-none',
+        '[[data-tv]_&]:flex-row [[data-tv]_&]:items-center [[data-tv]_&]:gap-4',
         className
       )}
     >
-      <p
-        data-name="channel"
-        className="truncate text-sm font-semibold text-[--muted]"
-      >
-        {channel.ChannelNumber && (
-          <span className="tabular-nums">{channel.ChannelNumber} · </span>
-        )}
-        {channel.Name}
-      </p>
-      <h2
-        data-name="programme"
-        className="line-clamp-2 text-2xl font-bold [@media(max-height:52rem)]:line-clamp-1"
-      >
-        {programme?.Name ?? channel.Name}
-      </h2>
-      {programme && (
-        <p className="text-sm text-gray-300">
-          {[code, day, timeRange(programme), left && t`${left} left`]
-            .filter(Boolean)
-            .join(' · ')}
-        </p>
-      )}
-      {programme && airing && (
-        <div className="h-1 max-w-md overflow-hidden rounded-full bg-white/10">
-          <div
-            className="h-full bg-white"
-            style={{ width: `${airedShare(programme, now) * 100}%` }}
-          />
-        </div>
-      )}
-      {programme?.Overview && (
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden [&>*]:flex-none [[data-tv]_&]:gap-1">
         <p
-          data-name="overview"
-          className="line-clamp-3 max-w-2xl text-sm text-gray-300 [@media(max-height:52rem)]:hidden"
+          data-name="channel"
+          className="truncate text-sm font-semibold text-[--muted]"
         >
-          {programme.Overview}
+          {channel.ChannelNumber && (
+            <span className="tabular-nums">{channel.ChannelNumber} · </span>
+          )}
+          {channel.Name}
         </p>
-      )}
-      {programme && startOf(programme) > now && (
-        <div className="mt-1">
-          <Button
-            data-ui="live-remind"
-            data-active={reminded || undefined}
-            intent={reminded ? 'white' : 'gray-subtle'}
-            className="rounded-full"
-            leftIcon={reminded ? <BiSolidBell /> : <BiBell />}
-            onClick={onRemind}
+        <h2
+          data-name="programme"
+          className="line-clamp-2 text-2xl font-bold [@media(max-height:52rem)]:line-clamp-1 [[data-tv]_&]:text-xl"
+        >
+          {programme?.Name ?? channel.Name}
+        </h2>
+        {programme && (
+          <p className="text-sm text-gray-300">
+            {[code, day, timeRange(programme), left && t`${left} left`]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        )}
+        {programme && airing && (
+          <div className="h-1 max-w-md overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full bg-white"
+              style={{ width: `${airedShare(programme, now) * 100}%` }}
+            />
+          </div>
+        )}
+        {programme?.Overview && (
+          <p
+            data-name="overview"
+            className="line-clamp-3 max-w-2xl text-sm text-gray-300 [@media(max-height:52rem)]:hidden [[data-tv]_&]:hidden"
           >
-            {reminded ? <Trans>Reminder set</Trans> : <Trans>Remind me</Trans>}
-          </Button>
-        </div>
-      )}
-      {(airing || caughtUp(programme)) && (
-        <div className="mt-1 flex flex-wrap gap-2">
+            {programme.Overview}
+          </p>
+        )}
+      </div>
+      {(later || playable) && (
+        <div className="mt-1 flex flex-wrap gap-2 [[data-tv]_&]:mt-0 [[data-tv]_&]:flex-none [[data-tv]_&]:flex-col [[data-tv]_&]:items-stretch">
+          {later && (
+            <Button
+              data-ui="live-remind"
+              data-active={reminded || undefined}
+              intent={reminded ? 'white' : 'gray-subtle'}
+              className="rounded-full"
+              leftIcon={reminded ? <BiSolidBell /> : <BiBell />}
+              onClick={onRemind}
+            >
+              {reminded ? (
+                <Trans>Reminder set</Trans>
+              ) : (
+                <Trans>Remind me</Trans>
+              )}
+            </Button>
+          )}
           {airing && (
             <Button
               data-ui="live-watch"
