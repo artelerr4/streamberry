@@ -14,14 +14,18 @@ import {
 } from './tmdb-genres.js';
 import { titlePreviewSlots, tmdbFor } from './tmdb-titles.js';
 import {
+  applyCachedHistoryTmdb,
   historyFingerprint,
   isWatchedTitle,
   loadHistory,
   rankCandidates,
+  resolveHistoryTmdb,
   watchedSetOf,
   weighSeeds,
+  type BecauseYouWatchedDeps,
   type BecauseYouWatchedItem,
   type WatchedSet,
+  type WatchedTitle,
   type WeightedSeed,
 } from './because-you-watched.js';
 import type { WatchScope } from '../watch-state/types.js';
@@ -57,6 +61,12 @@ export interface GenrePageDeps {
   open?: (titles: TMDBTitle[]) => Promise<BecauseYouWatchedItem[]>;
   history?: () => Promise<Awaited<ReturnType<typeof loadHistory>>>;
   now?: () => Date;
+  resolveTmdb?: BecauseYouWatchedDeps['resolveTmdb'];
+  fetchRecommendations?: (
+    mediaType: 'movie' | 'tv',
+    tmdbId: number,
+    page: number
+  ) => Promise<TMDBTitle[]>;
 }
 
 interface PoolCursor {
@@ -159,28 +169,44 @@ async function writePool(key: string, titles: TMDBTitle[]): Promise<void> {
   });
 }
 
+async function resolvedHistory(
+  scope: WatchScope,
+  userData: UserData,
+  history: WatchedTitle[] | undefined,
+  resolveTmdb?: BecauseYouWatchedDeps['resolveTmdb']
+): Promise<{ history: WatchedTitle[]; watched: WatchedSet }> {
+  const titles = history ?? (await loadHistory(scope));
+  const watched = await resolveHistoryTmdb(titles, userData, resolveTmdb);
+  return { history: titles, watched };
+}
+
 async function fetchRankedPool(
   userData: UserData,
   seeds: WeightedSeed[],
-  watched: WatchedSet
+  watched: WatchedSet,
+  fetchRecommendations?: GenrePageDeps['fetchRecommendations']
 ): Promise<TMDBTitle[]> {
   const tmdb = tmdbFor(userData);
-  if (!tmdb || !seeds.length) return [];
+  const fetchList =
+    fetchRecommendations ??
+    (tmdb
+      ? (mediaType: 'movie' | 'tv', tmdbId: number, page: number) =>
+          tmdb.getRecommendations(mediaType, tmdbId, page)
+      : null);
+  if (!fetchList || !seeds.length) return [];
   const limit = pLimit(POOL_FETCH_CONCURRENCY);
   const lists = new Map<string, TMDBTitle[]>();
-  let failed = false;
   await Promise.all(
     seeds.map((seed) =>
       limit(async () => {
         const mediaType = seed.kind === 'movie' ? 'movie' : 'tv';
         try {
           const [first, second] = await Promise.all([
-            tmdb.getRecommendations(mediaType, seed.tmdbId, 1),
-            tmdb.getRecommendations(mediaType, seed.tmdbId, 2),
+            fetchList(mediaType, seed.tmdbId, 1),
+            fetchList(mediaType, seed.tmdbId, 2),
           ]);
           lists.set(seed.key, [...first, ...second]);
         } catch (error) {
-          failed = true;
           logger.debug(
             {
               tmdbId: seed.tmdbId,
@@ -192,7 +218,7 @@ async function fetchRankedPool(
       })
     )
   );
-  if (failed) throw new Error('genre pool incomplete');
+  if (!lists.size) return [];
   return rankCandidates(seeds, lists, watched, POOL_CAP);
 }
 
@@ -204,18 +230,26 @@ const freezing = new Map<string, Promise<TMDBTitle[]>>();
 
 export async function pagingGenrePool(
   scope: WatchScope,
-  userData: UserData
+  userData: UserData,
+  deps: GenrePageDeps = {}
 ): Promise<TMDBTitle[]> {
-  const history = await loadHistory(scope);
+  const { history } = await resolvedHistory(
+    scope,
+    userData,
+    deps.history ? await deps.history() : undefined,
+    deps.resolveTmdb
+  );
   if (!history.length) return [];
   const key = pagingPoolKey(scope, historyFingerprint(history));
   const frozen = await readPool(key);
   if (frozen && isFresh(frozen.fetchedAt, POOL_FRESH_MS)) return frozen.value;
   const pending = freezing.get(key);
   if (pending) return pending;
-  const next = freezePagingPool(scope, userData, history, key).finally(() => {
-    freezing.delete(key);
-  });
+  const next = freezePagingPool(scope, userData, history, key, deps).finally(
+    () => {
+      freezing.delete(key);
+    }
+  );
   freezing.set(key, next);
   return next;
 }
@@ -223,17 +257,21 @@ export async function pagingGenrePool(
 async function freezePagingPool(
   scope: WatchScope,
   userData: UserData,
-  history: Awaited<ReturnType<typeof loadHistory>>,
-  key: string
+  history: WatchedTitle[],
+  key: string,
+  deps: GenrePageDeps
 ): Promise<TMDBTitle[]> {
   const again = await readPool(key);
   if (again && isFresh(again.fetchedAt, POOL_FRESH_MS)) return again.value;
-  const pool = await personalizedGenrePool(scope, userData);
-  const cached = await readPool(
-    poolCacheKey(scope, historyFingerprint(history))
-  );
-  if (!cached && weighSeeds(history).length) {
-    throw new Error('genre pool unavailable');
+  let pool: TMDBTitle[] = [];
+  try {
+    pool = await personalizedGenrePool(scope, userData, deps, history);
+  } catch (error) {
+    logger.debug(
+      { err: error instanceof Error ? error.message : String(error) },
+      'genre pool unavailable; falling back to discover'
+    );
+    return [];
   }
   if (pool.length) {
     const raced = await readPool(key);
@@ -251,19 +289,32 @@ async function freezePagingPool(
 /** Personalized candidates ranked like the Home recommender, including a second TMDB page. */
 export async function personalizedGenrePool(
   scope: WatchScope,
-  userData: UserData
+  userData: UserData,
+  deps: GenrePageDeps = {},
+  history?: WatchedTitle[]
 ): Promise<TMDBTitle[]> {
-  const history = await loadHistory(scope);
-  const seeds = weighSeeds(history);
+  const resolved = await resolvedHistory(
+    scope,
+    userData,
+    history ?? (deps.history ? await deps.history() : undefined),
+    deps.resolveTmdb
+  );
+  const seeds = weighSeeds(resolved.history);
   if (!seeds.length) return [];
-  const key = poolCacheKey(scope, historyFingerprint(history));
+  const key = poolCacheKey(scope, historyFingerprint(resolved.history));
   return staleWhileRevalidate({
     key,
     freshMs: POOL_FRESH_MS,
     timeoutMs: 15000,
     read: () => readPool(key),
     write: (value) => writePool(key, value),
-    fetch: () => fetchRankedPool(userData, seeds, watchedSetOf(history)),
+    fetch: () =>
+      fetchRankedPool(
+        userData,
+        seeds,
+        resolved.watched,
+        deps.fetchRecommendations
+      ),
     empty: [],
   });
 }
@@ -287,13 +338,27 @@ export function genreCountsOf(
 
 const warming = new Set<string>();
 const warmFailedAt = new Map<string, number>();
+const resolvedEmpty = new Set<string>();
 const WARM_RETRY_MS = 60_000;
 
-function warmGenrePool(scope: WatchScope, userData: UserData, key: string) {
+function warmGenrePool(
+  scope: WatchScope,
+  userData: UserData,
+  key: string,
+  history: WatchedTitle[],
+  deps: GenrePageDeps = {}
+) {
   if (warming.has(key)) return;
   warming.add(key);
-  void personalizedGenrePool(scope, userData)
+  void resolveHistoryTmdb(history, userData, deps.resolveTmdb)
     .then(async () => {
+      if (!weighSeeds(history).length) {
+        resolvedEmpty.add(key);
+        warmFailedAt.delete(key);
+        return;
+      }
+      resolvedEmpty.delete(key);
+      await personalizedGenrePool(scope, userData, deps, history);
       const cached = await readPool(key);
       if (cached) warmFailedAt.delete(key);
       else warmFailedAt.set(key, Date.now());
@@ -310,20 +375,35 @@ function warmGenrePool(scope: WatchScope, userData: UserData, key: string) {
 
 /**
  * Genre counts for Home. Reads the cached pool only; a miss warms in the
- * background so `/Recommendations` is not held on TMDB.
+ * background so `/Recommendations` is not held on TMDB. TMDB id resolution
+ * for IMDb history also runs in that warm.
  */
 export async function cachedBasedOnYouGenreCounts(
   scope: WatchScope,
-  userData: UserData
+  userData: UserData,
+  deps: GenrePageDeps = {}
 ): Promise<{ counts: GenreCount[] | null; pending: boolean }> {
-  const history = await loadHistory(scope);
+  const history = deps.history
+    ? await deps.history()
+    : await loadHistory(scope);
   if (!history.length) return { counts: [], pending: false };
-  if (!weighSeeds(history).length) return { counts: [], pending: false };
-  const key = poolCacheKey(scope, historyFingerprint(history));
+  watchedSetOf(history);
+  applyCachedHistoryTmdb(history);
+  const historyKey = historyFingerprint(history);
+  const key = poolCacheKey(scope, historyKey);
+  if (!weighSeeds(history).length) {
+    if (resolvedEmpty.has(key)) return { counts: [], pending: false };
+    const failedAt = warmFailedAt.get(key);
+    if (failedAt && Date.now() - failedAt < WARM_RETRY_MS) {
+      return { counts: null, pending: false };
+    }
+    warmGenrePool(scope, userData, key, history, deps);
+    return { counts: null, pending: true };
+  }
   const cached = await readPool(key);
   if (cached) {
     if (!isFresh(cached.fetchedAt, POOL_FRESH_MS)) {
-      warmGenrePool(scope, userData, key);
+      warmGenrePool(scope, userData, key, history, deps);
     }
     return {
       counts: genreCountsOf(cached.value, watchedSetOf(history)),
@@ -334,7 +414,7 @@ export async function cachedBasedOnYouGenreCounts(
   if (failedAt && Date.now() - failedAt < WARM_RETRY_MS) {
     return { counts: null, pending: false };
   }
-  warmGenrePool(scope, userData, key);
+  warmGenrePool(scope, userData, key, history, deps);
   return { counts: null, pending: true };
 }
 
@@ -458,13 +538,23 @@ export async function serveBasedOnYouGenre(
   deps: GenrePageDeps = {}
 ): Promise<BasedOnYouGenrePage> {
   const want = canonicalGenre(genre);
-  const history = deps.history
-    ? await deps.history()
-    : await loadHistory(scope);
-  const watched = watchedSetOf(history);
-  const pool = (
-    deps.pool ? await deps.pool() : await pagingGenrePool(scope, userData)
-  ).filter(
+  const loaded = deps.history ? await deps.history() : await loadHistory(scope);
+  const watched = await resolveHistoryTmdb(loaded, userData, deps.resolveTmdb);
+  let poolTitles: TMDBTitle[] = [];
+  try {
+    poolTitles = deps.pool
+      ? await deps.pool()
+      : await pagingGenrePool(scope, userData, {
+          ...deps,
+          history: async () => loaded,
+        });
+  } catch (error) {
+    logger.debug(
+      { err: error instanceof Error ? error.message : String(error) },
+      'genre pool unavailable; falling back to discover'
+    );
+  }
+  const pool = poolTitles.filter(
     (title) =>
       !isWatchedTitle(title, watched) &&
       primaryGenre(titleGenres(title)) === want

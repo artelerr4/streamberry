@@ -340,7 +340,7 @@ function Pickers({
     <div
       data-ui="discover-pickers"
       data-nav-group
-      className="flex flex-nowrap items-center gap-2 overflow-hidden"
+      className="-m-1.5 flex min-w-0 flex-nowrap items-center gap-2 overflow-hidden p-1.5"
     >
       {catalogSections.some((s) => s.options.length) && (
         <FilterChip

@@ -656,11 +656,11 @@ export function LiveTvPage({
       />
       <div
         data-ui="live-controls"
-        className="flex flex-col gap-3 [[data-tv]_&]:flex-row [[data-tv]_&]:flex-nowrap [[data-tv]_&]:items-center [[data-tv]_&]:gap-2"
+        className="flex min-w-0 flex-col gap-3 [[data-tv]_&]:flex-row [[data-tv]_&]:flex-nowrap [[data-tv]_&]:items-center [[data-tv]_&]:gap-2"
       >
         <div
           data-ui="live-filters"
-          className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center [[data-tv]_&]:flex-row [[data-tv]_&]:gap-2"
+          className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center [[data-tv]_&]:flex-row [[data-tv]_&]:gap-2"
         >
           <ChannelSearch value={search.query} onChange={search.setQuery} />
           <PillTabs
