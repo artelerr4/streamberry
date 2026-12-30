@@ -98,7 +98,10 @@ describe('Live TV remote Back and D-pad', () => {
     expect(pageSrc).toContain('liveTvTopTarget(root.current)');
     expect(pageSrc).toContain('navigationBack()');
     expect(pageSrc).toContain("pick={remote ? 'press' : 'focus'}");
-    expect(pageSrc).toContain('tvLayout() || !!currentHost().tv');
+    expect(pageSrc).toContain('liveTvRemote()');
+    expect(pageSrc).not.toContain('wideQuery || tvLayout()');
+    expect(pageSrc).toContain('liveTvLowestControls');
+    expect(pageSrc).toContain('at === target || target.contains(at)');
   });
 
   it('keeps phone Live TV Back on the shared history fallback', () => {
@@ -113,8 +116,9 @@ describe('Live TV remote Back and D-pad', () => {
     const dispatch = read('lib/input/dispatch.ts');
     expect(dispatch).toContain("if (ids.includes('back') && overlayOpen())");
     const pageSrc = read('app/live-tv/page.tsx');
-    expect(pageSrc).toContain('if (isTextField(at)) return false');
+    expect(pageSrc).toContain('if (isTextField(at) && !onPicker) return false');
     expect(pageSrc).toContain('if (!remote || overlayOpen()) return false');
+    expect(pageSrc).toContain('liveTvGroupPicker');
     const player = read('app/player/page.tsx');
     expect(player).toContain("useAction('back', leave)");
   });

@@ -1,8 +1,7 @@
-import { currentHost } from '@/lib/hosts';
 import { tvLayout } from '@/lib/device';
 
 /** A remote on a TV, including a browser with the TV layout turned on. */
-export const liveTvRemote = () => tvLayout() || !!currentHost().tv;
+export const liveTvRemote = () => tvLayout();
 
 const BODY =
   '[data-ui=channel-list], [data-ui=guide], [data-ui=live-side], [data-ui=live-top], [data-ui=channel-details], [data-ui=programme-details], [data-ui=live-preview]';
@@ -63,4 +62,17 @@ export function liveTvSearch(root: ParentNode): HTMLElement | null {
 
 export function liveTvOrganize(root: ParentNode): HTMLElement | null {
   return root.querySelector<HTMLElement>('[data-ui=live-organize]');
+}
+
+/** The lowest header row, whose Down returns to the remembered channel. */
+export function liveTvLowestControls(root: ParentNode): HTMLElement | null {
+  return (
+    root.querySelector<HTMLElement>('[data-ui=live-controls]') ??
+    root.querySelector<HTMLElement>('[data-name=live-view]') ??
+    root.querySelector<HTMLElement>('[data-name=live-group]')
+  );
+}
+
+export function liveTvGroupPicker(root: ParentNode): HTMLElement | null {
+  return root.querySelector<HTMLElement>('[data-ui=live-group-picker]');
 }
