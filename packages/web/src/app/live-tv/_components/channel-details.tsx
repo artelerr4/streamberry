@@ -125,7 +125,10 @@ export function ChannelDetails({
     ? episodeCode(current.ParentIndexNumber, current.IndexNumber)
     : '';
   return (
-    <section data-ui="channel-details" className="flex min-h-0 flex-col gap-4">
+    <section
+      data-ui="channel-details"
+      className="flex min-h-0 flex-col gap-4 [[data-tv]_&]:gap-2"
+    >
       <div className="space-y-2">
         <p
           data-name="channel"
@@ -138,7 +141,10 @@ export function ChannelDetails({
         </p>
         {current ? (
           <>
-            <h2 data-name="now" className="line-clamp-2 text-2xl font-bold">
+            <h2
+              data-name="now"
+              className="line-clamp-2 text-2xl font-bold [[data-tv]_&]:text-xl"
+            >
               {current.Name}
             </h2>
             <p className="text-sm text-gray-300">
@@ -153,7 +159,7 @@ export function ChannelDetails({
               />
             </div>
             {current.Overview && (
-              <p className="line-clamp-3 text-sm text-gray-300">
+              <p className="line-clamp-3 text-sm text-gray-300 [[data-tv]_&]:hidden">
                 {current.Overview}
               </p>
             )}
@@ -189,7 +195,7 @@ export function ChannelDetails({
       {later.length > 0 && (
         <div
           data-ui="channel-later"
-          className="min-h-0 space-y-1 overflow-hidden"
+          className="min-h-0 space-y-1 overflow-hidden [[data-tv]_&]:hidden"
         >
           <p className="text-xs font-semibold uppercase tracking-wide text-[--muted]">
             <Trans>Later</Trans>
@@ -250,7 +256,7 @@ export function ProgrammeDetails({
       data-airing={airing || undefined}
       // Above the guide on a short screen, a line of title and no overview leave room for the buttons.
       className={cn(
-        'flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden [&>*]:flex-none',
+        'flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden [&>*]:flex-none [[data-tv]_&]:gap-1',
         className
       )}
     >
@@ -265,7 +271,7 @@ export function ProgrammeDetails({
       </p>
       <h2
         data-name="programme"
-        className="line-clamp-2 text-2xl font-bold [@media(max-height:52rem)]:line-clamp-1"
+        className="line-clamp-2 text-2xl font-bold [@media(max-height:52rem)]:line-clamp-1 [[data-tv]_&]:text-lg"
       >
         {programme?.Name ?? channel.Name}
       </h2>

@@ -30,6 +30,7 @@ import {
   type LiveView,
 } from '@/features/live-tv/live-tv';
 import { currentHost } from '@/lib/hosts';
+import { tvLayout } from '@/lib/device';
 import { airTime, dayLabel } from '@/lib/format';
 import { toast } from 'sonner';
 import { lastVersions } from '@/lib/playback/sources';
@@ -46,6 +47,8 @@ import {
   isTextField,
   moveTo,
   navSide,
+  navigationBack,
+  overlayOpen,
   pickOnFocus,
   useAction,
   type Direction,
@@ -85,6 +88,15 @@ import {
   useOrganizedChannels,
 } from '@/features/live-tv/lineup';
 import { Button } from '@aiostreams/ui/button';
+import {
+  liveTvChannels,
+  liveTvFocusArea,
+  liveTvOrganize,
+  liveTvRemote,
+  liveTvSearch,
+  liveTvSelectedGroup,
+  liveTvTopTarget,
+} from './tv-nav';
 
 const WIDE = '(min-width: 1024px)';
 const OWN_GROUPS = new Set([FAVOURITES, RECENT, ALL]);
@@ -99,7 +111,9 @@ const DETAILS_DELAY_MS = 150;
 const PAGE = cn(
   'relative z-[1] flex flex-col gap-4 px-4 lg:ps-[var(--page-start,0px)] lg:pe-10',
   PAGE_TOP,
-  FIT_WINDOW
+  FIT_WINDOW,
+  // Shield-sized TVs keep the list and Full screen on screen.
+  '[[data-tv]_&]:gap-1.5 [[data-tv]_&]:pt-1.5 [[data-tv]_&]:[&_header]:gap-1.5 [[data-tv]_&]:[&_[data-ui=page-header]]:gap-1.5 [[data-tv]_&]:[&_[data-ui=page-title]]:text-xl [[data-tv]_&]:[&_[data-ui=live-controls]]:gap-1.5'
 );
 
 const midnight = (at: number) => new Date(at).setHours(0, 0, 0, 0);
@@ -205,7 +219,10 @@ export function LiveTvPage({
   const playback = titleOf(usePlayback());
   const docked = !!playback?.mini;
   const playingId = docked ? playback.itemId : undefined;
-  const wide = useMediaQuery(WIDE);
+  const wideQuery = useMediaQuery(WIDE);
+  // A TV layout stays wide even when the Shield reports about 960 CSS px.
+  const wide = wideQuery || tvLayout() || !!currentHost().tv;
+  const remote = liveTvRemote();
   const picker = useVersionPicker();
 
   // The grid wants a wide screen, and is a TV's only once measured on one.
@@ -276,10 +293,17 @@ export function LiveTvPage({
   const root = React.useRef<HTMLDivElement>(null);
   const find = (selector: string) =>
     root.current?.querySelector<HTMLElement>(selector) ?? null;
-  const channelsBox = () => find('[data-ui=guide], [data-ui=channel-list]');
+  const channelsBox = () =>
+    (root.current && liveTvChannels(root.current)) ??
+    find('[data-ui=guide], [data-ui=channel-list]');
   const focusChannels = () => {
     const grid = channelsBox();
     if (grid) focusOn(grid);
+  };
+  const focusTop = () => {
+    const target = root.current && liveTvTopTarget(root.current);
+    if (target) focusOn(target);
+    return !!target;
   };
   // Back from the player, the page opens on the channel it was left on, loading
   // on to it; another group looks among what it has, unless a number sent it there.
@@ -346,10 +370,13 @@ export function LiveTvPage({
     else play(channel);
   };
   // Up from the channels lands on the group they are from, which a pill
-  // focused on the way would pick instead.
+  // focused on the way would pick instead. A TV lands on Guide/Channels so
+  // every top control stays reachable without walking the whole list.
   const leaveUp = () => {
+    if (remote && focusTop()) return;
     const target =
       find('[data-name=live-group] [aria-selected=true]') ??
+      find('[data-name=live-group] [aria-checked=true]') ??
       find('[data-ui=live-group-picker]');
     if (target) focusOn(target);
   };
@@ -360,7 +387,49 @@ export function LiveTvPage({
     else leaveUp();
   };
   // Down from the picker skips the pills, which would pick another group.
+  // On a TV, Down from Guide/Channels returns to the same channel.
   useAction('nav.down', () => {
+    const at = document.activeElement;
+    if (remote && at && root.current?.contains(at)) {
+      if (at.closest('[data-name=live-view]')) {
+        const grid = channelsBox();
+        if (grid) focusOn(grid);
+        else return pages.isLoading;
+        return true;
+      }
+      if (at.closest('[data-ui=live-search], [data-ui=live-search-clear]')) {
+        const group = root.current && liveTvSelectedGroup(root.current);
+        if (group) {
+          focusOn(group);
+          return true;
+        }
+      }
+      if (
+        at.closest(
+          '[data-ui=live-organize], [data-ui=live-group-picker], [data-ui=live-day-picker]'
+        )
+      ) {
+        const search = root.current && liveTvSearch(root.current);
+        if (search) {
+          focusOn(search);
+          return true;
+        }
+      }
+      if (at.closest('[data-name=live-group]')) {
+        const view = find(
+          '[data-name=live-view] :is([aria-selected=true], [aria-checked=true], [data-selected])'
+        );
+        if (view) {
+          focusOn(view);
+          return true;
+        }
+        const grid = channelsBox();
+        if (grid) {
+          focusOn(grid);
+          return true;
+        }
+      }
+    }
     if (document.activeElement !== find('[data-ui=live-group-picker]'))
       return false;
     const grid = channelsBox();
@@ -371,9 +440,40 @@ export function LiveTvPage({
   // remote gets there without passing (and picking) other groups.
   useAction('nav.up', () => {
     const at = document.activeElement;
+    if (!at || !root.current?.contains(at)) return false;
+    if (remote) {
+      if (at.closest('[data-ui=live-top]')) {
+        if (focusTop()) return true;
+      }
+      if (at.closest('[data-name=live-view]')) {
+        const group = liveTvSelectedGroup(root.current);
+        if (group) {
+          focusOn(group);
+          return true;
+        }
+      }
+      if (
+        at.closest(
+          '[data-name=live-group], [data-ui=live-group-picker], [data-ui=live-search], [data-ui=live-search-clear]'
+        )
+      ) {
+        if (at.closest('[data-ui=live-search], [data-ui=live-search-clear]')) {
+          const organize = liveTvOrganize(root.current);
+          if (organize) {
+            focusOn(organize);
+            return true;
+          }
+        } else {
+          const search = liveTvSearch(root.current);
+          if (search) {
+            focusOn(search);
+            return true;
+          }
+        }
+      }
+      return false;
+    }
     if (
-      !at ||
-      !root.current?.contains(at) ||
       !at.closest(
         '[data-name=live-group], [data-name=live-view], [data-ui=live-group-picker]'
       )
@@ -384,6 +484,37 @@ export function LiveTvPage({
     focusOn(search);
     return true;
   });
+  // Back on a TV: list/guide/details → Live TV top controls, then the menu
+  // bar. A further Back is left to the app, which can then leave the page.
+  useAction(
+    'back',
+    () => {
+      if (!remote || overlayOpen()) return false;
+      const page = root.current;
+      const at = document.activeElement;
+      if (!page) return false;
+      if (isTextField(at)) return false;
+      const area = liveTvFocusArea(page, at);
+      if (area === 'menu' || area === 'other') return false;
+      if (area === 'body') return focusTop();
+      const nav = navigationBack();
+      if (nav) {
+        moveTo(nav.entry, nav.dir, { byBack: true });
+        return true;
+      }
+      // Live TV can sit in the overflow menu when the top bar is tight.
+      const bar = [
+        ...document.querySelectorAll<HTMLElement>('[data-nav-back]'),
+      ].find((el) => el.getClientRects().length);
+      const entry = bar?.querySelector<HTMLElement>(
+        '[aria-current=page], [data-nav-origin], [data-ui=nav-item]'
+      );
+      if (!entry?.getClientRects().length) return false;
+      moveTo(entry, 'up', { byBack: true });
+      return true;
+    },
+    remote
+  );
   // Toward the pills, the picker goes to the app's own groups.
   const pillsFrom = (side: Direction) => () => {
     const picker = find('[data-ui=live-group-picker]');
@@ -554,11 +685,13 @@ export function LiveTvPage({
                       addonGroups.some((g) => g.id === group) ? [group] : []
                     }
                     onValueChange={(next) => next[0] && chooseGroup(next[0])}
-                    {...pickOnFocus(
-                      addonGroup && addonGroup !== group
-                        ? () => chooseGroup(addonGroup)
-                        : undefined
-                    )}
+                    {...(remote
+                      ? {}
+                      : pickOnFocus(
+                          addonGroup && addonGroup !== group
+                            ? () => chooseGroup(addonGroup)
+                            : undefined
+                        ))}
                   />
                 )}
                 {guide && (
@@ -580,14 +713,18 @@ export function LiveTvPage({
           </>
         }
       />
-      <div data-ui="live-controls" className="flex flex-col gap-3">
+      <div
+        data-ui="live-controls"
+        className="flex flex-col gap-3 [[data-tv]_&]:flex-row [[data-tv]_&]:flex-wrap [[data-tv]_&]:items-center [[data-tv]_&]:gap-2"
+      >
         <div
           data-ui="live-filters"
-          className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
+          className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center [[data-tv]_&]:flex-row [[data-tv]_&]:gap-2"
         >
           <ChannelSearch value={search.query} onChange={search.setQuery} />
           <PillTabs
             name="live-group"
+            pick={remote ? 'press' : 'focus'}
             options={(picked ? ownGroups : groups).map((g) => ({
               value: g.id,
               label: g.name,
@@ -599,6 +736,7 @@ export function LiveTvPage({
         {wide && hasGuide && (
           <PillTabs
             name="live-view"
+            pick={remote ? 'press' : 'focus'}
             options={[
               { value: 'guide' as const, label: t`Guide` },
               { value: 'list' as const, label: t`Channels` },
@@ -630,7 +768,7 @@ export function LiveTvPage({
         {header}
         <div
           data-ui="live-top"
-          className="flex h-[min(34%,20rem)] flex-none gap-6"
+          className="flex h-[min(34%,20rem)] flex-none gap-6 [[data-tv]_&]:h-[6.25rem] [[data-tv]_&]:gap-3"
         >
           {shown ? (
             <ProgrammeDetails
@@ -659,7 +797,10 @@ export function LiveTvPage({
           <GuidePlaceholder className="min-h-0 flex-1" />
         ) : (
           empty || (
-            <div data-nav-start className="flex min-h-0 flex-1 flex-col pb-4">
+            <div
+              data-nav-start
+              className="flex min-h-0 flex-1 flex-col pb-4 [[data-tv]_&]:pb-1"
+            >
               <Guide
                 className="min-h-0 flex-1"
                 channels={listed}
@@ -725,7 +866,7 @@ export function LiveTvPage({
       {!wide && docked && (
         <Preview playing onPress={expandPlayback} className="flex-none" />
       )}
-      <div className="flex min-h-0 flex-1 gap-8">
+      <div className="flex min-h-0 flex-1 gap-8 [[data-tv]_&]:gap-4">
         <div
           data-nav-start
           className="flex min-h-0 min-w-0 flex-1 flex-col lg:max-w-md xl:max-w-xl"
@@ -735,7 +876,7 @@ export function LiveTvPage({
         {wide && (
           <aside
             data-ui="live-side"
-            className="flex min-h-0 min-w-0 flex-1 flex-col gap-5 pb-6"
+            className="flex min-h-0 min-w-0 flex-1 flex-col gap-5 pb-6 [[data-tv]_&]:gap-2 [[data-tv]_&]:pb-2"
           >
             <Preview
               channel={shown}
@@ -747,7 +888,7 @@ export function LiveTvPage({
                 docked ? expandPlayback() : shown && watch(shown)
               }
               // A short window keeps room for the programme under it.
-              className="w-[min(100%,64dvh)] flex-none"
+              className="w-[min(100%,64dvh)] flex-none [[data-tv]_&]:w-[min(100%,26dvh)]"
             />
             {shown && (
               <ChannelDetails
