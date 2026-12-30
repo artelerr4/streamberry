@@ -20,7 +20,7 @@ export function FilterBar({ children }: { children: React.ReactNode }) {
 }
 
 export const TABS_ROW =
-  'max-sm:w-full max-sm:[&>div]:w-full max-sm:[&>div>*]:flex-1';
+  'max-sm:w-full max-sm:[&>[data-ui=pill-tabs]]:w-full max-sm:[&>[data-ui=pill-tabs]>*]:flex-1';
 
 const CHIP =
   'flex h-9 max-w-full flex-none items-center gap-1.5 rounded-full px-4 text-sm font-medium';

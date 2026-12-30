@@ -529,8 +529,18 @@ html[data-art-wash][data-art-glass='liquid']:not(.playing)
     inset -12px -12px 24px -16px rgb(0 0 0 / 0.32),
     0 12px 32px -12px rgb(0 0 0 / 0.6);
 }
+/* The pill scroller is only a clip box; skins and glass must not paint it. */
+[data-ui='pill-tabs-scroll'] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
 /* Over the art wash, the page's colour shows through its controls. */
-html[data-art-wash]:not(.playing) .over-art[data-ui='pill-tabs'] > div {
+html[data-art-wash]:not(.playing) .over-art[data-ui='pill-tabs'] {
   background-color: rgb(0 0 0 / 0.28);
 }
 html[data-art-wash]:not(.playing) .over-art[data-ui='pill-tab'][data-selected] {

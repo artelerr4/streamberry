@@ -45,18 +45,22 @@ export function PillTabs<T>({
   };
   return (
     <div
-      data-ui="pill-tabs"
-      data-name={name}
-      {...(pick === 'focus'
-        ? tabList
-        : { role: 'radiogroup', 'data-nav-enter': '[aria-checked=true]' })}
+      data-ui="pill-tabs-scroll"
       className={cn(
         // Room for a 3px outline with 3px offset; overflow-x-auto would clip it.
-        'over-art -m-1.5 flex w-fit min-w-0 max-w-full shrink overflow-x-auto p-1.5 [scrollbar-width:none]',
+        // The scroller stays unpainted so skins and art wash cannot draw a square around the track.
+        '-m-1.5 flex w-fit min-w-0 max-w-full shrink overflow-x-auto bg-transparent p-1.5 shadow-none [scrollbar-width:none]',
         className
       )}
     >
-      <div className="flex w-max flex-none gap-1 rounded-full bg-gray-900 p-1">
+      <div
+        data-ui="pill-tabs"
+        data-name={name}
+        {...(pick === 'focus'
+          ? tabList
+          : { role: 'radiogroup', 'data-nav-enter': '[aria-checked=true]' })}
+        className="over-art flex w-max flex-none gap-1 rounded-full bg-gray-900 p-1"
+      >
         {options.map((option) => {
           const selected = option.value === value;
           return (
