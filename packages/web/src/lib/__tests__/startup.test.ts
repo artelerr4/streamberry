@@ -12,7 +12,14 @@ import {
   playbackDeepLink,
   shouldPlayStartup,
   startupAnimationOn,
+  startupIsTv,
+  startupUsesPosterWall,
 } from '../startup';
+import {
+  catalogPosterItems,
+  isCatalogPosterQuery,
+  urlHasCredentials,
+} from '../startup-posters';
 
 const html = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), '../../../index.html'),
@@ -71,9 +78,60 @@ describe('startup animation', () => {
     expect(html).toContain('var PLAY_MS = 2500');
     expect(html).toContain('var EXIT_MS = 500');
     expect(html).toContain(String(STARTUP_LIMIT_MS));
+    expect(html).toContain('thiatro-startup-posters');
+    expect(html).toContain('1.46s');
     expect(STARTUP_MS).toBe(3000);
     expect(STARTUP_MS).toBeGreaterThanOrEqual(2500);
     expect(STARTUP_MS).toBeLessThanOrEqual(3000);
     expect(STARTUP_LIMIT_MS).toBeGreaterThan(STARTUP_MS);
+  });
+
+  it('keeps the poster wall off TVs, including a forced TV layout', () => {
+    expect(startupIsTv({ hostTv: true })).toBe(true);
+    expect(startupIsTv({ platform: 'android', hostTv: true })).toBe(true);
+    expect(startupIsTv({ platform: 'tizen' })).toBe(true);
+    expect(startupIsTv({ platform: 'webos' })).toBe(true);
+    expect(startupIsTv({ tizen: true })).toBe(true);
+    expect(startupIsTv({ tvLayout: 'on' })).toBe(true);
+    expect(startupIsTv({ platform: 'android', hostTv: false })).toBe(false);
+    expect(
+      startupUsesPosterWall({ tv: true, coarsePointer: true, shortSide: 390 })
+    ).toBe(false);
+    expect(
+      startupUsesPosterWall({ tv: false, coarsePointer: true, shortSide: 390 })
+    ).toBe(true);
+    expect(
+      startupUsesPosterWall({ tv: false, coarsePointer: false, shortSide: 390 })
+    ).toBe(false);
+  });
+
+  it('takes posters from catalog listings and ignores credentialed URLs', () => {
+    expect(isCatalogPosterQuery(['jf', 's', 'u', 'head', 'v', 8])).toBe(true);
+    expect(isCatalogPosterQuery(['jf', 's', 'u', 'items', 'v'])).toBe(true);
+    expect(isCatalogPosterQuery(['jf', 's', 'u', 'resume'])).toBe(false);
+    expect(isCatalogPosterQuery(['jf', 's', 'u', 'next-up'])).toBe(false);
+    expect(
+      catalogPosterItems([
+        {
+          key: ['jf', 's', 'u', 'resume'],
+          data: { Items: [{ Id: 'hist', Type: 'Movie' }] },
+        },
+        {
+          key: ['jf', 's', 'u', 'head', 'v', 8],
+          data: {
+            Items: [
+              { Id: 'm1', Type: 'Movie' },
+              { Id: 'e1', Type: 'Episode', SeriesId: 's1' },
+            ],
+          },
+        },
+      ]).map((item) => item.Id)
+    ).toEqual(['m1', 'e1']);
+    expect(urlHasCredentials('https://s/Items/1/Images/Primary?tag=a')).toBe(
+      false
+    );
+    expect(
+      urlHasCredentials('https://s/Items/1/Images/Primary?api_key=secret')
+    ).toBe(true);
   });
 });

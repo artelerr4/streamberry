@@ -68,7 +68,8 @@
         animation: splash-breathe 2.4s ease-in-out infinite;
       }
       .splash-breath img,
-      .startup-logo img {
+      .startup-logo img,
+      .mobile-logo img {
         display: block;
         width: 100%;
         height: 100%;
@@ -97,7 +98,11 @@
       }
 
       .startup-glow,
-      .startup-stage {
+      .startup-stage,
+      .poster-wall,
+      .poster-dim,
+      .poster-vig,
+      .mobile-brand {
         display: none;
       }
       #splash[data-play] {
@@ -107,8 +112,16 @@
       #splash[data-play] .splash-logo {
         display: none;
       }
-      #splash[data-play] .startup-glow,
-      #splash[data-play] .startup-stage {
+      #splash[data-play]:not([data-mobile]) .startup-glow,
+      #splash[data-play]:not([data-mobile]) .startup-stage {
+        display: block;
+      }
+      #splash[data-play][data-mobile] .mobile-brand {
+        display: block;
+      }
+      #splash[data-play][data-wall] .poster-wall,
+      #splash[data-play][data-wall] .poster-dim,
+      #splash[data-play][data-wall] .poster-vig {
         display: block;
       }
       .startup-glow {
@@ -226,21 +239,22 @@
         background-clip: text;
         opacity: 0;
       }
-      #splash[data-play] .startup-glow {
+      #splash[data-play]:not([data-mobile]) .startup-glow {
         animation: startup-glow 2.2s ease-out both;
       }
-      #splash[data-play] .startup-logo {
+      #splash[data-play]:not([data-mobile]) .startup-logo {
         animation: startup-logo 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
       }
-      #splash[data-play] .startup-word span:not(.word-sheen) {
-        animation: startup-letter 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-        animation-delay: calc(0.82s + var(--i, 0) * 0.052s);
+      /* Letters wait until the logo has finished sliding, so they never cover it. */
+      #splash[data-play]:not([data-mobile]) .startup-word span:not(.word-sheen) {
+        animation: startup-letter 0.48s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation-delay: calc(1.46s + var(--i, 0) * 0.038s);
       }
-      #splash[data-play] .sheen {
+      #splash[data-play]:not([data-mobile]) .sheen {
         animation: startup-sheen 2.2s ease-in-out both;
       }
-      #splash[data-play] .startup-word > .word-sheen {
-        animation: startup-word-sheen 0.34s ease-in-out 2.16s both;
+      #splash[data-play]:not([data-mobile]) .startup-word > .word-sheen {
+        animation: startup-word-sheen 0.3s ease-in-out 2.18s both;
       }
       #splash[data-play][data-ending] {
         /* Keep the dissolving overlay in front so the skip press cannot land on the app. */
@@ -252,6 +266,15 @@
       }
       #splash[data-play][data-ending] .startup-glow {
         animation: startup-reveal 0.32s ease-out forwards;
+      }
+      #splash[data-play][data-mobile][data-ending] {
+        animation: startup-reveal 0.48s ease-out forwards;
+      }
+      #splash[data-play][data-mobile][data-ending] .mobile-brand,
+      #splash[data-play][data-mobile][data-ending] .poster-wall,
+      #splash[data-play][data-mobile][data-ending] .poster-dim,
+      #splash[data-play][data-mobile][data-ending] .poster-vig {
+        animation: startup-reveal 0.32s ease-in forwards;
       }
       @keyframes startup-glow {
         0% {
@@ -340,6 +363,152 @@
           opacity: 0;
         }
       }
+
+      .poster-wall,
+      .poster-dim,
+      .poster-vig,
+      .mobile-brand {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .poster-wall {
+        overflow: hidden;
+        opacity: 0;
+      }
+      #splash[data-wall] .poster-wall {
+        animation: poster-wall-in 0.5s ease-out both;
+      }
+      .poster-wall-tilt {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform-origin: 50% 50%;
+        animation: poster-wall-drift 2.4s ease-out both;
+      }
+      .poster-col {
+        position: absolute;
+        top: 0;
+        will-change: transform;
+      }
+      .poster-tile {
+        position: absolute;
+        left: 0;
+        overflow: hidden;
+        border-radius: var(--tile-radius, 12px);
+        background: #15151a;
+        box-shadow:
+          0 10px 30px rgba(0, 0, 0, 0.45),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+      }
+      .poster-tile img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .poster-dim {
+        background: radial-gradient(
+          ellipse 62% 30% at 50% 49%,
+          rgba(9, 9, 11, 0.78) 0%,
+          rgba(9, 9, 11, 0.58) 45%,
+          rgba(9, 9, 11, 0.28) 80%,
+          rgba(9, 9, 11, 0.18) 100%
+        );
+      }
+      .poster-vig {
+        background: linear-gradient(
+          180deg,
+          rgba(9, 9, 11, 0.75),
+          rgba(9, 9, 11, 0) 16%,
+          rgba(9, 9, 11, 0) 84%,
+          rgba(9, 9, 11, 0.8)
+        );
+      }
+      .mobile-logo {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: var(--splash-size, 288px);
+        height: var(--splash-size, 288px);
+        transform: translate(-50%, -50%);
+      }
+      #splash[data-mobile] .mobile-logo {
+        animation: mobile-logo 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      .mobile-word {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: var(--mobile-word-y, 57%);
+        margin: 0;
+        color: #f1f0ed;
+        font-family: Inter, Roboto, 'Segoe UI', sans-serif;
+        font-weight: 600;
+        font-size: var(--mobile-word-size, 42px);
+        letter-spacing: -0.03em;
+        line-height: 1;
+        text-align: center;
+        opacity: 0;
+        transform: translateY(0.35em);
+      }
+      #splash[data-mobile] .mobile-word {
+        animation: mobile-word 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.72s both;
+      }
+      @keyframes poster-wall-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes poster-wall-drift {
+        from {
+          transform: translate(-50%, -50%) rotate(-9deg) scale(1.06);
+        }
+        to {
+          transform: translate(-50%, -50%) rotate(-5.5deg) scale(1);
+        }
+      }
+      @keyframes poster-scroll-up {
+        from {
+          transform: translateY(0);
+        }
+        to {
+          transform: translateY(calc(-1 * var(--period, 800px)));
+        }
+      }
+      @keyframes poster-scroll-down {
+        from {
+          transform: translateY(calc(-1 * var(--period, 800px)));
+        }
+        to {
+          transform: translateY(0);
+        }
+      }
+      @keyframes mobile-logo {
+        0% {
+          transform: translate(-50%, -50%) scale(1);
+        }
+        100% {
+          transform: translate(
+              -50%,
+              calc(-50% + var(--mobile-logo-dy, -40px))
+            )
+            scale(var(--mobile-logo-scale, 0.5));
+        }
+      }
+      @keyframes mobile-word {
+        from {
+          opacity: 0;
+          transform: translateY(0.35em);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         .splash-breath,
         #splash[data-ending] .splash-logo,
@@ -377,11 +546,23 @@
           ><span class="word-sheen" aria-hidden="true">Thiatro</span>
         </p>
       </div>
+      <div class="poster-wall"><div class="poster-wall-tilt"></div></div>
+      <div class="poster-dim"></div>
+      <div class="poster-vig"></div>
+      <div class="mobile-brand">
+        <div class="mobile-logo">
+          <img src="./logo.png" alt="" />
+        </div>
+        <p class="mobile-word">Thiatro</p>
+      </div>
     </div>
     <script>
       (function () {
         var SETTING = 'aiostreams-web-interface-startup-animation';
         var SESSION = 'thiatro-startup';
+        var POSTERS = 'thiatro-startup-posters';
+        var TV_LAYOUT = 'aiostreams-web-interface-tv-layout';
+        var MIN_POSTERS = 8;
         var PLAY_MS = 2500;
         var EXIT_MS = 500;
         var LIMIT_MS = 4000;
@@ -429,10 +610,60 @@
         function reduced() {
           return matchMedia('(prefers-reduced-motion: reduce)').matches;
         }
+        function tvLayoutChoice() {
+          try {
+            var raw = localStorage.getItem(TV_LAYOUT);
+            return raw == null ? null : JSON.parse(raw);
+          } catch (e) {
+            return null;
+          }
+        }
+        function isTv() {
+          var app = window.aiostreamsApp;
+          if (app && app.tv) return true;
+          if (
+            app &&
+            (app.platform === 'tizen' ||
+              app.platform === 'webos' ||
+              app.platform === 'tvos')
+          )
+            return true;
+          if (window.tizen || window.webOSSystem || window.PalmSystem)
+            return true;
+          if (/Xbox/.test(navigator.userAgent)) return true;
+          return tvLayoutChoice() === 'on';
+        }
+        function isPhone() {
+          if (isTv()) return false;
+          if (!matchMedia('(pointer: coarse)').matches) return false;
+          return Math.min(screen.width, screen.height) < 600;
+        }
+        function readPosters() {
+          try {
+            var raw = localStorage.getItem(POSTERS);
+            if (!raw) return [];
+            var parsed = JSON.parse(raw);
+            var list = parsed && parsed.posters;
+            if (!list || !list.length) return [];
+            var posters = [];
+            for (var i = 0; i < list.length; i++)
+              if (
+                typeof list[i] === 'string' &&
+                list[i].indexOf('data:image/') === 0
+              )
+                posters.push(list[i]);
+            return posters;
+          } catch (e) {
+            return [];
+          }
+        }
 
+        var mobile = isPhone();
+        var posters = mobile ? readPosters() : [];
         var play =
           !seen() && settingOn() && !reduced() && !playbackPath(location.href);
         markSeen();
+        if (mobile) PLAY_MS = 2200;
 
         var listeners = [];
         var swallowUntil = 0;
@@ -517,8 +748,18 @@
         };
 
         if (play) {
+          // Measure the lockup before the slide starts, then again once it is displayed.
+          if (mobile) layoutMobile();
+          else layout();
           splash.dataset.play = '';
-          layout();
+          if (mobile) {
+            splash.dataset.mobile = '';
+            layoutMobile();
+            if (posters.length >= MIN_POSTERS) {
+              splash.dataset.wall = '';
+              buildWall(posters);
+            }
+          } else layout();
           listen('keydown', skip);
           listen('keyup', swallow);
           listen('pointerdown', skip);
@@ -527,6 +768,16 @@
           listen('touchend', swallow);
           window.addEventListener('hashchange', function () {
             if (playbackPath(location.href)) skip();
+          });
+          window.addEventListener('resize', function () {
+            if (!play || ended) return;
+            side = Math.min(innerWidth, innerHeight);
+            if (side)
+              splash.style.setProperty('--splash-size', 28800 / side + 'vmin');
+            if (mobile) {
+              layoutMobile();
+              if (splash.dataset.wall !== undefined) buildWall(posters);
+            } else layout();
           });
           playTimer = setTimeout(function () {
             assembled = true;
@@ -578,11 +829,95 @@
           splash.style.setProperty('--logo-dx', logoDx / vmin + 'vmin');
           splash.style.setProperty('--word-x', wordX / vmin + 'vmin');
         }
+        function layoutMobile() {
+          var w = innerWidth || 390;
+          var h = innerHeight || 844;
+          var splashPx = side ? 288 : 288;
+          var logo = Math.round(Math.min(w * (250 / 720), h * 0.2, 168));
+          var logoY = h * (690 / 1560);
+          var wordY = h * (888 / 1560);
+          var wordSize = Math.round(Math.min(w * (76 / 720), 52));
+          // Keep the name fully below the logo, with a gap, on every phone size.
+          var minWordY = logoY + logo / 2 + wordSize * 0.55 + 18;
+          if (wordY < minWordY) wordY = minWordY;
+          splash.style.setProperty(
+            '--mobile-logo-scale',
+            String(logo / splashPx)
+          );
+          splash.style.setProperty('--mobile-logo-dy', logoY - h / 2 + 'px');
+          splash.style.setProperty('--mobile-word-y', wordY + 'px');
+          splash.style.setProperty('--mobile-word-size', wordSize + 'px');
+        }
+        function buildWall(list) {
+          var tilt = splash.querySelector('.poster-wall-tilt');
+          if (!tilt) return;
+          tilt.replaceChildren();
+          var w = innerWidth || 390;
+          var h = innerHeight || 844;
+          var tileW = Math.round(w * (196 / 720));
+          tileW = Math.max(
+            88,
+            Math.min(tileW, Math.round(Math.min(w, h) * 0.42))
+          );
+          var tileH = Math.round(tileW * 1.5);
+          var gap = Math.max(10, Math.round(tileW * (18 / 196)));
+          var colW = tileW + gap;
+          var rad = (9 * Math.PI) / 180;
+          var coverW = (w * Math.cos(rad) + h * Math.sin(rad)) * 1.22;
+          var coverH = (h * Math.cos(rad) + w * Math.sin(rad)) * 1.22;
+          var cols = Math.max(6, Math.ceil(coverW / colW) + 1);
+          var step = tileH + gap;
+          var rows = Math.max(6, Math.ceil(coverH / step) + 2);
+          while (cols * rows * 3 > 120 && cols > 6) cols--;
+          var period = rows * step;
+          var wallW = cols * colW + gap;
+          var wallH = coverH;
+          tilt.style.width = wallW + 'px';
+          tilt.style.height = wallH + 'px';
+          splash.style.setProperty(
+            '--tile-radius',
+            Math.round(tileW * 0.08) + 'px'
+          );
+          var speeds = [16, 14, 18, 15, 13, 17, 15, 14];
+          for (var c = 0; c < cols; c++) {
+            var col = document.createElement('div');
+            col.className = 'poster-col';
+            col.style.left = gap + c * colW + 'px';
+            col.style.width = tileW + 'px';
+            col.style.height = wallH + period * 2 + 'px';
+            col.style.top = -period + 'px';
+            col.style.setProperty('--period', period + 'px');
+            col.style.animation =
+              (c % 2 ? 'poster-scroll-down ' : 'poster-scroll-up ') +
+              speeds[c % speeds.length] +
+              's linear infinite';
+            // Three copies of the strip keep the tilted wall filled while it loops.
+            for (var r = 0; r < rows * 3; r++) {
+              var tile = document.createElement('div');
+              tile.className = 'poster-tile';
+              tile.style.top = r * step + 'px';
+              tile.style.width = tileW + 'px';
+              tile.style.height = tileH + 'px';
+              var img = document.createElement('img');
+              img.alt = '';
+              img.src = list[(c * 3 + r) % list.length];
+              img.onerror = function () {
+                this.onerror = null;
+                this.src = list[0];
+              };
+              tile.appendChild(img);
+              col.appendChild(tile);
+            }
+            tilt.appendChild(col);
+          }
+        }
         if (play && document.fonts && document.fonts.ready)
           document.fonts.ready.then(function () {
-            if (!ended) layout();
+            if (ended) return;
+            if (mobile) layoutMobile();
+            else layout();
           });
-        if (play) {
+        if (play && !mobile) {
           var maskProbe = new Image();
           maskProbe.onload = function () {
             if (maskProbe.naturalWidth) splash.dataset.mask = '';

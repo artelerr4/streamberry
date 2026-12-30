@@ -62,6 +62,7 @@ import { LinkCode } from './components/shell/link-code';
 import { CrashReportDialog } from './components/shell/crash-report';
 import { skipStartup, SplashEnd } from './lib/splash';
 import { playbackAppLink } from './lib/startup';
+import { rememberCatalogPosters } from './lib/startup-posters';
 
 /** The web app served at the Jellyfin API's `/web`. */
 export default function JellyfinWebApp() {
@@ -328,6 +329,11 @@ function Session({
   React.useEffect(() => currentHost().start?.({ base }), [base]);
 
   const ready = phase.kind === 'ready' ? phase : null;
+  const queryClient = useQueryClient();
+  React.useEffect(() => {
+    if (!ready) return;
+    return rememberCatalogPosters(queryClient, ready.client);
+  }, [queryClient, ready?.client]);
   // Built anew in another language, as some text is written outside React.
   const { i18n } = useLingui();
   const anonymous = React.useMemo(() => new JellyfinClient(base), [base]);
