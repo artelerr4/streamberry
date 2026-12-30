@@ -60,7 +60,8 @@ import { WindowControls } from './components/shell/window-controls';
 import { InputSetup } from './components/shell/input-setup';
 import { LinkCode } from './components/shell/link-code';
 import { CrashReportDialog } from './components/shell/crash-report';
-import { SplashEnd } from './lib/splash';
+import { skipStartup, SplashEnd } from './lib/splash';
+import { playbackAppLink } from './lib/startup';
 
 /** The web app served at the Jellyfin API's `/web`. */
 export default function JellyfinWebApp() {
@@ -214,6 +215,11 @@ function Standalone() {
   useShellLinks((raw) => {
     const link = parseAppLink(raw);
     if (!link) return void toast.error(t`The app cannot open that link`);
+    if (
+      playbackAppLink(raw) ||
+      (link.kind === 'remote' && link.command.kind === 'play')
+    )
+      skipStartup();
     if (link.kind === 'route')
       return navigate(link.path, { replace: isShown(link.path) });
     if (link.kind === 'open') return playInPlace(link.path);

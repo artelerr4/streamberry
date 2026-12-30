@@ -4302,6 +4302,10 @@ msgstr "Spelar snabbare så länge tangenten hålls ned, i den hastighet som ang
 msgid "Plays the heights in TrueHD Atmos and DTS:X, on a receiver with Atmos or headphones with spatial audio. Off, they play as plain surround sound. Needs Channels on Automatic, and Dialogue boost and Night mode off."
 msgstr "Spelar upp höjdkanalerna i TrueHD Atmos och DTS:X, via en receiver med Atmos-stöd eller hörlurar med rumsligt ljud. Om funktionen är avstängd återges ljudet som vanligt surroundljud. Kräver att kanalinställningen är satt till ”Automatisk”, samt att både dialogförstärkning och nattläge är avstängda."
 
+#: src/app/settings/interface.tsx
+msgid "Plays the logo animation when the app starts. Any key, tap or remote press skips it."
+msgstr ""
+
 #: src/app/settings/about.tsx
 msgid "Plays the video."
 msgstr "Spelar upp videon."
@@ -5539,6 +5543,14 @@ msgstr "Startar…"
 #: src/app/settings/subtitles.tsx
 msgid "Starts without subtitles."
 msgstr "Startar utan undertexter."
+
+#: src/app/settings/interface.tsx
+msgid "Startup"
+msgstr ""
+
+#: src/app/settings/interface.tsx
+msgid "Startup animation"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "State"

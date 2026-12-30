@@ -43,14 +43,23 @@
         display: grid;
         place-items: center;
         background: #09090b;
+        overflow: hidden;
       }
       #splash[data-ending] {
         pointer-events: none;
         animation: splash-out 0.5s ease-out forwards;
       }
-      .splash-logo {
+      .splash-logo,
+      .startup-logo {
         width: var(--splash-size, 288px);
         height: var(--splash-size, 288px);
+      }
+      .splash-logo img,
+      .startup-logo img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
       }
       #splash[data-ending] .splash-logo {
         animation: splash-settle 0.35s ease-in forwards;
@@ -66,11 +75,6 @@
       .splash-breath {
         height: 100%;
         animation: splash-breathe 2.4s ease-in-out infinite;
-      }
-      .splash-breath svg {
-        display: block;
-        width: 100%;
-        height: 100%;
       }
       @keyframes splash-breathe {
         50% {
@@ -93,11 +97,294 @@
           transform: scale(1.03);
         }
       }
+
+      .startup-glow {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 70% 55% at 50% 48%,
+            rgba(62, 79, 125, 0.28),
+            transparent 70%
+          ),
+          radial-gradient(
+            ellipse 90% 80% at 50% 50%,
+            transparent 40%,
+            rgba(0, 0, 0, 0.55) 100%
+          );
+        opacity: 0;
+        pointer-events: none;
+      }
+      .startup-stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: var(--splash-size, 288px);
+        overflow: hidden;
+      }
+      .startup-lockup {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3.2vmin;
+        transform: translateX(var(--startup-shift, 0vmin));
+      }
+      .startup-word {
+        display: flex;
+        margin: 0;
+        color: #f4f3f5;
+        font-family: Inter, Roboto, 'Segoe UI', sans-serif;
+        font-weight: 600;
+        font-size: calc(var(--splash-size, 288px) * 0.34);
+        letter-spacing: -0.035em;
+        line-height: 1;
+        opacity: 0;
+        transform: translateX(1.6vmin);
+      }
+      .startup-word span {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(0.28em);
+      }
+      .startup-sweep {
+        position: absolute;
+        top: 46%;
+        left: -35%;
+        width: 34%;
+        height: 8%;
+        background: linear-gradient(
+          90deg,
+          rgba(70, 130, 255, 0) 0%,
+          rgba(120, 160, 255, 0.18) 28%,
+          rgba(190, 225, 255, 0.55) 42%,
+          rgba(255, 255, 255, 0.95) 50%,
+          rgba(255, 222, 190, 0.5) 60%,
+          rgba(255, 180, 200, 0.12) 74%,
+          rgba(255, 100, 150, 0) 100%
+        );
+        opacity: 0;
+        transform: translateX(0);
+        mix-blend-mode: screen;
+        pointer-events: none;
+      }
+      #splash[data-play] .splash-logo {
+        display: none;
+      }
+      #splash:not([data-play]) .startup-glow,
+      #splash:not([data-play]) .startup-stage {
+        display: none;
+      }
+      #splash[data-play] .startup-glow {
+        animation: startup-glow 2.8s ease-out both;
+      }
+      #splash[data-play] .startup-logo {
+        animation: startup-logo 2.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      #splash[data-play] .startup-lockup {
+        animation: startup-slide 2.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      #splash[data-play] .startup-word {
+        animation: startup-word 2.8s ease-out both;
+      }
+      #splash[data-play] .startup-word span {
+        animation: startup-letter 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      #splash[data-play] .startup-sweep {
+        animation: startup-sweep 2.8s ease-in-out both;
+      }
+      #splash[data-play][data-ending] {
+        animation: splash-out 0.28s ease-out forwards;
+      }
+      @keyframes startup-glow {
+        0%,
+        8% {
+          opacity: 0;
+        }
+        22%,
+        72% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      @keyframes startup-logo {
+        0%,
+        10% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        38% {
+          transform: scale(0.58);
+          opacity: 1;
+        }
+        72% {
+          transform: scale(0.58);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(0.72);
+          opacity: 0;
+        }
+      }
+      @keyframes startup-slide {
+        0%,
+        10% {
+          transform: translateX(var(--startup-shift, 0vmin));
+          opacity: 1;
+        }
+        38%,
+        72% {
+          transform: translateX(0);
+          opacity: 1;
+        }
+        100% {
+          transform: translateX(0) scale(1.12);
+          opacity: 0;
+        }
+      }
+      @keyframes startup-word {
+        0%,
+        16% {
+          opacity: 0;
+          transform: translateX(1.6vmin);
+        }
+        38%,
+        72% {
+          opacity: 1;
+          transform: translateX(0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateX(0);
+        }
+      }
+      @keyframes startup-letter {
+        0%,
+        18% {
+          opacity: 0;
+          transform: translateY(0.28em);
+        }
+        36%,
+        72% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(0);
+        }
+      }
+      @keyframes startup-sweep {
+        0%,
+        12% {
+          opacity: 0;
+          transform: translateX(0);
+        }
+        18% {
+          opacity: 1;
+        }
+        40% {
+          opacity: 1;
+          transform: translateX(420%);
+        }
+        44%,
+        50% {
+          opacity: 0;
+          transform: translateX(0);
+        }
+        56% {
+          opacity: 0.85;
+        }
+        74% {
+          opacity: 0.85;
+          transform: translateX(420%);
+        }
+        78%,
+        100% {
+          opacity: 0;
+          transform: translateX(420%);
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         .splash-breath,
         #splash[data-ending] .splash-logo,
-        #root[data-arriving] {
+        #root[data-arriving],
+        #splash[data-play] .startup-glow,
+        #splash[data-play] .startup-logo,
+        #splash[data-play] .startup-lockup,
+        #splash[data-play] .startup-word,
+        #splash[data-play] .startup-word span,
+        #splash[data-play] .startup-sweep,
+        #splash[data-play] .startup-word {
           animation: none;
+        }
+      }
+      @media (max-aspect-ratio: 3/4) {
+        .startup-lockup {
+          gap: 2.2vmin;
+        }
+        .startup-word {
+          font-size: calc(var(--splash-size, 288px) * 0.16);
+        }
+        #splash[data-play] .startup-logo {
+          animation-name: startup-logo-portrait;
+        }
+        #splash[data-play] .startup-word {
+          animation-name: startup-word-portrait;
+        }
+        #splash[data-play] .startup-lockup {
+          animation-name: startup-slide-portrait;
+        }
+      }
+      @keyframes startup-slide-portrait {
+        0%,
+        10% {
+          transform: translateX(var(--startup-shift, 0vmin));
+          opacity: 1;
+        }
+        38%,
+        72% {
+          transform: translateX(-3.5vmin);
+          opacity: 1;
+        }
+        100% {
+          transform: translateX(-3.5vmin) scale(1.12);
+          opacity: 0;
+        }
+      }
+      @keyframes startup-word-portrait {
+        0%,
+        16% {
+          opacity: 0;
+          transform: translateX(1.6vmin);
+        }
+        38%,
+        72% {
+          opacity: 1;
+          /* The logo's layout box stays full size while it scales down. */
+          transform: translateX(calc(var(--splash-size, 288px) * -0.29));
+        }
+        100% {
+          opacity: 0;
+          transform: translateX(calc(var(--splash-size, 288px) * -0.29));
+        }
+      }
+      @keyframes startup-logo-portrait {
+        0%,
+        10% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        38%,
+        72% {
+          transform: scale(0.42);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(0.5);
+          opacity: 0;
         }
       }
     </style>
@@ -109,22 +396,129 @@
     <div id="splash" aria-hidden="true">
       <div class="splash-logo">
         <div class="splash-breath">
-          <img
-            src="./logo.png"
-            alt=""
-            style="display:block;width:100%;height:100%;object-fit:contain"
-          />
+          <img src="./logo.png" alt="" />
         </div>
+      </div>
+      <div class="startup-glow"></div>
+      <div class="startup-stage">
+        <div class="startup-lockup">
+          <div class="startup-logo">
+            <img src="./logo.png" alt="" />
+          </div>
+          <p class="startup-word">
+            <span>T</span><span>h</span><span>i</span><span>a</span><span>t</span
+            ><span>r</span><span>o</span>
+          </p>
+        </div>
+        <div class="startup-sweep"></div>
       </div>
     </div>
     <script>
       (function () {
+        var SETTING = 'aiostreams-web-interface-startup-animation';
+        var SESSION = 'thiatro-startup';
+        var PLAY_MS = 2800;
+        var LIMIT_MS = 4000;
+        var splash = document.getElementById('splash');
         // In vmin, which keeps its size through a TV's later 1280 px layout.
         var side = Math.min(innerWidth, innerHeight);
         if (side)
-          document
-            .getElementById('splash')
-            .style.setProperty('--splash-size', 28800 / side + 'vmin');
+          splash.style.setProperty('--splash-size', 28800 / side + 'vmin');
+
+        function playbackPath(href) {
+          try {
+            var url = new URL(href, location.href);
+            var hash = url.hash.replace(/^#/, '');
+            var path = (hash.charAt(0) === '/' ? hash : url.pathname).split(
+              '?'
+            )[0];
+            return /^\/play(\/|$)/.test(path);
+          } catch (e) {
+            return false;
+          }
+        }
+        function settingOn() {
+          try {
+            var raw = localStorage.getItem(SETTING);
+            if (raw == null) return true;
+            return JSON.parse(raw) !== false;
+          } catch (e) {
+            return true;
+          }
+        }
+        function seen() {
+          try {
+            return sessionStorage.getItem(SESSION) === '1';
+          } catch (e) {
+            return false;
+          }
+        }
+        function markSeen() {
+          try {
+            sessionStorage.setItem(SESSION, '1');
+          } catch (e) {}
+        }
+        function reduced() {
+          return matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
+
+        var play =
+          !seen() && settingOn() && !reduced() && !playbackPath(location.href);
+        markSeen();
+
+        function dismiss() {
+          if (!splash || splash.dataset.ending !== undefined) return;
+          splash.dataset.ending = '';
+          splash.style.pointerEvents = 'none';
+          window.removeEventListener('keydown', skip, true);
+          window.removeEventListener('pointerdown', skip, true);
+          var root = document.getElementById('root');
+          if (root) root.dataset.arriving = '';
+          var hide = function () {
+            if (
+              play &&
+              root &&
+              !root.childElementCount &&
+              performance.now() < LIMIT_MS
+            )
+              return void setTimeout(hide, 40);
+            splash.remove();
+            if (root) delete root.dataset.arriving;
+          };
+          setTimeout(hide, play ? 280 : 750);
+        }
+        function skip(event) {
+          if (!play || splash.dataset.ending !== undefined) return;
+          if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          dismiss();
+        }
+
+        window.thiatroSkipStartup = skip;
+
+        if (play) {
+          splash.dataset.play = '';
+          var word = splash.querySelector('.startup-word');
+          var vmin = (side || Math.min(innerWidth, innerHeight) || 540) / 100;
+          var gap =
+            vmin *
+            (Math.min(innerWidth, innerHeight) === innerWidth &&
+            innerHeight > innerWidth
+              ? 2.2
+              : 3.2);
+          var shift = word ? (word.offsetWidth + gap) / 2 / vmin : 0;
+          splash.style.setProperty('--startup-shift', shift + 'vmin');
+          window.addEventListener('keydown', skip, true);
+          window.addEventListener('pointerdown', skip, true);
+          window.addEventListener('hashchange', function () {
+            if (playbackPath(location.href)) skip();
+          });
+          setTimeout(dismiss, PLAY_MS);
+        }
+        setTimeout(dismiss, LIMIT_MS);
+
         // The Android app covers the page until this shows.
         var app = window.aiostreamsApp;
         if (app && app.platform === 'android')

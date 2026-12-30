@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Select } from '@aiostreams/ui/select';
+import { Switch } from '@/components/switch';
 import { touchScreen, tvLayout } from '@/lib/device';
 import { dateFormat } from '@/lib/format';
 import { HIDDEN_LOCALES, LOCALES, localeName, systemLocale } from '@/lib/i18n';
@@ -248,10 +249,28 @@ function LanguageCard() {
   );
 }
 
+function StartupCard() {
+  const [startupAnimation, setStartupAnimation] = useSetting(
+    settings.interface.startupAnimation
+  );
+  return (
+    <SettingsCard name="startup" title={t`Startup`} holds="device">
+      <Switch
+        side="right"
+        label={t`Startup animation`}
+        help={t`Plays the logo animation when the app starts. Any key, tap or remote press skips it.`}
+        value={startupAnimation}
+        onValueChange={setStartupAnimation}
+      />
+    </SettingsCard>
+  );
+}
+
 export function InterfaceSection() {
   return (
     <>
       <LanguageCard />
+      <StartupCard />
       <NavigationCard />
     </>
   );
