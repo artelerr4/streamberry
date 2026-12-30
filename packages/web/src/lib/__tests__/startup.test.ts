@@ -68,8 +68,10 @@ describe('startup animation', () => {
   it('keeps the splash page in step with the same keys and limits', () => {
     expect(html).toContain(STARTUP_SETTING_KEY);
     expect(html).toContain(STARTUP_SESSION_KEY);
-    expect(html).toContain(String(STARTUP_MS));
+    expect(html).toContain('var PLAY_MS = 2200');
+    expect(html).toContain('var EXIT_MS = 700');
     expect(html).toContain(String(STARTUP_LIMIT_MS));
+    expect(STARTUP_MS).toBe(2900);
     expect(STARTUP_MS).toBeGreaterThanOrEqual(2500);
     expect(STARTUP_MS).toBeLessThanOrEqual(3000);
     expect(STARTUP_LIMIT_MS).toBeGreaterThan(STARTUP_MS);

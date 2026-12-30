@@ -254,7 +254,7 @@ function StartupCard() {
     settings.interface.startupAnimation
   );
   return (
-    <SettingsCard name="startup" title={t`Startup`} holds="device">
+    <SettingsCard name="startup" title={t`Startup`} holds="local">
       <Switch
         side="right"
         label={t`Startup animation`}

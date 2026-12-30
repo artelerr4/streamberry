@@ -4,6 +4,7 @@ import {
   navigationBack,
   runAction,
 } from '@/lib/input';
+import { skipStartup } from '@/lib/splash';
 import { UNDER_OPACITY, UNDER_SHIFT } from '@/lib/page-open';
 import {
   holdArt,
@@ -164,6 +165,7 @@ export function backGesture(
     | { event: 'cancel' }
 ): void {
   if (m.event === 'start') {
+    if (skipStartup()) return;
     begin(backSide());
     return;
   }
@@ -184,6 +186,7 @@ export function backGesture(
 }
 
 export function backPressed(): void {
+  if (skipStartup()) return;
   if (!slide) {
     runAction('back');
     return;

@@ -43,23 +43,14 @@
         display: grid;
         place-items: center;
         background: #09090b;
-        overflow: hidden;
       }
       #splash[data-ending] {
         pointer-events: none;
         animation: splash-out 0.5s ease-out forwards;
       }
-      .splash-logo,
-      .startup-logo {
+      .splash-logo {
         width: var(--splash-size, 288px);
         height: var(--splash-size, 288px);
-      }
-      .splash-logo img,
-      .startup-logo img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
       }
       #splash[data-ending] .splash-logo {
         animation: splash-settle 0.35s ease-in forwards;
@@ -75,6 +66,13 @@
       .splash-breath {
         height: 100%;
         animation: splash-breathe 2.4s ease-in-out infinite;
+      }
+      .splash-breath img,
+      .startup-logo img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
       }
       @keyframes splash-breathe {
         50% {
@@ -98,6 +96,23 @@
         }
       }
 
+      .startup-glow,
+      .startup-stage,
+      .startup-flare {
+        display: none;
+      }
+      #splash[data-play] {
+        overflow: hidden;
+        background: #09090b;
+      }
+      #splash[data-play] .splash-logo {
+        display: none;
+      }
+      #splash[data-play] .startup-glow,
+      #splash[data-play] .startup-stage,
+      #splash[data-play] .startup-flare {
+        display: block;
+      }
       .startup-glow {
         position: absolute;
         inset: 0;
@@ -116,275 +131,220 @@
         pointer-events: none;
       }
       .startup-stage {
-        position: relative;
-        display: grid;
-        place-items: center;
-        width: 100%;
-        height: var(--splash-size, 288px);
-        overflow: hidden;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
       }
-      .startup-lockup {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 3.2vmin;
-        transform: translateX(var(--startup-shift, 0vmin));
+      .startup-logo {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: var(--splash-size, 288px);
+        height: var(--splash-size, 288px);
+        transform: translate(-50%, -50%);
+      }
+      .startup-logo img {
+        position: relative;
+        z-index: 0;
+      }
+      .logo-mask,
+      .glyph-mask {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+      }
+      .logo-mask {
+        z-index: 1;
+        -webkit-mask-image: url('./logo.png');
+        mask-image: url('./logo.png');
+      }
+      .sheen {
+        position: absolute;
+        top: -30%;
+        left: -55%;
+        width: 42%;
+        height: 160%;
+        background: linear-gradient(
+          105deg,
+          rgba(70, 130, 255, 0) 0%,
+          rgba(120, 160, 255, 0.18) 22%,
+          rgba(190, 225, 255, 0.55) 38%,
+          rgba(255, 255, 255, 0.95) 50%,
+          rgba(255, 222, 190, 0.5) 62%,
+          rgba(255, 180, 200, 0.12) 78%,
+          rgba(255, 100, 150, 0) 100%
+        );
+        opacity: 0;
+        transform: translateX(0) rotate(12deg);
       }
       .startup-word {
+        position: absolute;
+        left: 50%;
+        top: 50%;
         display: flex;
         margin: 0;
-        color: #f4f3f5;
+        color: #c5c3cb;
         font-family: Inter, Roboto, 'Segoe UI', sans-serif;
         font-weight: 600;
-        font-size: calc(var(--splash-size, 288px) * 0.34);
+        font-size: var(--word-size, 48px);
         letter-spacing: -0.035em;
         line-height: 1;
-        opacity: 0;
-        transform: translateX(1.6vmin);
+        transform: translate(var(--word-x, 0px), -50%);
       }
       .startup-word span {
+        position: relative;
         display: inline-block;
         opacity: 0;
         transform: translateY(0.28em);
       }
-      .startup-sweep {
+      .glyph-mask {
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
+      }
+      .startup-flare {
         position: absolute;
-        top: 46%;
-        left: -35%;
-        width: 34%;
-        height: 8%;
+        left: 8%;
+        right: 8%;
+        top: 50%;
+        height: 2px;
+        margin-top: -1px;
         background: linear-gradient(
           90deg,
-          rgba(70, 130, 255, 0) 0%,
-          rgba(120, 160, 255, 0.18) 28%,
-          rgba(190, 225, 255, 0.55) 42%,
-          rgba(255, 255, 255, 0.95) 50%,
-          rgba(255, 222, 190, 0.5) 60%,
-          rgba(255, 180, 200, 0.12) 74%,
-          rgba(255, 100, 150, 0) 100%
+          rgba(150, 180, 255, 0),
+          rgba(255, 255, 255, 0.1),
+          rgba(150, 180, 255, 0)
         );
         opacity: 0;
-        transform: translateX(0);
-        mix-blend-mode: screen;
+        transform: translateX(-18%);
         pointer-events: none;
       }
-      #splash[data-play] .splash-logo {
-        display: none;
-      }
-      #splash:not([data-play]) .startup-glow,
-      #splash:not([data-play]) .startup-stage {
-        display: none;
-      }
       #splash[data-play] .startup-glow {
-        animation: startup-glow 2.8s ease-out both;
+        animation: startup-glow 2.2s ease-out both;
       }
       #splash[data-play] .startup-logo {
-        animation: startup-logo 2.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-      }
-      #splash[data-play] .startup-lockup {
-        animation: startup-slide 2.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-      }
-      #splash[data-play] .startup-word {
-        animation: startup-word 2.8s ease-out both;
+        animation: startup-logo 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
       }
       #splash[data-play] .startup-word span {
-        animation: startup-letter 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation: startup-letter 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation-delay: calc(0.82s + var(--i, 0) * 0.052s);
       }
-      #splash[data-play] .startup-sweep {
-        animation: startup-sweep 2.8s ease-in-out both;
+      #splash[data-play] .sheen {
+        animation: startup-sheen 2.2s ease-in-out both;
+      }
+      #splash[data-play] .startup-flare {
+        animation: startup-flare 2.2s ease-in-out both;
       }
       #splash[data-play][data-ending] {
-        animation: splash-out 0.28s ease-out forwards;
+        /* Keep the dissolving overlay in front so the skip press cannot land on the app. */
+        pointer-events: auto;
+        background: transparent;
+        animation: startup-reveal 0.7s ease-out forwards;
+      }
+      #splash[data-play][data-ending] .startup-stage {
+        animation: startup-dissolve 0.7s ease-in forwards;
+      }
+      #splash[data-play][data-ending] .startup-glow,
+      #splash[data-play][data-ending] .startup-flare {
+        animation: startup-reveal 0.45s ease-out forwards;
       }
       @keyframes startup-glow {
-        0%,
-        8% {
+        0% {
           opacity: 0;
         }
-        22%,
-        72% {
-          opacity: 1;
-        }
+        28%,
         100% {
-          opacity: 0;
+          opacity: 1;
         }
       }
       @keyframes startup-logo {
         0%,
-        10% {
-          transform: scale(1);
-          opacity: 1;
+        18% {
+          transform: translate(-50%, -50%) scale(1);
         }
-        38% {
-          transform: scale(0.58);
-          opacity: 1;
-        }
-        72% {
-          transform: scale(0.58);
-          opacity: 1;
-        }
+        64%,
         100% {
-          transform: scale(0.72);
-          opacity: 0;
-        }
-      }
-      @keyframes startup-slide {
-        0%,
-        10% {
-          transform: translateX(var(--startup-shift, 0vmin));
-          opacity: 1;
-        }
-        38%,
-        72% {
-          transform: translateX(0);
-          opacity: 1;
-        }
-        100% {
-          transform: translateX(0) scale(1.12);
-          opacity: 0;
-        }
-      }
-      @keyframes startup-word {
-        0%,
-        16% {
-          opacity: 0;
-          transform: translateX(1.6vmin);
-        }
-        38%,
-        72% {
-          opacity: 1;
-          transform: translateX(0);
-        }
-        100% {
-          opacity: 0;
-          transform: translateX(0);
+          transform: translate(calc(-50% + var(--logo-dx, 0px)), -50%)
+            scale(var(--logo-scale, 0.55));
         }
       }
       @keyframes startup-letter {
-        0%,
-        18% {
+        from {
           opacity: 0;
           transform: translateY(0.28em);
         }
-        36%,
-        72% {
+        to {
           opacity: 1;
-          transform: translateY(0);
-        }
-        100% {
-          opacity: 0;
           transform: translateY(0);
         }
       }
-      @keyframes startup-sweep {
+      @keyframes startup-sheen {
         0%,
+        8% {
+          opacity: 0;
+          transform: translateX(0) rotate(12deg);
+        }
         12% {
+          opacity: 0.95;
+        }
+        48% {
+          opacity: 0.95;
+          transform: translateX(280%) rotate(12deg);
+        }
+        52%,
+        64% {
           opacity: 0;
-          transform: translateX(0);
+          transform: translateX(0) rotate(12deg);
         }
-        18% {
-          opacity: 1;
-        }
-        40% {
-          opacity: 1;
-          transform: translateX(420%);
-        }
-        44%,
-        50% {
-          opacity: 0;
-          transform: translateX(0);
-        }
-        56% {
+        70% {
           opacity: 0.85;
         }
-        74% {
+        98% {
           opacity: 0.85;
-          transform: translateX(420%);
+          transform: translateX(280%) rotate(12deg);
         }
-        78%,
         100% {
           opacity: 0;
-          transform: translateX(420%);
+          transform: translateX(280%) rotate(12deg);
+        }
+      }
+      @keyframes startup-flare {
+        0%,
+        66% {
+          opacity: 0;
+          transform: translateX(-18%);
+        }
+        78% {
+          opacity: 1;
+        }
+        98%,
+        100% {
+          opacity: 0;
+          transform: translateX(18%);
+        }
+      }
+      @keyframes startup-reveal {
+        to {
+          opacity: 0;
+        }
+      }
+      @keyframes startup-dissolve {
+        to {
+          transform: scale(1.12);
+          opacity: 0;
         }
       }
       @media (prefers-reduced-motion: reduce) {
         .splash-breath,
         #splash[data-ending] .splash-logo,
-        #root[data-arriving],
-        #splash[data-play] .startup-glow,
-        #splash[data-play] .startup-logo,
-        #splash[data-play] .startup-lockup,
-        #splash[data-play] .startup-word,
-        #splash[data-play] .startup-word span,
-        #splash[data-play] .startup-sweep,
-        #splash[data-play] .startup-word {
+        #root[data-arriving] {
           animation: none;
-        }
-      }
-      @media (max-aspect-ratio: 3/4) {
-        .startup-lockup {
-          gap: 2.2vmin;
-        }
-        .startup-word {
-          font-size: calc(var(--splash-size, 288px) * 0.16);
-        }
-        #splash[data-play] .startup-logo {
-          animation-name: startup-logo-portrait;
-        }
-        #splash[data-play] .startup-word {
-          animation-name: startup-word-portrait;
-        }
-        #splash[data-play] .startup-lockup {
-          animation-name: startup-slide-portrait;
-        }
-      }
-      @keyframes startup-slide-portrait {
-        0%,
-        10% {
-          transform: translateX(var(--startup-shift, 0vmin));
-          opacity: 1;
-        }
-        38%,
-        72% {
-          transform: translateX(-3.5vmin);
-          opacity: 1;
-        }
-        100% {
-          transform: translateX(-3.5vmin) scale(1.12);
-          opacity: 0;
-        }
-      }
-      @keyframes startup-word-portrait {
-        0%,
-        16% {
-          opacity: 0;
-          transform: translateX(1.6vmin);
-        }
-        38%,
-        72% {
-          opacity: 1;
-          /* The logo's layout box stays full size while it scales down. */
-          transform: translateX(calc(var(--splash-size, 288px) * -0.29));
-        }
-        100% {
-          opacity: 0;
-          transform: translateX(calc(var(--splash-size, 288px) * -0.29));
-        }
-      }
-      @keyframes startup-logo-portrait {
-        0%,
-        10% {
-          transform: scale(1);
-          opacity: 1;
-        }
-        38%,
-        72% {
-          transform: scale(0.42);
-          opacity: 1;
-        }
-        100% {
-          transform: scale(0.5);
-          opacity: 0;
         }
       }
     </style>
@@ -396,29 +356,48 @@
     <div id="splash" aria-hidden="true">
       <div class="splash-logo">
         <div class="splash-breath">
-          <img src="./logo.png" alt="" />
+          <img
+            src="./logo.png"
+            alt=""
+            style="display: block; width: 100%; height: 100%; object-fit: contain"
+          />
         </div>
       </div>
       <div class="startup-glow"></div>
       <div class="startup-stage">
-        <div class="startup-lockup">
-          <div class="startup-logo">
-            <img src="./logo.png" alt="" />
-          </div>
-          <p class="startup-word">
-            <span>T</span><span>h</span><span>i</span><span>a</span><span>t</span
-            ><span>r</span><span>o</span>
-          </p>
+        <div class="startup-logo">
+          <img src="./logo.png" alt="" />
+          <div class="logo-mask"><div class="sheen"></div></div>
         </div>
-        <div class="startup-sweep"></div>
+        <p class="startup-word">
+          <span style="--i: 0"
+            >T<i class="glyph-mask"><b class="sheen"></b></i></span
+          ><span style="--i: 1"
+            >h<i class="glyph-mask"><b class="sheen"></b></i></span
+          ><span style="--i: 2"
+            >i<i class="glyph-mask"><b class="sheen"></b></i></span
+          ><span style="--i: 3"
+            >a<i class="glyph-mask"><b class="sheen"></b></i></span
+          ><span style="--i: 4"
+            >t<i class="glyph-mask"><b class="sheen"></b></i></span
+          ><span style="--i: 5"
+            >r<i class="glyph-mask"><b class="sheen"></b></i></span
+          ><span style="--i: 6"
+            >o<i class="glyph-mask"><b class="sheen"></b></i
+          ></span>
+        </p>
       </div>
+      <div class="startup-flare"></div>
     </div>
     <script>
       (function () {
         var SETTING = 'aiostreams-web-interface-startup-animation';
         var SESSION = 'thiatro-startup';
-        var PLAY_MS = 2800;
+        var PLAY_MS = 2200;
+        var EXIT_MS = 700;
         var LIMIT_MS = 4000;
+        var VIS_W = 830 / 1024;
+        var VIS_H = 888 / 1024;
         var splash = document.getElementById('splash');
         // In vmin, which keeps its size through a TV's later 1280 px layout.
         var side = Math.min(innerWidth, innerHeight);
@@ -466,58 +445,183 @@
           !seen() && settingOn() && !reduced() && !playbackPath(location.href);
         markSeen();
 
-        function dismiss() {
+        var listeners = [];
+        var swallowUntil = 0;
+        var appReady = !play;
+        var assembled = !play;
+        var ended = false;
+        var holdTimer = 0;
+        var playTimer = 0;
+        var limitTimer = 0;
+
+        function listen(type, fn) {
+          window.addEventListener(type, fn, true);
+          listeners.push([type, fn]);
+        }
+        function unlisten() {
+          for (var i = 0; i < listeners.length; i++)
+            window.removeEventListener(listeners[i][0], listeners[i][1], true);
+          listeners = [];
+        }
+        function chrome(event) {
+          var target = event && event.target;
+          return !!(
+            target &&
+            target.closest &&
+            target.closest('[data-ui="window-controls"], [data-modal-passthrough]')
+          );
+        }
+        function swallow(event) {
+          if (!play || chrome(event)) return;
+          if (!ended || performance.now() <= swallowUntil) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }
+        function finish() {
           if (!splash || splash.dataset.ending !== undefined) return;
+          ended = true;
+          swallowUntil = performance.now() + (play ? EXIT_MS : 750);
           splash.dataset.ending = '';
-          splash.style.pointerEvents = 'none';
-          window.removeEventListener('keydown', skip, true);
-          window.removeEventListener('pointerdown', skip, true);
+          clearTimeout(holdTimer);
+          clearTimeout(playTimer);
+          clearTimeout(limitTimer);
           var root = document.getElementById('root');
-          if (root) root.dataset.arriving = '';
-          var hide = function () {
-            if (
-              play &&
-              root &&
-              !root.childElementCount &&
-              performance.now() < LIMIT_MS
-            )
-              return void setTimeout(hide, 40);
+          if (root && play) root.dataset.arriving = '';
+          setTimeout(function () {
             splash.remove();
             if (root) delete root.dataset.arriving;
-          };
-          setTimeout(hide, play ? 280 : 750);
+            unlisten();
+          }, play ? EXIT_MS : 750);
+        }
+        function dismiss(force) {
+          if (!splash || splash.dataset.ending !== undefined) return;
+          if (play && !force && (!assembled || !appReady)) return;
+          finish();
         }
         function skip(event) {
-          if (!play || splash.dataset.ending !== undefined) return;
+          if (!play || ended || chrome(event)) return false;
           if (event) {
             event.preventDefault();
             event.stopPropagation();
           }
-          dismiss();
+          finish();
+          return true;
+        }
+        function maybeExit() {
+          if (play && assembled && appReady) dismiss(false);
         }
 
-        window.thiatroSkipStartup = skip;
+        window.thiatroSplash = {
+          play: play,
+          ready: function () {
+            appReady = true;
+            maybeExit();
+          },
+          dismiss: dismiss,
+          skip: function () {
+            return skip();
+          },
+        };
+        window.thiatroSkipStartup = function () {
+          skip();
+        };
 
         if (play) {
           splash.dataset.play = '';
-          var word = splash.querySelector('.startup-word');
-          var vmin = (side || Math.min(innerWidth, innerHeight) || 540) / 100;
-          var gap =
-            vmin *
-            (Math.min(innerWidth, innerHeight) === innerWidth &&
-            innerHeight > innerWidth
-              ? 2.2
-              : 3.2);
-          var shift = word ? (word.offsetWidth + gap) / 2 / vmin : 0;
-          splash.style.setProperty('--startup-shift', shift + 'vmin');
-          window.addEventListener('keydown', skip, true);
-          window.addEventListener('pointerdown', skip, true);
+          layout();
+          listen('keydown', skip);
+          listen('keyup', swallow);
+          listen('pointerdown', skip);
+          listen('pointerup', swallow);
+          listen('click', swallow);
+          listen('touchend', swallow);
           window.addEventListener('hashchange', function () {
             if (playbackPath(location.href)) skip();
           });
-          setTimeout(dismiss, PLAY_MS);
+          playTimer = setTimeout(function () {
+            assembled = true;
+            maybeExit();
+          }, PLAY_MS);
+          limitTimer = setTimeout(function () {
+            dismiss(true);
+          }, LIMIT_MS);
         }
-        setTimeout(dismiss, LIMIT_MS);
+
+        function layout() {
+          var vmin = (side || 540) / 100;
+          var splashPx = side ? (28800 / side) * vmin : 288;
+          var word = splash.querySelector('.startup-word');
+          var visH = Math.min(innerHeight * 0.26, innerWidth * 0.2, 176);
+          var gap, textW, visW, lockW, guard = 0;
+          var canvas = document.createElement('canvas');
+          var ctx = canvas.getContext('2d');
+          function measure() {
+            splash.style.setProperty(
+              '--word-size',
+              (visH * 0.7) / vmin + 'vmin'
+            );
+            // The rendered word, including letter-spacing, which canvas measureText leaves out.
+            textW = word.offsetWidth;
+            if (!textW) {
+              ctx.font =
+                '600 ' +
+                visH * 0.7 +
+                'px Inter, Roboto, "Segoe UI", sans-serif';
+              textW = ctx.measureText('Thiatro').width;
+            }
+            gap = visH * 0.17;
+            visW = visH * (VIS_W / VIS_H);
+            lockW = visW + gap + textW;
+          }
+          measure();
+          while (
+            guard++ < 12 &&
+            (lockW > innerWidth * 0.9 || visH > innerHeight * 0.42)
+          ) {
+            visH *= 0.92;
+            measure();
+          }
+          var finalBox = visH / VIS_H;
+          var logoDx = -lockW / 2 + visW / 2;
+          var wordX = -lockW / 2 + visW + gap;
+          splash.style.setProperty('--logo-scale', String(finalBox / splashPx));
+          splash.style.setProperty('--logo-dx', logoDx / vmin + 'vmin');
+          splash.style.setProperty('--word-x', wordX / vmin + 'vmin');
+          maskLetters(word);
+          requestAnimationFrame(function () {
+            maskLetters(word);
+          });
+        }
+        if (play && document.fonts && document.fonts.ready)
+          document.fonts.ready.then(function () {
+            if (!ended) layout();
+          });
+        function maskLetters(word) {
+          if (!word) return;
+          var spans = word.querySelectorAll('span');
+          var font = getComputedStyle(word).font;
+          for (var i = 0; i < spans.length; i++) {
+            var span = spans[i];
+            var ch = span.childNodes[0] && span.childNodes[0].textContent;
+            var mask = span.querySelector('.glyph-mask');
+            if (!ch || !mask) continue;
+            var rect = span.getBoundingClientRect();
+            var w = Math.max(2, Math.ceil(rect.width) || 32);
+            var h = Math.max(2, Math.ceil(rect.height) || 48);
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.font = font;
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#fff';
+            ctx.fillText(ch, 0, h / 2);
+            var url = 'url(' + canvas.toDataURL() + ')';
+            mask.style.webkitMaskImage = url;
+            mask.style.maskImage = url;
+          }
+        }
 
         // The Android app covers the page until this shows.
         var app = window.aiostreamsApp;

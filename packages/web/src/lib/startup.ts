@@ -5,7 +5,7 @@ export const STARTUP_SETTING_KEY = 'aiostreams-web-interface-startup-animation';
 export const STARTUP_SESSION_KEY = 'thiatro-startup';
 
 /** Full play of the startup animation, dissolve included. */
-export const STARTUP_MS = 2800;
+export const STARTUP_MS = 2900;
 
 /** Always removes the splash, even if the animation never finishes. */
 export const STARTUP_LIMIT_MS = 4000;

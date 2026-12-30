@@ -540,10 +540,9 @@ export const settings = {
       'home',
       START_PAGES
     ),
-    /** The logo animation on a cold start. */
-    startupAnimation: device<boolean>(
-      'aiostreams-web-interface-startup-animation',
-      true
+    /** The logo animation on a cold start. Local: the splash reads it before settings sync. */
+    startupAnimation: local(
+      device<boolean>('aiostreams-web-interface-startup-animation', true)
     ),
     /** Where a touch screen wide enough for the sidebar keeps the navigation. */
     touchNavigation: device<TouchNavigation>(
