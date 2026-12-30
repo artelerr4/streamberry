@@ -97,8 +97,7 @@
       }
 
       .startup-glow,
-      .startup-stage,
-      .startup-flare {
+      .startup-stage {
         display: none;
       }
       #splash[data-play] {
@@ -109,8 +108,7 @@
         display: none;
       }
       #splash[data-play] .startup-glow,
-      #splash[data-play] .startup-stage,
-      #splash[data-play] .startup-flare {
+      #splash[data-play] .startup-stage {
         display: block;
       }
       .startup-glow {
@@ -147,12 +145,15 @@
         position: relative;
         z-index: 0;
       }
-      .logo-mask,
-      .glyph-mask {
+      .logo-mask {
         position: absolute;
         inset: 0;
+        z-index: 1;
         overflow: hidden;
         pointer-events: none;
+        visibility: hidden;
+        -webkit-mask-image: url('./logo.png');
+        mask-image: url('./logo.png');
         -webkit-mask-repeat: no-repeat;
         mask-repeat: no-repeat;
         -webkit-mask-position: center;
@@ -160,10 +161,8 @@
         -webkit-mask-size: contain;
         mask-size: contain;
       }
-      .logo-mask {
-        z-index: 1;
-        -webkit-mask-image: url('./logo.png');
-        mask-image: url('./logo.png');
+      #splash[data-mask] .logo-mask {
+        visibility: visible;
       }
       .sheen {
         position: absolute;
@@ -204,26 +203,28 @@
         opacity: 0;
         transform: translateY(0.28em);
       }
-      .glyph-mask {
-        -webkit-mask-size: 100% 100%;
-        mask-size: 100% 100%;
-      }
-      .startup-flare {
+      .startup-word > .word-sheen {
         position: absolute;
-        left: 8%;
-        right: 8%;
-        top: 50%;
-        height: 2px;
-        margin-top: -1px;
-        background: linear-gradient(
-          90deg,
-          rgba(150, 180, 255, 0),
-          rgba(255, 255, 255, 0.1),
-          rgba(150, 180, 255, 0)
-        );
-        opacity: 0;
-        transform: translateX(-18%);
+        left: 0;
+        top: 0;
+        color: transparent;
         pointer-events: none;
+        white-space: nowrap;
+        transform: none;
+        background-image: linear-gradient(
+          105deg,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(170, 210, 255, 0.15) 28%,
+          rgba(255, 255, 255, 0.95) 50%,
+          rgba(255, 214, 186, 0.35) 68%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        background-repeat: no-repeat;
+        background-size: 42% 100%;
+        background-position: -50% 0;
+        -webkit-background-clip: text;
+        background-clip: text;
+        opacity: 0;
       }
       #splash[data-play] .startup-glow {
         animation: startup-glow 2.2s ease-out both;
@@ -231,28 +232,26 @@
       #splash[data-play] .startup-logo {
         animation: startup-logo 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
       }
-      #splash[data-play] .startup-word span {
+      #splash[data-play] .startup-word span:not(.word-sheen) {
         animation: startup-letter 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) both;
         animation-delay: calc(0.82s + var(--i, 0) * 0.052s);
       }
       #splash[data-play] .sheen {
         animation: startup-sheen 2.2s ease-in-out both;
       }
-      #splash[data-play] .startup-flare {
-        animation: startup-flare 2.2s ease-in-out both;
+      #splash[data-play] .startup-word > .word-sheen {
+        animation: startup-word-sheen 0.34s ease-in-out 2.16s both;
       }
       #splash[data-play][data-ending] {
         /* Keep the dissolving overlay in front so the skip press cannot land on the app. */
         pointer-events: auto;
-        background: transparent;
-        animation: startup-reveal 0.7s ease-out forwards;
+        animation: startup-reveal 0.5s ease-out forwards;
       }
       #splash[data-play][data-ending] .startup-stage {
-        animation: startup-dissolve 0.7s ease-in forwards;
+        animation: startup-dissolve 0.32s ease-in forwards;
       }
-      #splash[data-play][data-ending] .startup-glow,
-      #splash[data-play][data-ending] .startup-flare {
-        animation: startup-reveal 0.45s ease-out forwards;
+      #splash[data-play][data-ending] .startup-glow {
+        animation: startup-reveal 0.32s ease-out forwards;
       }
       @keyframes startup-glow {
         0% {
@@ -314,19 +313,20 @@
           transform: translateX(280%) rotate(12deg);
         }
       }
-      @keyframes startup-flare {
-        0%,
-        66% {
+      @keyframes startup-word-sheen {
+        0% {
           opacity: 0;
-          transform: translateX(-18%);
+          background-position: -45% 0;
         }
-        78% {
+        18% {
           opacity: 1;
         }
-        98%,
+        82% {
+          opacity: 1;
+        }
         100% {
           opacity: 0;
-          transform: translateX(18%);
+          background-position: 145% 0;
         }
       }
       @keyframes startup-reveal {
@@ -370,31 +370,20 @@
           <div class="logo-mask"><div class="sheen"></div></div>
         </div>
         <p class="startup-word">
-          <span style="--i: 0"
-            >T<i class="glyph-mask"><b class="sheen"></b></i></span
-          ><span style="--i: 1"
-            >h<i class="glyph-mask"><b class="sheen"></b></i></span
-          ><span style="--i: 2"
-            >i<i class="glyph-mask"><b class="sheen"></b></i></span
-          ><span style="--i: 3"
-            >a<i class="glyph-mask"><b class="sheen"></b></i></span
-          ><span style="--i: 4"
-            >t<i class="glyph-mask"><b class="sheen"></b></i></span
-          ><span style="--i: 5"
-            >r<i class="glyph-mask"><b class="sheen"></b></i></span
-          ><span style="--i: 6"
-            >o<i class="glyph-mask"><b class="sheen"></b></i
-          ></span>
+          <span style="--i: 0">T</span><span style="--i: 1">h</span
+          ><span style="--i: 2">i</span><span style="--i: 3">a</span
+          ><span style="--i: 4">t</span><span style="--i: 5">r</span
+          ><span style="--i: 6">o</span
+          ><span class="word-sheen" aria-hidden="true">Thiatro</span>
         </p>
       </div>
-      <div class="startup-flare"></div>
     </div>
     <script>
       (function () {
         var SETTING = 'aiostreams-web-interface-startup-animation';
         var SESSION = 'thiatro-startup';
-        var PLAY_MS = 2200;
-        var EXIT_MS = 700;
+        var PLAY_MS = 2500;
+        var EXIT_MS = 500;
         var LIMIT_MS = 4000;
         var VIS_W = 830 / 1024;
         var VIS_H = 888 / 1024;
@@ -588,39 +577,17 @@
           splash.style.setProperty('--logo-scale', String(finalBox / splashPx));
           splash.style.setProperty('--logo-dx', logoDx / vmin + 'vmin');
           splash.style.setProperty('--word-x', wordX / vmin + 'vmin');
-          maskLetters(word);
-          requestAnimationFrame(function () {
-            maskLetters(word);
-          });
         }
         if (play && document.fonts && document.fonts.ready)
           document.fonts.ready.then(function () {
             if (!ended) layout();
           });
-        function maskLetters(word) {
-          if (!word) return;
-          var spans = word.querySelectorAll('span');
-          var font = getComputedStyle(word).font;
-          for (var i = 0; i < spans.length; i++) {
-            var span = spans[i];
-            var ch = span.childNodes[0] && span.childNodes[0].textContent;
-            var mask = span.querySelector('.glyph-mask');
-            if (!ch || !mask) continue;
-            var rect = span.getBoundingClientRect();
-            var w = Math.max(2, Math.ceil(rect.width) || 32);
-            var h = Math.max(2, Math.ceil(rect.height) || 48);
-            var canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            var ctx = canvas.getContext('2d');
-            ctx.font = font;
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#fff';
-            ctx.fillText(ch, 0, h / 2);
-            var url = 'url(' + canvas.toDataURL() + ')';
-            mask.style.webkitMaskImage = url;
-            mask.style.maskImage = url;
-          }
+        if (play) {
+          var maskProbe = new Image();
+          maskProbe.onload = function () {
+            if (maskProbe.naturalWidth) splash.dataset.mask = '';
+          };
+          maskProbe.src = './logo.png';
         }
 
         // The Android app covers the page until this shows.
