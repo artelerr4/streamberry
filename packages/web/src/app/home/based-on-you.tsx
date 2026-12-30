@@ -24,7 +24,7 @@ export function BasedOnYouRow() {
   if (!pending && !items.length) return null;
   const serverGenres = recommendations.data?.Genres;
   const genres = (
-    serverGenres && !recommendations.data?.GenresPending
+    serverGenres?.length && !recommendations.data?.GenresPending
       ? serverGenres.map((entry) => entry.Name)
       : recommendationGenres(items)
   ).slice(0, GENRE_TILES);

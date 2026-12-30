@@ -94,6 +94,8 @@ interface CachedProfilePayload {
 }
 
 const inflight = new Map<string, Promise<BecauseYouWatchedResult>>();
+/** Successful TMDB id lookups, keyed by `kind|baseId`. */
+const resolvedTmdbIds = new Map<string, number>();
 
 export function tmdbRecsCacheKey(
   mediaType: 'movie' | 'tv',
@@ -399,16 +401,56 @@ async function resolveTitleTmdb(
   tmdb: TMDBMetadata | null,
   resolveTmdb?: BecauseYouWatchedDeps['resolveTmdb']
 ): Promise<number | undefined> {
-  if (resolveTmdb) return resolveTmdb(title);
+  const cacheKey = `${title.kind}|${title.baseId}`;
+  const cached = resolvedTmdbIds.get(cacheKey);
+  if (cached) return cached;
+  if (resolveTmdb) {
+    const resolved = await resolveTmdb(title);
+    if (resolved) resolvedTmdbIds.set(cacheKey, resolved);
+    return resolved;
+  }
   const mapped = tmdbIdFromBaseId(title.kind, title.baseId);
-  if (mapped) return mapped;
+  if (mapped) {
+    resolvedTmdbIds.set(cacheKey, mapped);
+    return mapped;
+  }
   if (!tmdb) return undefined;
   const parsed = IdParser.parse(
     title.baseId,
     title.kind === 'movie' ? 'movie' : 'series'
   );
   if (!parsed) return undefined;
-  return tmdb.resolveTmdbId(parsed);
+  const resolved = await tmdb.resolveTmdbId(parsed);
+  if (resolved) resolvedTmdbIds.set(cacheKey, resolved);
+  return resolved;
+}
+
+/** Apply cached TMDB ids without a network lookup. */
+export function applyCachedHistoryTmdb(history: WatchedTitle[]): void {
+  for (const title of history) {
+    if (title.tmdbId) continue;
+    const cached = resolvedTmdbIds.get(`${title.kind}|${title.baseId}`);
+    if (cached) title.tmdbId = cached;
+  }
+}
+
+/**
+ * Fill `tmdbId` on collapsed history the same way the Home recommender does:
+ * local id maps first, then a TMDB lookup. Resolutions are cached so later
+ * Based on You and genre paths reuse them.
+ */
+export async function resolveHistoryTmdb(
+  history: WatchedTitle[],
+  userData: UserData,
+  resolveTmdb?: BecauseYouWatchedDeps['resolveTmdb']
+): Promise<WatchedSet> {
+  watchedSetOf(history);
+  const tmdb = tmdbFor(userData);
+  for (const title of history) {
+    if (title.tmdbId) continue;
+    title.tmdbId = await resolveTitleTmdb(title, tmdb, resolveTmdb);
+  }
+  return watchedSetOf(history);
 }
 
 async function openDefault(
@@ -449,12 +491,11 @@ async function computeProfileRows(
   deps: BecauseYouWatchedDeps
 ): Promise<BecauseYouWatchedResult> {
   const tmdb = tmdbFor(userData);
-  const watched = watchedSetOf(history);
-  for (const title of history) {
-    if (title.tmdbId) continue;
-    title.tmdbId = await resolveTitleTmdb(title, tmdb, deps.resolveTmdb);
-  }
-  const refreshed = watchedSetOf(history);
+  const refreshed = await resolveHistoryTmdb(
+    history,
+    userData,
+    deps.resolveTmdb
+  );
   const seeds = weighSeeds(history);
   const historyKey = historyFingerprint(history);
   if (!seeds.length) return { historyKey, rows: [] };

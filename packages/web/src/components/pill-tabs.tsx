@@ -51,35 +51,38 @@ export function PillTabs<T>({
         ? tabList
         : { role: 'radiogroup', 'data-nav-enter': '[aria-checked=true]' })}
       className={cn(
-        'over-art flex w-fit max-w-full flex-none gap-1 overflow-x-auto rounded-full bg-gray-900 p-1 [scrollbar-width:none]',
+        // Room for a 3px outline with 3px offset; overflow-x-auto would clip it.
+        'over-art -m-1.5 flex w-fit min-w-0 max-w-full shrink overflow-x-auto p-1.5 [scrollbar-width:none]',
         className
       )}
     >
-      {options.map((option) => {
-        const selected = option.value === value;
-        return (
-          <Button
-            key={String(option.value)}
-            data-ui="pill-tab"
-            data-selected={selected || undefined}
-            size="xs"
-            intent={selected ? 'white' : 'gray-basic'}
-            className="over-art h-7 rounded-full px-3"
-            aria-label={option.icon ? option.label : undefined}
-            {...(pick === 'focus'
-              ? tab(selected, () => choose(option.value))
-              : { role: 'radio', 'aria-checked': selected })}
-            onClick={() => choose(option.value)}
-          >
-            {option.icon ?? option.label}
-            {option.note && (
-              <span data-ui="pill-tab-note" className="ms-1.5 opacity-60">
-                {option.note}
-              </span>
-            )}
-          </Button>
-        );
-      })}
+      <div className="flex w-max flex-none gap-1 rounded-full bg-gray-900 p-1">
+        {options.map((option) => {
+          const selected = option.value === value;
+          return (
+            <Button
+              key={String(option.value)}
+              data-ui="pill-tab"
+              data-selected={selected || undefined}
+              size="xs"
+              intent={selected ? 'white' : 'gray-basic'}
+              className="over-art h-7 rounded-full px-3"
+              aria-label={option.icon ? option.label : undefined}
+              {...(pick === 'focus'
+                ? tab(selected, () => choose(option.value))
+                : { role: 'radio', 'aria-checked': selected })}
+              onClick={() => choose(option.value)}
+            >
+              {option.icon ?? option.label}
+              {option.note && (
+                <span data-ui="pill-tab-note" className="ms-1.5 opacity-60">
+                  {option.note}
+                </span>
+              )}
+            </Button>
+          );
+        })}
+      </div>
     </div>
   );
 }

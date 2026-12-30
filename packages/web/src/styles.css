@@ -530,7 +530,7 @@ html[data-art-wash][data-art-glass='liquid']:not(.playing)
     0 12px 32px -12px rgb(0 0 0 / 0.6);
 }
 /* Over the art wash, the page's colour shows through its controls. */
-html[data-art-wash]:not(.playing) .over-art[data-ui='pill-tabs'] {
+html[data-art-wash]:not(.playing) .over-art[data-ui='pill-tabs'] > div {
   background-color: rgb(0 0 0 / 0.28);
 }
 html[data-art-wash]:not(.playing) .over-art[data-ui='pill-tab'][data-selected] {
