@@ -4300,6 +4300,10 @@ msgstr "הווידאו מתנגן מהר יותר כל עוד המקש לחוץ,
 msgid "Plays the heights in TrueHD Atmos and DTS:X, on a receiver with Atmos or headphones with spatial audio. Off, they play as plain surround sound. Needs Channels on Automatic, and Dialogue boost and Night mode off."
 msgstr "מפעיל את ערוצי הגובה בפורמטים TrueHD Atmos ו-DTS:X במקלט התומך ב-Atmos או באוזניות עם שמע מרחבי. כשהאפשרות כבויה, השמע מופעל כצליל היקפי רגיל. יש להגדיר את הערוצים למצב אוטומטי, ולכבות את הגברת הדיבור ואת מצב הלילה."
 
+#: src/app/settings/interface.tsx
+msgid "Plays the logo animation when the app starts. Any key, tap or remote press skips it."
+msgstr ""
+
 #: src/app/settings/about.tsx
 msgid "Plays the video."
 msgstr "ניגון הווידאו."
@@ -5534,6 +5538,14 @@ msgstr "בהכנה…"
 #: src/app/settings/subtitles.tsx
 msgid "Starts without subtitles."
 msgstr "הווידאו מתחיל בלי כתוביות."
+
+#: src/app/settings/interface.tsx
+msgid "Startup"
+msgstr ""
+
+#: src/app/settings/interface.tsx
+msgid "Startup animation"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "State"

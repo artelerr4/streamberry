@@ -4353,6 +4353,10 @@ msgstr "Spielt schneller ab, solange die Taste gedrückt bleibt, mit der unter W
 msgid "Plays the heights in TrueHD Atmos and DTS:X, on a receiver with Atmos or headphones with spatial audio. Off, they play as plain surround sound. Needs Channels on Automatic, and Dialogue boost and Night mode off."
 msgstr ""
 
+#: src/app/settings/interface.tsx
+msgid "Plays the logo animation when the app starts. Any key, tap or remote press skips it."
+msgstr ""
+
 #: src/app/settings/about.tsx
 msgid "Plays the video."
 msgstr "Spielt das Video ab."
@@ -5598,6 +5602,14 @@ msgstr "Wird gestartet…"
 #: src/app/settings/subtitles.tsx
 msgid "Starts without subtitles."
 msgstr "Startet ohne Untertitel."
+
+#: src/app/settings/interface.tsx
+msgid "Startup"
+msgstr ""
+
+#: src/app/settings/interface.tsx
+msgid "Startup animation"
+msgstr ""
 
 #: src/lib/streams/index.ts
 #, fuzzy

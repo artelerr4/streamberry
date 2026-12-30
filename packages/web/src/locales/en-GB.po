@@ -4296,6 +4296,10 @@ msgstr "Plays faster for as long as the key is held, at the speed set in Playbac
 msgid "Plays the heights in TrueHD Atmos and DTS:X, on a receiver with Atmos or headphones with spatial audio. Off, they play as plain surround sound. Needs Channels on Automatic, and Dialogue boost and Night mode off."
 msgstr "Plays the heights in TrueHD Atmos and DTS:X, on a receiver with Atmos or headphones with spatial audio. Off, they play as plain surround sound. Needs Channels on Automatic, and Dialogue boost and Night mode off."
 
+#: src/app/settings/interface.tsx
+msgid "Plays the logo animation when the app starts. Any key, tap or remote press skips it."
+msgstr "Plays the logo animation when the app starts. Any key, tap or remote press skips it."
+
 #: src/app/settings/about.tsx
 msgid "Plays the video."
 msgstr "Plays the video."
@@ -5530,6 +5534,14 @@ msgstr "Starting…"
 #: src/app/settings/subtitles.tsx
 msgid "Starts without subtitles."
 msgstr "Starts without subtitles."
+
+#: src/app/settings/interface.tsx
+msgid "Startup"
+msgstr "Startup"
+
+#: src/app/settings/interface.tsx
+msgid "Startup animation"
+msgstr "Startup animation"
 
 #: src/lib/streams/index.ts
 msgid "State"
