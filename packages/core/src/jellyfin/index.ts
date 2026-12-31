@@ -26,4 +26,7 @@ export * from './channel-name.js';
 export * from './lineup-prefs.js';
 export * from './sports.js';
 export * from './sports-guide.js';
+export * from './sports-match.js';
+export * from './sports-fixtures.js';
+export * from './sports-badge.js';
 export * from './collection-import.js';

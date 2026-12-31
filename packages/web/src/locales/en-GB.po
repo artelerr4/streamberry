@@ -2296,7 +2296,7 @@ msgstr "Follow"
 msgid "Follow teams"
 msgstr "Follow teams"
 
-#: src/app/sports/page.tsx
+#: src/app/sports/match-card.tsx
 msgid "Following"
 msgstr "Following"
 
@@ -2979,10 +2979,13 @@ msgstr "Lists versions that play straight from a torrent's peers."
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
 msgstr "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
 
-#: src/app/sports/page.tsx
 #: src/features/player/live.tsx
 msgid "Live"
 msgstr "Live"
+
+#: src/app/sports/match-card.tsx
+msgid "LIVE"
+msgstr "LIVE"
 
 #: src/app/sports/page.tsx
 msgid "Live now"

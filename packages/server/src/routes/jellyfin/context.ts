@@ -345,6 +345,7 @@ const ANONYMOUS_OK = [
   /^\/userimage$/i,
   /^\/users\/[^/]+\/images(\/|$)/i,
   /^\/images\/general\//i,
+  /^\/livetv\/sportsbadge$/i,
   /^\/videos\/[^/]+\/stream(\.|\/|$)/i,
   /^\/videos\/[^/]+\/[^/]+\/subtitles\//i,
   /^\/items\/[^/]+\/(download|file)$/i,
