@@ -52,7 +52,10 @@ class PlayerChannel(
     private val passthrough: (List<String>) -> List<String> = { emptyList() },
     /** The device's trusted roots as PEM, for reading a file's index outside the players. */
     private val trustedRoots: () -> ByteArray? = { null },
+    /** Where a live channel's timeshift buffer is written; missing turns timeshift off. */
+    timeshiftDir: File? = null,
 ) : Engine.Listener {
+    private val timeshift = timeshiftDir?.let(::LiveTimeshift)
     private val main = Handler(Looper.getMainLooper())
     private var state = PlayerState()
     private var tracks = emptyList<PlayerTrack>()
@@ -111,7 +114,7 @@ class PlayerChannel(
         reference?.let(next::watchSubtitleLines)
         if (reload) loaded?.let { load ->
             val from = if (load.live) null else at?.takeIf { it > 0 }
-            next.load(load.copy(startMs = from ?: load.startMs, append = false))
+            next.load(timeshifted(load.copy(startMs = from ?: load.startMs, append = false)))
         }
     }
 
@@ -146,6 +149,7 @@ class PlayerChannel(
             "player-stop" -> {
                 leave(closed = true)
                 loaded = null
+                timeshift?.stop()
                 engine.stop()
                 thumbnailer.execute(::closeThumbnails)
             }
@@ -224,7 +228,25 @@ class PlayerChannel(
         )
         showVideo(true)
         loaded = request
-        engine.load(request)
+        if (request.live && timeshift != null && !request.append) {
+            reader.execute {
+                val play = timeshifted(request)
+                main.post { if (loaded === request) engine.load(play) }
+            }
+        } else engine.load(timeshifted(request))
+    }
+
+    /** Live channels play from this device's rolling buffer when it fills in time. */
+    private fun timeshifted(request: LoadRequest): LoadRequest {
+        val shift = timeshift ?: return request
+        if (!request.live || request.append) {
+            if (!request.append) shift.stop()
+            return request
+        }
+        if (shift.holds(request.url))
+            return shift.activeUrl?.let { request.copy(url = it) } ?: request
+        val local = shift.start(request.url, request.headers)
+        return if (local != null) request.copy(url = local) else request
     }
 
     override fun onUnplayable(error: String) {

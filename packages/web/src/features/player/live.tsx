@@ -21,6 +21,11 @@ import { zapTo } from '@/lib/playback/session';
 import type { PlayerController } from '@/lib/playback/controller';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { ChannelList, useRowSchedules } from '@/features/live-tv/channel-list';
+import { usePlayhead } from '@/lib/playback/playhead';
+import { SeekBar } from './seek-bar';
+import type { Segment } from './segments';
+
+const NO_LIVE_SEGMENTS: Segment[] = [];
 
 /** The channel zapped away from, which the sheet offers to go back to. */
 let previousChannel: string | null = null;
@@ -103,15 +108,17 @@ export function useLiveChannel(
   };
 }
 
-/** How far a pause left a live source behind its edge, by the clock. */
+/** How far playback is behind the live edge, from the timeshift window or a pause. */
 export function useBehindLive(player: PlayerController) {
-  const { paused, reconnecting } = player.state;
+  const { paused, reconnecting, durationMs } = player.state;
+  const windowed = durationMs > 0 && Number.isFinite(durationMs);
+  const positionMs = usePlayhead(player.playhead, (h) => h.positionMs);
   const [behindMs, setBehindMs] = React.useState(0);
   const [pausedAt, setPausedAt] = React.useState<number | null>(null);
   /** Pauses before the source last joined its edge don't count. */
   const joinedAt = React.useRef(0);
   React.useEffect(() => {
-    if (!paused) return;
+    if (windowed || !paused) return;
     const at = Date.now();
     setPausedAt(at);
     return () => {
@@ -119,7 +126,7 @@ export function useBehindLive(player: PlayerController) {
       const from = Math.max(at, joinedAt.current);
       setBehindMs((ms) => ms + Math.max(0, Date.now() - from));
     };
-  }, [paused]);
+  }, [paused, windowed]);
   const join = React.useCallback(() => {
     joinedAt.current = Date.now();
     setBehindMs(0);
@@ -127,13 +134,20 @@ export function useBehindLive(player: PlayerController) {
   React.useEffect(() => {
     if (reconnecting) join();
   }, [reconnecting, join]);
-  const now = useNow(1000, pausedAt !== null);
+  const now = useNow(1000, windowed || pausedAt !== null);
   const goLive = () => {
     join();
     player.goLive?.();
   };
+  const fromWindow = windowed
+    ? Math.max(0, durationMs - Math.max(0, positionMs))
+    : 0;
   return {
-    behindMs: behindMs + (pausedAt === null ? 0 : Math.max(0, now - pausedAt)),
+    behindMs: windowed
+      ? fromWindow
+      : behindMs + (pausedAt === null ? 0 : Math.max(0, now - pausedAt)),
+    windowed,
+    durationMs: windowed ? durationMs : 0,
     goLive,
   };
 }
@@ -143,16 +157,23 @@ export function LiveBar({
   channel,
   behindMs,
   onGoLive,
+  player,
+  durationMs = 0,
+  onSeek,
 }: {
   channel: LiveChannel;
   behindMs: number;
   onGoLive(): void;
+  player?: PlayerController;
+  durationMs?: number;
+  onSeek?(ms: number): void;
 }) {
   const now = useNow();
   const { programme } = channel;
-  const behind = behindMs >= 1000;
+  const behind = behindMs >= 8000;
   const from = programme?.StartDate ? airTime(programme.StartDate) : null;
   const to = programme?.EndDate ? airTime(programme.EndDate) : null;
+  const windowed = !!player && durationMs > 0 && !!onSeek;
   return (
     <div data-ui="player-live" className="space-y-2 px-0.5 pb-2">
       <div className="flex items-center gap-3 text-xs sm:text-[length:var(--time)]">
@@ -203,14 +224,28 @@ export function LiveBar({
           </span>
         )}
       </div>
-      <div className="h-1 overflow-hidden rounded-full bg-white/20">
-        <div
-          className="h-full bg-white"
-          style={{
-            width: `${programme ? airedShare(programme, now) * 100 : 100}%`,
-          }}
+      {windowed ? (
+        <SeekBar
+          playhead={player.playhead}
+          durationMs={durationMs}
+          segments={NO_LIVE_SEGMENTS}
+          chapters={[]}
+          previewPicture={false}
+          handle
+          onSeek={onSeek}
+          onStep={() => {}}
+          onTogglePlay={() => player.togglePlay()}
         />
-      </div>
+      ) : (
+        <div className="h-1 overflow-hidden rounded-full bg-white/20">
+          <div
+            className="h-full bg-white"
+            style={{
+              width: `${programme ? airedShare(programme, now) * 100 : 100}%`,
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

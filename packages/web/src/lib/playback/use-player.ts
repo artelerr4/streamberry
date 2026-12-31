@@ -689,6 +689,18 @@ export function usePlayer(
     sound: engine.sound,
     fit: engine.fits,
     retry,
-    goLive: liveSource ? reopen : undefined,
+    goLive: liveSource
+      ? () => {
+          const duration = live.current.durationMs;
+          if (duration > 0 && Number.isFinite(duration)) {
+            // Seek past the end so the engine lands on the live edge.
+            engine.seek(duration);
+            playhead.set({ positionMs: Math.max(0, duration - 3_000) });
+            if (live.current.paused) engine.setPaused(false);
+            return;
+          }
+          reopen();
+        }
+      : undefined,
   };
 }

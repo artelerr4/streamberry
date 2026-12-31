@@ -72,7 +72,7 @@ export function PictureInPicture({
   useLiftSubtitles(player, bottomBar, visible);
 
   const skip = (deltaMs: number) => {
-    if (live) return;
+    if (live && !(durationMs > 0 && Number.isFinite(durationMs))) return;
     seekBy(deltaMs);
     showSeekFlash(deltaMs);
   };
@@ -152,7 +152,7 @@ export function PictureInPicture({
           </div>
         </div>
         <div className="flex items-center justify-center gap-3">
-          {!live && (
+          {(!live || (durationMs > 0 && Number.isFinite(durationMs))) && (
             <PipButton
               name="back"
               label={plural(stepSeconds, {
@@ -173,7 +173,7 @@ export function PictureInPicture({
           >
             {paused ? <LuPlay className="ms-0.5" /> : <LuPause />}
           </PipButton>
-          {!live && (
+          {(!live || (durationMs > 0 && Number.isFinite(durationMs))) && (
             <PipButton
               name="forward"
               label={plural(stepSeconds, {
@@ -187,12 +187,9 @@ export function PictureInPicture({
           )}
         </div>
         <div ref={bottomBar} className="px-3 pb-1.5 [--time:0.75rem]">
-          {!live && durationMs > 0 && (
+          {durationMs > 0 && (
             <>
-              <PlayerTime
-                durationMs={durationMs}
-                playhead={player.playhead}
-              />
+              <PlayerTime durationMs={durationMs} playhead={player.playhead} />
               <SeekBar
                 playhead={player.playhead}
                 durationMs={durationMs}
