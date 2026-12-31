@@ -5,14 +5,12 @@ import {
   APIError,
   config as appConfig,
   constants,
-  decodeItemId,
   isEncrypted,
 } from '@aiostreams/core';
 import {
   jellyfinApiRateLimiter,
   jellyfinImageRateLimiter,
   jellyfinLoginRateLimiter,
-  stremioStreamRateLimiter,
 } from '../../middlewares/ratelimit.js';
 import { jellyfinContext } from './context.js';
 import systemRouter, { serverName } from './system.js';
@@ -68,17 +66,6 @@ const LOGIN_LIKE =
   /^\/(users\/authenticatebyname|users\/authenticatewithquickconnect|quickconnect\/(authorize|initiate))$/i;
 const IMAGE_LIKE =
   /^\/(items\/[^/]+\/images|persons\/[^/]+\/images|userimage|users\/[^/]+\/images|images\/general)(\/|$)/i;
-const STREAM_LIKE = /^\/items\/[^/]+\/(playbackinfo|mediasources)$/i;
-
-async function liveChannelPlayback(req: express.Request): Promise<boolean> {
-  const itemId = req.path.split('/')[2];
-  if (!itemId) return false;
-  const decoded = await decodeItemId(itemId).catch(() => null);
-  if (!decoded || decoded.kind !== 'descriptor') return false;
-  const descriptor = decoded.descriptor;
-  if (descriptor.k === 'program') return true;
-  return descriptor.k === 'movie' && descriptor.t === 'tv';
-}
 /* Routes whose bodies are worth revalidating rather than re-sending. */
 const CACHEABLE =
   /^\/(items\/[^/]+\/images|persons\/[^/]+\/images|userimage|users\/[^/]+\/images|images\/general|videos\/)/i;
@@ -189,16 +176,10 @@ export function createJellyfinRouter(): Router {
       jellyfinLoginRateLimiter(req, res, next);
     } else if (IMAGE_LIKE.test(req.path)) {
       jellyfinImageRateLimiter(req, res, next);
-    } else if (STREAM_LIKE.test(req.path)) {
-      // Live channels play their own stream. The 10/15s stream limiter is for
-      // title resolves, and a few Sports or Live TV presses would hit it.
-      void liveChannelPlayback(req)
-        .then((live) => {
-          if (live) jellyfinApiRateLimiter(req, res, next);
-          else stremioStreamRateLimiter(req, res, next);
-        })
-        .catch(next);
     } else {
+      // PlaybackInfo uses this API limiter. Title resolves still use the
+      // 10/15s stream limiter in the playback handler, after a live channel
+      // can be recognised from its meta. Channel ids are not always type `tv`.
       jellyfinApiRateLimiter(req, res, next);
     }
   });
