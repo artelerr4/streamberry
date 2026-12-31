@@ -38,7 +38,12 @@ import type {
 } from './engine';
 import { usePlayheadWriter } from './playhead';
 import { shortOfTitle } from './sources';
-import { visiblePlaybackError } from './banner';
+import {
+  noteLivePause,
+  noteLivePosition,
+  startLiveStop,
+  visiblePlaybackError,
+} from './banner';
 import { thumbnailFeed } from './thumbnails';
 import { chooseTracks, serverFacts, trackFacts } from './track-picks';
 import { createLive } from '@/lib/live-value';
@@ -229,10 +234,10 @@ export function usePlayer(
   };
   const liveStopped = React.useRef(false);
   const stoppedAt = React.useRef(0);
-  const resumeChecks = React.useRef(0);
+  const liveResume = React.useRef(startLiveStop());
   const restart = () => {
     liveStopped.current = false;
-    resumeChecks.current = 0;
+    liveResume.current = startLiveStop();
     setRetry(undefined);
     patch({ error: null, started: false, loaded: false, waiting: true });
   };
@@ -240,7 +245,7 @@ export function usePlayer(
   // Reopening keeps the last picture and the controls up, unlike a restart.
   const reopen = () => {
     liveStopped.current = false;
-    resumeChecks.current = 0;
+    liveResume.current = startLiveStop();
     setRetry(undefined);
     patch({ error: null, waiting: true });
     engine.load({ ...latestFile.current(0), paused: false });
@@ -252,9 +257,10 @@ export function usePlayer(
       if (await latest.current.onLiveFailed?.()) return;
       liveStopped.current = true;
       stoppedAt.current = playhead.positionMs;
-      resumeChecks.current = 0;
+      liveResume.current = startLiveStop();
       engine.setPaused(true);
       patch({
+        paused: true,
         waiting: false,
         error:
           error ??
@@ -335,6 +341,11 @@ export function usePlayer(
         const started = event.state.started ?? live.current.started;
         const waiting = event.state.waiting ?? live.current.waiting;
         const paused = event.state.paused ?? live.current.paused;
+        if (liveStopped.current)
+          liveResume.current = noteLivePause(
+            liveResume.current,
+            event.state.paused
+          );
         const playing = started && !waiting && !paused && !liveStopped.current;
         const error = visiblePlaybackError(
           live.current.error,
@@ -347,19 +358,19 @@ export function usePlayer(
         );
       }
       case 'position': {
-        // The failure patch sets waiting false, and one later timestamp can
-        // come from loading or a clock tick. Two advances while playing mean
-        // the channel started again.
+        // Buffer updates carry no timestamp. Resume counts only after the
+        // failure pause is observed and playback starts again.
         if (liveStopped.current) {
-          const moved =
-            event.positionMs !== undefined &&
-            event.positionMs > stoppedAt.current &&
-            !live.current.paused &&
-            !live.current.waiting;
-          resumeChecks.current = moved ? resumeChecks.current + 1 : 0;
-          if (resumeChecks.current >= 2) {
+          const next = noteLivePosition(
+            liveResume.current,
+            event.positionMs,
+            stoppedAt.current,
+            live.current.waiting
+          );
+          liveResume.current = next.resume;
+          if (next.cleared) {
             liveStopped.current = false;
-            resumeChecks.current = 0;
+            liveResume.current = startLiveStop();
             setRetry(undefined);
             patch({ error: null });
           }

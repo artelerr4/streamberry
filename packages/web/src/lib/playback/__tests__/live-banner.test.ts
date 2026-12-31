@@ -1,6 +1,11 @@
 /* eslint-disable lingui/no-unlocalized-strings -- unit test names */
 import { describe, expect, it } from 'vitest';
-import { visiblePlaybackError } from '../banner';
+import {
+  noteLivePause,
+  noteLivePosition,
+  startLiveStop,
+  visiblePlaybackError,
+} from '../banner';
 
 const RATE_LIMIT = '⚠️ Rate limit exceeded. Wait a few minutes and try again.';
 
@@ -42,5 +47,22 @@ describe('live playback banner', () => {
     expect(
       visiblePlaybackError('the live stream stopped', true, true, false)
     ).toBe('the live stream stopped');
+  });
+
+  it('does not clear a terminal failure before the pause is observed', () => {
+    let resume = startLiveStop();
+    resume = noteLivePause(resume, false);
+    let step = noteLivePosition(resume, 1_000, 500, false);
+    step = noteLivePosition(step.resume, 2_000, 500, false);
+    expect(step.cleared).toBe(false);
+  });
+
+  it('keeps counting advances across buffer-only position events', () => {
+    let resume = noteLivePause(startLiveStop(), true);
+    resume = noteLivePause(resume, false);
+    let step = noteLivePosition(resume, 1_000, 500, false);
+    step = noteLivePosition(step.resume, undefined, 500, false);
+    step = noteLivePosition(step.resume, 2_000, 500, false);
+    expect(step.cleared).toBe(true);
   });
 });
