@@ -6,6 +6,7 @@ import {
   kidsAllows,
   kidsAllowsChannelGroup,
   kidsPolicyOf,
+  kidsSwitchNeedsParent,
   parentLockOf,
   PROFILE_PIN_PATTERN,
   profilesOf,
@@ -149,13 +150,7 @@ export async function parentPinOpens(
 }
 
 export function leavingKidsNeedsParent(from: Profile, to: Profile): boolean {
-  if (!from.kids) return false;
-  if (from.id === to.id) return false;
-  if (!to.kids) return true;
-  const order = { G: 0, PG: 1, 'PG-13': 2 } as const;
-  const fromCap = from.kidsCap && from.kidsCap in order ? from.kidsCap : 'PG';
-  const toCap = to.kidsCap && to.kidsCap in order ? to.kidsCap : 'PG';
-  return order[toCap] > order[fromCap];
+  return kidsSwitchNeedsParent(from, to);
 }
 
 export async function saveKidsApprovals(

@@ -1,5 +1,6 @@
 import { Cache } from '../utils/cache.js';
 import { IdParser } from '../utils/id-parser.js';
+import { makeRequest } from '../utils/http/request.js';
 import { TMDBMetadata } from '../metadata/tmdb.js';
 import type { UserData } from '../db/schemas.js';
 import { tmdbFor } from '../jellyfin/tmdb-titles.js';
@@ -7,7 +8,7 @@ import { regionOf, strictestAge, strictestKnownAge } from './certification.js';
 import type { KidsTitle } from './policy.js';
 
 const TTL = 7 * 24 * 60 * 60;
-const cache = Cache.getInstance<string, string | null>('kids_certification_v1');
+const cache = Cache.getInstance<string, string>('kids_certification_v2');
 
 export interface CertificationLookup {
   certification: string | null;
@@ -16,7 +17,66 @@ export interface CertificationLookup {
 }
 
 function tmdbClient(userData: UserData): TMDBMetadata | null {
-  return tmdbFor(userData);
+  const own = tmdbFor(userData);
+  if (own) return own;
+  try {
+    return new TMDBMetadata();
+  } catch {
+    return null;
+  }
+}
+
+function imdbOf(title: KidsTitle): string | null {
+  const raw = title.ProviderIds?.Imdb || title.ProviderIds?.imdb;
+  return raw && /^tt\d+$/i.test(raw) ? raw.toLowerCase() : null;
+}
+
+/** MPAA / TV mark from Wikidata when TMDB is not configured. */
+async function wikidataCertification(imdb: string): Promise<string | null> {
+  const key = `wd:${imdb}`;
+  const cached = await cache.get(key);
+  if (cached !== undefined) return cached;
+  const query = `SELECT ?ratingLabel WHERE {
+    ?item wdt:P345 "${imdb}".
+    ?item wdt:P1657 ?rating.
+    SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+  } LIMIT 8`;
+  const url =
+    'https://query.wikidata.org/sparql?format=json&query=' +
+    encodeURIComponent(query);
+  let response = await makeRequest(url, {
+    timeout: 8000,
+    headers: {
+      Accept: 'application/sparql-results+json',
+      'User-Agent':
+        'ThiatroKidsRatings/1.0 (https://github.com/artelerr4/streamberry)',
+    },
+  });
+  if (!response.ok) {
+    response = await makeRequest(url, {
+      timeout: 8000,
+      headers: {
+        Accept: 'application/sparql-results+json',
+        'User-Agent':
+          'ThiatroKidsRatings/1.0 (https://github.com/artelerr4/streamberry)',
+      },
+    });
+  }
+  if (!response.ok) return null;
+  const json = (await response.json()) as {
+    results?: { bindings?: { ratingLabel?: { value?: string } }[] };
+  };
+  let best: { value: string; age: number } | null = null;
+  for (const row of json.results?.bindings ?? []) {
+    const value = row.ratingLabel?.value?.trim();
+    if (!value) continue;
+    const age = strictestKnownAge(value, 'US');
+    if (age == null) continue;
+    if (!best || age > best.age) best = { value, age };
+  }
+  if (!best) return null;
+  await cache.set(key, best.value, TTL);
+  return best.value;
 }
 
 async function tmdbIdOf(
@@ -62,44 +122,52 @@ export async function lookupCertification(
     };
   }
   const tmdb = tmdbClient(userData);
-  if (!tmdb) {
-    return {
-      certification: title.OfficialRating ?? null,
-      local: null,
-      age: null,
-    };
+  if (tmdb) {
+    const found = await tmdbIdOf(tmdb, title).catch(() => null);
+    if (found) {
+      const key = `${found.media}:${found.id}`;
+      const cached = await cache.get(key);
+      if (cached !== undefined) {
+        return {
+          certification: cached,
+          local: cached,
+          age: strictestKnownAge(cached, region),
+        };
+      }
+      try {
+        const picked =
+          found.media === 'movie'
+            ? await tmdb.getMovieCertification(found.id, region)
+            : await tmdb.getTvCertification(found.id, region);
+        if (picked && strictestKnownAge(picked, region) != null) {
+          await cache.set(key, picked, TTL);
+          return {
+            certification: picked,
+            local: picked,
+            age: strictestKnownAge(picked, region),
+          };
+        }
+      } catch {
+        // Fall through to the public certification lookup.
+      }
+    }
   }
-  const found = await tmdbIdOf(tmdb, title).catch(() => null);
-  if (!found) {
-    return {
-      certification: title.OfficialRating ?? null,
-      local: null,
-      age: null,
-    };
+  const imdb = imdbOf(title);
+  if (imdb) {
+    const picked = await wikidataCertification(imdb).catch(() => null);
+    if (picked) {
+      return {
+        certification: picked,
+        local: picked,
+        age: strictestKnownAge(picked, region),
+      };
+    }
   }
-  const key = `${found.media}:${found.id}:${region}`;
-  const cached = await cache.get(key);
-  if (cached !== undefined) {
-    return {
-      certification: cached,
-      local: cached,
-      age: strictestKnownAge(cached, region),
-    };
-  }
-  try {
-    const picked =
-      found.media === 'movie'
-        ? await tmdb.getMovieCertification(found.id, region)
-        : await tmdb.getTvCertification(found.id, region);
-    await cache.set(key, picked, TTL);
-    return {
-      certification: picked,
-      local: picked,
-      age: strictestKnownAge(picked, region),
-    };
-  } catch {
-    return { certification: null, local: null, age: null };
-  }
+  return {
+    certification: title.OfficialRating ?? null,
+    local: null,
+    age: null,
+  };
 }
 
 export async function fillTitleRating(

@@ -141,3 +141,16 @@ export function kidsAllowsChannelGroup(
 ): boolean {
   return !ADULT_CHANNEL.test(name ?? '');
 }
+
+const CAP_ORDER = { G: 0, PG: 1, 'PG-13': 2 } as const;
+
+/** A kids session needs a parent PIN to move to a less restricted profile. */
+export function kidsSwitchNeedsParent(from: Profile, to: Profile): boolean {
+  if (!from.kids) return false;
+  if (from.id === to.id) return false;
+  if (!to.kids) return true;
+  if (CAP_ORDER[kidsCapOf(to)] > CAP_ORDER[kidsCapOf(from)]) return true;
+  if (hideUnratedOf(from) && !hideUnratedOf(to)) return true;
+  const kept = new Set(from.kidsApprovals ?? []);
+  return (to.kidsApprovals ?? []).some((id) => !kept.has(id));
+}

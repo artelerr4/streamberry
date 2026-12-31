@@ -1,6 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { kidsAllows, kidsAllowsChannelGroup, kidsPolicyOf } from './policy.js';
+import {
+  kidsAllows,
+  kidsAllowsChannelGroup,
+  kidsPolicyOf,
+  kidsSwitchNeedsParent,
+} from './policy.js';
 import { migrateKidsProfiles } from '../utils/profiles.js';
 import type { Profile } from '../db/schemas.js';
 
@@ -95,5 +100,30 @@ describe('kids policy', () => {
     migrateKidsProfiles(withKids);
     assert.equal(withKids.profiles[0]?.kids, undefined);
     assert.equal(withKids.profiles[1]?.kidsCap, 'PG');
+  });
+
+  it('asks a parent before a less restricted kids profile', () => {
+    const strict: Profile = { ...kids, hideUnrated: true, kidsApprovals: [] };
+    assert.equal(
+      kidsSwitchNeedsParent(strict, {
+        ...strict,
+        id: 'other',
+        hideUnrated: false,
+      }),
+      true
+    );
+    assert.equal(
+      kidsSwitchNeedsParent(strict, {
+        ...strict,
+        id: 'other',
+        kidsApprovals: ['tt1'],
+      }),
+      true
+    );
+    assert.equal(
+      kidsSwitchNeedsParent(strict, { ...strict, id: 'other', kidsCap: 'G' }),
+      false
+    );
+    assert.equal(kidsSwitchNeedsParent(strict, { id: '', name: 'Owner' }), true);
   });
 });

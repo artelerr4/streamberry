@@ -557,6 +557,14 @@ async function handleItems(
       )
     );
     const end = qs(req, 'Limit') ? startIndex + limit : items.length;
+    if (
+      ids.length === 1 &&
+      items[0] &&
+      (await kidsBlocksItem(ctx, items[0], kidsLanguage(req, ctx)))
+    ) {
+      res.status(403).json({ Message: 'Kids blocked' });
+      return;
+    }
     const page = await visiblePage(req, ctx, items, startIndex, end - startIndex);
     await send(req, res, page.items, page.total, startIndex);
     return;
