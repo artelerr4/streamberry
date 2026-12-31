@@ -17,6 +17,7 @@ import {
   type JellyfinItem,
   type MetaPreview,
   type SportsGuideSnapshot,
+  Cache,
   isKidsProfile,
 } from '@aiostreams/core';
 import { jf, param, qb, qi, qlist, qs } from './context.js';
@@ -32,6 +33,7 @@ import {
   filterKidsItems,
   kidsBlocksItem,
   kidsLanguage,
+  sessionHasUnlocks,
   stripKidsCurrentPrograms,
 } from './kids.js';
 import { rememberSportsGuideSession } from './sports-guide.js';
@@ -48,6 +50,36 @@ const MAX_LIMIT = 500;
 /** Channels read for a request that names none, such as what is on now. */
 const UNNAMED_CHANNELS = 100;
 const MAX_FAVOURITES = 200;
+/** Stay under cache.maxValueBytes when a kids guide is stored for paging. */
+const KIDS_GUIDE_CHUNK_BYTES = 1_500_000;
+const KIDS_GUIDE_TTL = 60;
+const kidsGuideMeta = Cache.getInstance<
+  string,
+  { chunks: number; total: number }
+>('jellyfin-kids-guide-meta', 200, 'memory');
+const kidsGuideChunks = Cache.getInstance<string, JellyfinItem[]>(
+  'jellyfin-kids-guide',
+  2_000,
+  'memory'
+);
+
+function kidsGuideChunksOf(items: JellyfinItem[]): JellyfinItem[][] {
+  const chunks: JellyfinItem[][] = [];
+  let current: JellyfinItem[] = [];
+  let bytes = 2;
+  for (const item of items) {
+    const size = Buffer.byteLength(JSON.stringify(item)) + 1;
+    if (current.length && bytes + size > KIDS_GUIDE_CHUNK_BYTES) {
+      chunks.push(current);
+      current = [];
+      bytes = 2;
+    }
+    current.push(item);
+    bytes += size;
+  }
+  if (current.length) chunks.push(current);
+  return chunks;
+}
 
 const keyOf = (c: { type: string; id: string }) => `${c.type}|${c.id}`;
 
@@ -312,6 +344,61 @@ async function programmeItems(
   const flags = FLAGS.filter((f) => flag(req, f) !== undefined);
   const genres = new Set(list(req, 'Genres').map((g) => g.toLowerCase()));
   const language = kidsLanguage(req, ctx);
+  const sortBy = list(req, 'SortBy').map((s) => s.toLowerCase());
+  const descending = list(req, 'SortOrder')[0]?.toLowerCase() === 'descending';
+  const cacheable =
+    kids &&
+    !named.length &&
+    !sessionHasUnlocks(ctx) &&
+    Boolean(ctx.profile.kids);
+  const cacheKey = [
+    ctx.scope(),
+    ctx.profile.id,
+    ctx.profile.kidsCap ?? 'PG',
+    ctx.profile.hideUnrated === false ? 'rated' : 'hide',
+    (ctx.profile.kidsApprovals ?? []).join(','),
+    language,
+    recommended ? 'rec' : 'all',
+    String(airing),
+    String(aired),
+    String(minStart ?? ''),
+    String(maxStart ?? ''),
+    String(minEnd ?? ''),
+    String(maxEnd ?? ''),
+    [...genres].sort().join(','),
+    flags.map((name) => `${name}:${flag(req, name)}`).join(','),
+    genre ?? '',
+    sortBy.join(','),
+    descending ? 'desc' : 'asc',
+    `${Math.floor(from / 30_000)}:${Math.floor(to / 30_000)}`,
+  ].join('|');
+  if (cacheable) {
+    const meta = await kidsGuideMeta.get(cacheKey).catch(() => undefined);
+    if (meta) {
+      const cached: JellyfinItem[] = [];
+      let complete = true;
+      for (let i = 0; i < meta.chunks; i++) {
+        const chunk = await kidsGuideChunks
+          .get(`${cacheKey}|${i}`)
+          .catch(() => undefined);
+        if (!chunk) {
+          complete = false;
+          break;
+        }
+        cached.push(...chunk);
+      }
+      if (complete) {
+        const pageLimit = requestedLimit
+          ? limit
+          : Math.min(UNNAMED_CHANNELS, cached.length || 1);
+        return {
+          items: cached.slice(startIndex, startIndex + pageLimit),
+          total: meta.total,
+          startIndex,
+        };
+      }
+    }
+  }
   let items: JellyfinItem[] = [];
   let builtThrough = 0;
   for (;;) {
@@ -346,22 +433,40 @@ async function programmeItems(
     // have passed the kids filter can drop a later channel that sorts onto
     // this page.
     if (!kids || named.length) break;
-    if (channels.length >= 8000) break;
     const before = channels.length;
     await readChannels(UNNAMED_CHANNELS);
     if (channels.length === before) break;
   }
   items = await filterKidsItems(ctx, items, language);
-  const sortBy = list(req, 'SortBy').map((s) => s.toLowerCase());
   if (!sortBy.includes('sortname') && !sortBy.includes('name'))
     items.sort(
       (a, b) =>
         Date.parse(String(a.StartDate)) - Date.parse(String(b.StartDate))
     );
   else items.sort((a, b) => String(a.Name).localeCompare(String(b.Name)));
-  if (list(req, 'SortOrder')[0]?.toLowerCase() === 'descending')
-    items = items.reverse();
-  const pageLimit = requestedLimit ? limit : items.length || 1;
+  if (descending) items = items.reverse();
+  if (cacheable) {
+    const chunks = kidsGuideChunksOf(items);
+    await kidsGuideMeta
+      .set(
+        cacheKey,
+        { chunks: chunks.length, total: items.length },
+        KIDS_GUIDE_TTL
+      )
+      .catch(() => undefined);
+    await Promise.all(
+      chunks.map((chunk, i) =>
+        kidsGuideChunks
+          .set(`${cacheKey}|${i}`, chunk, KIDS_GUIDE_TTL)
+          .catch(() => undefined)
+      )
+    );
+  }
+  const pageLimit = requestedLimit
+    ? limit
+    : kids
+      ? Math.min(UNNAMED_CHANNELS, items.length || 1)
+      : items.length || 1;
   return {
     items: items.slice(startIndex, startIndex + pageLimit),
     total: items.length,

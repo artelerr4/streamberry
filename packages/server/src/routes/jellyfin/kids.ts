@@ -59,6 +59,11 @@ export function isUnlocked(
   return unlocked.get(unlockKey(ctx))?.has(itemId) ?? false;
 }
 
+/** A cached kids list would hide a title this session just unlocked. */
+export function sessionHasUnlocks(ctx: JellyfinRequestContext): boolean {
+  return (unlocked.get(unlockKey(ctx))?.size ?? 0) > 0;
+}
+
 async function rated(
   ctx: JellyfinRequestContext,
   item: JellyfinItem,
