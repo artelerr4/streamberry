@@ -261,11 +261,22 @@ export function rememberedSportsGuideWindows(
   return kept.sort((a, b) => a.lastAccess - b.lastAccess);
 }
 
+function pruneSportsGuideMemory(now = Date.now()): void {
+  const ttlMs = SPORTS_GUIDE_TTL * 1000;
+  for (const [key, snapshot] of memory) {
+    if (now - snapshot.builtAt <= ttlMs) continue;
+    memory.delete(key);
+    storedBytes.delete(key);
+  }
+}
+
 export async function peekSportsGuide(
   scope: string,
   from: number,
-  to: number
+  to: number,
+  now = Date.now()
 ): Promise<SportsGuideSnapshot | undefined> {
+  pruneSportsGuideMemory(now);
   const key = sportsGuideKey(scope, from, to);
   const local = memory.get(key);
   if (local) return local;
@@ -322,6 +333,7 @@ export function slimSportsGuide(
 }
 
 function slimMeta(meta: MetaPreview): MetaPreview {
+  const originalTitle = readEnrichment(meta).originalTitle;
   return {
     id: meta.id,
     type: meta.type,
@@ -329,7 +341,10 @@ function slimMeta(meta: MetaPreview): MetaPreview {
     poster: meta.poster,
     logo: meta.logo,
     background: meta.background,
-    genres: meta.genres,
+    // Resolve genre links before they are dropped, so the Sports page sees
+    // the same genres the server used to classify the channel.
+    genres: genresFrom(meta),
+    ...(originalTitle ? { originalTitle } : {}),
   } as MetaPreview;
 }
 
@@ -519,6 +534,7 @@ async function writeSportsGuide(
   const slim = slimSportsGuide(snapshot);
   const key = sportsGuideKey(scope, slim.from, slim.to);
   const bytes = Buffer.byteLength(JSON.stringify(slim), 'utf8');
+  pruneSportsGuideMemory();
   storedBytes.set(key, bytes);
   memory.set(key, slim);
   logger.info(
@@ -672,6 +688,19 @@ export async function refreshSportsGuides(
     }
   }
   return { refreshed, skipped };
+}
+
+/** Test helper: store a prepared day the same way a rebuild does. */
+export async function storeSportsGuideForTest(
+  scope: string,
+  snapshot: SportsGuideSnapshot
+): Promise<void> {
+  await writeSportsGuide(scope, snapshot);
+}
+
+/** Test helper: drop the SQL copy and leave the in-process copy. */
+export async function clearSportsGuideSqlForTest(): Promise<void> {
+  await snapshots.clear().catch(() => undefined);
 }
 
 /** Test helper: drop stored lists and remembered windows. */

@@ -7,9 +7,9 @@
 const SPORT_TEXT =
   /\b(sports?|football|soccer|nfl|nba|mlb|nhl|ncaa|espn|bein|dazn|tennis|golf|cricket|rugby|formula\s*1|\bf1\b|ufc|boxing|wrestling|olympic|premier league|la liga|serie a|bundesliga|ligue 1|mls|world cup|mma|basketball|baseball|hockey)\b/i;
 
-/** XMLTV categories that mark a programme as sport. */
+/** XMLTV categories that mark a programme as sport, including league names. */
 const SPORT_CATEGORY =
-  /\b(sports?|football|soccer|american football|basketball|baseball|hockey|tennis|golf|cricket|rugby|motorsport|formula\s*1|mma|boxing|wrestling|athletics|cycling)\b/i;
+  /\b(sports?|football|soccer|american football|basketball|baseball|hockey|tennis|golf|cricket|rugby|motorsport|formula\s*1|\bf1\b|mma|boxing|wrestling|athletics|cycling|nfl|nba|wnba|mlb|nhl|ncaa|ufc|olympic|premier league|la liga|serie a|bundesliga|ligue 1|mls|world cup)\b/i;
 
 const GENERIC_TITLE =
   /^(episode|ep\.?|chapter|part)\s*\d+\b|\b(news|sitcom|comedy)\b/i;
@@ -84,16 +84,17 @@ function isNewsOrComedy(programme: SportsProgrammeHint): boolean {
 }
 
 /**
- * A programme is sport only when its guide category is sport, or it is on a
- * sports channel and the title is not a generic episode, news, or comedy.
+ * A programme is sport when its guide category is sport. Otherwise it counts
+ * only on a sports channel, and not when the title is a generic episode, news,
+ * or comedy.
  */
 export function isSportsProgramme(
   programme: SportsProgrammeHint,
   channel?: SportsChannelHint
 ): boolean {
+  if (programme.sportsFlag || hasSportsCategory(programme.genres)) return true;
   if (isGenericProgrammeTitle(programme.title) || isNewsOrComedy(programme))
     return false;
-  if (programme.sportsFlag || hasSportsCategory(programme.genres)) return true;
   return !!channel && isSportsChannel(channel);
 }
 

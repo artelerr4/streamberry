@@ -130,7 +130,9 @@ function eventText(event: SportsEvent): string {
   const programme =
     event.programmes.find((item) => item.channelId === event.channelIds[0]) ??
     event.programmes[0];
-  return [event.title, ...(programme?.genres ?? [])].filter(Boolean).join(' ');
+  return [event.title, ...(programme?.genres ?? []), programme?.channelName]
+    .filter(Boolean)
+    .join(' ');
 }
 
 const nextMidnight = (dayStart: number) => {

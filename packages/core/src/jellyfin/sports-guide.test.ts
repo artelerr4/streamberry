@@ -16,11 +16,15 @@ import {
   sportsTimeZone,
   sportsTimezoneOffset,
   sportsTodayWindow,
+  peekSportsGuide,
   slimSportsGuide,
   sportsMatchedChannels,
   sportsProgrammesOf,
+  clearSportsGuideSqlForTest,
+  storeSportsGuideForTest,
   SPORTS_GUIDE_MAX_SPAN_MS,
   SPORTS_GUIDE_REFRESH_MS,
+  SPORTS_GUIDE_TTL,
   type SportsGuideSnapshot,
 } from '../index.js';
 
@@ -257,6 +261,68 @@ describe('prepared sports guide', () => {
     assert.equal(raw > 2_000_000, true);
     assert.equal(slim.channels.length, 1);
     assert.equal(bytes < 2_000_000, true);
+  });
+
+  it('keeps the source name and genre links the Sports page classifies with', () => {
+    const listed = {
+      id: 'ch1',
+      type: 'tv',
+      name: 'Channel 1',
+      originalTitle: 'ESPN',
+      links: [
+        {
+          name: 'Sports',
+          category: 'Genres',
+          url: 'stremio:///discover/tv/sports',
+        },
+      ],
+    } as MetaPreview;
+    const slim = slimSportsGuide({
+      from: now,
+      to: now + 1,
+      builtAt: now,
+      partial: false,
+      channels: [{ meta: listed }],
+      programmes: [
+        {
+          channel: listed,
+          channelMeta: listed,
+          programme: programme('game', 'W Michigan at Texas'),
+          catchup: false,
+        },
+      ],
+    });
+    assert.equal(slim.channels[0]?.meta.originalTitle, 'ESPN');
+    assert.deepEqual(slim.channels[0]?.meta.genres, ['Sports']);
+    assert.equal(slim.programmes[0]?.channelMeta.originalTitle, 'ESPN');
+  });
+
+  it('drops a prepared day from memory after the cache lifetime', async () => {
+    await resetSportsGuideState();
+    const snapshot = {
+      from: now,
+      to: now + 1,
+      builtAt: now,
+      partial: false,
+      channels: [],
+      programmes: [],
+    } satisfies SportsGuideSnapshot;
+    await storeSportsGuideForTest('scope', snapshot);
+    await clearSportsGuideSqlForTest();
+    assert.equal(
+      (await peekSportsGuide('scope', now, now + 1, now))?.builtAt,
+      now
+    );
+    assert.equal(
+      await peekSportsGuide(
+        'scope',
+        now,
+        now + 1,
+        now + SPORTS_GUIDE_TTL * 1000 + 1
+      ),
+      undefined
+    );
+    await resetSportsGuideState();
   });
 
   it('keys a prepared day by configuration scope and the requested window', () => {

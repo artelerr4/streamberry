@@ -109,6 +109,34 @@ describe('sports guide', () => {
       true
     );
     assert.equal(
+      isSportsProgramme({
+        id: 'nfl',
+        title: 'Bears at Packers',
+        start: now,
+        end: now + 1,
+        channelId: 'local',
+        channelName: 'Local 4',
+        genres: ['NFL'],
+      }),
+      true
+    );
+    assert.equal(
+      isSportsProgramme(
+        {
+          id: 'flagged',
+          title: 'Episode 1',
+          start: now,
+          end: now + 1,
+          channelId: 'bbc-comedy',
+          channelName: 'BBC Comedy',
+          genres: ['Sports'],
+          sportsFlag: true,
+        },
+        { id: 'bbc-comedy', name: 'BBC Comedy' }
+      ),
+      true
+    );
+    assert.equal(
       sportKindOf('Football Replay Stanford', 'Football'),
       'football'
     );
@@ -189,6 +217,8 @@ describe('sports guide', () => {
 
   it('classifies sport and league from guide text and puts followed teams first', () => {
     assert.equal(sportKindOf('NBA: Lakers vs Celtics'), 'basketball');
+    assert.equal(sportKindOf('Lakers vs Celtics', 'NBA TV'), 'basketball');
+    assert.equal(leagueOf('Lakers vs Celtics', 'NBA TV'), 'NBA');
     assert.equal(sportKindOf('Premier League: Arsenal vs Chelsea'), 'football');
     assert.equal(sportKindOf('Evening news'), 'other');
     assert.equal(
