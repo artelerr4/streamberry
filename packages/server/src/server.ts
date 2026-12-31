@@ -577,21 +577,6 @@ async function start() {
     registerStreamTasks();
     registerReleaseBlocklistTasks();
     registerJellyfinTasks();
-    const { prebuildSportsGuides, waitForSportsStartup } =
-      await import('./routes/jellyfin/sports-guide.js');
-    const sportsPrebuild = prebuildSportsGuides().catch((error) => {
-      logger.warn('Failed to pre-build Sports guides:', error);
-    });
-    const sportsStartup = await waitForSportsStartup(sportsPrebuild).catch(
-      (error) => {
-        logger.warn('Failed to pre-build Sports guides:', error);
-        return 'done' as const;
-      }
-    );
-    if (sportsStartup === 'timeout')
-      logger.warn(
-        'Sports guide prepare is still running; starting the server anyway'
-      );
     // Otherwise sessions from the last run stay active forever.
     await recoverStreamSessions().catch((error) =>
       logger.warn('Failed to recover orphaned stream sessions:', error)
@@ -627,6 +612,25 @@ async function start() {
         `Server running on port ${appConfig.bootstrap.port}: ${JSON.stringify(server.address())}`
       );
       settleMetricsHistory();
+      // Playlist manifests are served by this process, so prepare Sports only
+      // after the server is listening. A slow host must not delay startup.
+      void import('./routes/jellyfin/sports-guide.js')
+        .then(({ prebuildSportsGuides, waitForSportsStartup }) => {
+          const sportsPrebuild = prebuildSportsGuides().catch(
+            (prebuildError) => {
+              logger.warn('Failed to pre-build Sports guides:', prebuildError);
+            }
+          );
+          return waitForSportsStartup(sportsPrebuild).then((outcome) => {
+            if (outcome === 'timeout')
+              logger.warn(
+                'Sports guide prepare is still running after startup; leaving it in the background'
+              );
+          });
+        })
+        .catch((prebuildError) =>
+          logger.warn('Failed to pre-build Sports guides:', prebuildError)
+        );
     });
     attachJellyfinWebSocket(server);
     attachPartyRelay(server);
