@@ -537,9 +537,12 @@ export function DiscoverStage({
       const panel =
         rail.querySelector<HTMLElement>(':scope > [data-surface]') ?? rail;
       const box = panel.getBoundingClientRect();
-      const right = box.right > 0 && box.width > 1 ? box.right : 0;
+      // The rail sits on the start edge, which is the right side in RTL.
+      const rtl = document.documentElement.dir === 'rtl';
+      const edge = rtl ? window.innerWidth - box.left : box.right;
+      const visible = box.width > 1 && edge > 0 && edge < window.innerWidth;
       // Leave room for the deck card's focus ring past the rail.
-      setRailInset(right > 0 ? Math.ceil(right + 12) : 0);
+      setRailInset(visible ? Math.ceil(edge + 12) : 0);
     };
     measure();
     const rail = document.querySelector('[data-ui="tv-rail"]');
