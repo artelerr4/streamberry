@@ -16,10 +16,16 @@ import {
   sportsTimeZone,
   sportsTimezoneOffset,
   sportsTodayWindow,
+  peekSportsGuide,
+  refreshSportsGuides,
+  slimSportsGuide,
   sportsMatchedChannels,
   sportsProgrammesOf,
+  clearSportsGuideSqlForTest,
+  storeSportsGuideForTest,
   SPORTS_GUIDE_MAX_SPAN_MS,
   SPORTS_GUIDE_REFRESH_MS,
+  SPORTS_GUIDE_TTL,
   type SportsGuideSnapshot,
 } from '../index.js';
 
@@ -223,6 +229,156 @@ describe('prepared sports guide', () => {
       sportsMatchedChannels(snapshot).map((listed) => listed.meta.id),
       ['sky']
     );
+  });
+
+  it('stores only matched channels, well under the cache value limit', () => {
+    const channels = [
+      { meta: channel('sky', 'Sky Sports', ['Sports']) },
+      ...Array.from({ length: 8_000 }, (_, i) => ({
+        meta: {
+          ...channel(`ch${i}`, `Channel ${i}`, ['Entertainment']),
+          description: 'x'.repeat(400),
+        },
+      })),
+    ];
+    const fat = {
+      from: now,
+      to: now + 86_400_000,
+      builtAt: now,
+      partial: false,
+      channels,
+      programmes: [
+        {
+          channel: channel('sky', 'Sky Sports', ['Sports']),
+          channelMeta: channel('sky', 'Sky Sports', ['Sports']),
+          programme: programme('ars', 'Arsenal vs Chelsea', ['Football']),
+          catchup: false,
+        },
+      ],
+    } satisfies SportsGuideSnapshot;
+    const raw = Buffer.byteLength(JSON.stringify(fat), 'utf8');
+    const slim = slimSportsGuide(fat);
+    const bytes = Buffer.byteLength(JSON.stringify(slim), 'utf8');
+    assert.equal(raw > 2_000_000, true);
+    assert.equal(slim.channels.length, 1);
+    assert.equal(bytes < 2_000_000, true);
+  });
+
+  it('keeps a 50 MB guide small enough to cache', () => {
+    const channels = Array.from({ length: 8_000 }, (_, i) => ({
+      meta: {
+        ...channel(`ch${i}`, `Channel ${i}`, ['Entertainment']),
+        description: 'x'.repeat(6_500),
+      },
+    }));
+    channels[0] = { meta: channel('sky', 'Sky Sports', ['Sports']) };
+    const fat = {
+      from: now,
+      to: now + 86_400_000,
+      builtAt: now,
+      partial: false,
+      channels,
+      programmes: [
+        {
+          channel: channel('sky', 'Sky Sports', ['Sports']),
+          channelMeta: channel('sky', 'Sky Sports', ['Sports']),
+          programme: programme('ars', 'Arsenal vs Chelsea', ['Football']),
+          catchup: false,
+        },
+      ],
+    } satisfies SportsGuideSnapshot;
+    const raw = Buffer.byteLength(JSON.stringify(fat), 'utf8');
+    const slim = slimSportsGuide(fat);
+    const bytes = Buffer.byteLength(JSON.stringify(slim), 'utf8');
+    assert.equal(raw >= 50_000_000, true);
+    assert.equal(slim.channels.length, 1);
+    assert.equal(bytes < 2_000_000, true);
+  });
+
+  it('does not rebuild a prepared day that is still fresh', async () => {
+    await resetSportsGuideState();
+    const builtAt = Date.now();
+    const snapshot = {
+      from: now,
+      to: now + 1,
+      builtAt,
+      partial: false,
+      channels: [],
+      programmes: [],
+    } satisfies SportsGuideSnapshot;
+    await storeSportsGuideForTest('scope', snapshot);
+    rememberSportsGuideWindow('scope', now, now + 1, builtAt);
+    let rebuilds = 0;
+    const result = await refreshSportsGuides(async () => {
+      rebuilds += 1;
+      return null;
+    }, builtAt);
+    assert.equal(rebuilds, 0);
+    assert.equal(result.refreshed, 0);
+    assert.equal(result.skipped, 1);
+    await resetSportsGuideState();
+  });
+
+  it('keeps the source name and genre links the Sports page classifies with', () => {
+    const listed = {
+      id: 'ch1',
+      type: 'tv',
+      name: 'Channel 1',
+      originalTitle: 'ESPN',
+      links: [
+        {
+          name: 'Sports',
+          category: 'Genres',
+          url: 'stremio:///discover/tv/sports',
+        },
+      ],
+    } as MetaPreview;
+    const slim = slimSportsGuide({
+      from: now,
+      to: now + 1,
+      builtAt: now,
+      partial: false,
+      channels: [{ meta: listed }],
+      programmes: [
+        {
+          channel: listed,
+          channelMeta: listed,
+          programme: programme('game', 'W Michigan at Texas'),
+          catchup: false,
+        },
+      ],
+    });
+    assert.equal(slim.channels[0]?.meta.originalTitle, 'ESPN');
+    assert.deepEqual(slim.channels[0]?.meta.genres, ['Sports']);
+    assert.equal(slim.programmes[0]?.channelMeta.originalTitle, 'ESPN');
+  });
+
+  it('drops a prepared day from memory after the cache lifetime', async () => {
+    await resetSportsGuideState();
+    const snapshot = {
+      from: now,
+      to: now + 1,
+      builtAt: now,
+      partial: false,
+      channels: [],
+      programmes: [],
+    } satisfies SportsGuideSnapshot;
+    await storeSportsGuideForTest('scope', snapshot);
+    await clearSportsGuideSqlForTest();
+    assert.equal(
+      (await peekSportsGuide('scope', now, now + 1, now))?.builtAt,
+      now
+    );
+    assert.equal(
+      await peekSportsGuide(
+        'scope',
+        now,
+        now + 1,
+        now + SPORTS_GUIDE_TTL * 1000 + 1
+      ),
+      undefined
+    );
+    await resetSportsGuideState();
   });
 
   it('keys a prepared day by configuration scope and the requested window', () => {

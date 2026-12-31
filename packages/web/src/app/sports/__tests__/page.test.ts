@@ -12,13 +12,7 @@ import {
   sportsGameUnavailable,
   sportsUsesChannelFallback,
 } from '../fallback';
-import {
-  preparedSportsSource,
-  sportsGuidePollMs,
-  sportsGuideSupportKey,
-  sportsPlaybackPending,
-} from '../play';
-import type { BaseItemDto } from '@/lib/jellyfin/types';
+import { sportsGuideSupportKey } from '../play';
 
 const now = Date.parse('2026-12-31T18:00:00Z');
 
@@ -105,23 +99,6 @@ describe('Sports page grouping', () => {
     ).toBe(true);
   });
 
-  it('plays the stream the Sports list already resolved', () => {
-    expect(
-      preparedSportsSource({
-        Id: 'sky',
-        MediaSources: [
-          { Id: 'notice', Type: 'Placeholder' },
-          {
-            Id: 'live-1',
-            Path: '/Videos/sky/stream',
-            aiostreams: { id: 'stream-1' },
-          },
-        ],
-      } as BaseItemDto)?.Id
-    ).toBe('stream-1');
-    expect(preparedSportsSource({ Id: 'sky' })).toBeUndefined();
-  });
-
   it('keys a Sports day by the player support that chose its streams', () => {
     expect(
       sportsGuideSupportKey({
@@ -148,50 +125,49 @@ describe('Sports page grouping', () => {
     );
   });
 
-  it('keeps asking for a Sports day until its channels have streams', () => {
-    expect(sportsPlaybackPending(undefined)).toBe(false);
-    expect(sportsPlaybackPending([])).toBe(false);
-    expect(sportsPlaybackPending([{ Id: 'sky' } as BaseItemDto])).toBe(true);
-    expect(
-      sportsPlaybackPending([
+  it('drops sitcoms and local news and keeps a labelled football replay', () => {
+    const events = groupSportsEvents(
+      [
         {
-          Id: 'sky',
-          MediaSources: [
-            {
-              Id: 'live-1',
-              Path: '/Videos/sky/stream',
-              aiostreams: { id: 'stream-1' },
-            },
-          ],
-        } as unknown as BaseItemDto,
-      ])
-    ).toBe(false);
-  });
-
-  it('backs off Sports guide polls after a failure and then stops', () => {
-    expect(
-      sportsGuidePollMs({
-        pending: true,
-        dataUpdateCount: 1,
-        errorUpdateCount: 0,
-        fetchFailureCount: 0,
-      })
-    ).toBe(1_500);
-    expect(
-      sportsGuidePollMs({
-        pending: true,
-        dataUpdateCount: 1,
-        errorUpdateCount: 1,
-        fetchFailureCount: 1,
-      })
-    ).toBe(3_000);
-    expect(
-      sportsGuidePollMs({
-        pending: true,
-        dataUpdateCount: 1,
-        errorUpdateCount: 7,
-        fetchFailureCount: 7,
-      })
-    ).toBe(false);
+          id: 'comedy',
+          title: 'Episode 1',
+          start: now - 1000,
+          end: now + 1000,
+          channelId: 'bbc',
+          channelName: 'BBC Comedy',
+          genres: ['Comedy'],
+        },
+        {
+          id: 'news',
+          title: 'ABC 27 News',
+          start: now - 1000,
+          end: now + 1000,
+          channelId: 'wtxl',
+          channelName: 'WTXL Tallahassee',
+          genres: ['News'],
+        },
+        {
+          id: 'replay',
+          title: 'Football Replay Stanford',
+          start: now - 1000,
+          end: now + 1000,
+          channelId: 'acc',
+          channelName: 'ACC Digital Network',
+          genres: ['Football'],
+        },
+      ],
+      [
+        { id: 'bbc', name: 'BBC Comedy' },
+        { id: 'wtxl', name: 'WTXL Tallahassee' },
+        { id: 'acc', name: 'ACC Digital Network' },
+      ],
+      now
+    );
+    expect(events.map((event) => event.title)).toEqual([
+      'Football Replay Stanford',
+    ]);
+    expect(sportKindOf('Football Replay Stanford', 'Football')).toBe(
+      'football'
+    );
   });
 });

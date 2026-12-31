@@ -6,11 +6,7 @@ import { useKey } from '@/lib/jellyfin/queries';
 import { playerSupport, type PlaySupport } from '@/lib/playback/player-choice';
 import { settings, useSetting } from '@/lib/settings';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
-import {
-  sportsGuidePollMs,
-  sportsGuideSupportKey,
-  sportsPlaybackPending,
-} from './play';
+import { sportsGuideSupportKey } from './play';
 
 export interface SportsGuideResult {
   Channels?: BaseItemDto[];
@@ -46,15 +42,6 @@ export function sportsGuideQuery(
     staleTime: 60_000,
     gcTime: 30 * 60_000,
     meta: { cache: 'home' as const },
-    refetchOnMount: (query) =>
-      sportsPlaybackPending(query.state.data?.Channels) ? 'always' : true,
-    refetchInterval: (query) =>
-      sportsGuidePollMs({
-        pending: sportsPlaybackPending(query.state.data?.Channels),
-        dataUpdateCount: query.state.dataUpdateCount,
-        errorUpdateCount: query.state.errorUpdateCount,
-        fetchFailureCount: query.state.fetchFailureCount,
-      }),
     queryFn: () =>
       client.get<SportsGuideResult>('/LiveTv/SportsGuide', {
         UserId: userId,
