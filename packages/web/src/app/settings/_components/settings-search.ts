@@ -33,8 +33,9 @@ const controlIn = (item: HTMLElement) => {
     usable
   );
   // An Advanced row starts with its disclosure; the match is the control after it.
+  // Select and Combobox triggers also set aria-expanded, so only that disclosure is skipped.
   if (
-    controls[0]?.getAttribute('aria-expanded') != null &&
+    controls[0]?.getAttribute('data-ui') === 'settings-advanced' &&
     controls.length > 1
   )
     return controls[1];

@@ -30,4 +30,24 @@ describe('settings search', () => {
     expect(focusFirstSettingHit(document)).toBe(true);
     expect(document.activeElement?.id).toBe('hit');
   });
+
+  it('keeps focus on a select or combobox and skips only the Advanced disclosure', () => {
+    document.body.innerHTML = `
+      <div data-ui="settings-card-item">
+        <button id="languages" role="combobox" aria-expanded="false">Audio languages</button>
+        <button id="later">Remember picks</button>
+      </div>
+    `;
+    expect(focusFirstSettingHit(document)).toBe(true);
+    expect(document.activeElement?.id).toBe('languages');
+
+    document.body.innerHTML = `
+      <div data-ui="settings-card-item">
+        <button id="advanced" data-ui="settings-advanced" aria-expanded="true">Advanced</button>
+        <button id="vpn">VPN</button>
+      </div>
+    `;
+    expect(focusFirstSettingHit(document)).toBe(true);
+    expect(document.activeElement?.id).toBe('vpn');
+  });
 });
