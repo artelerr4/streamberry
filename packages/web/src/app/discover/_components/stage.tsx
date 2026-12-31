@@ -281,7 +281,7 @@ const DiscoverPoster = React.memo(function DiscoverPoster({
   fill?: boolean;
   onFocus(item: BaseItemDto): void;
 }) {
-  const shape = cardShape(item);
+  const shape = item.Type === 'BoxSet' ? cardShape(item) : 'poster';
   const wide = shape === 'landscape';
   const square = shape === 'square';
   const frame = wide
@@ -439,9 +439,11 @@ export function DiscoverStage({
   const prefetch = usePrefetchCollection();
   const wide =
     current === 'BoxSet' &&
-    (!items.length ||
-      items.filter((item) => cardShape(item) === 'landscape').length >
-        items.length / 2);
+    items.length > 0 &&
+    items.filter(
+      (item) => item.Type === 'BoxSet' && cardShape(item) === 'landscape'
+    ).length >
+      items.length / 2;
   const cols = wide ? 3 : TV_COLS;
   const pageSize = wide ? 6 : TV_PAGE;
   const root = React.useRef<HTMLDivElement>(null);
@@ -490,6 +492,18 @@ export function DiscoverStage({
   const pages = tvPageCount(total ?? items.length, pageSize);
   const pageLabel = total == null ? `${page + 1}` : `${page + 1} / ${pages}`;
   const pageItems = tvPageSlice(items, page, pageSize);
+  const pageSizeReady = React.useRef(pageSize);
+  React.useEffect(() => {
+    if (pageSizeReady.current === pageSize) return;
+    pageSizeReady.current = pageSize;
+    const index = saved?.index;
+    if (index == null) {
+      setPage((currentPage) => clampPage(currentPage, pages));
+      return;
+    }
+    setPage(Math.floor(index / pageSize));
+    pendingSlot.current = index % pageSize;
+  }, [pageSize, pages, saved?.index]);
 
   React.useEffect(() => {
     if (!items.length && total == null) return;
@@ -504,7 +518,9 @@ export function DiscoverStage({
       const src = cardImages(
         client,
         item,
-        cardShape(item) === 'landscape' ? 'landscape' : 'poster',
+        item.Type === 'BoxSet' && cardShape(item) === 'landscape'
+          ? 'landscape'
+          : 'poster',
         { maxWidth: 320 }
       )[0];
       if (!src) continue;

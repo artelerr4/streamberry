@@ -28,13 +28,15 @@ describe('collection source genre', () => {
     assert.equal(collectionSourceGenre(catalog([]), 'Horror'), undefined);
   });
 
-  it('treats None and a missing genre as the whole catalog', () => {
+  it('keeps None so a required-genre catalog is not narrowed to its first genre', () => {
     assert.equal(
       collectionSourceGenre(
-        catalog([{ name: 'genre', options: ['None', 'Horror'] }]),
+        catalog([
+          { name: 'genre', isRequired: true, options: ['None', 'Horror'] },
+        ]),
         'None'
       ),
-      undefined
+      'None'
     );
     assert.equal(collectionSourceGenre(catalog(), undefined), undefined);
   });

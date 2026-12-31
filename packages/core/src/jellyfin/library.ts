@@ -35,7 +35,11 @@ export function collectionSourceGenre(
   catalog: Catalog,
   genre: string | null | undefined
 ): string | undefined {
-  if (!genre || genre === 'None') return undefined;
+  if (!genre) return undefined;
+  // None means the whole catalog. Passing it through keeps a required-genre
+  // catalog from falling back to its first genre.
+  if (genre === 'None')
+    return supportsExtra(catalog, 'genre') ? 'None' : undefined;
   return supportsExtra(catalog, 'genre') ? genre : undefined;
 }
 

@@ -171,9 +171,11 @@ export function TvDeck({
           aria-label={front ? itemTitle(front) : t`Discover`}
           className={cn(
             'relative max-h-full max-w-[calc(100%-3.5rem)] rounded-[1.2rem] outline-none',
-            front && cardShape(front) === 'landscape'
+            front?.Type === 'BoxSet' && cardShape(front) === 'landscape'
               ? 'aspect-video w-full'
-              : 'aspect-[2/3] h-full w-auto'
+              : front?.Type === 'BoxSet' && cardShape(front) === 'square'
+                ? 'aspect-square h-full w-auto'
+                : 'aspect-[2/3] h-full w-auto'
           )}
           onClick={openFront}
         >
@@ -190,8 +192,9 @@ export function TvDeck({
                       ? 'prev'
                       : null;
             if (!role) return null;
+            const shape = item.Type === 'BoxSet' ? cardShape(item) : 'poster';
             const poster =
-              cardShape(item) === 'landscape'
+              shape === 'landscape'
                 ? (cardImages(client, item, 'landscape', {
                     maxWidth: 640,
                   })[0] ?? posterUrl(client, item, { maxWidth: 400 }))
@@ -232,7 +235,7 @@ export function TvDeck({
                     src={poster}
                     alt=""
                     className={
-                      cardShape(item) === 'landscape'
+                      item.Type === 'BoxSet'
                         ? 'h-full w-full object-contain'
                         : 'h-full w-full object-cover'
                     }
