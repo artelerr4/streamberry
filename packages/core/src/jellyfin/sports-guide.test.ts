@@ -13,6 +13,7 @@ import {
   sportsGuideKey,
   sportsGuideNeedsRefresh,
   sportsGuideWindow,
+  sportsMatchedChannels,
   sportsProgrammesOf,
   SPORTS_GUIDE_MAX_SPAN_MS,
   SPORTS_GUIDE_REFRESH_MS,
@@ -165,6 +166,31 @@ describe('prepared sports guide', () => {
     assert.equal(
       sportsGuideWindow(now, now + SPORTS_GUIDE_MAX_SPAN_MS + 1),
       null
+    );
+  });
+
+  it('keeps only the channels that carry a sports programme', () => {
+    const snapshot = {
+      from: now,
+      to: now + 1,
+      builtAt: now,
+      partial: false,
+      channels: [
+        { meta: channel('sky', 'Sky Sports') },
+        { meta: channel('news', 'BBC News') },
+      ],
+      programmes: [
+        {
+          channel: channel('sky', 'Sky Sports'),
+          channelMeta: channel('sky', 'Sky Sports'),
+          programme: programme('ars', 'Arsenal vs Chelsea', ['Football']),
+          catchup: false,
+        },
+      ],
+    } satisfies SportsGuideSnapshot;
+    assert.deepEqual(
+      sportsMatchedChannels(snapshot).map((listed) => listed.meta.id),
+      ['sky']
     );
   });
 

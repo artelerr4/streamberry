@@ -10,6 +10,8 @@ import {
   sportsFallbackChannelsReady,
   sportsUsesChannelFallback,
 } from '../fallback';
+import { preparedSportsSource } from '../play';
+import type { BaseItemDto } from '@/lib/jellyfin/types';
 
 const now = Date.parse('2026-12-31T18:00:00Z');
 
@@ -82,5 +84,22 @@ describe('Sports page grouping', () => {
         isLoading: false,
       })
     ).toBe(true);
+  });
+
+  it('plays the stream the Sports list already resolved', () => {
+    expect(
+      preparedSportsSource({
+        Id: 'sky',
+        MediaSources: [
+          { Id: 'notice', Type: 'Placeholder' },
+          {
+            Id: 'live-1',
+            Path: '/Videos/sky/stream',
+            aiostreams: { id: 'stream-1' },
+          },
+        ],
+      } as BaseItemDto)?.Id
+    ).toBe('stream-1');
+    expect(preparedSportsSource({ Id: 'sky' })).toBeUndefined();
   });
 });

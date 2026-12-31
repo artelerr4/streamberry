@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
@@ -33,11 +33,19 @@ import { airTime, dayLabel } from '@/lib/format';
 import { navigate, to } from '@/lib/paths';
 import { PAGE_TOP, PageHeader, PageMessage } from '@/components/shell/page';
 import { useVersionPicker } from '@/features/versions/version-picker';
-import type { BaseItemDto, BaseItemDtoQueryResult } from '@/lib/jellyfin/types';
+import { usePlay } from '@/features/player/use-play';
+import { usePlaybackInfoOptions } from '@/lib/jellyfin/playback-info';
+import type {
+  BaseItemDto,
+  BaseItemDtoQueryResult,
+  SourceInfo,
+} from '@/lib/jellyfin/types';
 import {
   sportsFallbackChannelsReady,
   sportsUsesChannelFallback,
 } from './fallback';
+import { sportsGuideQuery } from './guide';
+import { preparedSportsSource } from './play';
 
 const PAGE = cn(
   'relative z-[1] flex flex-col gap-4 overflow-y-auto px-4 pb-16 lg:ps-[var(--page-start,0px)] lg:pe-10',
@@ -72,12 +80,6 @@ function dayName(offset: number, dayStart: number): string {
   if (offset === 1) return t`Tomorrow`;
   if (offset === -1) return t`Yesterday`;
   return dayLabel(new Date(dayStart).toISOString());
-}
-
-interface SportsGuideResult {
-  Channels?: BaseItemDto[];
-  Programmes?: BaseItemDto[];
-  Partial?: boolean;
 }
 
 function useFallbackProgrammes(channelIds: string[], from: number, to: number) {
@@ -117,16 +119,27 @@ function usePreparedSportsGuide(from: number, to: number, enabled: boolean) {
   const { client, user } = useSession();
   const key = useKey();
   return useQuery({
-    queryKey: [...key, 'sports-guide', from, to],
-    enabled,
-    staleTime: 60_000,
-    queryFn: () =>
-      client.get<SportsGuideResult>('/LiveTv/SportsGuide', {
-        UserId: user.Id,
-        MinEndDate: new Date(from).toISOString(),
-        MaxStartDate: new Date(to).toISOString(),
-      }),
+    ...sportsGuideQuery(client, user.Id ?? '', key, from, to),
+    enabled: enabled && !!user.Id,
   });
+}
+
+/** Start a channel from the stream the Sports list already resolved. */
+function useSportsPlay() {
+  const picker = useVersionPicker();
+  const play = usePlay();
+  const queryClient = useQueryClient();
+  const infoOptions = usePlaybackInfoOptions();
+  return (channel: BaseItemDto) => {
+    const source = preparedSportsSource(channel);
+    if (!source) {
+      picker.play(channel);
+      return;
+    }
+    if (source.Id)
+      void queryClient.prefetchQuery(infoOptions(channel.Id!, source.Id));
+    void play(channel, { source, startMs: 0 });
+  };
 }
 
 function eventText(event: SportsEvent): string {
@@ -203,14 +216,15 @@ function EventRow({
   hideScores,
   teams,
   channels,
+  onPlay,
 }: {
   title: React.ReactNode;
   events: SportsEvent[];
   hideScores: boolean;
   teams: string[];
   channels: BaseItemDto[];
+  onPlay: (channel: BaseItemDto) => void;
 }) {
-  const picker = useVersionPicker();
   if (!events.length) return null;
   return (
     <section className="space-y-2">
@@ -225,7 +239,7 @@ function EventRow({
             onPlay={() => {
               const channelId = event.channelIds[0];
               const channel = channels.find((item) => item.Id === channelId);
-              if (channel) picker.play(channel);
+              if (channel) onPlay(channel);
               else {
                 const programme =
                   event.programmes.find(
@@ -265,7 +279,11 @@ export function SportsPage({
   const offset = Number.isFinite(dayOffset) ? dayOffset : 0;
   const dayStart = new Date(today).setDate(new Date(today).getDate() + offset);
   const dayEnd = nextMidnight(dayStart);
-  const prepared = usePreparedSportsGuide(dayStart, dayEnd, !!view.data);
+  const playChannel = useSportsPlay();
+  const queryClient = useQueryClient();
+  const infoOptions = usePlaybackInfoOptions();
+  // The prepared day does not wait on the Live TV view; a saved copy can paint first.
+  const prepared = usePreparedSportsGuide(dayStart, dayEnd, true);
   // A later refetch can fail while the earlier guide is still cached.
   const fallback = sportsUsesChannelFallback(prepared);
   const all = useAllChannels(!!view.data && fallback);
@@ -287,7 +305,7 @@ export function SportsPage({
   const channelsLoading = fallback
     ? (!all.isError && (all.isPending || all.isLoading || !channelsReady)) ||
       fallbackProgrammes.loading
-    : prepared.isPending;
+    : prepared.isPending && !prepared.data;
   const programmes = fallback
     ? fallbackProgrammes.items
     : (prepared.data?.Programmes ?? []);
@@ -355,20 +373,31 @@ export function SportsPage({
     setTeamDraft('');
   };
 
+  const live = events.filter((event) => event.phase === 'live');
+  const liveChannels = live.map((event) => event.channelIds[0] ?? '').join();
+  React.useEffect(() => {
+    for (const channelId of liveChannels.split(',')) {
+      if (!channelId) continue;
+      const channel = channels.find((item) => item.Id === channelId);
+      const source = preparedSportsSource(channel);
+      if (channel?.Id && source?.Id)
+        void queryClient.prefetchQuery(infoOptions(channel.Id, source.Id));
+    }
+  }, [liveChannels, channels, queryClient, infoOptions]);
+
   if (view.isError)
     return (
       <PageMessage>
         <LuffyError title={t`Could not load Live TV`} />
       </PageMessage>
     );
-  if (!view.isLoading && !view.data)
+  if (!view.isLoading && !view.data && !prepared.data)
     return (
       <PageMessage>
         <LuffyError title={t`No live TV here`} />
       </PageMessage>
     );
 
-  const live = events.filter((event) => event.phase === 'live');
   const upcoming = events.filter((event) => event.phase === 'upcoming');
   const sports = [
     ...new Set(events.map((event) => sportKindOf(eventText(event)))),
@@ -469,7 +498,7 @@ export function SportsPage({
           </Button>
         </div>
       </section>
-      {(channelsLoading || prepared.isPending) && (
+      {channelsLoading && (
         <p className="text-[--muted]">
           <Trans>Loading the guide…</Trans>
         </p>
@@ -480,6 +509,7 @@ export function SportsPage({
         hideScores={hideScores}
         teams={teams}
         channels={channels}
+        onPlay={playChannel}
       />
       <EventRow
         title={<Trans>Coming up</Trans>}
@@ -487,6 +517,7 @@ export function SportsPage({
         hideScores={hideScores}
         teams={teams}
         channels={channels}
+        onPlay={playChannel}
       />
       {sports.map((id) => (
         <EventRow
@@ -498,6 +529,7 @@ export function SportsPage({
           hideScores={hideScores}
           teams={teams}
           channels={channels}
+          onPlay={playChannel}
         />
       ))}
       {!channelsLoading &&
@@ -533,15 +565,14 @@ export function SportsGamePage({
   programId: string;
   channelId?: string;
 }) {
-  const view = useLiveTvView();
   const now = useNow();
   const today = midnight(now);
   const prepared = usePreparedSportsGuide(
     today - DAY_MS,
     today + DAY_MS,
-    !!view.data
+    true
   );
-  const picker = useVersionPicker();
+  const playChannel = useSportsPlay();
   const [hideScores] = useSetting(settings.interface.hideSportsScores);
   const programme = (prepared.data?.Programmes ?? []).find(
     (item) => item.Id === programId
@@ -590,7 +621,7 @@ export function SportsGamePage({
             <Button
               intent="white"
               className="rounded-full"
-              onClick={() => picker.play(channel)}
+              onClick={() => playChannel(channel)}
             >
               <Trans>Watch</Trans>
             </Button>

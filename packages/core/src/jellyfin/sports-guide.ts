@@ -48,9 +48,9 @@ export function sportsGuideWindow(
   if (to - from > SPORTS_GUIDE_MAX_SPAN_MS) return null;
   return { from, to };
 }
-const PROGRAMME_BATCH = 40;
-/** Modest: two guide batches at a time, below the Live TV page's three. */
-const PROGRAMME_CONCURRENCY = 2;
+const PROGRAMME_BATCH = 80;
+/** Background prepare: a few guide batches at a time, still below a burst of Live TV pages. */
+const PROGRAMME_CONCURRENCY = 4;
 const MAX_REFRESH_PER_RUN = 2;
 
 export interface SportsGuideProgramme {
@@ -168,6 +168,20 @@ const programmeHint = (
   channelName: sportsChannelName(channelMeta),
   sportsFlag: programme.genres.some((g) => /\bsports?\b/i.test(g)),
 });
+
+/** Channels that actually carry a sports programme in this prepared day. */
+export function sportsMatchedChannels(
+  snapshot: SportsGuideSnapshot
+): ListedChannel[] {
+  const keys = new Set(
+    snapshot.programmes.map(
+      (entry) => `${entry.channel.type}|${entry.channel.id}`
+    )
+  );
+  return snapshot.channels.filter((listed) =>
+    keys.has(`${listed.meta.type}|${listed.meta.id}`)
+  );
+}
 
 /** Sports programmes from every channel's guide, including non-sports channels. */
 export function sportsProgrammesOf(
