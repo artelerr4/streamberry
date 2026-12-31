@@ -52,7 +52,10 @@ describe('cached kids certifications', () => {
     const found = await peekCachedCertifications(['tt9999999']);
     assert.equal(found.has('tt9999999'), false);
     const state = await peekCachedCertificationState(['tt9999999']);
-    assert.equal(state.unrated.has('tt9999999'), true);
+    assert.equal(state.unrated.has('tt9999999'), false);
+    await certifications.set('imdb:tt9999999', '', 60);
+    const finished = await peekCachedCertificationState(['tt9999999']);
+    assert.equal(finished.unrated.has('tt9999999'), true);
   });
 
   it('does not treat a Wikidata miss as finished while TMDB is unread', async () => {

@@ -197,10 +197,9 @@ export async function peekCachedCertificationState(
   ): CachedCertificationState => {
     ids.forEach((id, index) => {
       if (ratings.has(id)) return;
-      const publicMiss = byImdb[index] === '' || byWikidata[index] === '';
-      // A Wikidata miss is not finished while a resolved TMDB id still has
-      // no certification cache entry. That lookup can still find a rating.
-      if (publicMiss && tmdbFinished.get(id) !== false) unrated.add(id);
+      // Only a completed lookup writes an empty imdb: entry. A Wikidata miss
+      // alone is not finished, because TMDB can still return a rating.
+      if (byImdb[index] === '') unrated.add(id);
     });
     return { ratings, unrated };
   };
@@ -290,6 +289,7 @@ export async function lookupCertification(
     };
   }
   const tmdb = tmdbClient(userData);
+  let tmdbFinished = !tmdb;
   if (tmdb) {
     const found = await tmdbIdOf(tmdb, title).catch(() => null);
     if (found) {
@@ -303,6 +303,7 @@ export async function lookupCertification(
           age: strictestKnownAge(cached, region),
         };
       }
+      if (cached === '') tmdbFinished = true;
       if (cached === undefined) {
         try {
           const picked =
@@ -318,6 +319,7 @@ export async function lookupCertification(
             };
           }
           await cache.set(key, '', TTL);
+          tmdbFinished = true;
         } catch {
           // Fall through to the public certification lookup.
         }
@@ -325,6 +327,7 @@ export async function lookupCertification(
     }
   }
   const imdb = imdbOf(title);
+  let wikidataFinished = false;
   if (imdb) {
     const picked = await wikidataCertification(imdb).catch(() => null);
     if (picked) {
@@ -334,7 +337,12 @@ export async function lookupCertification(
         age: strictestKnownAge(picked, region),
       };
     }
+    wikidataFinished = (await cache.get(`wd:${imdb}`)) !== undefined;
   }
+  // Record a finished miss only after both sources that can rate the title
+  // have answered. A failed lookup stays unmarked so the next request retries.
+  if (imdb && tmdbFinished && wikidataFinished)
+    await cache.set(`imdb:${imdb}`, '', TTL);
   return {
     certification: title.OfficialRating ?? null,
     local: null,
