@@ -15,6 +15,7 @@ import {
   sportOfTitle,
   type SportsFixture,
 } from './sports-match.js';
+import { rasterBadgeType } from './sports-badge.js';
 
 const logger = createLogger('jellyfin');
 
@@ -24,6 +25,7 @@ const FIXTURE_TTL = 15 * 60;
 const BADGE_TTL = 7 * 24 * 3600;
 const BUDGET_WINDOW_MS = 60_000;
 const BUDGET_MAX = 30;
+const BADGE_BUDGET_MAX = 80;
 
 const fixtures = Cache.getInstance<string, SportsFixture[]>(
   'jellyfin-sports-fixtures',
@@ -72,6 +74,8 @@ const ESPN: Partial<Record<SportKindId, string[]>> = {
 
 let budgetUsed = 0;
 let budgetReset = 0;
+let badgeBudgetUsed = 0;
+let badgeBudgetReset = 0;
 const blockedUntil = new Map<string, number>();
 const backoffMs = new Map<string, number>();
 
@@ -92,6 +96,23 @@ function takeBudget(url: string, now = Date.now()): boolean {
   if (budgetUsed >= BUDGET_MAX) return false;
   budgetUsed += 1;
   return true;
+}
+
+/** Badge image downloads have their own budget, so lookups cannot starve logos. */
+function takeBadgeBudget(url: string, now = Date.now()): boolean {
+  if (now < (blockedUntil.get(hostOf(url)) ?? 0)) return false;
+  if (now >= badgeBudgetReset) {
+    badgeBudgetUsed = 0;
+    badgeBudgetReset = now + BUDGET_WINDOW_MS;
+  }
+  if (badgeBudgetUsed >= BADGE_BUDGET_MAX) return false;
+  badgeBudgetUsed += 1;
+  return true;
+}
+
+function fitsCache(bytes: number): boolean {
+  const max = appConfig.resources.cache.maxValueBytes;
+  return max <= 0 || bytes < max;
 }
 
 function noteStatus(url: string, status: number, now = Date.now()): void {
@@ -175,7 +196,7 @@ async function loadLeague(
   if (!payload) return [];
   const slim = espnFixtures(sport, payload);
   const bytes = Buffer.byteLength(JSON.stringify(slim), 'utf8');
-  if (bytes < appConfig.resources.cache.maxValueBytes)
+  if (fitsCache(bytes))
     await fixtures.set(key, slim, FIXTURE_TTL).catch(() => undefined);
   return slim;
 }
@@ -183,6 +204,7 @@ async function loadLeague(
 async function sportsDbBadge(name: string): Promise<string | undefined> {
   const key = `badge:${name.toLowerCase()}`;
   const cached = await badges.get(key).catch(() => undefined);
+  if (cached?.contentType === 'miss') return undefined;
   if (cached?.body.startsWith('http')) return cached.body;
   const url = `https://www.thesportsdb.com/api/v1/json/${SPORTSDB_KEY}/searchteams.php?t=${encodeURIComponent(name)}`;
   const payload = (await readJson(url)) as
@@ -200,7 +222,13 @@ async function sportsDbBadge(name: string): Promise<string | undefined> {
     teams.find((item) => item.strTeam?.trim().toLowerCase() === wanted) ??
     teams.find((item) => item.strTeam?.trim().toLowerCase().includes(wanted));
   const badge = team?.strBadge || team?.strTeamBadge;
-  if (!badge) return undefined;
+  if (!badge) {
+    if (payload)
+      await badges
+        .set(key, { contentType: 'miss', body: '' }, FIXTURE_TTL)
+        .catch(() => undefined);
+    return undefined;
+  }
   await badges
     .set(key, { contentType: 'text/plain', body: badge }, BADGE_TTL)
     .catch(() => undefined);
@@ -233,7 +261,15 @@ export async function matchSportsEvents(
     if (!ESPN[sport]) continue;
     const key = `${sport}|${dayStamp(event.start)}`;
     if (loaded.has(key)) continue;
-    loaded.set(key, await fixturesFor(sport, event.start));
+    // ESPN slates follow the league's local date, and a late game can fall on
+    // the next UTC day. Load the neighbouring days the matcher already allows.
+    const day = 86_400_000;
+    const pages = await Promise.all([
+      fixturesFor(sport, event.start - day),
+      fixturesFor(sport, event.start),
+      fixturesFor(sport, event.start + day),
+    ]);
+    loaded.set(key, pages.flat());
   }
   const out: SportsMatchupResult[] = [];
   for (const event of events) {
@@ -267,33 +303,68 @@ export async function matchSportsEvents(
 }
 
 const BADGE_HOST = /(^|\.)(espncdn\.com|thesportsdb\.com)$/i;
+const BADGE_HOPS = 3;
+
+function allowedBadgeUrl(url: string): URL | undefined {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' || !BADGE_HOST.test(parsed.hostname))
+      return undefined;
+    return parsed;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Follow redirects only while every hop stays on the badge hosts. */
+async function fetchBadge(url: string): Promise<Buffer | undefined> {
+  let current = url;
+  for (let hop = 0; hop <= BADGE_HOPS; hop++) {
+    if (!allowedBadgeUrl(current)) return undefined;
+    const res = await makeRequest(current, {
+      timeout: 8_000,
+      redirect: 'manual',
+    });
+    noteStatus(current, res.status);
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get('location');
+      await res.body?.cancel().catch(() => undefined);
+      if (!location || hop === BADGE_HOPS) return undefined;
+      current = new URL(location, current).href;
+      continue;
+    }
+    if (!res.ok) return undefined;
+    return Buffer.from(await res.arrayBuffer());
+  }
+  return undefined;
+}
+
+function cachedBadge(cached: SportsBadge | undefined): SportsBadge | undefined {
+  if (
+    !cached ||
+    cached.contentType === 'miss' ||
+    cached.body.startsWith('http')
+  )
+    return undefined;
+  const type = rasterBadgeType(Buffer.from(cached.body, 'base64'));
+  if (!type) return undefined;
+  return { contentType: type, body: cached.body };
+}
 
 /** Fetch one badge and keep the bytes when they fit the cache value limit. */
 export async function loadSportsBadge(
   url: string
 ): Promise<SportsBadge | undefined> {
-  let parsed: URL;
+  if (!allowedBadgeUrl(url)) return undefined;
+  const cached = cachedBadge(await badges.get(url).catch(() => undefined));
+  if (cached) return cached;
+  if (!takeBadgeBudget(url)) return undefined;
   try {
-    parsed = new URL(url);
-  } catch {
-    return undefined;
-  }
-  if (parsed.protocol !== 'https:' || !BADGE_HOST.test(parsed.hostname))
-    return undefined;
-  const cached = await badges.get(url).catch(() => undefined);
-  if (cached && !cached.body.startsWith('http')) return cached;
-  if (!takeBudget(url)) return undefined;
-  try {
-    const res = await makeRequest(url, { timeout: 8_000 });
-    noteStatus(url, res.status);
-    if (!res.ok) return undefined;
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.byteLength >= appConfig.resources.cache.maxValueBytes)
-      return undefined;
-    const badge = {
-      contentType: res.headers.get('content-type') || 'image/png',
-      body: buf.toString('base64'),
-    };
+    const buf = await fetchBadge(url);
+    if (!buf || !fitsCache(buf.byteLength)) return undefined;
+    const contentType = rasterBadgeType(buf);
+    if (!contentType) return undefined;
+    const badge = { contentType, body: buf.toString('base64') };
     await badges.set(url, badge, BADGE_TTL).catch(() => undefined);
     return badge;
   } catch {
@@ -305,6 +376,8 @@ export async function loadSportsBadge(
 export function resetSportsFixtureBudget(): void {
   budgetUsed = 0;
   budgetReset = 0;
+  badgeBudgetUsed = 0;
+  badgeBudgetReset = 0;
   blockedUntil.clear();
   backoffMs.clear();
 }

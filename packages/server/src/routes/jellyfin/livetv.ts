@@ -397,6 +397,8 @@ router.get('/LiveTv/SportsBadge', async (req, res) => {
     return;
   }
   res.setHeader('Content-Type', badge.contentType);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
   res.setHeader('Cache-Control', 'public, max-age=86400');
   res.send(Buffer.from(badge.body, 'base64'));
 });

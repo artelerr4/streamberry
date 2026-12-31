@@ -56,5 +56,18 @@ describe('sports matchups', () => {
       matchFixture('Arsenal vs Chelsea', 'basketball', start, fixtures),
       undefined
     );
+    const late = {
+      ...fixture('american-football', 'Baltimore Ravens', 'Cincinnati Bengals'),
+      start: Date.parse('2027-01-01T01:15:00Z'),
+    };
+    assert.equal(
+      matchFixture(
+        'Baltimore Ravens at Cincinnati Bengals',
+        'american-football',
+        Date.parse('2026-12-31T20:00:00Z'),
+        [late]
+      )?.away.name,
+      'Baltimore Ravens'
+    );
   });
 });

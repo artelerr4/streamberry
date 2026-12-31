@@ -130,25 +130,29 @@ function useSportsMatchups(events: SportsEvent[]) {
     enabled: !!user.Id && events.length > 0,
     staleTime: 5 * 60_000,
     queryFn: async () => {
-      const result = await client.post<{ Matchups?: SportsMatchupView[] }>(
-        '/LiveTv/SportsMatchups',
-        {
-          Events: events.map((event) => {
-            const programme =
-              event.programmes.find(
-                (item) => item.channelId === event.channelIds[0]
-              ) ?? event.programmes[0];
-            return {
-              Key: matchupKey(event),
-              Title: event.title,
-              Start: new Date(event.start).toISOString(),
-              ChannelName: programme?.channelName ?? '',
-              Genres: programme?.genres ?? [],
-            };
-          }),
-        }
-      );
-      return result.Matchups ?? [];
+      const payload = events.map((event) => {
+        const programme =
+          event.programmes.find(
+            (item) => item.channelId === event.channelIds[0]
+          ) ?? event.programmes[0];
+        return {
+          Key: matchupKey(event),
+          Title: event.title,
+          Start: new Date(event.start).toISOString(),
+          ChannelName: programme?.channelName ?? '',
+          Genres: programme?.genres ?? [],
+        };
+      });
+      const matchups: SportsMatchupView[] = [];
+      // The server matches one page of events per request.
+      for (let i = 0; i < payload.length; i += 80) {
+        const result = await client.post<{ Matchups?: SportsMatchupView[] }>(
+          '/LiveTv/SportsMatchups',
+          { Events: payload.slice(i, i + 80) }
+        );
+        matchups.push(...(result.Matchups ?? []));
+      }
+      return matchups;
     },
   });
   return React.useMemo(() => {

@@ -78,17 +78,32 @@ function SportIcon({ sport }: { sport: SportKindId }) {
 function Badge({ src, name }: { src?: string; name: string }) {
   const { client } = useSession();
   const [failed, setFailed] = React.useState(false);
+  const [attempt, setAttempt] = React.useState(0);
   const href = src
     ? client.url('/LiveTv/SportsBadge', { Url: src })
     : undefined;
+  React.useEffect(() => {
+    setFailed(false);
+    setAttempt(0);
+  }, [href]);
+  const retry = React.useRef<number>(0);
+  React.useEffect(() => () => window.clearTimeout(retry.current), []);
   return (
     <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white">
       {href && !failed ? (
         <img
+          key={attempt}
           src={href}
           alt=""
           className="size-9 object-contain"
-          onError={() => setFailed(true)}
+          onError={() => {
+            if (attempt === 0) {
+              window.clearTimeout(retry.current);
+              retry.current = window.setTimeout(() => setAttempt(1), 1500);
+              return;
+            }
+            setFailed(true);
+          }}
         />
       ) : (
         <span className="px-1 text-center text-[10px] font-semibold leading-tight text-slate-700">
