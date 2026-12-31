@@ -9,6 +9,7 @@ import {
   runtimeForLookup,
   couldHaveSegments,
   programmeTarget,
+  isChannel,
   isMemoFresh,
   offeredSources,
   playableSources,
@@ -48,9 +49,11 @@ import { kidsBlocksItem, kidsLanguage } from './kids.js';
 import {
   applyProbedMediaInfo,
   enrichSourceSubtitles,
+  getMeta,
   maxVersionsFor,
   resolvePlayback,
 } from './resolve.js';
+import { stremioStreamRateLimiter } from '../../middlewares/ratelimit.js';
 
 const logger = createLogger('jellyfin');
 const router: Router = Router({ mergeParams: true });
@@ -296,12 +299,36 @@ function hasSegments(ctx: JellyfinRequestContext, memo: PlaybackMemo): boolean {
   return true;
 }
 
+/**
+ * Live channels and their programmes play a stream the addon already listed.
+ * A programme id is already resolved to the channel, or to a catch-up episode.
+ */
+async function livePlayback(loc: Located): Promise<boolean> {
+  const descriptor = loc.descriptor;
+  if (descriptor.k !== 'movie' && descriptor.k !== 'episode') return false;
+  if (descriptor.t === 'tv' || descriptor.t === 'channel') return true;
+  const meta = await getMeta(
+    loc.ctx,
+    descriptor.t,
+    descriptor.k === 'movie' ? (descriptor.p ?? descriptor.i) : descriptor.i
+  ).catch(() => null);
+  return isChannel(descriptor.t, meta);
+}
+
 async function playbackInfo(req: Request, res: Response) {
   const loc = await locate(req, param(req, 'itemId'));
   if (!loc) {
     res
       .status(404)
       .json({ MediaSources: [], PlaySessionId: '', ErrorCode: 'NotAllowed' });
+    return;
+  }
+  // Title resolves stay on the 10/15s stream limiter. Live TV and Sports do not.
+  if (
+    !(await livePlayback(loc)) &&
+    !(await stremioStreamRateLimiter.tryConsume(req))
+  ) {
+    res.status(429).json({ Message: 'Too many requests, please slow down' });
     return;
   }
   const profile = bodyOf(req).DeviceProfile as DeviceProfile | undefined;
