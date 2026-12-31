@@ -649,7 +649,11 @@ async function fillKidsGuideRatings(
         const filled = await fillTitleRating(
           ctx.userData,
           {
-            Type: 'Program',
+            Type:
+              entry.programme.season !== undefined ||
+              entry.programme.episode !== undefined
+                ? 'Series'
+                : 'Program',
             Name: entry.programme.title,
             OfficialRating: entry.programme.certification,
             ProviderIds: { Imdb: entry.programme.imdbId },

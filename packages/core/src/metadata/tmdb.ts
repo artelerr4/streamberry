@@ -367,6 +367,24 @@ export class TMDBMetadata {
     }
   }
 
+  /**
+   * Same lookup as {@link resolveTmdbId}, but a missing title is distinct
+   * from a failed request so a caller can retry only the failure.
+   */
+  public async lookupTmdbId(
+    parsedId: ParsedId
+  ): Promise<{ id: number } | { missing: true } | { failed: true }> {
+    try {
+      const id = Number(await this.convertToTmdbId(parsedId));
+      if (Number.isInteger(id) && id > 0) return { id };
+      return { missing: true };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '';
+      if (message.startsWith('No ')) return { missing: true };
+      return { failed: true };
+    }
+  }
+
   private async convertToTmdbId(parsedId: ParsedId): Promise<string> {
     if (parsedId.type === 'themoviedbId') {
       return parsedId.value.toString();
@@ -1115,10 +1133,7 @@ function pickCertification(
       if (!value) continue;
       const age = strictestKnownAge(value, row.region);
       if (age == null) {
-        if (
-          !fallback &&
-          prefer.includes(row.region.toUpperCase())
-        ) {
+        if (!fallback && prefer.includes(row.region.toUpperCase())) {
           fallback = value;
         }
         continue;

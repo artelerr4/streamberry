@@ -246,25 +246,42 @@ export async function peekCachedCertifications(
   return (await peekCachedCertificationState(imdbIds)).ratings;
 }
 
-async function tmdbIdOf(
-  tmdb: TMDBMetadata,
-  title: KidsTitle
-): Promise<{ id: number; media: 'movie' | 'tv' } | null> {
-  const ids = title.ProviderIds ?? {};
+function tmdbMediaOrder(title: KidsTitle): Array<'movie' | 'tv'> {
   const series =
     title.Type === 'Series' ||
     title.Type === 'Season' ||
     title.Type === 'Episode';
-  const media: 'movie' | 'tv' = series ? 'tv' : 'movie';
+  if (series) return ['tv', 'movie'];
+  // A guide programme can be a film or an episode. Try both before treating
+  // TMDB as finished with no match.
+  if (title.Type === 'Program') return ['movie', 'tv'];
+  return ['movie'];
+}
+
+async function tmdbIdOf(
+  tmdb: TMDBMetadata,
+  title: KidsTitle
+): Promise<
+  | { status: 'found'; id: number; media: 'movie' | 'tv' }
+  | { status: 'missing' }
+  | { status: 'failed' }
+> {
+  const ids = title.ProviderIds ?? {};
+  const order = tmdbMediaOrder(title);
   if (ids.Tmdb && /^\d+$/.test(ids.Tmdb)) {
-    return { id: Number(ids.Tmdb), media };
+    return { status: 'found', id: Number(ids.Tmdb), media: order[0]! };
   }
   const raw = ids.Imdb || ids.Tmdb;
-  if (!raw) return null;
-  const parsed = IdParser.parse(raw, series ? 'series' : 'movie');
-  if (!parsed) return null;
-  const id = await tmdb.resolveTmdbId(parsed);
-  return id ? { id, media } : null;
+  if (!raw) return { status: 'missing' };
+  let sawFailure = false;
+  for (const media of order) {
+    const parsed = IdParser.parse(raw, media === 'tv' ? 'series' : 'movie');
+    if (!parsed) continue;
+    const found = await tmdb.lookupTmdbId(parsed);
+    if ('id' in found) return { status: 'found', id: found.id, media };
+    if ('failed' in found) sawFailure = true;
+  }
+  return sawFailure ? { status: 'failed' } : { status: 'missing' };
 }
 
 /**
@@ -291,8 +308,11 @@ export async function lookupCertification(
   const tmdb = tmdbClient(userData);
   let tmdbFinished = !tmdb;
   if (tmdb) {
-    const found = await tmdbIdOf(tmdb, title).catch(() => null);
-    if (found) {
+    const found = await tmdbIdOf(tmdb, title).catch(
+      () => ({ status: 'failed' }) as const
+    );
+    if (found.status === 'missing') tmdbFinished = true;
+    if (found.status === 'found') {
       const key = `${found.media}:${found.id}`;
       const cached = await cache.get(key);
       if (cached) {
