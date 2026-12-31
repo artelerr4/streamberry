@@ -17,6 +17,7 @@ import {
   sportsTimezoneOffset,
   sportsTodayWindow,
   peekSportsGuide,
+  refreshSportsGuides,
   slimSportsGuide,
   sportsMatchedChannels,
   sportsProgrammesOf,
@@ -261,6 +262,61 @@ describe('prepared sports guide', () => {
     assert.equal(raw > 2_000_000, true);
     assert.equal(slim.channels.length, 1);
     assert.equal(bytes < 2_000_000, true);
+  });
+
+  it('keeps a 50 MB guide small enough to cache', () => {
+    const channels = Array.from({ length: 8_000 }, (_, i) => ({
+      meta: {
+        ...channel(`ch${i}`, `Channel ${i}`, ['Entertainment']),
+        description: 'x'.repeat(6_500),
+      },
+    }));
+    channels[0] = { meta: channel('sky', 'Sky Sports', ['Sports']) };
+    const fat = {
+      from: now,
+      to: now + 86_400_000,
+      builtAt: now,
+      partial: false,
+      channels,
+      programmes: [
+        {
+          channel: channel('sky', 'Sky Sports', ['Sports']),
+          channelMeta: channel('sky', 'Sky Sports', ['Sports']),
+          programme: programme('ars', 'Arsenal vs Chelsea', ['Football']),
+          catchup: false,
+        },
+      ],
+    } satisfies SportsGuideSnapshot;
+    const raw = Buffer.byteLength(JSON.stringify(fat), 'utf8');
+    const slim = slimSportsGuide(fat);
+    const bytes = Buffer.byteLength(JSON.stringify(slim), 'utf8');
+    assert.equal(raw >= 50_000_000, true);
+    assert.equal(slim.channels.length, 1);
+    assert.equal(bytes < 2_000_000, true);
+  });
+
+  it('does not rebuild a prepared day that is still fresh', async () => {
+    await resetSportsGuideState();
+    const builtAt = Date.now();
+    const snapshot = {
+      from: now,
+      to: now + 1,
+      builtAt,
+      partial: false,
+      channels: [],
+      programmes: [],
+    } satisfies SportsGuideSnapshot;
+    await storeSportsGuideForTest('scope', snapshot);
+    rememberSportsGuideWindow('scope', now, now + 1, builtAt);
+    let rebuilds = 0;
+    const result = await refreshSportsGuides(async () => {
+      rebuilds += 1;
+      return null;
+    }, builtAt);
+    assert.equal(rebuilds, 0);
+    assert.equal(result.refreshed, 0);
+    assert.equal(result.skipped, 1);
+    await resetSportsGuideState();
   });
 
   it('keeps the source name and genre links the Sports page classifies with', () => {
