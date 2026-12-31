@@ -38,6 +38,15 @@ describe('cached kids certifications', () => {
     assert.equal(found.get('tt1375666'), 'PG-13');
   });
 
+  it('keeps the stricter mark when caches disagree', async () => {
+    await certifications.set('wd:tt7654321', 'PG', 60);
+    await certifications.set('imdb:tt7654321', 'PG', 60);
+    await tmdbIds.set('imdbId:tt7654321:series', '1396', 60);
+    await certifications.set('tv:1396', 'TV-MA', 60);
+    const found = await peekCachedCertifications(['tt7654321']);
+    assert.equal(found.get('tt7654321'), 'TV-MA');
+  });
+
   it('ignores a cached miss and does not invent a rating', async () => {
     await certifications.set('wd:tt9999999', '', 60);
     const found = await peekCachedCertifications(['tt9999999']);

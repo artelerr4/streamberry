@@ -85,13 +85,27 @@ async function wikidataCertification(imdb: string): Promise<string | null> {
   return best.value;
 }
 
+function stricterCertification(
+  current: string | undefined,
+  next: string | undefined
+): string | undefined {
+  if (!next) return current;
+  if (!current) return next;
+  return (strictestKnownAge(next) ?? -1) > (strictestKnownAge(current) ?? -1)
+    ? next
+    : current;
+}
+
 async function rememberCertification(
   key: string,
   value: string,
   imdb?: string | null
 ): Promise<void> {
   await cache.set(key, value, TTL);
-  if (imdb && value) await cache.set(`imdb:${imdb}`, value, TTL);
+  if (!imdb || !value) return;
+  const current = await cache.get(`imdb:${imdb}`);
+  const kept = stricterCertification(current || undefined, value);
+  if (kept) await cache.set(`imdb:${imdb}`, kept, TTL);
 }
 
 async function readCacheMany(
@@ -143,20 +157,22 @@ export async function peekCachedCertificationState(
       ids.map((id) => `wd:${id}`)
     ),
   ]);
-  const missing: string[] = [];
   ids.forEach((id, index) => {
-    const hit = byImdb[index] || byWikidata[index];
+    // Keep every cached mark. A milder imdb: or wd: hit must not hide a
+    // stricter movie: or tv: rating stored for the same IMDb id.
+    const hit = stricterCertification(
+      byImdb[index] || undefined,
+      byWikidata[index] || undefined
+    );
     if (hit) ratings.set(id, hit);
     else if (byImdb[index] === '' || byWikidata[index] === '') unrated.add(id);
-    else missing.push(id);
   });
-  if (!missing.length) return { ratings, unrated };
 
-  const movieKeys = missing.map((id) => {
+  const movieKeys = ids.map((id) => {
     const parsed = IdParser.parse(id, 'movie');
     return parsed ? `${parsed.type}:${parsed.value}:movie` : '';
   });
-  const seriesKeys = missing.map((id) => {
+  const seriesKeys = ids.map((id) => {
     const parsed = IdParser.parse(id, 'series');
     return parsed ? `${parsed.type}:${parsed.value}:series` : '';
   });
@@ -171,7 +187,7 @@ export async function peekCachedCertificationState(
     ),
   ]);
   const tmdbLookups: { imdb: string; key: string }[] = [];
-  missing.forEach((imdb, index) => {
+  ids.forEach((imdb, index) => {
     if (movieIds[index])
       tmdbLookups.push({ imdb, key: `movie:${movieIds[index]}` });
     if (seriesIds[index])
@@ -192,15 +208,8 @@ export async function peekCachedCertificationState(
     seen.reads += 1;
     if (hit) {
       seen.hits += 1;
-      const current = ratings.get(entry.imdb);
-      // A guide programme may be a film or a series. Keep the stricter mark
-      // when both TMDB caches have a rating for the same IMDb id.
-      if (
-        !current ||
-        (strictestKnownAge(hit) ?? -1) > (strictestKnownAge(current) ?? -1)
-      ) {
-        ratings.set(entry.imdb, hit);
-      }
+      const kept = stricterCertification(ratings.get(entry.imdb), hit);
+      if (kept) ratings.set(entry.imdb, kept);
       unrated.delete(entry.imdb);
     } else if (hit === '') {
       seen.misses += 1;
@@ -275,8 +284,7 @@ export async function lookupCertification(
       const key = `${found.media}:${found.id}`;
       const cached = await cache.get(key);
       if (cached) {
-        const imdb = imdbOf(title);
-        if (imdb) await cache.set(`imdb:${imdb}`, cached, TTL);
+        await rememberCertification(key, cached, imdbOf(title));
         return {
           certification: cached,
           local: cached,
