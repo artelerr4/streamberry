@@ -13,6 +13,7 @@ import type { JellyfinClient } from './client';
 import { useSession } from './session';
 import { useFeature, useServerInfo } from './server-info';
 import { settings, useSetting } from '@/lib/settings';
+import { isKidsUser } from '@/features/kids/gate';
 import { episodeMarks, lacksDetails, pickable } from '@/lib/format';
 import type {
   BaseItemDto,
@@ -237,6 +238,7 @@ export interface ItemPagesOptions {
 export function useItemPages(parentId: string, opts: ItemPagesOptions = {}) {
   const { client, user } = useSession();
   const pageSize = opts.pageSize ?? PAGE;
+  const kids = isKidsUser(user);
   return useInfiniteQuery({
     queryKey: [
       ...useKey(),
@@ -272,11 +274,21 @@ export function useItemPages(parentId: string, opts: ItemPagesOptions = {}) {
           : undefined,
         EnableTotalRecordCount: true,
       }),
-    getNextPageParam: (last, pages) => {
+    getNextPageParam: (last, pages, lastPageParam) => {
       const loaded = pages.reduce((n, p) => n + (p.Items?.length ?? 0), 0);
-      return last.Items?.length && loaded < (last.TotalRecordCount ?? 0)
-        ? loaded
-        : undefined;
+      const total = last.TotalRecordCount ?? 0;
+      if (kids) {
+        // A filtered page can be empty while later catalog titles are still
+        // allowed. Advance by the window we asked for, and stop after a
+        // bounded scan so a stuck total cannot loop.
+        if (pages.length >= 12 || loaded >= total) return undefined;
+        if (last.Items?.length) return loaded;
+        const start = typeof lastPageParam === 'number' ? lastPageParam : 0;
+        const asked = start ? pageSize : Math.min(pageSize, FIRST_PAGE);
+        const next = start + asked;
+        return next < total ? next : undefined;
+      }
+      return last.Items?.length && loaded < total ? loaded : undefined;
     },
     enabled: opts.enabled ?? true,
     staleTime: 5 * 60_000,

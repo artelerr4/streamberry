@@ -390,6 +390,40 @@ export async function send(
   res.json(listResult(out, counted, startIndex));
 }
 
+/** How many raw search hits a kids profile may read while filling a page. */
+const KIDS_SEARCH_CAP = 200;
+
+async function kidsSearchHits(
+  req: Request,
+  ctx: JellyfinRequestContext,
+  searchTerm: string,
+  want: number,
+  kinds: ReturnType<typeof searchKindsFor>,
+  engine: Awaited<ReturnType<JellyfinRequestContext['engine']>>,
+  types: Set<string> | null
+) {
+  let ask = Math.min(Math.max(want, 1), KIDS_SEARCH_CAP);
+  for (;;) {
+    const previews = await searchCatalogs(
+      engine,
+      searchTerm,
+      ask,
+      kinds,
+      ctx.userData
+    );
+    const items = filterByType(await itemsFromPreviews(ctx, previews), types);
+    const visible = await filterKidsItems(ctx, items, kidsLanguage(req, ctx));
+    if (
+      visible.length >= want ||
+      previews.length < ask ||
+      ask >= KIDS_SEARCH_CAP
+    ) {
+      return visible;
+    }
+    ask = Math.min(ask * 2, KIDS_SEARCH_CAP);
+  }
+}
+
 /** Filter first for a kids profile, then take the requested page. */
 async function visiblePage(
   req: Request,
@@ -789,10 +823,7 @@ async function handleItems(
     }
     const items = applySort(
       req,
-      filterByType(
-        await itemsFromRows(ctx, sorted.rows.slice(0, startIndex + limit)),
-        types
-      )
+      filterByType(await itemsFromRows(ctx, sorted.rows), types)
     );
     const visible = await visiblePage(req, ctx, items, startIndex, limit);
     await send(req, res, visible.items, visible.total, startIndex);
@@ -846,14 +877,29 @@ async function handleItems(
         searchKindsFor(types),
         await knownCatalogKinds(ctx.userData, catalog)
       );
-      const previews = await searchCatalogs(
-        engine,
-        searchTerm,
-        startIndex + limit,
-        kinds,
-        ctx.userData
-      );
-      const items = filterByType(await itemsFromPreviews(ctx, previews), types);
+      const items = isKidsProfile(ctx.profile)
+        ? await kidsSearchHits(
+            req,
+            ctx,
+            searchTerm,
+            startIndex + limit,
+            kinds,
+            engine,
+            types
+          )
+        : filterByType(
+            await itemsFromPreviews(
+              ctx,
+              await searchCatalogs(
+                engine,
+                searchTerm,
+                startIndex + limit,
+                kinds,
+                ctx.userData
+              )
+            ),
+            types
+          );
       const visible = await visiblePage(req, ctx, items, startIndex, limit);
       await send(req, res, visible.items, visible.total, startIndex);
       return;
@@ -862,7 +908,12 @@ async function handleItems(
       const kept: JellyfinItem[] = [];
       let scanned = 0;
       let catalogTotal = Number.POSITIVE_INFINITY;
-      while (kept.length < startIndex + limit && scanned < catalogTotal) {
+      const scanCap = Math.max((startIndex + limit) * 8, 80);
+      while (
+        kept.length < startIndex + limit &&
+        scanned < catalogTotal &&
+        scanned < scanCap
+      ) {
         const page = await getCatalogPage(engine, catalog, {
           startIndex: scanned,
           limit: Math.max(limit, 24),
@@ -874,7 +925,10 @@ async function handleItems(
           signal: untilClosed(res),
         });
         catalogTotal = page.total ?? scanned + page.items.length;
-        if (!page.items.length) break;
+        if (!page.items.length) {
+          catalogTotal = scanned;
+          break;
+        }
         const built = await itemsFromPreviews(ctx, page.items, {
           parentId,
           catalog,
@@ -885,11 +939,15 @@ async function handleItems(
         scanned += page.items.length;
       }
       const exhausted = scanned >= catalogTotal;
+      // An unfinished scan must leave the total past this window, even when
+      // every title so far was blocked, so the client can ask for the next page.
       await send(
         req,
         res,
         kept.slice(startIndex, startIndex + limit),
-        exhausted ? kept.length : kept.length + 1,
+        exhausted
+          ? kept.length
+          : Math.max(kept.length + 1, startIndex + limit + 1),
         startIndex
       );
       return;
@@ -913,14 +971,18 @@ async function handleItems(
   }
 
   if (searchTerm) {
+    const want = startIndex + limit;
+    const kids = isKidsProfile(ctx.profile);
     const [previews, people, channels] = await Promise.all([
-      searchCatalogs(
-        engine,
-        searchTerm,
-        startIndex + limit,
-        searchKindsFor(types),
-        ctx.userData
-      ),
+      kids
+        ? Promise.resolve([])
+        : searchCatalogs(
+            engine,
+            searchTerm,
+            want,
+            searchKindsFor(types),
+            ctx.userData
+          ),
       types?.has('person')
         ? personResults(ctx, searchTerm, startIndex + limit)
         : [],
@@ -935,8 +997,19 @@ async function handleItems(
             )
           : [],
     ]);
+    const titles = kids
+      ? await kidsSearchHits(
+          req,
+          ctx,
+          searchTerm,
+          want,
+          searchKindsFor(types),
+          engine,
+          types
+        )
+      : filterByType(await itemsFromPreviews(ctx, previews), types);
     const items = [
-      ...filterByType(await itemsFromPreviews(ctx, previews), types),
+      ...titles,
       ...people,
       ...(await channelListItems(ctx, channels)),
     ];
@@ -1580,19 +1653,27 @@ router.get(
     const meta = await getMeta(ctx, desc.t, desc.i);
     const engine = await ctx.engine();
     const title = meta ?? { id: desc.i, type: desc.t };
+    const kids = isKidsProfile(ctx.profile);
+    const ask = kids ? Math.min(limit * 4, 50) : limit;
     // A similar catalog's picks, then TMDB's, then the top of its first genre.
     const recommended =
-      (await similarPreviews(engine, desc.t, desc.i, meta, limit)) ??
+      (await similarPreviews(engine, desc.t, desc.i, meta, ask)) ??
       (await recommendedPreviews(
         engine,
         ctx.userData,
         title,
         desc.k === 'movie' ? 'movie' : 'series',
-        limit
+        ask
       ));
     if (recommended) {
       const items = await itemsFromPreviews(ctx, recommended);
-      await send(req, res, items, items.length, 0);
+      const visible = kids
+        ? (await filterKidsItems(ctx, items, kidsLanguage(req, ctx))).slice(
+            0,
+            limit
+          )
+        : items;
+      await send(req, res, visible, visible.length, 0);
       return;
     }
     const genre = (meta?.genres ?? [])[0];
@@ -1605,15 +1686,18 @@ router.get(
           continue;
         const page = await getCatalogPage(engine, view.catalog, {
           startIndex: 0,
-          limit: limit + 1,
+          limit: kids ? Math.min(ask * 2, 80) : limit + 1,
           genre,
         });
+        const built = await itemsFromPreviews(
+          ctx,
+          page.items.filter((p) => p.id !== desc.i),
+          { catalog: view.catalog }
+        );
         const items = (
-          await itemsFromPreviews(
-            ctx,
-            page.items.filter((p) => p.id !== desc.i),
-            { catalog: view.catalog }
-          )
+          kids
+            ? await filterKidsItems(ctx, built, kidsLanguage(req, ctx))
+            : built
         ).slice(0, limit);
         await send(req, res, items, items.length, 0);
         return;
@@ -1633,9 +1717,10 @@ async function recommendationItems(
   for (const row of rows) {
     const items = await filterKidsItems(
       ctx,
-      await itemsFromPreviews(ctx, row.items.slice(0, limit)),
+      await itemsFromPreviews(ctx, row.items),
       language
     );
+    items.splice(limit);
     rememberListMarkers(ctx, items);
     out.push({
       Items: items.map(stripInternal),
@@ -1697,9 +1782,10 @@ router.get(
     for (const row of result.rows) {
       const items = await filterKidsItems(
         ctx,
-        await itemsFromPreviews(ctx, row.items.slice(0, limit)),
+        await itemsFromPreviews(ctx, row.items),
         kidsLanguage(req, ctx)
       );
+      items.splice(limit);
       rememberListMarkers(ctx, items);
       const seed =
         isKidsProfile(ctx.profile) ? null : (row.seedTitle ?? null);

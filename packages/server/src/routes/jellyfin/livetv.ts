@@ -27,7 +27,12 @@ import {
   itemFromDescriptor,
 } from './items.js';
 import { send } from './library.js';
-import { filterKidsItems, kidsBlocksItem, kidsLanguage } from './kids.js';
+import {
+  filterKidsItems,
+  kidsBlocksItem,
+  kidsLanguage,
+  stripKidsCurrentPrograms,
+} from './kids.js';
 import { rememberSportsGuideSession } from './sports-guide.js';
 
 /*
@@ -165,10 +170,14 @@ router.get(
       ctx.scope(),
       { startIndex, limit, genre: await groupOf(req, ctx) }
     );
-    const items = await channelListItems(
+    const items = await stripKidsCurrentPrograms(
       ctx,
-      channels,
-      qb(req, 'AddCurrentProgram') !== false
+      await channelListItems(
+        ctx,
+        channels,
+        qb(req, 'AddCurrentProgram') !== false
+      ),
+      kidsLanguage(req, ctx)
     );
     await send(
       req,
@@ -340,11 +349,14 @@ router.get(
     const { channels, programmes } = await sportsGuideItems(ctx, snapshot);
     const kept = await filterKidsItems(ctx, channels, kidsLanguage(req, ctx));
     const ids = new Set(kept.map((c) => c.Id));
+    const visibleProgrammes = await filterKidsItems(
+      ctx,
+      programmes.filter((p) => ids.has(String(p.ChannelId ?? ''))),
+      kidsLanguage(req, ctx)
+    );
     res.json({
       Channels: kept.map(stripInternal),
-      Programmes: programmes
-        .filter((p) => ids.has(String(p.ChannelId ?? '')))
-        .map(stripInternal),
+      Programmes: visibleProgrammes.map(stripInternal),
       Partial: snapshot.partial,
       From: new Date(snapshot.from).toISOString(),
       To: new Date(snapshot.to).toISOString(),

@@ -35,7 +35,7 @@ function imdbOf(title: KidsTitle): string | null {
 async function wikidataCertification(imdb: string): Promise<string | null> {
   const key = `wd:${imdb}`;
   const cached = await cache.get(key);
-  if (cached !== undefined) return cached;
+  if (cached !== undefined) return cached || null;
   const query = `SELECT ?ratingLabel WHERE {
     ?item wdt:P345 "${imdb}".
     ?item wdt:P1657 ?rating.
@@ -74,7 +74,10 @@ async function wikidataCertification(imdb: string): Promise<string | null> {
     if (age == null) continue;
     if (!best || age > best.age) best = { value, age };
   }
-  if (!best) return null;
+  if (!best) {
+    await cache.set(key, '', TTL);
+    return null;
+  }
   await cache.set(key, best.value, TTL);
   return best.value;
 }
@@ -127,28 +130,31 @@ export async function lookupCertification(
     if (found) {
       const key = `${found.media}:${found.id}`;
       const cached = await cache.get(key);
-      if (cached !== undefined) {
+      if (cached) {
         return {
           certification: cached,
           local: cached,
           age: strictestKnownAge(cached, region),
         };
       }
-      try {
-        const picked =
-          found.media === 'movie'
-            ? await tmdb.getMovieCertification(found.id, region)
-            : await tmdb.getTvCertification(found.id, region);
-        if (picked && strictestKnownAge(picked, region) != null) {
-          await cache.set(key, picked, TTL);
-          return {
-            certification: picked,
-            local: picked,
-            age: strictestKnownAge(picked, region),
-          };
+      if (cached === undefined) {
+        try {
+          const picked =
+            found.media === 'movie'
+              ? await tmdb.getMovieCertification(found.id, region)
+              : await tmdb.getTvCertification(found.id, region);
+          if (picked && strictestKnownAge(picked, region) != null) {
+            await cache.set(key, picked, TTL);
+            return {
+              certification: picked,
+              local: picked,
+              age: strictestKnownAge(picked, region),
+            };
+          }
+          await cache.set(key, '', TTL);
+        } catch {
+          // Fall through to the public certification lookup.
         }
-      } catch {
-        // Fall through to the public certification lookup.
       }
     }
   }

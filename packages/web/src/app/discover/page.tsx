@@ -15,6 +15,8 @@ import { useInView } from '@/hooks/use-in-view';
 import { navigate, to } from '@/lib/paths';
 import { lastCatalog, rememberCatalog } from '@/lib/settings';
 import { useFeature, useServerInfo } from '@/lib/jellyfin/server-info';
+import { useSession } from '@/lib/jellyfin/session';
+import { isKidsUser } from '@/features/kids/gate';
 import {
   SORTS,
   SortPicker,
@@ -229,6 +231,21 @@ export function DiscoverPage({
     ...(stock && { sortBy: SORTS[sort.key], descending: sort.descending }),
   });
   const items = pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [];
+  const { user } = useSession();
+  const kids = isKidsUser(user);
+  React.useEffect(() => {
+    if (!kids || pages.isFetchingNextPage || !pages.hasNextPage) return;
+    if (items.length >= 24) return;
+    if ((pages.data?.pages.length ?? 0) >= 12) return;
+    void pages.fetchNextPage();
+  }, [
+    kids,
+    items.length,
+    pages.hasNextPage,
+    pages.isFetchingNextPage,
+    pages.data?.pages.length,
+    pages.fetchNextPage,
+  ]);
   // A catalog's total is a guess until it has been read to the end.
   const total =
     stock || !pages.hasNextPage

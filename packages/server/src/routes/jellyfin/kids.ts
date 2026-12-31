@@ -117,6 +117,26 @@ export async function filterKidsItems(
   );
 }
 
+/** Drop a nested current programme a kids profile may not see. */
+export async function stripKidsCurrentPrograms(
+  ctx: JellyfinRequestContext,
+  items: JellyfinItem[],
+  language = 'en-US'
+): Promise<JellyfinItem[]> {
+  if (!kidsPolicyOf(ctx.profile, language)) return items;
+  const out: JellyfinItem[] = [];
+  for (const item of items) {
+    const program = item.CurrentProgram as JellyfinItem | undefined;
+    if (!program || !(await kidsBlocksItem(ctx, program, language))) {
+      out.push(item);
+      continue;
+    }
+    const { CurrentProgram: _blocked, ...rest } = item;
+    out.push(rest);
+  }
+  return out;
+}
+
 export async function kidsBlocksItem(
   ctx: JellyfinRequestContext,
   item: JellyfinItem,

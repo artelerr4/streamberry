@@ -409,7 +409,12 @@ function RecommendationRows() {
   return (
     <>
       {(rows.length
-        ? rows
+        ? rows.filter(
+            (row) =>
+              recommendations.isLoading ||
+              !!recommendations.data?.Pending ||
+              !!row.Items?.length
+          )
         : [
             {
               Id: 'for-you',
