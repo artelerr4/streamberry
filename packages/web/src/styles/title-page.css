@@ -9,16 +9,56 @@
 
 html[data-title-tint]:not(.playing) {
   --background: var(--title-page) !important;
+}
+
+html[data-title-tint]:not(.playing):not(.see-through):not(
+    [data-video-hole]
+  ):not(:has([data-ui='item-trailer'])) {
   background: var(--title-page) !important;
   background-color: var(--title-page) !important;
 }
 
-html[data-title-tint]:not(.playing) body,
-html[data-title-tint]:not(.playing) #root,
-html[data-title-tint]:not(.playing) [data-page='item'],
-html[data-title-tint]:not(.playing) [data-ui='item-page'] {
+html[data-title-tint]:not(.playing):not(.see-through):not(
+    [data-video-hole]
+  ):not(:has([data-ui='item-trailer']))
+  body,
+html[data-title-tint]:not(.playing):not(.see-through):not(
+    [data-video-hole]
+  ):not(:has([data-ui='item-trailer']))
+  #root,
+html[data-title-tint]:not(.playing):not(.see-through):not(
+    [data-video-hole]
+  ):not(:has([data-ui='item-trailer']))
+  [data-page='item'],
+html[data-title-tint]:not(.playing):not(.see-through):not(
+    [data-video-hole]
+  ):not(:has([data-ui='item-trailer']))
+  [data-ui='item-page'] {
   background: var(--title-page) !important;
   background-color: var(--title-page) !important;
+}
+
+/* Inline trailers sit behind the page. Native previews show through a hole in
+   the page background. See-through hosts already clear these layers. */
+html[data-title-tint]:not(.playing):has([data-ui='item-trailer']),
+html[data-title-tint]:not(.playing)[data-video-hole],
+html[data-title-tint]:not(.playing).see-through,
+html[data-title-tint]:not(.playing):has([data-ui='item-trailer']) body,
+html[data-title-tint]:not(.playing)[data-video-hole] body,
+html[data-title-tint]:not(.playing).see-through body,
+html[data-title-tint]:not(.playing):has([data-ui='item-trailer']) #root,
+html[data-title-tint]:not(.playing)[data-video-hole] #root,
+html[data-title-tint]:not(.playing).see-through #root,
+html[data-title-tint]:not(.playing):has([data-ui='item-trailer'])
+  [data-page='item'],
+html[data-title-tint]:not(.playing)[data-video-hole] [data-page='item'],
+html[data-title-tint]:not(.playing).see-through [data-page='item'],
+html[data-title-tint]:not(.playing):has([data-ui='item-trailer'])
+  [data-ui='item-page'],
+html[data-title-tint]:not(.playing)[data-video-hole] [data-ui='item-page'],
+html[data-title-tint]:not(.playing).see-through [data-ui='item-page'] {
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 html[data-title-tint]:not(.playing) [data-ui='page-background'] {
@@ -57,6 +97,9 @@ html[data-title-tint]:not(.playing)
   overflow: hidden !important;
   -webkit-mask-image: none !important;
   mask-image: none !important;
+  /* The short hero used to lag behind the scroll. Full-page art stays with the details. */
+  animation: none !important;
+  transform: none !important;
 }
 
 /* Large art stays on the end edge, the way the reference anchors it top-right. */
