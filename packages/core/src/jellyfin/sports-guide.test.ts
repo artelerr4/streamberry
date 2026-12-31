@@ -343,7 +343,10 @@ describe('prepared sports guide', () => {
         {
           channel: listed,
           channelMeta: listed,
-          programme: programme('game', 'W Michigan at Texas'),
+          programme: {
+            ...programme('game', 'W Michigan at Texas'),
+            certification: 'PG',
+          },
           catchup: false,
         },
       ],
@@ -351,6 +354,7 @@ describe('prepared sports guide', () => {
     assert.equal(slim.channels[0]?.meta.originalTitle, 'ESPN');
     assert.deepEqual(slim.channels[0]?.meta.genres, ['Sports']);
     assert.equal(slim.programmes[0]?.channelMeta.originalTitle, 'ESPN');
+    assert.equal(slim.programmes[0]?.programme.certification, 'PG');
   });
 
   it('drops a prepared day from memory after the cache lifetime', async () => {
