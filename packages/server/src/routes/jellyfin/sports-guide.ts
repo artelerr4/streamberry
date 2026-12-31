@@ -298,6 +298,25 @@ function recentSessions(now: number, maxAgeMs: number) {
   );
 }
 
+/** Startup may wait this long for a Sports prepare, then listens anyway. */
+export const SPORTS_STARTUP_WAIT_MS = 5_000;
+
+/** Wait for a Sports prepare, and give up so the server can start listening. */
+export async function waitForSportsStartup(
+  work: Promise<unknown>,
+  waitMs = SPORTS_STARTUP_WAIT_MS
+): Promise<'done' | 'timeout'> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<'timeout'>((resolve) => {
+    timer = setTimeout(() => resolve('timeout'), waitMs);
+  });
+  try {
+    return await Promise.race([work.then(() => 'done' as const), timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 /** Build today's Sports day for every recently used configuration. */
 export async function prebuildSportsGuides(): Promise<{
   built: number;

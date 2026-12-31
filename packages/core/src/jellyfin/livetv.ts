@@ -194,10 +194,11 @@ async function readPage(
   ids?: string[]
 ): Promise<MetaPreview[]> {
   const extras = buildExtras(catalog, { genre, skip, date, ids });
+  // One playlist or guide host that is down must not stop the others.
   const res = await limitedCatalog(engine.getUserData().uuid ?? '', () =>
     engine.getCatalog(catalog.type, catalog.id, extras)
-  );
-  return res.data ?? [];
+  ).catch(() => undefined);
+  return res?.data ?? [];
 }
 
 async function lineupOf(
