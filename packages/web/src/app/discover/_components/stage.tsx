@@ -403,6 +403,9 @@ function Pickers({
   );
 }
 
+const SEEK_EXTRA_PAGES = 3;
+const SEEK_MS = 1000;
+
 export function DiscoverStage({
   grid,
   items,
@@ -455,6 +458,21 @@ export function DiscoverStage({
   const restoreItemId = React.useRef<string | null>(saved?.itemId ?? null);
   const seenList = React.useRef(false);
   const seekingItem = React.useRef(false);
+  const seekTargetId = React.useRef<string | null>(null);
+  const seekAnchorId = React.useRef<string | null>(null);
+  const seekFetches = React.useRef(0);
+  const seekTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stopSeek = React.useCallback(() => {
+    seekingItem.current = false;
+    seekTargetId.current = null;
+    seekAnchorId.current = null;
+    seekFetches.current = 0;
+    if (seekTimer.current != null) {
+      clearTimeout(seekTimer.current);
+      seekTimer.current = null;
+    }
+  }, []);
+  React.useEffect(() => () => stopSeek(), [stopSeek]);
   const [page, setPage] = React.useState(() =>
     saved?.index != null ? tvPageOf(saved.index, pageSize) : (saved?.page ?? 0)
   );
@@ -471,6 +489,13 @@ export function DiscoverStage({
       const index = items.findIndex((entry) => entry.Id === item.Id);
       if (index >= 0) restoreIndex.current = index;
       restoreItemId.current = item.Id;
+      if (
+        seekingItem.current &&
+        item.Id !== seekAnchorId.current &&
+        item.Id !== seekTargetId.current
+      ) {
+        stopSeek();
+      }
       rememberDiscoverSpot({
         viewId,
         page: index >= 0 ? tvPageOf(index, pageSize) : page,
@@ -478,7 +503,7 @@ export function DiscoverStage({
         index: index >= 0 ? index : undefined,
       });
     },
-    [items, page, pageSize, prefetch, viewId]
+    [items, page, pageSize, prefetch, stopSeek, viewId]
   );
   const catalog = `${viewId ?? ''}:${current}`;
   const catalogRef = React.useRef(catalog);
@@ -491,9 +516,9 @@ export function DiscoverStage({
     restoreIndex.current = null;
     restoreItemId.current = null;
     seenList.current = false;
-    seekingItem.current = false;
+    stopSeek();
     restoreCatalog.current = catalog;
-  }, [catalog]);
+  }, [catalog, stopSeek]);
   React.useEffect(() => {
     if (!items.length) {
       setHero(undefined);
@@ -512,6 +537,7 @@ export function DiscoverStage({
   React.useEffect(() => {
     if (loading) {
       restorePending.current = true;
+      stopSeek();
       return;
     }
     const pageSizeChanged = pageSizeReady.current !== pageSize;
@@ -522,16 +548,34 @@ export function DiscoverStage({
     pageSizeReady.current = pageSize;
     restorePending.current = false;
     if (queryReload || seekingItem.current) {
-      const found = restoreItemId.current
-        ? items.findIndex((entry) => entry.Id === restoreItemId.current)
+      const targetId = seekingItem.current
+        ? seekTargetId.current
+        : restoreItemId.current;
+      const found = targetId
+        ? items.findIndex((entry) => entry.Id === targetId)
         : -1;
-      if (found < 0 && hasMore) {
-        seekingItem.current = true;
-        onNeedMore();
+      if (found >= 0) {
+        stopSeek();
+        restoreIndex.current = found;
+        restoreItemId.current = targetId;
+        setPage(clampPage(tvPageOf(found, pageSize), pages));
+        pendingSlot.current = tvSlotOnPage(found, pageSize);
+        setFocusEpoch((epoch) => epoch + 1);
         return;
       }
-      seekingItem.current = false;
-      if (found < 0) {
+      const canSeek =
+        !!targetId &&
+        !!hasMore &&
+        seekFetches.current < SEEK_EXTRA_PAGES &&
+        (seekTimer.current == null || seekingItem.current);
+      if (queryReload) {
+        setPage(0);
+        pendingSlot.current = 0;
+        seekAnchorId.current = items[0]?.Id ?? null;
+        setFocusEpoch((epoch) => epoch + 1);
+      }
+      if (!canSeek) {
+        stopSeek();
         restoreIndex.current = null;
         restoreItemId.current = null;
         setPage(0);
@@ -539,10 +583,18 @@ export function DiscoverStage({
         setFocusEpoch((epoch) => epoch + 1);
         return;
       }
-      restoreIndex.current = found;
-      setPage(clampPage(tvPageOf(found, pageSize), pages));
-      pendingSlot.current = tvSlotOnPage(found, pageSize);
-      setFocusEpoch((epoch) => epoch + 1);
+      if (!seekingItem.current) {
+        seekingItem.current = true;
+        seekTargetId.current = targetId;
+        seekFetches.current = 0;
+        seekTimer.current = setTimeout(() => {
+          seekTimer.current = null;
+          if (!seekingItem.current) return;
+          stopSeek();
+        }, SEEK_MS);
+      }
+      seekFetches.current += 1;
+      onNeedMore();
       return;
     }
     const index = restoreIndex.current;
@@ -554,7 +606,16 @@ export function DiscoverStage({
     setPage(clampPage(tvPageOf(index, pageSize), pages));
     pendingSlot.current = tvSlotOnPage(index, pageSize);
     setFocusEpoch((epoch) => epoch + 1);
-  }, [hasMore, items, items.length, loading, onNeedMore, pageSize, pages]);
+  }, [
+    hasMore,
+    items,
+    items.length,
+    loading,
+    onNeedMore,
+    pageSize,
+    pages,
+    stopSeek,
+  ]);
 
   React.useEffect(() => {
     if (!items.length && total == null) return;
@@ -581,12 +642,7 @@ export function DiscoverStage({
   }, [client, items, page, pageSize, stage]);
   React.useLayoutEffect(() => {
     if (loading) return;
-    if (
-      restorePending.current ||
-      seekingItem.current ||
-      pageSizeReady.current !== pageSize
-    )
-      return;
+    if (restorePending.current || pageSizeReady.current !== pageSize) return;
     const cards = stageCards(root.current);
     if (!cards.length) return;
     if (restoreCatalog.current === catalog) {
@@ -617,12 +673,7 @@ export function DiscoverStage({
   useStart(root, stage && !loading && pageItems.length > 0);
   React.useEffect(() => {
     if (!stage || loading || !pageItems.length) return;
-    if (
-      restorePending.current ||
-      seekingItem.current ||
-      pageSizeReady.current !== pageSize
-    )
-      return;
+    if (restorePending.current || pageSizeReady.current !== pageSize) return;
     const at = document.activeElement;
     if (at instanceof HTMLElement && at !== document.body) return;
     const start =
