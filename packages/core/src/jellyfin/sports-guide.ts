@@ -174,7 +174,9 @@ export function sportsGuideRequestWindow(
   timeZone?: string
 ): { from: number; to: number } | null {
   const today = sportsTodayWindow(now, timezoneOffsetMinutes, timeZone);
-  const start = from ?? today.from;
+  // Only a request that names neither bound is the Sports day. An end alone
+  // still starts at the current time, as it did before the day snap.
+  const start = from ?? (to == null ? today.from : now);
   const end = to ?? (from == null ? today.to : start + 86_400_000);
   return sportsGuideWindow(start, end);
 }
@@ -670,9 +672,11 @@ export async function buildSportsGuide(
 ): Promise<SportsGuideSnapshot> {
   const started = Date.now();
   const channels = await listAllChannels(engine, scope);
-  const reading = previous
-    ? sportsRefreshChannels(channels, previous)
-    : channels;
+  // A partial day is not complete knowledge: re-read every channel.
+  const reading =
+    previous && !previous.partial
+      ? sportsRefreshChannels(channels, previous)
+      : channels;
   const { guide, partial } = await readProgrammes(
     engine,
     scope,
@@ -684,14 +688,18 @@ export async function buildSportsGuide(
     reading.map((listed) => `${listed.meta.type}|${listed.meta.id}`)
   );
   const kept =
-    previous?.programmes.filter(
-      (entry) => !readingKeys.has(`${entry.channel.type}|${entry.channel.id}`)
-    ) ?? [];
+    previous?.programmes.filter((entry) => {
+      const key = `${entry.channel.type}|${entry.channel.id}`;
+      if (!readingKeys.has(key)) return true;
+      // A failed read leaves the channel out of the guide. Keep what was stored.
+      return partial && !guide.has(key);
+    }) ?? [];
   const snapshot = slimSportsGuide({
     from,
     to,
     builtAt: Date.now(),
-    partial,
+    partial:
+      partial || (!!previous?.partial && reading.length < channels.length),
     channels,
     programmes: [...kept, ...sportsProgrammesOf(reading, guide)],
   });

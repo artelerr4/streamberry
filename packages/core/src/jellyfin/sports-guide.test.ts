@@ -233,6 +233,14 @@ describe('prepared sports guide', () => {
     );
   });
 
+  it('starts an end-only Sports request at the current time', () => {
+    const now = Date.parse('2026-12-31T15:04:05.000Z');
+    const end = Date.parse('2026-12-31T18:00:00.000Z');
+    const window = sportsGuideRequestWindow(undefined, end, now, 0, 'UTC');
+    assert.equal(window?.from, now);
+    assert.equal(window?.to, end);
+  });
+
   it('uses the same day bounds when a Sports request names no window', () => {
     const first = sportsGuideRequestWindow(
       undefined,
