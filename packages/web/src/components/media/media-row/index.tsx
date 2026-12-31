@@ -74,7 +74,7 @@ export function MediaRow({
   const section = React.useRef<HTMLElement>(null);
   const ref = React.useMemo(() => mergeRefs([section, rowRef]), [rowRef]);
   const rushed = useRushed(section, !loading && !empty);
-  const [held, setHeld] = useHeld(section, loading, items, start);
+  const [, setHeld] = useHeld(section, loading, items, start);
   // A finger scrolls a plain scroller on the compositor; Embla is for a mouse to drag.
   const touch = useTouchScreen();
   if (empty) return null;
