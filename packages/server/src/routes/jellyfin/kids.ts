@@ -6,6 +6,8 @@ import {
   kidsAllows,
   kidsAllowsChannelGroup,
   kidsPolicyOf,
+  regionOf,
+  strictestKnownAge,
   kidsSwitchNeedsParent,
   parentLockOf,
   PROFILE_PIN_PATTERN,
@@ -72,6 +74,15 @@ async function rated(
   // A channel id can resolve to a movie or series certification. That rating
   // is not the channel's, and using it would hide an otherwise visible channel.
   if (item.Type === 'TvChannel' || item.Type === 'LiveTvChannel') return item;
+  // A guide already carrying a certification does not need another lookup.
+  const region = regionOf(language);
+  if (
+    strictestKnownAge(item.OfficialRating as string | undefined, region) !=
+      null ||
+    strictestKnownAge(item.CustomRating as string | undefined, region) != null
+  ) {
+    return item;
+  }
   const filledKnown = await fillTitleRating(
     ctx.userData,
     {
@@ -117,9 +128,18 @@ export async function filterKidsItems(
 ): Promise<JellyfinItem[]> {
   const policy = kidsPolicyOf(ctx.profile, language);
   if (!policy) return items;
-  const filled = await mapLimited(items, 6, (item) =>
-    rated(ctx, item, language)
+  const region = regionOf(language);
+  const needsLookup = items.some(
+    (item) =>
+      item.Type !== 'TvChannel' &&
+      item.Type !== 'LiveTvChannel' &&
+      strictestKnownAge(item.OfficialRating as string | undefined, region) ==
+        null &&
+      strictestKnownAge(item.CustomRating as string | undefined, region) == null
   );
+  const filled = needsLookup
+    ? await mapLimited(items, 6, (item) => rated(ctx, item, language))
+    : items;
   return filled.filter(
     (item) => isUnlocked(ctx, item.Id) || kidsAllows(policy, item)
   );

@@ -2,12 +2,15 @@ import { Router, type Request } from 'express';
 import {
   buildChannelItem,
   buildProgramItem,
+  encodeItemId,
   descriptorForWatchRow,
   getWatchStateProvider,
   guideDaysBack,
   listChannels,
   liveCatalogs,
+  loadLiveGuide,
   loadSportsGuide,
+  peekLiveGuide,
   peekSportsGuide,
   programmesFor,
   rememberSportsGuideWindow,
@@ -18,11 +21,16 @@ import {
   sportsTimezoneOffset,
   sportsTodayWindow,
   stripInternal,
+  warmLiveGuide,
   type JellyfinItem,
+  type LiveGuideSnapshot,
   type MetaPreview,
   type SportsGuideSnapshot,
   Cache,
   isKidsProfile,
+  kidsAllows,
+  kidsAllowsChannelGroup,
+  kidsPolicyOf,
 } from '@aiostreams/core';
 import { jf, param, qb, qi, qlist, qs } from './context.js';
 import type { JellyfinRequestContext } from './context.js';
@@ -35,6 +43,7 @@ import {
 import { kidsScanPage, send } from './library.js';
 import {
   filterKidsItems,
+  isUnlocked,
   kidsBlocksItem,
   kidsLanguage,
   sessionHasUnlocks,
@@ -82,7 +91,18 @@ function warmSportsGuide(
     }
   );
   rememberSportsGuideWindow(scope, from, to);
-  void loadSportsGuide(engine, scope, from, to).catch(() => undefined);
+  const day = Math.floor(Date.now() / DAY_MS) * DAY_MS;
+  // Finish the shared Live TV day first. Sports can then read the same lineup
+  // instead of listing 8,000 channels beside the guide the kid is waiting on.
+  void loadLiveGuide(engine, scope, day, day + 2 * DAY_MS)
+    .catch(() => undefined)
+    .then(() => loadSportsGuide(engine, scope, from, to))
+    .catch(() => undefined)
+    .then(() => {
+      if (isKidsProfile(ctx.profile))
+        return warmKidsSportsGuide(req, ctx, engine, scope, from, to);
+    })
+    .catch(() => undefined);
 }
 const GUIDE_DAYS = 7;
 const MAX_LIMIT = 500;
@@ -193,12 +213,17 @@ async function groupOf(
   ctx: JellyfinRequestContext
 ): Promise<string | undefined> {
   const named = list(req, 'Genres')[0];
-  if (named) return named;
   const id = list(req, 'GenreIds')[0];
   const d = id ? await decodeForRequest(ctx, id) : null;
-  return d?.kind === 'descriptor' && d.descriptor.k === 'genre'
-    ? d.descriptor.g
-    : undefined;
+  const genre =
+    named ||
+    (d?.kind === 'descriptor' && d.descriptor.k === 'genre'
+      ? d.descriptor.g
+      : undefined);
+  if (genre && isKidsProfile(ctx.profile) && !kidsAllowsChannelGroup(genre)) {
+    return '';
+  }
+  return genre;
 }
 
 async function favouriteChannels(
@@ -286,6 +311,10 @@ router.get(
       const scope = ctx.scope();
       if (startIndex === 0) warmSportsGuide(req, engine, scope, ctx);
       const genre = await groupOf(req, ctx);
+      if (genre === '') {
+        await send(req, res, [], 0, startIndex);
+        return;
+      }
       const visible = await kidsScanPage(
         req,
         ctx,
@@ -378,6 +407,191 @@ router.get(
 
 const FLAGS = ['IsMovie', 'IsSeries', 'IsNews', 'IsKids', 'IsSports'];
 
+function coveringDays(from: number, to: number): { from: number; to: number } {
+  const start = Math.floor(from / DAY_MS) * DAY_MS;
+  let end = Math.ceil(to / DAY_MS) * DAY_MS;
+  if (end <= start) end = start + DAY_MS;
+  return { from: start, to: end };
+}
+
+const FLAG_GENRES: [string, RegExp][] = [
+  ['IsMovie', /\b(movie|film)s?\b/i],
+  ['IsNews', /\bnews\b/i],
+  ['IsKids', /\b(kids|children|animation|cartoon)s?\b/i],
+  ['IsSports', /\bsports?\b/i],
+];
+
+async function kidsProgrammesFromGuide(
+  req: Request,
+  ctx: JellyfinRequestContext,
+  snapshot: LiveGuideSnapshot,
+  opts: {
+    now: number;
+    from: number;
+    to: number;
+    airing: boolean | undefined;
+    aired: boolean | undefined;
+    minStart: number | undefined;
+    maxStart: number | undefined;
+    minEnd: number | undefined;
+    maxEnd: number | undefined;
+    flags: string[];
+    genres: Set<string>;
+    genre: string | undefined;
+    sortBy: string[];
+    descending: boolean;
+    startIndex: number;
+    requestedLimit: number;
+    limit: number;
+  }
+): Promise<{ items: JellyfinItem[]; total: number; startIndex: number }> {
+  const language = kidsLanguage(req, ctx);
+  const policy = kidsPolicyOf(ctx.profile, language);
+  const channels = new Map(
+    snapshot.channels.map((listed) => [
+      `${listed.meta.type}|${listed.meta.id}`,
+      listed,
+    ])
+  );
+  const kept: LiveGuideSnapshot['programmes'] = [];
+  for (const entry of snapshot.programmes) {
+    const p = entry.programme;
+    if (p.end <= opts.from || p.start >= opts.to) continue;
+    if (opts.minStart !== undefined && p.start < opts.minStart) continue;
+    if (opts.maxStart !== undefined && p.start > opts.maxStart) continue;
+    if (opts.minEnd !== undefined && p.end < opts.minEnd) continue;
+    if (opts.maxEnd !== undefined && p.end > opts.maxEnd) continue;
+    if (
+      opts.airing !== undefined &&
+      (p.start <= opts.now && opts.now < p.end) !== opts.airing
+    )
+      continue;
+    if (opts.aired !== undefined && p.end <= opts.now !== opts.aired) continue;
+    if (
+      opts.genres.size &&
+      !p.genres.some((g) => opts.genres.has(g.toLowerCase()))
+    )
+      continue;
+    const channelGenres =
+      entry.channelMeta.genres ?? entry.channel.genres ?? [];
+    if (
+      opts.genre &&
+      !channelGenres.some((g) => g.toLowerCase() === opts.genre!.toLowerCase())
+    )
+      continue;
+    const genre = p.genres.join(' ');
+    const flags: Record<string, boolean> = {
+      IsSeries: p.season !== undefined || p.episode !== undefined,
+      ...Object.fromEntries(
+        FLAG_GENRES.map(([name, re]) => [name, re.test(genre)])
+      ),
+    };
+    if (opts.flags.some((name) => flags[name] !== flag(req, name))) continue;
+    const id =
+      policy && (policy.approvals.size || sessionHasUnlocks(ctx))
+        ? encodeItemId({
+            k: 'program',
+            t: entry.channel.type,
+            i: entry.channel.id,
+            at: p.start,
+          })
+        : '';
+    if (
+      policy &&
+      !isUnlocked(ctx, id) &&
+      !kidsAllows(policy, {
+        Id: id || undefined,
+        Type: 'Program',
+        Name: p.title,
+        OfficialRating: p.certification,
+        Genres: p.genres,
+        ChannelName: entry.channelMeta.name ?? entry.channel.name,
+        ChannelGenres: channelGenres,
+        ChannelOfficialRating: entry.channelMeta.certification,
+      })
+    )
+      continue;
+    kept.push(entry);
+  }
+  if (!opts.sortBy.includes('sortname') && !opts.sortBy.includes('name'))
+    kept.sort((a, b) => a.programme.start - b.programme.start);
+  else
+    kept.sort((a, b) =>
+      String(a.programme.title).localeCompare(String(b.programme.title))
+    );
+  if (opts.descending) kept.reverse();
+  const pageLimit = opts.requestedLimit
+    ? opts.limit
+    : Math.min(UNNAMED_CHANNELS, kept.length || 1);
+  const page = kept.slice(opts.startIndex, opts.startIndex + pageLimit);
+  const items = page.map((entry) => {
+    const listed = channels.get(`${entry.channel.type}|${entry.channel.id}`);
+    const channel = buildChannelItem(
+      ctx.build,
+      listed?.meta ?? entry.channelMeta,
+      { number: listed?.number }
+    );
+    return buildProgramItem(
+      ctx.build,
+      entry.channelMeta,
+      entry.programme,
+      channel
+    );
+  });
+  return { items, total: kept.length, startIndex: opts.startIndex };
+}
+
+async function warmKidsSportsGuide(
+  req: Request,
+  ctx: JellyfinRequestContext,
+  engine: Awaited<ReturnType<JellyfinRequestContext['engine']>>,
+  scope: string,
+  from: number,
+  to: number
+): Promise<void> {
+  const snapshot = await loadSportsGuide(engine, scope, from, to);
+  await kidsSportsGuide(req, ctx, snapshot);
+}
+
+async function kidsSportsGuide(
+  req: Request,
+  ctx: JellyfinRequestContext,
+  snapshot: SportsGuideSnapshot
+): Promise<{ channels: JellyfinItem[]; programmes: JellyfinItem[] }> {
+  const cacheKey = [
+    'sports',
+    ctx.scope(),
+    ctx.profile.id,
+    ctx.profile.kidsCap ?? 'PG',
+    ctx.profile.hideUnrated === false ? 'rated' : 'hide',
+    (ctx.profile.kidsApprovals ?? []).join(','),
+    kidsLanguage(req, ctx),
+    String(snapshot.from),
+    String(snapshot.to),
+    String(snapshot.builtAt),
+  ].join('|');
+  if (!sessionHasUnlocks(ctx)) {
+    const cached = await readKidsGuide(cacheKey);
+    if (cached) {
+      const split = cached.findIndex((item) => item.Type === 'Program');
+      const at = split < 0 ? cached.length : split;
+      return { channels: cached.slice(0, at), programmes: cached.slice(at) };
+    }
+  }
+  const { channels, programmes } = await sportsGuideItems(ctx, snapshot);
+  const language = kidsLanguage(req, ctx);
+  const kept = await filterKidsItems(ctx, channels, language);
+  const ids = new Set(kept.map((c) => c.Id));
+  const visibleProgrammes = await filterKidsItems(
+    ctx,
+    programmes.filter((p) => ids.has(String(p.ChannelId ?? ''))),
+    language
+  );
+  if (!sessionHasUnlocks(ctx))
+    await writeKidsGuide(cacheKey, [...kept, ...visibleProgrammes]);
+  return { channels: kept, programmes: visibleProgrammes };
+}
+
 async function programmeItems(
   req: Request,
   ctx: JellyfinRequestContext,
@@ -406,6 +620,33 @@ async function programmeItems(
   const channels: { meta: MetaPreview; number?: string }[] = [];
   const kids = isKidsProfile(ctx.profile);
   const genre = named.length ? undefined : await groupOf(req, ctx);
+  if (kids && !named.length) {
+    if (genre === '') return { items: [], total: 0, startIndex };
+    const window = coveringDays(from, to);
+    if (startIndex === 0) warmSportsGuide(req, engine, ctx.scope(), ctx);
+    const snapshot =
+      (await peekLiveGuide(ctx.scope(), window.from, window.to)) ??
+      (await loadLiveGuide(engine, ctx.scope(), window.from, window.to));
+    return kidsProgrammesFromGuide(req, ctx, snapshot, {
+      now,
+      from,
+      to,
+      airing,
+      aired,
+      minStart,
+      maxStart,
+      minEnd,
+      maxEnd,
+      flags: FLAGS.filter((f) => flag(req, f) !== undefined),
+      genres: new Set(list(req, 'Genres').map((g) => g.toLowerCase())),
+      genre,
+      sortBy: list(req, 'SortBy').map((s) => s.toLowerCase()),
+      descending: list(req, 'SortOrder')[0]?.toLowerCase() === 'descending',
+      startIndex,
+      requestedLimit,
+      limit,
+    });
+  }
   let channelCursor = 0;
   const readChannels = async (count: number) => {
     if (named.length) {
@@ -612,14 +853,11 @@ router.get(
       });
     const snapshot =
       cached ?? (await loadSportsGuide(engine, scope, window.from, window.to));
-    const { channels, programmes } = await sportsGuideItems(ctx, snapshot);
-    const kept = await filterKidsItems(ctx, channels, kidsLanguage(req, ctx));
-    const ids = new Set(kept.map((c) => c.Id));
-    const visibleProgrammes = await filterKidsItems(
-      ctx,
-      programmes.filter((p) => ids.has(String(p.ChannelId ?? ''))),
-      kidsLanguage(req, ctx)
-    );
+    const { channels: kept, programmes: visibleProgrammes } = isKidsProfile(
+      ctx.profile
+    )
+      ? await kidsSportsGuide(req, ctx, snapshot)
+      : await sportsGuideItems(ctx, snapshot);
     res.json({
       Channels: kept.map(stripInternal),
       Programmes: visibleProgrammes.map(stripInternal),

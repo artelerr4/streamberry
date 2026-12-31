@@ -58,6 +58,7 @@ import {
   isKidsProfile,
 } from '@aiostreams/core';
 import {
+  filterKidsChannelGroups,
   filterKidsItems,
   kidsBlocksItem,
   kidsLanguage,
@@ -2136,9 +2137,12 @@ router.get(
     const genres = entries.filter((e) =>
       seen.has(e.genre) ? false : (seen.add(e.genre), true)
     );
+    const visible = isKidsProfile(ctx.profile)
+      ? genres.filter((e) => filterKidsChannelGroups([e.genre]).length > 0)
+      : genres;
     if (/Filters2/i.test(req.path)) {
       res.json({
-        Genres: genres.map((e) => ({
+        Genres: visible.map((e) => ({
           Name: e.genre,
           Id: genreId(e.type, e.catalogId, e.genre),
         })),
@@ -2146,7 +2150,7 @@ router.get(
       });
     } else {
       res.json({
-        Genres: genres.map((e) => e.genre),
+        Genres: visible.map((e) => e.genre),
         Tags: [],
         OfficialRatings: [],
         Years: [],

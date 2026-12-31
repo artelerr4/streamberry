@@ -10,7 +10,7 @@ import {
 } from './certification.js';
 
 export const ADULT_CHANNEL =
-  /\b(?:adult|nsfw|xxx|porn|erotic|onlyfans|18\+|x-rated)\b/i;
+  /\b(?:adult|nsfw|xxx|porn|erotic|onlyfans|x-rated)\b|18\+/i;
 
 const TITLE_TYPES = new Set([
   'Movie',
@@ -130,26 +130,33 @@ export function kidsAllows(
     return kidsAllowsChannelGroup(title.Name);
   }
   if (!isKidsTitle(title)) return true;
+  // A saved parent approval has to win over the adult-channel and cap checks,
+  // or the same title is blocked again on the next visit.
+  if (isApproved(policy, title)) return true;
   if (title.Type === 'TvChannel' || title.Type === 'LiveTvChannel') {
     if (isAdultChannel(title)) return false;
-    if (isApproved(policy, title)) return true;
     const channelAge = titleAge(title, policy.region);
     // Live channels usually have no certification. Hiding those would empty
     // the guide; a blocked current programme is stripped separately.
     if (channelAge == null) return true;
     return channelAge <= policy.maxAge;
   }
-  if (
-    title.Type === 'Program' &&
-    isAdultChannel({
-      Name: title.ChannelName,
-      Genres: title.ChannelGenres,
-      OfficialRating: title.ChannelOfficialRating,
-    })
-  ) {
-    return false;
+  if (title.Type === 'Program') {
+    if (
+      isAdultChannel({
+        Name: title.ChannelName,
+        Genres: title.ChannelGenres,
+        OfficialRating: title.ChannelOfficialRating,
+      })
+    ) {
+      return false;
+    }
+    const channelAge = titleAge(
+      { OfficialRating: title.ChannelOfficialRating },
+      policy.region
+    );
+    if (channelAge != null && channelAge > policy.maxAge) return false;
   }
-  if (isApproved(policy, title)) return true;
   const age = titleAge(title, policy.region);
   if (age == null) return !policy.hideUnrated;
   return age <= policy.maxAge;

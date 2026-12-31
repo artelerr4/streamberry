@@ -22,6 +22,7 @@ import {
   searchDeadline,
   supportsExtra,
 } from './library.js';
+import { config as appConfig } from '../config/index.js';
 import { channelNameMatches } from './channel-name.js';
 import { msToTicks } from './media.js';
 import type {
@@ -170,7 +171,7 @@ interface Placement {
 }
 
 const LINEUP_TTL = 60 * 60;
-const MAX_PAGES = 40;
+const MAX_PAGES = 120;
 // Shared, not copied on every read: a lineup is replaced as it grows and a
 // placement is never changed.
 const lineups = Cache.getInstance<string, Lineup>(
@@ -230,7 +231,23 @@ async function lineupOf(
     : { channels: [], skips: [], next: 0, done: false, placed: 0 };
   const seen = new Set(lineup.channels.map((c) => `${c.type}|${c.id}`));
   let pages = 0;
-  while (!lineup.done && lineup.channels.length < want && pages < MAX_PAGES) {
+  const take = (page: MetaPreview[], skip: number) => {
+    let fresh = 0;
+    for (const meta of page) {
+      const id = `${meta?.type}|${meta?.id}`;
+      if (!meta?.id || seen.has(id)) continue;
+      seen.add(id);
+      // Keep a schedule the catalog already returned, so the guide is not
+      // fetched a second time for the same channels.
+      lineup.channels.push({ ...meta });
+      lineup.skips.push(skip);
+      fresh++;
+    }
+    lineup.next = skip + page.length;
+    if (!fresh || !supportsExtra(catalog, 'skip')) lineup.done = true;
+    return fresh;
+  };
+  if (!lineup.done && lineup.channels.length < want && pages < MAX_PAGES) {
     const page = await readPageOrFail(engine, catalog, lineup.next, genre);
     pages++;
     // Do not cache a failed read as the end of this playlist.
@@ -238,18 +255,44 @@ async function lineupOf(
       lineup.failed = true;
       return lineup;
     }
-    let fresh = 0;
-    for (const meta of page) {
-      const id = `${meta?.type}|${meta?.id}`;
-      if (!meta?.id || seen.has(id)) continue;
-      seen.add(id);
-      // The guide's programmes are read again from the page on demand.
-      lineup.channels.push({ ...meta, videos: undefined });
-      lineup.skips.push(lineup.next);
-      fresh++;
+    take(page, lineup.next);
+    const pageSize = page.length;
+    const concurrency = Math.max(1, appConfig.jellyfin.catalogConcurrency);
+    while (
+      pageSize > 0 &&
+      !lineup.done &&
+      lineup.channels.length < want &&
+      pages < MAX_PAGES
+    ) {
+      const room = Math.min(
+        concurrency,
+        MAX_PAGES - pages,
+        Math.ceil((want - lineup.channels.length) / pageSize)
+      );
+      if (room <= 0) break;
+      const skips = Array.from(
+        { length: room },
+        (_, i) => lineup.next + i * pageSize
+      );
+      const batch = await Promise.all(
+        skips.map((skip) => readPageOrFail(engine, catalog, skip, genre))
+      );
+      pages += batch.length;
+      for (let i = 0; i < batch.length; i++) {
+        const next = batch[i];
+        if (!next) {
+          lineup.failed = true;
+          if (pages) await lineups.set(key, lineup, LINEUP_TTL);
+          return lineup;
+        }
+        take(next, skips[i]!);
+        if (next.length < pageSize) {
+          lineup.done = true;
+          break;
+        }
+        if (lineup.done || lineup.channels.length >= want) break;
+      }
     }
-    lineup.next += page.length;
-    if (!fresh || !supportsExtra(catalog, 'skip')) lineup.done = true;
   }
   if (pages) await lineups.set(key, lineup, LINEUP_TTL);
   return lineup;
@@ -305,11 +348,25 @@ export async function listChannels(
     };
     // New channels are placed once; the page's own are checked again, as a
     // place can expire before its lineup.
-    for (let i = lineup.placed; i < lineup.channels.length; i++) await place(i);
+    for (let i = lineup.placed; i < lineup.channels.length; i += 200)
+      await Promise.all(
+        lineup.channels
+          .slice(i, Math.min(i + 200, lineup.channels.length))
+          .map((_, j) => place(i + j))
+      );
     lineup.placed = lineup.channels.length;
     const last = Math.min(lineup.channels.length, end - offset);
+    const pageNumbers = await Promise.all(
+      Array.from(
+        { length: Math.max(0, last - Math.max(0, opts.startIndex - offset)) },
+        (_, j) => place(Math.max(0, opts.startIndex - offset) + j)
+      )
+    );
     for (let i = Math.max(0, opts.startIndex - offset); i < last; i++)
-      channels.push({ meta: lineup.channels[i], number: await place(i) });
+      channels.push({
+        meta: lineup.channels[i],
+        number: pageNumbers[i - Math.max(0, opts.startIndex - offset)],
+      });
     offset += lineup.channels.length;
     if (!lineup.done) {
       complete = false;
@@ -321,7 +378,7 @@ export async function listChannels(
   return { channels, total: complete ? offset : Math.max(offset, end) + 1 };
 }
 
-const ALL_CHANNELS_PAGE = 500;
+const ALL_CHANNELS_PAGE = 4_000;
 
 /**
  * Every listed channel, read through to the end of the lineup. Sports uses
@@ -532,7 +589,7 @@ interface GuideRead {
 export async function programmesFor(
   engine: AIOStreams,
   scope: string,
-  channels: { type: string; id: string }[],
+  channels: { type: string; id: string; videos?: unknown }[],
   from: number,
   to: number,
   opts: { onFailure?: () => void } = {}
@@ -540,10 +597,27 @@ export async function programmesFor(
   const catalogs = new Map(liveCatalogs(engine).map((c) => [catalogKey(c), c]));
   const reads = new Map<string, GuideRead>();
   const unplaced: { type: string; id: string }[] = [];
+  const found = new Map<string, ChannelGuide>();
+  const missing: { type: string; id: string; videos?: unknown }[] = [];
   for (const channel of channels) {
-    const placement = await placements
-      .get(channelKey(scope, channel))
-      .catch(() => undefined);
+    const held = programmesOf(channel);
+    if (held.length) {
+      found.set(`${channel.type}|${channel.id}`, {
+        meta: channel as MetaPreview,
+        programmes: held.filter((p) => p.end > from && p.start < to),
+      });
+      continue;
+    }
+    missing.push(channel);
+  }
+  const placed = missing.length
+    ? await placements
+        .getMany(missing.map((channel) => channelKey(scope, channel)))
+        .catch(() => missing.map(() => undefined))
+    : [];
+  for (let i = 0; i < missing.length; i++) {
+    const channel = missing[i]!;
+    const placement = placed[i];
     const catalog = placement && catalogs.get(placement.catalog);
     if (!catalog || !hasGuide(catalog)) {
       unplaced.push(channel);
@@ -575,7 +649,6 @@ export async function programmesFor(
       chunks.push({ read, ids: ids.slice(at, at + IDS_PER_REQUEST) });
     return chunks;
   });
-  const found = new Map<string, ChannelGuide>();
   const add = (key: string, meta: MetaPreview | null | undefined) =>
     found.set(key, {
       meta: found.get(key)?.meta ?? meta ?? undefined,

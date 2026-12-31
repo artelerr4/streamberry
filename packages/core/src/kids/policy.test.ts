@@ -80,6 +80,14 @@ describe('kids policy', () => {
     );
     assert.equal(kidsAllowsChannelGroup('News'), true);
     assert.equal(kidsAllowsChannelGroup('Adult'), false);
+    assert.equal(kidsAllowsChannelGroup('18+'), false);
+    assert.equal(
+      kidsAllows(policy, {
+        Type: 'TvChannel',
+        Name: 'Channel 18+',
+      }),
+      false
+    );
     assert.equal(
       kidsAllows(policy, { Type: 'TvChannel', Name: 'Channel 4' }),
       true
@@ -110,6 +118,39 @@ describe('kids policy', () => {
         OfficialRating: 'PG',
       }),
       false
+    );
+    assert.equal(
+      kidsAllows(policy, {
+        Type: 'Program',
+        Name: 'Kids Show',
+        ChannelName: 'Late Night',
+        ChannelOfficialRating: 'R',
+        OfficialRating: 'PG',
+      }),
+      false
+    );
+    const approved = kidsPolicyOf({
+      ...kids,
+      kidsApprovals: ['adult-1', 'prog-1'],
+    })!;
+    assert.equal(
+      kidsAllows(approved, {
+        Id: 'adult-1',
+        Type: 'TvChannel',
+        Name: 'Adult Channel 0',
+        Genres: ['Adult'],
+      }),
+      true
+    );
+    assert.equal(
+      kidsAllows(approved, {
+        Id: 'prog-1',
+        Type: 'Program',
+        Name: 'Kids Show',
+        ChannelName: 'Adult Channel 0',
+        OfficialRating: 'PG',
+      }),
+      true
     );
   });
 
@@ -155,6 +196,9 @@ describe('kids policy', () => {
       kidsSwitchNeedsParent(strict, { ...strict, id: 'other', kidsCap: 'G' }),
       false
     );
-    assert.equal(kidsSwitchNeedsParent(strict, { id: '', name: 'Owner' }), true);
+    assert.equal(
+      kidsSwitchNeedsParent(strict, { id: '', name: 'Owner' }),
+      true
+    );
   });
 });
