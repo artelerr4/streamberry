@@ -101,6 +101,7 @@ function Badge({ src, name }: { src?: string; name: string }) {
 
 function startLabel(start: number): string {
   const at = new Date(start);
+  // No timeZone option: the device or browser zone, with its short name.
   const zone =
     new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' })
       .formatToParts(at)

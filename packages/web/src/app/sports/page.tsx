@@ -242,7 +242,7 @@ function EventRow({
   return (
     <section className="space-y-2">
       <h2 className="text-lg font-semibold">{title}</h2>
-      <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
+      <div className="flex items-start gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
         {followedFirst(events, teams).map((event) => (
           <EventCard
             key={`${event.key}:${event.start}`}
