@@ -54,4 +54,12 @@ describe('cached kids certifications', () => {
     const state = await peekCachedCertificationState(['tt9999999']);
     assert.equal(state.unrated.has('tt9999999'), true);
   });
+
+  it('does not treat a Wikidata miss as finished while TMDB is unread', async () => {
+    await certifications.set('wd:tt8888888', '', 60);
+    await tmdbIds.set('imdbId:tt8888888:movie', '550', 60);
+    const state = await peekCachedCertificationState(['tt8888888']);
+    assert.equal(state.ratings.has('tt8888888'), false);
+    assert.equal(state.unrated.has('tt8888888'), false);
+  });
 });

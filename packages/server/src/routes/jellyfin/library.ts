@@ -383,11 +383,13 @@ export async function send(
   res: Response,
   items: JellyfinItem[],
   total?: number,
-  startIndex = 0
+  startIndex = 0,
+  opts: { kidsFiltered?: boolean } = {}
 ) {
-  const filtered = req.jf
-    ? await filterKidsItems(req.jf, items, kidsLanguage(req, req.jf))
-    : items;
+  const filtered =
+    req.jf && !opts.kidsFiltered
+      ? await filterKidsItems(req.jf, items, kidsLanguage(req, req.jf))
+      : items;
   const kept = req.jf
     ? await stripKidsCurrentPrograms(
         req.jf,

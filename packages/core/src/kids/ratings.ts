@@ -165,7 +165,6 @@ export async function peekCachedCertificationState(
       byWikidata[index] || undefined
     );
     if (hit) ratings.set(id, hit);
-    else if (byImdb[index] === '' || byWikidata[index] === '') unrated.add(id);
   });
 
   const movieKeys = ids.map((id) => {
@@ -193,7 +192,21 @@ export async function peekCachedCertificationState(
     if (seriesIds[index])
       tmdbLookups.push({ imdb, key: `tv:${seriesIds[index]}` });
   });
-  if (!tmdbLookups.length) return { ratings, unrated };
+  const finishUnrated = (
+    tmdbFinished: Map<string, boolean>
+  ): CachedCertificationState => {
+    ids.forEach((id, index) => {
+      if (ratings.has(id)) return;
+      const publicMiss = byImdb[index] === '' || byWikidata[index] === '';
+      // A Wikidata miss is not finished while a resolved TMDB id still has
+      // no certification cache entry. That lookup can still find a rating.
+      if (publicMiss && tmdbFinished.get(id) !== false) unrated.add(id);
+    });
+    return { ratings, unrated };
+  };
+  if (!tmdbLookups.length) {
+    return finishUnrated(new Map(ids.map((id) => [id, true])));
+  }
   const cached = await readCacheMany(
     cache,
     tmdbLookups.map((entry) => entry.key)
@@ -216,17 +229,16 @@ export async function peekCachedCertificationState(
     }
     tmdbSeen.set(entry.imdb, seen);
   });
+  const tmdbFinished = new Map<string, boolean>();
+  ids.forEach((id) => tmdbFinished.set(id, true));
   for (const [imdb, seen] of tmdbSeen) {
-    // Only a finished miss on every resolved TMDB id counts as unrated.
-    if (
-      !ratings.has(imdb) &&
-      seen.hits === 0 &&
-      seen.misses === seen.reads &&
-      seen.reads > 0
-    )
-      unrated.add(imdb);
+    // A resolved TMDB id with no cache entry is still unread.
+    tmdbFinished.set(
+      imdb,
+      seen.hits > 0 || (seen.misses === seen.reads && seen.reads > 0)
+    );
   }
-  return { ratings, unrated };
+  return finishUnrated(tmdbFinished);
 }
 
 export async function peekCachedCertifications(

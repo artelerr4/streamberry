@@ -1079,7 +1079,12 @@ router.all(
       return;
     }
     const { items, total, startIndex } = await programmeItems(req, ctx, false);
-    await send(req, res, items, total, startIndex);
+    // The kids programme list is already filtered and paged. Filtering the
+    // page again can drop titles after a lookup and leave TotalRecordCount
+    // pointing past the next page.
+    await send(req, res, items, total, startIndex, {
+      kidsFiltered: isKidsProfile(ctx.profile),
+    });
   })
 );
 
@@ -1087,7 +1092,9 @@ router.get(
   '/LiveTv/Programs/Recommended',
   jf(async (req, res, ctx) => {
     const { items, total, startIndex } = await programmeItems(req, ctx, true);
-    await send(req, res, items, total, startIndex);
+    await send(req, res, items, total, startIndex, {
+      kidsFiltered: isKidsProfile(ctx.profile),
+    });
   })
 );
 
