@@ -46,7 +46,9 @@ import {
   rememberDiscoverSpot,
   tvFocusSlot,
   tvPageCount,
+  tvPageOf,
   tvPageSlice,
+  tvSlotOnPage,
 } from './tv-grid';
 import './apple.css';
 
@@ -449,10 +451,14 @@ export function DiscoverStage({
   const root = React.useRef<HTMLDivElement>(null);
   const saved = viewId ? readDiscoverSpot(viewId) : null;
   const [hero, setHero] = React.useState<BaseItemDto | undefined>(items[0]);
-  const [page, setPage] = React.useState(saved?.page ?? 0);
-  const pendingSlot = React.useRef<number | null>(
-    saved?.index != null ? saved.index % pageSize : null
+  const restoreIndex = React.useRef<number | null>(saved?.index ?? null);
+  const [page, setPage] = React.useState(() =>
+    saved?.index != null ? tvPageOf(saved.index, pageSize) : (saved?.page ?? 0)
   );
+  const pendingSlot = React.useRef<number | null>(
+    saved?.index != null ? tvSlotOnPage(saved.index, pageSize) : null
+  );
+  const [focusEpoch, setFocusEpoch] = React.useState(0);
   const follow = React.useCallback(
     (item: BaseItemDto | undefined) => {
       if (!item) return;
@@ -460,9 +466,10 @@ export function DiscoverStage({
       prefetch(item);
       if (!viewId || !item.Id) return;
       const index = items.findIndex((entry) => entry.Id === item.Id);
+      if (index >= 0) restoreIndex.current = index;
       rememberDiscoverSpot({
         viewId,
-        page: index >= 0 ? Math.floor(index / pageSize) : page,
+        page: index >= 0 ? tvPageOf(index, pageSize) : page,
         itemId: item.Id,
         index: index >= 0 ? index : undefined,
       });
@@ -477,6 +484,7 @@ export function DiscoverStage({
     catalogRef.current = catalog;
     setPage(0);
     pendingSlot.current = 0;
+    restoreIndex.current = null;
     restoreCatalog.current = catalog;
   }, [catalog]);
   React.useEffect(() => {
@@ -496,14 +504,16 @@ export function DiscoverStage({
   React.useEffect(() => {
     if (pageSizeReady.current === pageSize) return;
     pageSizeReady.current = pageSize;
-    const index = saved?.index;
+    const index = restoreIndex.current;
     if (index == null) {
       setPage((currentPage) => clampPage(currentPage, pages));
+      setFocusEpoch((epoch) => epoch + 1);
       return;
     }
-    setPage(Math.floor(index / pageSize));
-    pendingSlot.current = index % pageSize;
-  }, [pageSize, pages, saved?.index]);
+    setPage(clampPage(tvPageOf(index, pageSize), pages));
+    pendingSlot.current = tvSlotOnPage(index, pageSize);
+    setFocusEpoch((epoch) => epoch + 1);
+  }, [pageSize, pages]);
 
   React.useEffect(() => {
     if (!items.length && total == null) return;
@@ -530,6 +540,7 @@ export function DiscoverStage({
   }, [client, items, page, pageSize, stage]);
   React.useLayoutEffect(() => {
     if (loading) return;
+    if (pageSizeReady.current !== pageSize) return;
     const cards = stageCards(root.current);
     if (!cards.length) return;
     if (restoreCatalog.current === catalog) {
@@ -556,10 +567,11 @@ export function DiscoverStage({
       const item = pageItems[slot];
       if (item) follow(item);
     }
-  }, [catalog, follow, loading, page, pageItems]);
+  }, [catalog, follow, focusEpoch, loading, page, pageItems, pageSize]);
   useStart(root, stage && !loading && pageItems.length > 0);
   React.useEffect(() => {
     if (!stage || loading || !pageItems.length) return;
+    if (pageSizeReady.current !== pageSize) return;
     const at = document.activeElement;
     if (at instanceof HTMLElement && at !== document.body) return;
     const start =
@@ -567,7 +579,7 @@ export function DiscoverStage({
         '[data-ui="poster-card"][data-nav-start]'
       ) ?? root.current?.querySelector<HTMLElement>('[data-ui="poster-card"]');
     if (start) focusOn(start);
-  }, [stage, loading, pageItems.length, page]);
+  }, [stage, loading, pageItems.length, page, pageSize, focusEpoch]);
   const sentinel = useInView<HTMLDivElement>(
     () => {
       if (hasMore) onNeedMore();

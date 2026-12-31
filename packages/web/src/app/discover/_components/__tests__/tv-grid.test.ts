@@ -26,6 +26,12 @@ describe('TV Discover paging', () => {
     ).toEqual(['i']);
     expect(tvPageOf(8)).toBe(1);
     expect(tvSlotOnPage(9)).toBe(1);
+    expect(tvPageOf(10, 8)).toBe(1);
+    expect(tvSlotOnPage(10, 8)).toBe(2);
+    expect(tvPageOf(10, 6)).toBe(1);
+    expect(tvSlotOnPage(10, 6)).toBe(4);
+    expect(tvPageOf(6, 6)).toBe(1);
+    expect(tvSlotOnPage(6, 6)).toBe(0);
   });
 
   it('keeps the column when the last page is short', () => {
