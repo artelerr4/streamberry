@@ -181,6 +181,9 @@ describe('jellyfin search', { concurrency: 1 }, () => {
       cached.map((i) => i.id),
       ['silo-movie']
     );
+
+    await searchCatalogs(engine, 'silo', 40, ['movie']);
+    assert.equal(fetches, 2);
   });
 
   it('isolates cached search results per configuration', async () => {

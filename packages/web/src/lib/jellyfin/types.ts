@@ -83,8 +83,20 @@ export interface Branding {
 export interface PickableUser {
   user: UserDto;
   avatar: string | null;
-  /** `password-pin` is sent as `<password>/<pin>`. */
-  needs: 'pin' | 'password' | 'password-pin' | 'parent-pin' | null;
+  /**
+   * `password-pin` is sent as `<password>/<pin>`. A `parent-` need puts the
+   * parent PIN first: `<parent>`, `<parent>/<pin>`, `<parent>/<password>`,
+   * or `<parent>/<pin>/<password>`.
+   */
+  needs:
+    | 'pin'
+    | 'password'
+    | 'password-pin'
+    | 'parent-pin'
+    | 'parent-pin-pin'
+    | 'parent-password'
+    | 'parent-password-pin'
+    | null;
 }
 
 export interface WebActivity {

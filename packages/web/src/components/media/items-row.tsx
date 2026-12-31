@@ -52,6 +52,7 @@ export function ItemsRow({
   // row is full or the catalog has no more allowed titles.
   React.useEffect(() => {
     if (!kids || !near || pages.isFetchingNextPage) return;
+    if (pages.isFetchNextPageError) return;
     if (items.length >= ROW_PAGE || !pages.hasNextPage) return;
     if ((pages.data?.pages.length ?? 0) >= 12) return;
     void pages.fetchNextPage();
@@ -61,6 +62,7 @@ export function ItemsRow({
     items.length,
     pages.hasNextPage,
     pages.isFetchingNextPage,
+    pages.isFetchNextPageError,
     pages.data?.pages.length,
     pages.fetchNextPage,
   ]);
@@ -115,14 +117,16 @@ export function ItemsRow({
     kids &&
     near &&
     !items.length &&
-    (pages.isFetching || pages.isFetchingNextPage || !!pages.hasNextPage);
+    (pages.isFetching ||
+      pages.isFetchingNextPage ||
+      (!!pages.hasNextPage && !pages.isFetchNextPageError));
   // An empty kids row is left out once the catalog has been read.
   if (
     kids &&
     near &&
     loaded &&
     !items.length &&
-    !pages.hasNextPage &&
+    (!pages.hasNextPage || pages.isFetchNextPageError) &&
     !pages.isFetching &&
     !pages.isFetchingNextPage
   )
