@@ -715,6 +715,10 @@ msgstr "频道"
 msgid "All episodes"
 msgstr "全部剧集"
 
+#: src/app/sports/page.tsx
+msgid "All Events"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "All fields"
 msgstr "所有字段"
@@ -756,6 +760,10 @@ msgstr "始终"
 #: src/app/settings/subtitles.tsx
 msgid "Always shows subtitles, in your language when the version has them."
 msgstr "始终显示字幕；如果该版本提供你所用语言的字幕，则优先显示该语言。"
+
+#: src/app/sports/page.tsx
+msgid "American football"
+msgstr ""
 
 #: src/app/settings/audio.tsx
 #, fuzzy
@@ -985,9 +993,17 @@ msgstr ""
 msgid "Bar"
 msgstr "栏"
 
+#: src/app/sports/page.tsx
+msgid "Baseball"
+msgstr ""
+
 #: src/app/based-on-you/page.tsx
 #: src/app/home/based-on-you.tsx
 msgid "Based on You"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Basketball"
 msgstr ""
 
 #: src/app/discover/_components/phone.tsx
@@ -1067,6 +1083,10 @@ msgstr "出生于 {place}"
 #: src/app/settings/interface.tsx
 msgid "Bottom bar"
 msgstr "底部栏"
+
+#: src/app/sports/page.tsx
+msgid "Boxing"
+msgstr ""
 
 #: src/features/player/gestures.ts
 msgid "Brightness {percent}%"
@@ -1367,6 +1387,10 @@ msgstr "合并电影和剧集的搜索结果"
 msgid "Coming Soon"
 msgstr ""
 
+#: src/app/sports/page.tsx
+msgid "Coming up"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 #: src/lib/playback/controller.ts
 msgid "Commentary"
@@ -1549,6 +1573,7 @@ msgid "Could not load channels"
 msgstr ""
 
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 #, fuzzy
 msgid "Could not load Live TV"
 msgstr "无法加载其作品"
@@ -1564,6 +1589,10 @@ msgstr "无法加载日历"
 #: src/features/player/episodes.tsx
 msgid "Could not load the episodes."
 msgstr "无法加载剧集。"
+
+#: src/app/sports/page.tsx
+msgid "Could not load the guide for this day."
+msgstr ""
 
 #: src/app/history/page.tsx
 msgid "Could not load the history"
@@ -1595,6 +1624,10 @@ msgstr "无法加载此目录"
 
 #: src/app/home/imported-collections.tsx
 msgid "Could not load this collection."
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Could not load this game"
 msgstr ""
 
 #: src/app/person/page.tsx
@@ -1693,6 +1726,10 @@ msgstr "片尾字幕结束时，会将剩余时间留给下一集播放提示。
 #: src/components/media/people.tsx
 msgid "Crew"
 msgstr "制作人员"
+
+#: src/app/sports/page.tsx
+msgid "Cricket"
+msgstr ""
 
 #: src/app/settings/theme.tsx
 msgid "Crimson"
@@ -2302,6 +2339,18 @@ msgstr "浮动胶囊标签"
 msgid "Folder"
 msgstr "文件夹"
 
+#: src/app/sports/page.tsx
+msgid "Follow"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Follow teams"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Following"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 msgid "Following pins it above the rows and shows the card the pointer, keyboard or remote is on, starting with a featured title, behind the whole page or in its top corner. Touch screens and narrow windows keep it rotating."
 msgstr "启用跟随后，卡片会固定显示在内容行上方，并展示鼠标指针、键盘或遥控器当前选中的内容；可从精选内容开始，显示在整个页面后方或页面顶部角落。触摸屏和窄窗口仍会使用轮播布局。"
@@ -2323,6 +2372,10 @@ msgstr "字体"
 msgid "Font file"
 msgstr "导入"
 
+#: src/app/sports/page.tsx
+msgid "Football"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "For a receiver on an optical or ARC link, which gets other surround formats as stereo otherwise."
 msgstr "适用于通过光纤或 ARC 连接的接收设备，否则其他环绕声格式可能会以立体声输出。"
@@ -2342,6 +2395,10 @@ msgstr "强制字幕，仅显示外语片段"
 #: src/app/settings/audio.tsx
 msgid "Formats"
 msgstr "格式"
+
+#: src/app/sports/page.tsx
+msgid "Formula 1"
+msgstr ""
 
 #: src/components/shell/history-buttons.tsx
 msgid "Forward"
@@ -2375,6 +2432,10 @@ msgstr "完整"
 #: src/lib/input/actions.ts
 msgid "Full screen"
 msgstr "全屏"
+
+#: src/app/sports/page.tsx
+msgid "Game"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "General"
@@ -2431,6 +2492,10 @@ msgstr ""
 #: src/components/media/item-menu.tsx
 msgid "Go to show"
 msgstr "前往剧集"
+
+#: src/app/sports/page.tsx
+msgid "Golf"
+msgstr ""
 
 #: src/lib/i18n.ts
 msgid "Green"
@@ -2541,6 +2606,10 @@ msgstr "隐藏剧集"
 msgid "Hide QR code"
 msgstr "隐藏二维码"
 
+#: src/app/sports/page.tsx
+msgid "Hide scores"
+msgstr ""
+
 #: src/app/live-tv/organize.tsx
 msgid "Hide, reorder, rename and group channels for this profile only. Other people on this server keep their own lineup."
 msgstr ""
@@ -2635,6 +2704,10 @@ msgstr ""
 #: src/lib/subtitles/style.ts
 msgid "Huge"
 msgstr "特大"
+
+#: src/app/sports/page.tsx
+msgid "Ice hockey"
+msgstr ""
 
 #: src/components/shell/new-app-notice.tsx
 msgid "If this app doesn't update by itself, the page this code opens has the new one."
@@ -2968,14 +3041,20 @@ msgstr ""
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
 msgstr ""
 
+#: src/app/sports/page.tsx
 #: src/features/player/live.tsx
 msgid "Live"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Live now"
 msgstr ""
 
 #: src/app/home/page.tsx
 #: src/app/live-tv/page.tsx
 #: src/app/settings/browsing.tsx
 #: src/app/settings/interface.tsx
+#: src/app/sports/page.tsx
 #: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Live TV"
@@ -2992,6 +3071,10 @@ msgstr ""
 
 #: src/app/based-on-you/page.tsx
 msgid "Loading more…"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Loading the guide…"
 msgstr ""
 
 #: src/app/settings/_components/pack-list.tsx
@@ -3139,6 +3222,10 @@ msgstr "缺失"
 msgid "Missing data"
 msgstr "缺失"
 
+#: src/app/sports/page.tsx
+msgid "MMA"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "Monospace"
 msgstr "等宽字体"
@@ -3171,6 +3258,10 @@ msgstr "更多语言（{hidden}）"
 #: src/app/item/_components/similar.tsx
 msgid "More like this"
 msgstr "更多类似内容"
+
+#: src/app/sports/page.tsx
+msgid "Motorsport"
+msgstr ""
 
 #: src/app/settings/_components/common.tsx
 msgid "Move {name} down"
@@ -3245,6 +3336,10 @@ msgstr "静音"
 #: src/lib/input/keys.ts
 msgid "Mute key"
 msgstr "静音键"
+
+#: src/app/sports/page.tsx
+msgid "My Sports"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 #: src/components/media/sort-picker.tsx
@@ -3417,6 +3512,7 @@ msgid "No line matches."
 msgstr "没有匹配的台词。"
 
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "No live TV here"
 msgstr ""
 
@@ -3466,6 +3562,10 @@ msgstr "该地址上的服务器没有响应。"
 #, fuzzy
 msgid "No setting matches."
 msgstr "没有符合条件的内容。"
+
+#: src/app/sports/page.tsx
+msgid "No sports programmes in the guide for this day."
+msgstr ""
 
 #: src/lib/subtitles/files.ts
 msgid "No subtitles were found in that file"
@@ -3934,6 +4034,10 @@ msgstr ""
 #, fuzzy
 msgid "Other profile"
 msgstr "其他应用"
+
+#: src/app/sports/page.tsx
+msgid "Other sports"
+msgstr ""
 
 #: src/app/player/page.tsx
 msgid "Other versions"
@@ -4951,6 +5055,10 @@ msgstr "行"
 msgid "Rows, catalogs and the calendar."
 msgstr "内容行、目录和日历。"
 
+#: src/app/sports/page.tsx
+msgid "Rugby"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Running short of data"
 msgstr ""
@@ -5602,6 +5710,10 @@ msgstr "更小的字幕"
 msgid "Solid"
 msgstr "纯色"
 
+#: src/app/sports/page.tsx
+msgid "Some channels did not return a guide."
+msgstr ""
+
 #: src/lib/party/actions.ts
 #: src/lib/party/party.ts
 msgid "Someone"
@@ -5653,6 +5765,11 @@ msgstr "速度 {shown}×"
 #: src/lib/input/actions.ts
 msgid "Speed up while held"
 msgstr "按住时加速播放"
+
+#: src/app/sports/page.tsx
+#: src/components/shell/layout.tsx
+msgid "Sports"
+msgstr ""
 
 #: src/app/settings/apps.tsx
 msgid "Stable"
@@ -5972,6 +6089,14 @@ msgstr "听到某句台词时点击一次，看到对应字幕时再点击一次
 #. An episode whose title is still to be announced
 #: src/lib/format.ts
 msgid "TBA"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Team name"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Tennis"
 msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
@@ -6592,10 +6717,16 @@ msgstr "内容标题、简介和串流名称会保留插件提供的语言。"
 
 #: src/app/calendar/page.tsx
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "Today"
 msgstr "今天"
 
+#: src/app/sports/page.tsx
+msgid "Today and upcoming games from your Live TV guide. One press plays the channel carrying the event. Scores and league tables are not in the guide, so they are not shown."
+msgstr ""
+
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "Tomorrow"
 msgstr ""
 
@@ -6752,6 +6883,10 @@ msgstr "恢复剧集"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Unfinished"
 msgstr "未完成"
+
+#: src/app/sports/page.tsx
+msgid "Unfollow {team}"
+msgstr ""
 
 #: src/features/player/options.tsx
 #: src/lib/playback/controller.ts
@@ -7063,6 +7198,7 @@ msgid "Wasted"
 msgstr "更快"
 
 #: src/app/live-tv/_components/channel-details.tsx
+#: src/app/sports/page.tsx
 #: src/features/live-tv/live-reminders.tsx
 #, fuzzy
 msgid "Watch"
@@ -7329,6 +7465,7 @@ msgid "Yellow"
 msgstr "黄色"
 
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "Yesterday"
 msgstr ""
 
