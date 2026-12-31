@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { rasterBadgeType } from './sports-badge.js';
+import { pickSportsDbTeam, rasterBadgeType } from './sports-badge.js';
 
 describe('sports badges', () => {
   it('accepts raster signatures and rejects markup', () => {
@@ -20,6 +20,22 @@ describe('sports badges', () => {
     assert.equal(
       rasterBadgeType(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg">')),
       undefined
+    );
+  });
+
+  it('uses a partial team name only when one team matches', () => {
+    const teams = [
+      { strTeam: 'Manchester United' },
+      { strTeam: 'Manchester City' },
+    ];
+    assert.equal(pickSportsDbTeam('Manchester', teams), undefined);
+    assert.equal(
+      pickSportsDbTeam('Manchester United', teams)?.strTeam,
+      'Manchester United'
+    );
+    assert.equal(
+      pickSportsDbTeam('United', [{ strTeam: 'Manchester United' }])?.strTeam,
+      'Manchester United'
     );
   });
 });

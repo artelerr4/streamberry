@@ -5,7 +5,7 @@
  */
 
 import { Cache } from '../utils/cache.js';
-import { makeRequest } from '../utils/http/index.js';
+import { makeRequest, readBodyCapped } from '../utils/http/index.js';
 import { createLogger } from '../logging/logger.js';
 import { config as appConfig } from '../config/index.js';
 import type { SportKindId } from './sports.js';
@@ -15,7 +15,7 @@ import {
   sportOfTitle,
   type SportsFixture,
 } from './sports-match.js';
-import { rasterBadgeType } from './sports-badge.js';
+import { pickSportsDbTeam, rasterBadgeType } from './sports-badge.js';
 
 const logger = createLogger('jellyfin');
 
@@ -26,6 +26,8 @@ const BADGE_TTL = 7 * 24 * 3600;
 const BUDGET_WINDOW_MS = 60_000;
 const BUDGET_MAX = 30;
 const BADGE_BUDGET_MAX = 80;
+/** Team badges are small. Cap the download even when the cache limit is off. */
+const BADGE_MAX_BYTES = 512 * 1024;
 
 const fixtures = Cache.getInstance<string, SportsFixture[]>(
   'jellyfin-sports-fixtures',
@@ -115,6 +117,11 @@ function fitsCache(bytes: number): boolean {
   return max <= 0 || bytes < max;
 }
 
+function badgeByteLimit(): number {
+  const max = appConfig.resources.cache.maxValueBytes;
+  return max > 0 ? Math.min(max, BADGE_MAX_BYTES) : BADGE_MAX_BYTES;
+}
+
 function noteStatus(url: string, status: number, now = Date.now()): void {
   const host = hostOf(url);
   if (status !== 429) {
@@ -127,22 +134,24 @@ function noteStatus(url: string, status: number, now = Date.now()): void {
   logger.warn({ host, backoffMs: wait }, 'sports fixture source rate limited');
 }
 
-async function readJson(url: string): Promise<unknown> {
-  if (!takeBudget(url)) return undefined;
+async function readJson(
+  url: string
+): Promise<{ payload: unknown; skipped: boolean }> {
+  if (!takeBudget(url)) return { payload: undefined, skipped: true };
   try {
     const res = await makeRequest(url, {
       timeout: 8_000,
       headers: { Accept: 'application/json' },
     });
     noteStatus(url, res.status);
-    if (!res.ok) return undefined;
-    return await res.json();
+    if (!res.ok) return { payload: undefined, skipped: res.status === 429 };
+    return { payload: await res.json(), skipped: false };
   } catch (error) {
     logger.warn(
       { err: error instanceof Error ? error.message : String(error) },
       'sports fixture request failed'
     );
-    return undefined;
+    return { payload: undefined, skipped: false };
   }
 }
 
@@ -187,27 +196,31 @@ async function loadLeague(
   sport: SportKindId,
   league: string,
   day: number
-): Promise<SportsFixture[]> {
+): Promise<{ fixtures: SportsFixture[]; skipped: boolean }> {
   const key = `${league}|${dayStamp(day)}`;
   const cached = await fixtures.get(key).catch(() => undefined);
-  if (cached) return cached;
+  if (cached) return { fixtures: cached, skipped: false };
   const url = `https://site.api.espn.com/apis/site/v2/sports/${league}/scoreboard?dates=${dayStamp(day)}`;
-  const payload = await readJson(url);
-  if (!payload) return [];
+  const { payload, skipped } = await readJson(url);
+  if (!payload) return { fixtures: [], skipped };
   const slim = espnFixtures(sport, payload);
   const bytes = Buffer.byteLength(JSON.stringify(slim), 'utf8');
   if (fitsCache(bytes))
     await fixtures.set(key, slim, FIXTURE_TTL).catch(() => undefined);
-  return slim;
+  return { fixtures: slim, skipped: false };
 }
 
-async function sportsDbBadge(name: string): Promise<string | undefined> {
+async function sportsDbBadge(
+  name: string
+): Promise<{ badge?: string; skipped: boolean }> {
   const key = `badge:${name.toLowerCase()}`;
   const cached = await badges.get(key).catch(() => undefined);
-  if (cached?.contentType === 'miss') return undefined;
-  if (cached?.body.startsWith('http')) return cached.body;
+  if (cached?.contentType === 'miss') return { skipped: false };
+  if (cached?.body.startsWith('http'))
+    return { badge: cached.body, skipped: false };
   const url = `https://www.thesportsdb.com/api/v1/json/${SPORTSDB_KEY}/searchteams.php?t=${encodeURIComponent(name)}`;
-  const payload = (await readJson(url)) as
+  const { payload, skipped } = await readJson(url);
+  const body = payload as
     | {
         teams?: {
           strTeam?: string;
@@ -216,34 +229,33 @@ async function sportsDbBadge(name: string): Promise<string | undefined> {
         }[];
       }
     | undefined;
-  const wanted = name.trim().toLowerCase();
-  const teams = payload?.teams ?? [];
-  const team =
-    teams.find((item) => item.strTeam?.trim().toLowerCase() === wanted) ??
-    teams.find((item) => item.strTeam?.trim().toLowerCase().includes(wanted));
+  const team = pickSportsDbTeam(name, body?.teams ?? []);
   const badge = team?.strBadge || team?.strTeamBadge;
   if (!badge) {
     if (payload)
       await badges
         .set(key, { contentType: 'miss', body: '' }, FIXTURE_TTL)
         .catch(() => undefined);
-    return undefined;
+    return { skipped };
   }
   await badges
     .set(key, { contentType: 'text/plain', body: badge }, BADGE_TTL)
     .catch(() => undefined);
-  return badge;
+  return { badge, skipped: false };
 }
 
 async function fixturesFor(
   sport: SportKindId,
   day: number
-): Promise<SportsFixture[]> {
+): Promise<{ fixtures: SportsFixture[]; skipped: boolean }> {
   const leagues = ESPN[sport] ?? [];
   const pages = await Promise.all(
     leagues.map((league) => loadLeague(sport, league, day))
   );
-  return pages.flat();
+  return {
+    fixtures: pages.flatMap((page) => page.fixtures),
+    skipped: pages.some((page) => page.skipped),
+  };
 }
 
 export async function matchSportsEvents(
@@ -254,8 +266,9 @@ export async function matchSportsEvents(
     channelName: string;
     genres?: string[];
   }[]
-): Promise<SportsMatchupResult[]> {
+): Promise<{ matchups: SportsMatchupResult[]; incomplete: boolean }> {
   const loaded = new Map<string, SportsFixture[]>();
+  let incomplete = false;
   for (const event of events) {
     const sport = sportOfTitle(event.title, event.channelName, event.genres);
     if (!ESPN[sport]) continue;
@@ -269,7 +282,11 @@ export async function matchSportsEvents(
       fixturesFor(sport, event.start),
       fixturesFor(sport, event.start + day),
     ]);
-    loaded.set(key, pages.flat());
+    if (pages.some((page) => page.skipped)) incomplete = true;
+    loaded.set(
+      key,
+      pages.flatMap((page) => page.fixtures)
+    );
   }
   const out: SportsMatchupResult[] = [];
   for (const event of events) {
@@ -285,8 +302,16 @@ export async function matchSportsEvents(
     const away = fixture?.away.name ?? parsed?.away;
     let homeBadge = fixture?.home.badge;
     let awayBadge = fixture?.away.badge;
-    if (home && !homeBadge) homeBadge = await sportsDbBadge(home);
-    if (away && !awayBadge) awayBadge = await sportsDbBadge(away);
+    if (home && !homeBadge) {
+      const found = await sportsDbBadge(home);
+      homeBadge = found.badge;
+      if (found.skipped) incomplete = true;
+    }
+    if (away && !awayBadge) {
+      const found = await sportsDbBadge(away);
+      awayBadge = found.badge;
+      if (found.skipped) incomplete = true;
+    }
     const leagueBadge = fixture?.leagueBadge;
     out.push({
       key: event.key,
@@ -299,7 +324,7 @@ export async function matchSportsEvents(
       leagueBadge,
     });
   }
-  return out;
+  return { matchups: out, incomplete };
 }
 
 const BADGE_HOST = /(^|\.)(espncdn\.com|thesportsdb\.com)$/i;
@@ -334,7 +359,7 @@ async function fetchBadge(url: string): Promise<Buffer | undefined> {
       continue;
     }
     if (!res.ok) return undefined;
-    return Buffer.from(await res.arrayBuffer());
+    return await readBodyCapped(res, badgeByteLimit());
   }
   return undefined;
 }

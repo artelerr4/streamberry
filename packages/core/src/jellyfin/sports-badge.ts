@@ -1,3 +1,20 @@
+/** Pick one TheSportsDB team. A partial name is used only when it is unique. */
+export function pickSportsDbTeam<T extends { strTeam?: string }>(
+  name: string,
+  teams: T[]
+): T | undefined {
+  const wanted = name.trim().toLowerCase();
+  if (!wanted) return undefined;
+  const exact = teams.find(
+    (item) => item.strTeam?.trim().toLowerCase() === wanted
+  );
+  if (exact) return exact;
+  const partial = teams.filter((item) =>
+    item.strTeam?.trim().toLowerCase().includes(wanted)
+  );
+  return partial.length === 1 ? partial[0] : undefined;
+}
+
 /** Raster type from the file signature. HTML and SVG are rejected. */
 export function rasterBadgeType(buf: Buffer): string | undefined {
   if (

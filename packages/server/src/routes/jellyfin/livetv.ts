@@ -384,8 +384,11 @@ router.post(
         ];
       });
     // The Sports list has already rendered. A fixture miss stays a text card.
-    const matchups = await matchSportsEvents(slim).catch(() => []);
-    res.json({ Matchups: matchups });
+    const result = await matchSportsEvents(slim).catch(() => ({
+      matchups: [],
+      incomplete: true,
+    }));
+    res.json({ Matchups: result.matchups, Incomplete: result.incomplete });
   })
 );
 

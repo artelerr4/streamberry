@@ -1,6 +1,9 @@
 import React from 'react';
 import { Trans } from '@lingui/react/macro';
-import type { SportKindId } from '@aiostreams/core/src/jellyfin/sports';
+import {
+  hideScoreText,
+  type SportKindId,
+} from '@aiostreams/core/src/jellyfin/sports';
 import {
   isTeamSport,
   parseMatchup,
@@ -139,6 +142,7 @@ export function SportsMatchCard({
   sport,
   matchup,
   followed,
+  hideScores,
   onPlay,
 }: {
   title: string;
@@ -147,13 +151,16 @@ export function SportsMatchCard({
   sport: SportKindId;
   matchup?: SportsMatchupView;
   followed: boolean;
+  hideScores?: boolean;
   onPlay(): void;
 }) {
   const parsed = parseMatchup(title);
   const team = isTeamSport(sport) && !!(matchup?.home || parsed);
   const header = HEADER[sport] ?? HEADER.other;
-  const away = matchup?.away ?? parsed?.away ?? '';
-  const home = matchup?.home ?? parsed?.home ?? '';
+  const awayName = matchup?.away ?? parsed?.away ?? '';
+  const homeName = matchup?.home ?? parsed?.home ?? '';
+  const away = hideScores ? hideScoreText(awayName) : awayName;
+  const home = hideScores ? hideScoreText(homeName) : homeName;
   return (
     <button
       type="button"

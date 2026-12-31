@@ -120,15 +120,17 @@ function usePreparedSportsGuide(from: number, to: number, enabled: boolean) {
 }
 
 /** Play the channel the same way Live TV does: the channel's own stream. */
-function useSportsMatchups(events: SportsEvent[]) {
+function useSportsMatchups(events: SportsEvent[], hideScores: boolean) {
   const { client, user } = useSession();
   const signature = events
     .map((event) => `${event.key}:${event.start}:${event.title}`)
     .join('|');
   const query = useQuery({
-    queryKey: ['sports-matchups', user.Id, signature],
+    queryKey: ['sports-matchups', user.Id, signature, hideScores],
     enabled: !!user.Id && events.length > 0,
-    staleTime: 5 * 60_000,
+    staleTime: (current) => (current.state.data?.incomplete ? 0 : 5 * 60_000),
+    refetchInterval: (current) =>
+      current.state.data?.incomplete ? 20_000 : false,
     queryFn: async () => {
       const payload = events.map((event) => {
         const programme =
@@ -137,27 +139,30 @@ function useSportsMatchups(events: SportsEvent[]) {
           ) ?? event.programmes[0];
         return {
           Key: matchupKey(event),
-          Title: event.title,
+          Title: hideScores ? hideScoreText(event.title) : event.title,
           Start: new Date(event.start).toISOString(),
           ChannelName: programme?.channelName ?? '',
           Genres: programme?.genres ?? [],
         };
       });
       const matchups: SportsMatchupView[] = [];
+      let incomplete = false;
       // The server matches one page of events per request.
       for (let i = 0; i < payload.length; i += 80) {
-        const result = await client.post<{ Matchups?: SportsMatchupView[] }>(
-          '/LiveTv/SportsMatchups',
-          { Events: payload.slice(i, i + 80) }
-        );
+        const result = await client.post<{
+          Matchups?: SportsMatchupView[];
+          Incomplete?: boolean;
+        }>('/LiveTv/SportsMatchups', { Events: payload.slice(i, i + 80) });
         matchups.push(...(result.Matchups ?? []));
+        if (result.Incomplete) incomplete = true;
       }
-      return matchups;
+      return { matchups, incomplete };
     },
   });
   return React.useMemo(() => {
     const map = new Map<string, SportsMatchupView>();
-    for (const matchup of query.data ?? []) map.set(matchup.key, matchup);
+    for (const matchup of query.data?.matchups ?? [])
+      map.set(matchup.key, matchup);
     return map;
   }, [query.data]);
 }
@@ -220,6 +225,7 @@ function EventCard({
       )}
       matchup={matchup}
       followed={eventFollowsTeams(event, teams)}
+      hideScores={hideScores}
       onPlay={onPlay}
     />
   );
@@ -404,7 +410,7 @@ export function SportsPage({
   };
 
   const live = events.filter((event) => event.phase === 'live');
-  const matchups = useSportsMatchups(events);
+  const matchups = useSportsMatchups(events, hideScores);
 
   if (view.isError)
     return (
