@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { Button } from '@aiostreams/ui/button';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useAction } from '@/lib/input';
@@ -62,68 +63,85 @@ export function KidsPinPad({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
+  React.useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, []);
 
-  return (
+  return createPortal(
     <div
       data-ui="kids-pin"
-      className="mx-auto flex w-full max-w-xs flex-col items-center gap-4 px-4 py-8"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="kids-pin-title"
+      className="fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto bg-[--background] px-4 py-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]"
     >
-      <h1 data-ui="page-title" className="text-center text-xl font-semibold">
-        {title}
-      </h1>
-      {help && <p className="text-center text-sm text-[--muted]">{help}</p>}
-      <div
-        aria-live="polite"
-        className="flex h-8 items-center gap-2"
-        aria-label={t`PIN digits entered`}
-      >
-        {Array.from({ length: Math.max(4, pin.length) }, (_, i) => (
-          <span
-            key={i}
-            className={cn(
-              'size-3 rounded-full',
-              i < pin.length ? 'bg-white' : 'bg-white/25'
-            )}
-          />
-        ))}
-      </div>
-      {error && <p className="text-sm text-red-400">{error}</p>}
-      <div className="grid w-full grid-cols-3 gap-2 overflow-visible p-1">
-        {KEYS.map((key, i) =>
-          key ? (
-            <Button
-              key={key}
-              type="button"
-              intent="gray-subtle"
-              className="h-14 rounded-2xl text-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[--ring]"
-              disabled={busy}
-              autoFocus={i === 0}
-              onClick={() => press(key)}
-            >
-              {key}
-            </Button>
-          ) : (
-            <span key={`empty-${i}`} />
-          )
+      <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-4">
+        <h1
+          id="kids-pin-title"
+          data-ui="page-title"
+          className="text-center text-xl font-semibold"
+        >
+          {title}
+        </h1>
+        {help && <p className="text-center text-sm text-[--muted]">{help}</p>}
+        <div
+          aria-live="polite"
+          className="flex h-8 items-center gap-2"
+          aria-label={t`PIN digits entered`}
+        >
+          {Array.from({ length: Math.max(4, pin.length) }, (_, i) => (
+            <span
+              key={i}
+              className={cn(
+                'size-3 rounded-full',
+                i < pin.length ? 'bg-white' : 'bg-white/25'
+              )}
+            />
+          ))}
+        </div>
+        {error && <p className="text-sm text-red-400">{error}</p>}
+        <div className="grid w-full grid-cols-3 gap-2 overflow-visible p-1">
+          {KEYS.map((key, i) =>
+            key ? (
+              <Button
+                key={key}
+                type="button"
+                intent="gray-subtle"
+                className="h-14 rounded-2xl text-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[--ring]"
+                disabled={busy}
+                autoFocus={i === 0}
+                onClick={() => press(key)}
+              >
+                {key}
+              </Button>
+            ) : (
+              <span key={`empty-${i}`} />
+            )
+          )}
+        </div>
+        <Button
+          intent="primary"
+          className="rounded-full"
+          disabled={busy || pin.length < 4}
+          onClick={() => submit(pin)}
+        >
+          <Trans>OK</Trans>
+        </Button>
+        {onCancel && (
+          <Button
+            intent="gray-outline"
+            className="rounded-full"
+            onClick={onCancel}
+          >
+            <Trans>Cancel</Trans>
+          </Button>
         )}
       </div>
-      <Button
-        intent="primary"
-        className="rounded-full"
-        disabled={busy || pin.length < 4}
-        onClick={() => submit(pin)}
-      >
-        <Trans>OK</Trans>
-      </Button>
-      {onCancel && (
-        <Button
-          intent="gray-outline"
-          className="rounded-full"
-          onClick={onCancel}
-        >
-          <Trans>Cancel</Trans>
-        </Button>
-      )}
-    </div>
+    </div>,
+    document.body
   );
 }
