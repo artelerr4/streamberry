@@ -45,12 +45,11 @@ import {
 import {
   applyProbedMediaInfo,
   enrichSourceSubtitles,
-  getMeta,
   maxVersionsFor,
   resolvePlayback,
 } from './resolve.js';
 import { stremioStreamRateLimiter } from '../../middlewares/ratelimit.js';
-import { livePressSkipsStreamLimiter } from './live-limit.js';
+import { livePressSkipsStreamLimiterFor } from './live-limit.js';
 
 const logger = createLogger('jellyfin');
 const router: Router = Router({ mergeParams: true });
@@ -277,15 +276,7 @@ function hasSegments(ctx: JellyfinRequestContext, memo: PlaybackMemo): boolean {
  * A programme id is already resolved to the channel, or to a catch-up episode.
  */
 async function livePlayback(loc: Located): Promise<boolean> {
-  const descriptor = loc.descriptor;
-  if (livePressSkipsStreamLimiter(descriptor)) return true;
-  if (descriptor.k !== 'movie' && descriptor.k !== 'episode') return false;
-  const meta = await getMeta(
-    loc.ctx,
-    descriptor.t,
-    descriptor.k === 'movie' ? (descriptor.p ?? descriptor.i) : descriptor.i
-  ).catch(() => null);
-  return livePressSkipsStreamLimiter(descriptor, meta);
+  return livePressSkipsStreamLimiterFor(loc.ctx, loc.descriptor);
 }
 
 async function playbackInfo(req: Request, res: Response) {
