@@ -13,6 +13,7 @@ import {
   sportsGuideKey,
   sportsGuideNeedsRefresh,
   sportsGuideWindow,
+  sportsTimezoneOffset,
   sportsTodayWindow,
   sportsMatchedChannels,
   sportsProgrammesOf,
@@ -163,6 +164,17 @@ describe('prepared sports guide', () => {
     assert.equal(window.from, new Date(now).setHours(0, 0, 0, 0));
     assert.equal(window.to > window.from, true);
     assert.equal(window.to - window.from <= SPORTS_GUIDE_MAX_SPAN_MS, true);
+  });
+
+  it('prepares the viewer Sports day when the server clock is in another zone', () => {
+    const eastern = sportsTodayWindow(now, 300);
+    assert.equal(eastern.from, Date.parse('2026-12-24T05:00:00Z'));
+    assert.equal(eastern.to, Date.parse('2026-12-25T05:00:00Z'));
+    const japan = sportsTodayWindow(now, -540);
+    assert.equal(japan.from, Date.parse('2026-12-24T15:00:00Z'));
+    assert.equal(japan.to, Date.parse('2026-12-25T15:00:00Z'));
+    assert.equal(sportsTimezoneOffset(300), 300);
+    assert.equal(sportsTimezoneOffset(15 * 60), undefined);
   });
 
   it('accepts one Sports day and rejects an unbounded guide window', () => {

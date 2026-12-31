@@ -206,6 +206,7 @@ export function useChannelPages(
           GenreIds: group === FAVOURITES || group === ALL ? undefined : group,
           AddCurrentProgram: true,
           EnableTotalRecordCount: true,
+          TimezoneOffset: new Date().getTimezoneOffset(),
         },
         signal
       );

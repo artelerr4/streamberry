@@ -39,11 +39,43 @@ export const SPORTS_GUIDE_KEEP_MS = 6 * 60 * 60_000;
  */
 export const SPORTS_GUIDE_MAX_SPAN_MS = 2 * 86_400_000;
 
-/** Local midnight through the next local midnight, including a 23-hour or 25-hour day. */
-export function sportsTodayWindow(now = Date.now()): {
+/** `Date#getTimezoneOffset` is minutes west of UTC, and stays within ±14 hours. */
+export function sportsTimezoneOffset(value: unknown): number | undefined {
+  const offset = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(offset) || Math.abs(offset) > 14 * 60) return undefined;
+  return offset;
+}
+
+function sportsDayInOffset(
+  now: number,
+  timezoneOffsetMinutes: number
+): { from: number; to: number } {
+  const offsetMs = timezoneOffsetMinutes * 60_000;
+  const local = new Date(now - offsetMs);
+  const from =
+    Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) +
+    offsetMs;
+  const next = new Date(from - offsetMs);
+  next.setUTCDate(next.getUTCDate() + 1);
+  const to =
+    Date.UTC(next.getUTCFullYear(), next.getUTCMonth(), next.getUTCDate()) +
+    offsetMs;
+  return { from, to };
+}
+
+/**
+ * Local midnight through the next local midnight, including a 23-hour or 25-hour day.
+ * A viewer offset prepares the same day the Sports page asks for.
+ */
+export function sportsTodayWindow(
+  now = Date.now(),
+  timezoneOffsetMinutes?: number
+): {
   from: number;
   to: number;
 } {
+  const offset = sportsTimezoneOffset(timezoneOffsetMinutes);
+  if (offset != null) return sportsDayInOffset(now, offset);
   const from = new Date(now).setHours(0, 0, 0, 0);
   const next = new Date(from);
   next.setDate(next.getDate() + 1);

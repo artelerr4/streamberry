@@ -60,6 +60,7 @@ export function sportsGuideQuery(
         UserId: userId,
         MinEndDate: new Date(from).toISOString(),
         MaxStartDate: new Date(to).toISOString(),
+        TimezoneOffset: new Date(from).getTimezoneOffset(),
         EnableRequiredHttpHeaders: support.headers,
         EnableYouTube: support.youtube,
         EnableTorrents: support.torrent,

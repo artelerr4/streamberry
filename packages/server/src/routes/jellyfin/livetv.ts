@@ -14,6 +14,7 @@ import {
   sportsGuideNeedsRefresh,
   sportsGuideWindow,
   sportsMatchedChannels,
+  sportsTimezoneOffset,
   sportsTodayWindow,
   stripInternal,
   type JellyfinItem,
@@ -40,18 +41,30 @@ const router: Router = Router({ mergeParams: true });
 
 const DAY_MS = 86_400_000;
 
+function sportsRequestOffset(req: Request): number | undefined {
+  return sportsTimezoneOffset(qi(req, 'TimezoneOffset', Number.NaN));
+}
+
 /** Start today's Sports prepare without holding the request that noticed Live TV. */
 function warmSportsGuide(
+  req: Request,
   engine: Awaited<ReturnType<JellyfinRequestContext['engine']>>,
   scope: string,
   ctx: JellyfinRequestContext
 ): void {
-  const { from, to } = sportsTodayWindow();
+  const timezoneOffset = sportsRequestOffset(req);
+  const { from, to } = sportsTodayWindow(Date.now(), timezoneOffset);
   rememberSportsGuideSession(
     ctx.uuid,
     ctx.userData,
     scope,
-    ctx.encryptedPassword
+    ctx.encryptedPassword,
+    {
+      variants: ctx.userData.activeVariants,
+      timezoneOffset,
+      from,
+      to,
+    }
   );
   rememberSportsGuideWindow(scope, from, to);
   void loadSportsGuide(engine, scope, from, to).catch(() => undefined);
@@ -185,7 +198,7 @@ router.get(
     const scope = ctx.scope();
     // Prepare today's Sports list while the lineup is read, so opening Sports
     // later serves the saved day instead of walking the guide.
-    if (startIndex === 0) warmSportsGuide(engine, scope, ctx);
+    if (startIndex === 0) warmSportsGuide(req, engine, scope, ctx);
     const { channels, total } = await listChannels(engine, scope, {
       startIndex,
       limit,
@@ -355,7 +368,13 @@ router.get(
       ctx.uuid,
       ctx.userData,
       scope,
-      ctx.encryptedPassword
+      ctx.encryptedPassword,
+      {
+        variants: ctx.userData.activeVariants,
+        timezoneOffset: sportsRequestOffset(req),
+        from: window.from,
+        to: window.to,
+      }
     );
     rememberSportsGuideWindow(scope, window.from, window.to);
     const cached = await peekSportsGuide(scope, window.from, window.to);
