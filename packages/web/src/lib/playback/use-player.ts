@@ -38,7 +38,7 @@ import type {
 } from './engine';
 import { usePlayheadWriter } from './playhead';
 import { shortOfTitle } from './sources';
-import { playbackHealthy, visiblePlaybackError } from './banner';
+import { visiblePlaybackError } from './banner';
 import { thumbnailFeed } from './thumbnails';
 import { chooseTracks, serverFacts, trackFacts } from './track-picks';
 import { createLive } from '@/lib/live-value';
@@ -228,10 +228,9 @@ export function usePlayer(
     patch({ volume, muted });
   };
   const liveStopped = React.useRef(false);
-  const idleSinceStop = React.useRef(false);
+  const stoppedAt = React.useRef(0);
   const restart = () => {
     liveStopped.current = false;
-    idleSinceStop.current = false;
     setRetry(undefined);
     patch({ error: null, started: false, loaded: false, waiting: true });
   };
@@ -239,7 +238,6 @@ export function usePlayer(
   // Reopening keeps the last picture and the controls up, unlike a restart.
   const reopen = () => {
     liveStopped.current = false;
-    idleSinceStop.current = false;
     setRetry(undefined);
     patch({ error: null, waiting: true });
     engine.load({ ...latestFile.current(0), paused: false });
@@ -250,11 +248,7 @@ export function usePlayer(
     failed: async (error, retry) => {
       if (await latest.current.onLiveFailed?.()) return;
       liveStopped.current = true;
-      idleSinceStop.current = !playbackHealthy(
-        live.current.started,
-        live.current.waiting,
-        live.current.paused
-      );
+      stoppedAt.current = playhead.positionMs;
       patch({
         waiting: false,
         error:
@@ -334,16 +328,6 @@ export function usePlayer(
     switch (event.type) {
       case 'state': {
         const started = event.state.started ?? live.current.started;
-        const waiting = event.state.waiting ?? live.current.waiting;
-        const paused = event.state.paused ?? live.current.paused;
-        const healthy = playbackHealthy(started, waiting, paused);
-        if (liveStopped.current) {
-          if (!healthy) idleSinceStop.current = true;
-          else if (idleSinceStop.current) {
-            liveStopped.current = false;
-            idleSinceStop.current = false;
-          }
-        }
         const playing = started && !liveStopped.current;
         const error = visiblePlaybackError(
           live.current.error,
@@ -355,8 +339,20 @@ export function usePlayer(
           error === live.current.error ? event.state : { ...event.state, error }
         );
       }
-      case 'position':
+      case 'position': {
+        // The failure patch sets waiting false. Only a moving playhead means
+        // the channel started playing again.
+        if (
+          liveStopped.current &&
+          event.positionMs !== undefined &&
+          event.positionMs > stoppedAt.current
+        ) {
+          liveStopped.current = false;
+          setRetry(undefined);
+          patch({ error: null });
+        }
         return playhead.set(event);
+      }
       case 'tracks':
         live.current.tracks = event.tracks;
         return setTracks(event.tracks);
