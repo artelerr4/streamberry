@@ -6,17 +6,17 @@ import { useKey } from '@/lib/jellyfin/queries';
 import { playerSupport, type PlaySupport } from '@/lib/playback/player-choice';
 import { settings, useSetting } from '@/lib/settings';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
-import { sportsGuideSupportKey, sportsPlaybackPending } from './play';
+import {
+  sportsGuidePollMs,
+  sportsGuideSupportKey,
+  sportsPlaybackPending,
+} from './play';
 
 export interface SportsGuideResult {
   Channels?: BaseItemDto[];
   Programmes?: BaseItemDto[];
   Partial?: boolean;
 }
-
-/** How many times a Sports day is asked again while streams are still resolving. */
-const PLAYBACK_REFRESH_LIMIT = 8;
-const PLAYBACK_REFRESH_MS = 1_500;
 
 function useSportsPlaySupport(): PlaySupport {
   const [choice] = useSetting(settings.player.choice);
@@ -49,10 +49,12 @@ export function sportsGuideQuery(
     refetchOnMount: (query) =>
       sportsPlaybackPending(query.state.data?.Channels) ? 'always' : true,
     refetchInterval: (query) =>
-      sportsPlaybackPending(query.state.data?.Channels) &&
-      query.state.dataUpdateCount < PLAYBACK_REFRESH_LIMIT
-        ? PLAYBACK_REFRESH_MS
-        : false,
+      sportsGuidePollMs({
+        pending: sportsPlaybackPending(query.state.data?.Channels),
+        dataUpdateCount: query.state.dataUpdateCount,
+        errorUpdateCount: query.state.errorUpdateCount,
+        fetchFailureCount: query.state.fetchFailureCount,
+      }),
     queryFn: () =>
       client.get<SportsGuideResult>('/LiveTv/SportsGuide', {
         UserId: userId,

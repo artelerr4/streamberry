@@ -13,6 +13,7 @@ import {
   sportsGuideKey,
   sportsGuideNeedsRefresh,
   sportsGuideWindow,
+  sportsTodayWindow,
   sportsMatchedChannels,
   sportsProgrammesOf,
   SPORTS_GUIDE_MAX_SPAN_MS,
@@ -155,6 +156,13 @@ describe('prepared sports guide', () => {
     );
     assert.equal(sportsGuideNeedsRefresh(undefined, now), true);
     assert.equal(SPORTS_GUIDE_REFRESH_MS < 300_000, true);
+  });
+
+  it('prepares the local Sports day from midnight to the next midnight', () => {
+    const window = sportsTodayWindow(now);
+    assert.equal(window.from, new Date(now).setHours(0, 0, 0, 0));
+    assert.equal(window.to > window.from, true);
+    assert.equal(window.to - window.from <= SPORTS_GUIDE_MAX_SPAN_MS, true);
   });
 
   it('accepts one Sports day and rejects an unbounded guide window', () => {

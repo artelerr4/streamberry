@@ -14,6 +14,7 @@ import {
   sportsGuideNeedsRefresh,
   sportsGuideWindow,
   sportsMatchedChannels,
+  sportsTodayWindow,
   stripInternal,
   type JellyfinItem,
   type MetaPreview,
@@ -45,9 +46,13 @@ function warmSportsGuide(
   scope: string,
   ctx: JellyfinRequestContext
 ): void {
-  const from = new Date().setHours(0, 0, 0, 0);
-  const to = from + DAY_MS;
-  rememberSportsGuideSession(ctx.uuid, ctx.userData, scope);
+  const { from, to } = sportsTodayWindow();
+  rememberSportsGuideSession(
+    ctx.uuid,
+    ctx.userData,
+    scope,
+    ctx.encryptedPassword
+  );
   rememberSportsGuideWindow(scope, from, to);
   void loadSportsGuide(engine, scope, from, to).catch(() => undefined);
 }
@@ -80,10 +85,7 @@ function flag(req: Request, name: string): boolean | undefined {
 
 function time(req: Request, name: string): number | undefined {
   // A query `+` in an offset arrives as a space, which Date.parse rejects.
-  const raw = (field(req, name) ?? '').replace(
-    / (\d{2}:\d{2})$/,
-    '+$1'
-  );
+  const raw = (field(req, name) ?? '').replace(/ (\d{2}:\d{2})$/, '+$1');
   const at = Date.parse(raw);
   return Number.isFinite(at) ? at : undefined;
 }
@@ -349,7 +351,12 @@ router.get(
     }
     const engine = await ctx.engine();
     const scope = ctx.scope();
-    rememberSportsGuideSession(ctx.uuid, ctx.userData, scope);
+    rememberSportsGuideSession(
+      ctx.uuid,
+      ctx.userData,
+      scope,
+      ctx.encryptedPassword
+    );
     rememberSportsGuideWindow(scope, window.from, window.to);
     const cached = await peekSportsGuide(scope, window.from, window.to);
     if (cached && sportsGuideNeedsRefresh(cached))

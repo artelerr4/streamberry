@@ -43,6 +43,7 @@ import type {
 import {
   sportsChannelsUnavailable,
   sportsFallbackChannelsReady,
+  sportsGameUnavailable,
   sportsUsesChannelFallback,
 } from './fallback';
 import { useSportsGuideQuery } from './guide';
@@ -586,7 +587,7 @@ export function SportsGamePage({
       : programme.Name
     : '';
 
-  if (prepared.isError || (prepared.isFetched && !programme))
+  if (sportsGameUnavailable(prepared, programme))
     return (
       <PageMessage>
         <LuffyError title={t`Could not load this game`} />

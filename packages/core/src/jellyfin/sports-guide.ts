@@ -39,6 +39,18 @@ export const SPORTS_GUIDE_KEEP_MS = 6 * 60 * 60_000;
  */
 export const SPORTS_GUIDE_MAX_SPAN_MS = 2 * 86_400_000;
 
+/** Local midnight through the next local midnight, including a 23-hour or 25-hour day. */
+export function sportsTodayWindow(now = Date.now()): {
+  from: number;
+  to: number;
+} {
+  const from = new Date(now).setHours(0, 0, 0, 0);
+  const next = new Date(from);
+  next.setDate(next.getDate() + 1);
+  next.setHours(0, 0, 0, 0);
+  return { from, to: next.getTime() };
+}
+
 /** A Sports request may ask for one day, not an open-ended guide range. */
 export function sportsGuideWindow(
   from: number,
@@ -79,7 +91,7 @@ export interface SportsGuideWindow {
 const snapshots = Cache.getInstance<string, SportsGuideSnapshot>(
   'jellyfin-sports-guide',
   2_000,
-  'memory',
+  'sql',
   { clone: false }
 );
 

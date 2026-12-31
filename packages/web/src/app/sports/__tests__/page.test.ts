@@ -9,10 +9,12 @@ import {
 import {
   sportsChannelsUnavailable,
   sportsFallbackChannelsReady,
+  sportsGameUnavailable,
   sportsUsesChannelFallback,
 } from '../fallback';
 import {
   preparedSportsSource,
+  sportsGuidePollMs,
   sportsGuideSupportKey,
   sportsPlaybackPending,
 } from '../play';
@@ -95,6 +97,12 @@ describe('Sports page grouping', () => {
     expect(sportsChannelsUnavailable({ isError: true, channels: [] })).toBe(
       true
     );
+    expect(
+      sportsGameUnavailable({ isError: true, isFetched: true }, { Id: 'game' })
+    ).toBe(false);
+    expect(
+      sportsGameUnavailable({ isError: true, isFetched: true }, undefined)
+    ).toBe(true);
   });
 
   it('plays the stream the Sports list already resolved', () => {
@@ -157,6 +165,33 @@ describe('Sports page grouping', () => {
           ],
         } as unknown as BaseItemDto,
       ])
+    ).toBe(false);
+  });
+
+  it('backs off Sports guide polls after a failure and then stops', () => {
+    expect(
+      sportsGuidePollMs({
+        pending: true,
+        dataUpdateCount: 1,
+        errorUpdateCount: 0,
+        fetchFailureCount: 0,
+      })
+    ).toBe(1_500);
+    expect(
+      sportsGuidePollMs({
+        pending: true,
+        dataUpdateCount: 1,
+        errorUpdateCount: 1,
+        fetchFailureCount: 1,
+      })
+    ).toBe(3_000);
+    expect(
+      sportsGuidePollMs({
+        pending: true,
+        dataUpdateCount: 1,
+        errorUpdateCount: 7,
+        fetchFailureCount: 7,
+      })
     ).toBe(false);
   });
 });

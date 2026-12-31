@@ -22,3 +22,11 @@ export function sportsChannelsUnavailable(all: {
 }) {
   return all.isError && all.channels.length === 0;
 }
+
+/** A failed refetch keeps a game that already loaded. */
+export function sportsGameUnavailable(
+  prepared: { isError: boolean; isFetched: boolean },
+  programme: unknown
+) {
+  return !programme && (prepared.isError || prepared.isFetched);
+}

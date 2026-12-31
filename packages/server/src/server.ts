@@ -577,6 +577,11 @@ async function start() {
     registerStreamTasks();
     registerReleaseBlocklistTasks();
     registerJellyfinTasks();
+    const { prebuildSportsGuides } =
+      await import('./routes/jellyfin/sports-guide.js');
+    await prebuildSportsGuides().catch((error) =>
+      logger.warn('Failed to pre-build Sports guides:', error)
+    );
     // Otherwise sessions from the last run stay active forever.
     await recoverStreamSessions().catch((error) =>
       logger.warn('Failed to recover orphaned stream sessions:', error)
