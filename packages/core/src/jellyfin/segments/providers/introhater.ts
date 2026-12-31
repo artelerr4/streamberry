@@ -30,22 +30,19 @@ export const introHaterProvider: SegmentProvider = {
   },
 
   async fetch(lookup: SegmentLookup, ctx: ProviderContext) {
-    try {
-      const videoId = `${lookup.ids.imdb}:${lookup.season}:${lookup.episode}`;
-      const response = await makeRequest(
-        `${ctx.baseUrl.replace(/\/+$/, '')}/segments/${encodeURIComponent(videoId)}`,
-        {
-          timeout: ctx.timeoutMs,
-          headers: {
-            accept: 'application/json',
-            'user-agent': appConfig.http.defaultUserAgent,
-          },
-        }
-      );
-      if (!response.ok) return [];
-      return parseIntroHater(await response.json());
-    } catch {
-      return [];
-    }
+    const videoId = `${lookup.ids.imdb}:${lookup.season}:${lookup.episode}`;
+    const response = await makeRequest(
+      `${ctx.baseUrl.replace(/\/+$/, '')}/segments/${encodeURIComponent(videoId)}`,
+      {
+        timeout: ctx.timeoutMs,
+        headers: {
+          accept: 'application/json',
+          'user-agent': appConfig.http.defaultUserAgent,
+        },
+      }
+    );
+    if (response.status === 404) return [];
+    if (!response.ok) throw new Error(`IntroHater ${response.status}`);
+    return parseIntroHater(await response.json());
   },
 };

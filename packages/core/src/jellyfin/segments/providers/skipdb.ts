@@ -29,27 +29,26 @@ export const skipDbProvider: SegmentProvider = {
   },
 
   async fetch(lookup: SegmentLookup, ctx: ProviderContext) {
-    try {
-      const durationMs = lookup.runtimeMs ?? 0;
-      const seconds = Math.round(durationMs / 1000);
-      const params = new URLSearchParams({
-        imdb_id: String(lookup.ids.imdb),
-        duration: String(seconds),
-      });
-      const response = await makeRequest(
-        `${ctx.baseUrl.replace(/\/+$/, '')}/segments?${params}`,
-        {
-          timeout: ctx.timeoutMs,
-          headers: {
-            accept: 'application/json',
-            'user-agent': appConfig.http.defaultUserAgent,
-          },
-        }
-      );
-      if (!response.ok) return [];
-      return parseSkipDb(await response.json(), durationMs);
-    } catch {
-      return [];
-    }
+    const durationMs = lookup.runtimeMs ?? 0;
+    const seconds = Math.round(durationMs / 1000);
+    const params = new URLSearchParams({
+      imdb_id: String(lookup.ids.imdb),
+      duration: String(seconds),
+    });
+    const response = await makeRequest(
+      `${ctx.baseUrl.replace(/\/+$/, '')}/segments?${params}`,
+      {
+        timeout: ctx.timeoutMs,
+        headers: {
+          accept: 'application/json',
+          'user-agent': appConfig.http.defaultUserAgent,
+        },
+      }
+    );
+    // A miss is an empty answer. A failed request must throw so it is not
+    // cached as a miss for the negative TTL.
+    if (response.status === 404) return [];
+    if (!response.ok) throw new Error(`SkipDB ${response.status}`);
+    return parseSkipDb(await response.json(), durationMs);
   },
 };
