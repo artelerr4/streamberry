@@ -507,9 +507,10 @@ async function kidsResumeRows(
       await itemsFromRows(ctx, await latestSpellings(ctx.watch, rows)),
       language
     );
-    if (items.length >= want || rows.length < ask || ask >= 1000) {
+    if (rows.length < ask || ask >= 1000) {
       return { rows, more: rows.length >= ask };
     }
+    if (items.length >= want) return { rows, more: true };
     ask = Math.min(ask * 2, 1000);
   }
   return { rows: [], more: false };
@@ -935,15 +936,22 @@ async function handleItems(
     refreshWatchState(ctx);
     const provider = getWatchStateProvider();
     const kinds = kindsFor(types);
-    const resume = wantsResumable
-      ? await kidsResumeRows(
-          ctx,
-          provider,
-          startIndex + limit,
-          kinds ?? ['movie', 'episode'],
-          kidsLanguage(req, ctx)
-        )
-      : null;
+    const resumeSort = (qlist(req, 'SortBy')[0] ?? '').toLowerCase();
+    const resumeOrderStable =
+      !resumeSort ||
+      (/^date/.test(resumeSort) && sortDescending(req) !== false);
+    const resume =
+      wantsResumable && !wantsFavorites
+        ? await kidsResumeRows(
+            ctx,
+            provider,
+            isKidsProfile(ctx.profile) && !resumeOrderStable
+              ? 1000
+              : startIndex + limit,
+            kinds ?? ['movie', 'episode'],
+            kidsLanguage(req, ctx)
+          )
+        : null;
     const rows = wantsFavorites
       ? await provider.listFavorites(ctx.watch, kinds)
       : resume
