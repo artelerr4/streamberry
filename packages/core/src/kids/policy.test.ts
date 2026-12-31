@@ -80,6 +80,27 @@ describe('kids policy', () => {
     );
     assert.equal(kidsAllowsChannelGroup('News'), true);
     assert.equal(kidsAllowsChannelGroup('Adult'), false);
+    assert.equal(
+      kidsAllows(policy, { Type: 'TvChannel', Name: 'Channel 4' }),
+      true
+    );
+    assert.equal(
+      kidsAllows(policy, {
+        Type: 'TvChannel',
+        Name: 'Channel 4',
+        OfficialRating: 'R',
+      }),
+      false
+    );
+    assert.equal(
+      kidsAllows(policy, {
+        Type: 'Program',
+        Name: 'Kids Show',
+        ChannelName: 'Adult Channel 0',
+        OfficialRating: 'PG',
+      }),
+      false
+    );
   });
 
   it('does not turn kids mode on for existing profiles', () => {

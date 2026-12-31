@@ -37,6 +37,7 @@ export interface KidsTitle {
   Id?: string;
   Type?: string;
   Name?: string | null;
+  ChannelName?: string | null;
   OfficialRating?: string | null;
   CustomRating?: string | null;
   Genres?: string[] | null;
@@ -129,6 +130,18 @@ export function kidsAllows(
   if (!isKidsTitle(title)) return true;
   if (title.Type === 'TvChannel' || title.Type === 'LiveTvChannel') {
     if (isAdultChannel(title)) return false;
+    if (isApproved(policy, title)) return true;
+    const channelAge = titleAge(title, policy.region);
+    // Live channels usually have no certification. Hiding those would empty
+    // the guide; a blocked current programme is stripped separately.
+    if (channelAge == null) return true;
+    return channelAge <= policy.maxAge;
+  }
+  if (
+    title.Type === 'Program' &&
+    !kidsAllowsChannelGroup(title.ChannelName)
+  ) {
+    return false;
   }
   if (isApproved(policy, title)) return true;
   const age = titleAge(title, policy.region);
