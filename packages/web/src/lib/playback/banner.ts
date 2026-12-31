@@ -4,6 +4,15 @@ export function isRateLimitMessage(text: string): boolean {
   return RATE_LIMIT.test(text);
 }
 
+/** Healthy playback: started, not waiting, and not paused. */
+export function playbackHealthy(
+  started: boolean,
+  waiting: boolean,
+  paused: boolean
+): boolean {
+  return started && !waiting && !paused;
+}
+
 /**
  * A rate-limit banner clears once playback has started and is still playing.
  * A live channel that is playing never keeps a stale failure. After live

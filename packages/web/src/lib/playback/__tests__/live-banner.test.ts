@@ -1,6 +1,6 @@
 /* eslint-disable lingui/no-unlocalized-strings -- unit test names */
 import { describe, expect, it } from 'vitest';
-import { visiblePlaybackError } from '../banner';
+import { playbackHealthy, visiblePlaybackError } from '../banner';
 
 const RATE_LIMIT = '⚠️ Rate limit exceeded. Wait a few minutes and try again.';
 
@@ -36,5 +36,11 @@ describe('live playback banner', () => {
     expect(
       visiblePlaybackError('the live stream stopped', true, true, false)
     ).toBe('the live stream stopped');
+  });
+
+  it('treats a started live channel that is waiting or paused as not playing', () => {
+    expect(playbackHealthy(true, true, false)).toBe(false);
+    expect(playbackHealthy(true, false, true)).toBe(false);
+    expect(playbackHealthy(true, false, false)).toBe(true);
   });
 });
