@@ -270,18 +270,16 @@ async function lineupOf(
       const fresh = take(page, skips[i] ?? lineup.next);
       lineup.next = (skips[i] ?? lineup.next) + page.length;
       if (!stride && page.length) stride = page.length;
-      if (
-        !fresh ||
-        !supportsExtra(catalog, 'skip') ||
-        (stride > 0 && page.length < stride)
-      ) {
+      // A short page is not the end. Only an empty or repeated page is.
+      if (!fresh || !supportsExtra(catalog, 'skip')) {
         lineup.done = true;
         stop = true;
         break;
       }
-      // A page that is not the stride we prefetched would skip channels.
+      // The next skip depends on this page's length. A different length
+      // means the prefetched skips are wrong, so continue one page at a time.
       if (stride > 0 && page.length !== stride) {
-        stride = 0;
+        stride = page.length;
         stop = true;
         break;
       }
@@ -325,15 +323,14 @@ export async function listChannels(
       const found = await placements
         .getMany(keys)
         .catch(() => keys.map(() => undefined));
-      const numbers: string[] = [];
+      const numbers: (string | undefined)[] = [];
       for (let n = 0; n < indexes.length; n++) {
         const i = indexes[n];
         const meta = lineup.channels[i];
         const placed = found[n];
         const number =
           text(String(meta.channelNumber ?? '')) ??
-          (opts.genre ? placed?.number : String(offset + i + 1)) ??
-          String(offset + i + 1);
+          (opts.genre ? placed?.number : String(offset + i + 1));
         if (!placed || (!opts.genre && placed.genre !== undefined))
           await placements.set(
             keys[n],

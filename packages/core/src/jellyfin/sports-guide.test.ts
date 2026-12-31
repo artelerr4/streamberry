@@ -565,6 +565,22 @@ describe('prepared sports guide', () => {
       `channels ${snapshot.channels.length} programmes ${snapshot.programmes.length} calls ${catalogCalls} ms ${ms}`
     );
     assert.equal(snapshot.programmes.length, 4344);
+
+    const shortEngine = {
+      ...engine,
+      getCatalog: async (_type: string, _id: string, extras?: string) => {
+        const params = new URLSearchParams(extras ?? '');
+        if (params.get('date') || params.get('ids'))
+          return engine.getCatalog(_type, _id, extras);
+        const skip = Number(params.get('skip') ?? 0);
+        const size = skip === 100 ? 40 : pageSize;
+        return {
+          data: metas.slice(skip, skip + size).map((meta) => ({ ...meta })),
+        };
+      },
+    } as unknown as AIOStreams;
+    const shortListed = await listAllChannels(shortEngine, 'scale-short');
+    assert.equal(shortListed.length, channelCount);
     assert.equal(ms < 15_000, true);
     assert.equal(catalogCalls > 0, true);
     await resetSportsGuideState();
