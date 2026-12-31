@@ -19,6 +19,7 @@ import {
   type Programme,
 } from './livetv.js';
 import {
+  isSportsChannel,
   isSportsProgramme,
   type SportsChannelHint,
   type SportsProgrammeHint,
@@ -159,6 +160,25 @@ export function sportsTodayWindow(
   next.setDate(next.getDate() + 1);
   next.setHours(0, 0, 0, 0);
   return { from, to: next.getTime() };
+}
+
+/**
+ * A Sports request that names no window gets today's stable day bounds.
+ * Using the current millisecond as the start makes every repeat request miss.
+ */
+export function sportsGuideRequestWindow(
+  from: number | undefined,
+  to: number | undefined,
+  now = Date.now(),
+  timezoneOffsetMinutes?: number,
+  timeZone?: string
+): { from: number; to: number } | null {
+  const today = sportsTodayWindow(now, timezoneOffsetMinutes, timeZone);
+  // Only a request that names neither bound is the Sports day. An end alone
+  // still starts at the current time, as it did before the day snap.
+  const start = from ?? (to == null ? today.from : now);
+  const end = to ?? (from == null ? today.to : start + 86_400_000);
+  return sportsGuideWindow(start, end);
 }
 
 /** A Sports request may ask for one day, not an open-ended guide range. */
@@ -581,8 +601,13 @@ async function readProgrammes(
   channels: ListedChannel[],
   from: number,
   to: number
-): Promise<{ guide: Map<string, ChannelGuide>; partial: boolean }> {
+): Promise<{
+  guide: Map<string, ChannelGuide>;
+  partial: boolean;
+  incomplete: Set<string>;
+}> {
   const guide = new Map<string, ChannelGuide>();
+  const incomplete = new Set<string>();
   const batches: ListedChannel[][] = [];
   for (let i = 0; i < channels.length; i += PROGRAMME_BATCH)
     batches.push(channels.slice(i, i + PROGRAMME_BATCH));
@@ -599,6 +624,7 @@ async function readProgrammes(
           from,
           to,
           {
+            incomplete,
             onFailure: () => {
               readFailed = true;
             },
@@ -610,6 +636,8 @@ async function readProgrammes(
           })
           .catch(() => {
             failed += 1;
+            for (const channel of batch)
+              incomplete.add(`${channel.meta.type}|${channel.meta.id}`);
             return new Map<string, ChannelGuide>();
           });
       })
@@ -619,39 +647,114 @@ async function readProgrammes(
   }
   if (batches.length && failed === batches.length && guide.size === 0)
     throw new Error('guide');
-  return { guide, partial: failed > 0 };
+  return { guide, partial: failed > 0, incomplete };
+}
+
+/** Fresh programmes first, then stored ones the fresh read did not already include. */
+export function mergeSportsProgrammes(
+  fresh: SportsGuideProgramme[],
+  kept: SportsGuideProgramme[]
+): SportsGuideProgramme[] {
+  const seen = new Set<string>();
+  const out: SportsGuideProgramme[] = [];
+  for (const entry of [...fresh, ...kept]) {
+    const key = `${entry.channel.type}|${entry.channel.id}|${entry.programme.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(entry);
+  }
+  return out;
+}
+
+/** Stored programmes a refresh must keep: channels not re-read, and channels whose read did not finish. */
+export function keptSportsProgrammes(
+  previous: SportsGuideProgramme[] | undefined,
+  readingKeys: Set<string>,
+  incomplete: Set<string>
+): SportsGuideProgramme[] {
+  return (
+    previous?.filter((entry) => {
+      const key = `${entry.channel.type}|${entry.channel.id}`;
+      return !readingKeys.has(key) || incomplete.has(key);
+    }) ?? []
+  );
+}
+
+/** Channels a refresh has to re-read: sports channels, and channels that already carried a sports programme. */
+export function sportsRefreshChannels(
+  channels: ListedChannel[],
+  previous: SportsGuideSnapshot
+): ListedChannel[] {
+  const matched = new Set(
+    previous.programmes.map(
+      (entry) => `${entry.channel.type}|${entry.channel.id}`
+    )
+  );
+  return channels.filter((listed) => {
+    const key = `${listed.meta.type}|${listed.meta.id}`;
+    if (matched.has(key)) return true;
+    return isSportsChannel({
+      id: key,
+      name: sportsChannelName(listed.meta),
+      genres: genresFrom(listed.meta),
+    });
+  });
 }
 
 export async function buildSportsGuide(
   engine: AIOStreams,
   scope: string,
   from: number,
-  to: number
+  to: number,
+  previous?: SportsGuideSnapshot
 ): Promise<SportsGuideSnapshot> {
   const started = Date.now();
   const channels = await listAllChannels(engine, scope);
-  const { guide, partial } = await readProgrammes(
+  // A partial day is not complete knowledge: re-read every channel.
+  const reading =
+    previous && !previous.partial
+      ? sportsRefreshChannels(channels, previous)
+      : channels;
+  const { guide, partial, incomplete } = await readProgrammes(
     engine,
     scope,
-    channels,
+    reading,
     from,
     to
+  );
+  const readingKeys = new Set(
+    reading.map((listed) => `${listed.meta.type}|${listed.meta.id}`)
+  );
+  const kept = keptSportsProgrammes(
+    previous?.programmes,
+    readingKeys,
+    incomplete
+  );
+  // Keep programmes a partial read did fetch. A cold build has nothing stored
+  // to put back, and a refresh still restores anything the failed part missed.
+  const programmes = mergeSportsProgrammes(
+    sportsProgrammesOf(reading, guide),
+    kept
   );
   const snapshot = slimSportsGuide({
     from,
     to,
     builtAt: Date.now(),
-    partial,
+    partial:
+      partial ||
+      incomplete.size > 0 ||
+      (!!previous?.partial && reading.length < channels.length),
     channels,
-    programmes: sportsProgrammesOf(channels, guide),
+    programmes,
   });
   logger.info(
     {
       scope,
       channels: channels.length,
+      read: reading.length,
       programmes: snapshot.programmes.length,
       ms: snapshot.builtAt - started,
-      partial,
+      partial: snapshot.partial,
     },
     'prepared sports guide'
   );
@@ -798,7 +901,7 @@ export async function loadSportsGuide(
 
   let pending = building.get(key);
   if (!pending) {
-    pending = buildSportsGuide(engine, scope, from, to)
+    pending = buildSportsGuide(engine, scope, from, to, cached)
       .then((snapshot) => storeSportsGuide(snapshot, scope))
       .catch(async (error) => {
         await deferFailedSportsGuideRefresh(scope, from, to);
@@ -832,7 +935,8 @@ export async function rebuildSportsGuide(
   const key = sportsGuideKey(scope, from, to);
   let pending = building.get(key);
   if (!pending) {
-    pending = buildSportsGuide(engine, scope, from, to)
+    pending = peekSportsGuide(scope, from, to)
+      .then((previous) => buildSportsGuide(engine, scope, from, to, previous))
       .then((snapshot) => storeSportsGuide(snapshot, scope))
       .catch(async (error) => {
         await deferFailedSportsGuideRefresh(scope, from, to);
