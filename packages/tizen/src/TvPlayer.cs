@@ -75,10 +75,28 @@ sealed class TvPlayer
                 foreach (var pair in given)
                     if (pair.Value is string value) headers[pair.Key] = value;
             string origin = m.Text("url");
-            string shifted = Timeshift.Start(origin, headers);
+            // Start waits for the buffer; keep that off the player message thread.
+            string shifted = await Task.Run(() =>
+            {
+                try { return Timeshift.Start(origin, headers); }
+                catch (Exception error)
+                {
+                    Log.Write("timeshift: " + error.Message);
+                    try { Timeshift.Stop(); } catch { }
+                    return null;
+                }
+            });
+            if (load != loads)
+            {
+                try { Timeshift.Stop(); } catch { }
+                return;
+            }
             if (shifted != null) url = shifted;
         }
-        else Timeshift.Stop();
+        else
+        {
+            try { Timeshift.Stop(); } catch { }
+        }
         int startMs = (int)(m.Number("startMs") ?? 0);
         // Its address can hold a key.
         Log.Write("player: loading from " + (Uri.TryCreate(url, UriKind.Absolute, out Uri from) ? from.Host : "?"));
@@ -200,7 +218,7 @@ sealed class TvPlayer
     {
         // Closing holds up the page's next messages, the one that fills the video's hole among them.
         showVideo(false);
-        Timeshift.Stop();
+        try { Timeshift.Stop(); } catch { }
         Close();
     }
 

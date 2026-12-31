@@ -87,6 +87,7 @@ class PlayerChannel(
 
     /** The file playing, which a new engine loads again. */
     private var loaded: LoadRequest? = null
+    private var playTicket = 0
     /** The ask behind [loaded], kept as a later ask for the same address replaces it in [requested]. */
     private var asked: VideoRequest? = null
     private var finished = false
@@ -114,7 +115,14 @@ class PlayerChannel(
         reference?.let(next::watchSubtitleLines)
         if (reload) loaded?.let { load ->
             val from = if (load.live) null else at?.takeIf { it > 0 }
-            next.load(timeshifted(load.copy(startMs = from ?: load.startMs, append = false)))
+            val request = load.copy(startMs = from ?: load.startMs, append = false)
+            if (request.live && timeshift != null) {
+                val ticket = playTicket
+                reader.execute {
+                    val play = timeshifted(request)
+                    main.post { if (playTicket == ticket && loaded === load) engine.load(play) }
+                }
+            } else next.load(timeshifted(request))
         }
     }
 
@@ -147,6 +155,7 @@ class PlayerChannel(
         when (type) {
             "player-load" -> PlayerProtocol.load(message, ::onDevice).onSuccess(::load).onFailure(::reject)
             "player-stop" -> {
+                playTicket++
                 leave(closed = true)
                 loaded = null
                 timeshift?.stop()
@@ -229,9 +238,15 @@ class PlayerChannel(
         showVideo(true)
         loaded = request
         if (request.live && timeshift != null && !request.append) {
+            val ticket = ++playTicket
             reader.execute {
+                if (playTicket != ticket) return@execute
                 val play = timeshifted(request)
-                main.post { if (loaded === request) engine.load(play) }
+                if (playTicket != ticket) {
+                    timeshift?.stop()
+                    return@execute
+                }
+                main.post { if (playTicket == ticket && loaded === request) engine.load(play) }
             }
         } else engine.load(timeshifted(request))
     }
@@ -245,7 +260,9 @@ class PlayerChannel(
         }
         if (shift.holds(request.url))
             return shift.activeUrl?.let { request.copy(url = it) } ?: request
-        val local = shift.start(request.url, request.headers)
+        val local = runCatching { shift.start(request.url, request.headers) }
+            .onFailure { AppLog.w(TAG, "timeshift: ${it.message}") }
+            .getOrNull()
         return if (local != null) request.copy(url = local) else request
     }
 

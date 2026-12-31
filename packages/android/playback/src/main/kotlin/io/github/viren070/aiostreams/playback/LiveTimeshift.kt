@@ -2,6 +2,7 @@ package io.github.viren070.aiostreams.playback
 
 import io.github.viren070.aiostreams.logs.AppLog
 import java.io.BufferedReader
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
@@ -31,6 +32,13 @@ class LiveTimeshift(private val root: File) {
     private var targetDuration = 6
     private var nextSeq = 0
     private val seen = mutableSetOf<String>()
+    private var session = 0
+    private var token = ""
+
+    init {
+        // A buffer left by an earlier run is never read again.
+        root.listFiles()?.forEach { it.deleteRecursively() }
+    }
 
     val activeUrl: String? get() = synchronized(lock) { playUrl }
     fun holds(url: String) = synchronized(lock) { origin == url && playUrl != null }
@@ -42,12 +50,14 @@ class LiveTimeshift(private val root: File) {
         dir = folder
         origin = url
         running.set(true)
+        val mine = ++session
+        token = java.util.UUID.randomUUID().toString().replace("-", "")
         val socket = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"))
         server = socket
-        val local = "http://127.0.0.1:${socket.localPort}/live.m3u8"
+        val local = "http://127.0.0.1:${socket.localPort}/$token/live.m3u8"
         playUrl = local
-        io.execute { serve(socket) }
-        io.execute { record(url, headers) }
+        io.execute { serve(socket, mine, token) }
+        io.execute { record(url, headers, mine) }
         val ready = waitUntilReady()
         if (!ready) {
             AppLog.w(TAG, "timeshift did not fill; playing the live link")
@@ -60,6 +70,7 @@ class LiveTimeshift(private val root: File) {
 
     fun stop() {
         running.set(false)
+        session++
         synchronized(lock) {
             playUrl = null
             origin = null
@@ -74,6 +85,7 @@ class LiveTimeshift(private val root: File) {
         dir?.deleteRecursively()
         dir = null
         root.listFiles()?.forEach { it.deleteRecursively() }
+        if (root.exists() && root.listFiles().isNullOrEmpty()) root.delete()
     }
 
     private fun waitUntilReady(): Boolean {
@@ -85,47 +97,53 @@ class LiveTimeshift(private val root: File) {
         }
     }
 
-    private fun record(url: String, headers: Map<String, String>) {
+    private fun alive(mine: Int) = running.get() && session == mine
+
+    private fun record(url: String, headers: Map<String, String>, mine: Int) {
         try {
-            val opened = open(url, headers) ?: return fail()
+            val opened = open(url, headers) ?: return fail(mine)
             val type = opened.contentType.orEmpty()
             val peek = readAtMost(opened.stream, 2048)
             val text = peek.toString(Charsets.UTF_8)
             if (text.trimStart().startsWith("#EXTM3U") || type.contains("mpegurl") || url.contains(".m3u8")) {
                 val body = peek + opened.stream.readBytes()
                 opened.close()
-                recordHls(String(body, Charsets.UTF_8), opened.url, headers)
+                recordHls(String(body, Charsets.UTF_8), opened.url, headers, mine)
             } else {
-                recordTs(opened, peek)
+                recordTs(url, headers, opened, peek, mine)
             }
         } catch (e: Exception) {
-            if (running.get()) AppLog.w(TAG, "timeshift record: ${e.message}")
-            fail()
+            if (alive(mine)) AppLog.w(TAG, "timeshift record: ${e.message}")
+            fail(mine)
         }
     }
 
-    private fun recordHls(first: String, base: String, headers: Map<String, String>) {
+    private fun recordHls(first: String, base: String, headers: Map<String, String>, mine: Int) {
         var mediaUrl = base
         var text = first
         if (first.contains("#EXT-X-STREAM-INF:")) {
-            val variant = bestVariant(first, base) ?: return fail()
-            val opened = open(variant, headers) ?: return fail()
+            // A separate audio rendition is not in the video variant this recorder keeps.
+            if (first.contains("TYPE=AUDIO")) return fail(mine)
+            val variant = bestVariant(first, base) ?: return fail(mine)
+            val opened = open(variant, headers) ?: return fail(mine)
             text = opened.stream.readBytes().toString(Charsets.UTF_8)
             mediaUrl = opened.url
             opened.close()
         }
-        while (running.get()) {
-            ingest(text, mediaUrl, headers)
+        if (text.contains("#EXT-X-KEY:")) return fail(mine)
+        while (alive(mine)) {
+            ingest(text, mediaUrl, headers, mine)
             Thread.sleep(POLL_MS)
-            if (!running.get()) return
+            if (!alive(mine)) return
             val opened = open(mediaUrl, headers) ?: continue
             text = opened.stream.readBytes().toString(Charsets.UTF_8)
             mediaUrl = opened.url
             opened.close()
+            if (text.contains("#EXT-X-KEY:")) return fail(mine)
         }
     }
 
-    private fun ingest(text: String, base: String, headers: Map<String, String>) {
+    private fun ingest(text: String, base: String, headers: Map<String, String>, mine: Int) {
         val parsed = parseMedia(text, base)
         targetDuration = parsed.target
         parsed.map?.let { map ->
@@ -136,36 +154,60 @@ class LiveTimeshift(private val root: File) {
             }
         }
         for (segment in parsed.segments) {
-            if (!running.get()) return
-            if (!seen.add(segment.uri)) continue
+            if (!alive(mine)) return
+            if (segment.uri in seen) continue
             val bytes = download(segment.uri, headers) ?: continue
-            addSegment(bytes, segment.durationMs, segment.discontinuity)
+            seen.add(segment.uri)
+            addSegment(bytes, segment.durationMs, segment.discontinuity, mine)
         }
     }
 
-    private fun recordTs(opened: Opened, first: ByteArray) {
-        val segmenter = TsSegmenter()
-        segmenter.push(first).forEach { addSegment(it.bytes, it.durationMs, false) }
-        val buf = ByteArray(64 * 1024)
-        try {
-            while (running.get()) {
-                val n = opened.stream.read(buf)
-                if (n < 0) break
-                if (n > 0) segmenter.push(buf.copyOf(n)).forEach {
-                    addSegment(it.bytes, it.durationMs, false)
-                }
+    private fun recordTs(
+        url: String,
+        headers: Map<String, String>,
+        first: Opened,
+        peek: ByteArray,
+        mine: Int,
+    ) {
+        var opened: Opened? = first
+        var head = peek
+        while (alive(mine)) {
+            val current = opened ?: open(url, headers)
+            if (current == null) {
+                Thread.sleep(POLL_MS)
+                continue
             }
-        } finally {
-            opened.close()
-            segmenter.flush()?.let { addSegment(it.bytes, it.durationMs, false) }
+            opened = null
+            val segmenter = TsSegmenter()
+            segmenter.push(head).forEach { addSegment(it.bytes, it.durationMs, false, mine) }
+            val buf = ByteArray(64 * 1024)
+            try {
+                while (alive(mine)) {
+                    val n = current.stream.read(buf)
+                    if (n < 0) break
+                    if (n > 0) segmenter.push(buf.copyOf(n)).forEach {
+                        addSegment(it.bytes, it.durationMs, false, mine)
+                    }
+                }
+            } finally {
+                current.close()
+                segmenter.flush()?.let { addSegment(it.bytes, it.durationMs, false, mine) }
+            }
+            head = ByteArray(0)
+            if (alive(mine)) Thread.sleep(POLL_MS)
         }
     }
 
-    private fun addSegment(bytes: ByteArray, durationMs: Int, discontinuity: Boolean) {
+    private fun addSegment(bytes: ByteArray, durationMs: Int, discontinuity: Boolean, mine: Int) {
+        if (!alive(mine)) return
         val folder = dir ?: return
         val seq = synchronized(lock) { nextSeq++ }
         val file = File(folder, "seg-$seq.ts")
         file.writeBytes(bytes)
+        if (!alive(mine)) {
+            file.delete()
+            return
+        }
         synchronized(lock) {
             segments += Segment(seq, durationMs.coerceAtLeast(500), file, discontinuity)
             evict()
@@ -204,8 +246,8 @@ class LiveTimeshift(private val root: File) {
         }
     }
 
-    private fun serve(socket: ServerSocket) {
-        while (running.get()) {
+    private fun serve(socket: ServerSocket, mine: Int, key: String) {
+        while (alive(mine)) {
             val client = try {
                 socket.accept()
             } catch (_: Exception) {
@@ -213,11 +255,16 @@ class LiveTimeshift(private val root: File) {
             }
             io.execute {
                 client.use { connection ->
+                    if (!connection.inetAddress.isLoopbackAddress) return@use
                     val reader = BufferedReader(InputStreamReader(connection.getInputStream()))
                     val request = reader.readLine().orEmpty().split(' ')
                     while (!reader.readLine().isNullOrEmpty()) { }
                     val path = request.getOrNull(1)?.substringBefore('?').orEmpty()
                     val out = connection.getOutputStream()
+                    if (!path.startsWith("/$key/")) {
+                        out.write(http(404, "text/plain", 0))
+                        return@use
+                    }
                     when {
                         path.endsWith(".m3u8") -> {
                             val body = playlist().toByteArray()
@@ -225,8 +272,8 @@ class LiveTimeshift(private val root: File) {
                             out.write(body)
                         }
                         path.endsWith("map.mp4") -> writeFile(out, mapFile, "video/mp4")
-                        path.substringAfterLast('/').startsWith("seg-") ->
-                            writeFile(out, File(dir, path.substringAfterLast('/')), "video/mp2t")
+                        path.substringAfterLast('/').matches(SEGMENT) ->
+                            writeFile(out, dir?.let { File(it, path.substringAfterLast('/')) }, "video/mp2t")
                         else -> out.write(http(404, "text/plain", 0))
                     }
                 }
@@ -239,12 +286,13 @@ class LiveTimeshift(private val root: File) {
             out.write(http(404, "text/plain", 0))
             return
         }
-        val bytes = file.readBytes()
-        out.write(http(200, type, bytes.size))
-        out.write(bytes)
+        // Stream the file: a 32-bit process should not hold a whole segment twice.
+        out.write(http(200, type, file.length().toInt()))
+        file.inputStream().use { input -> input.copyTo(out) }
     }
 
-    private fun fail() {
+    private fun fail(mine: Int) {
+        if (session != mine) return
         running.set(false)
         synchronized(lock) { lock.notifyAll() }
     }
@@ -292,6 +340,7 @@ class LiveTimeshift(private val root: File) {
         private const val MAX_BYTES = 1024L * 1024 * 1024
         private const val MIN_FREE = 512L * 1024 * 1024
         private const val TARGET_MS = 45 * 60_000
+        private val SEGMENT = Regex("seg-\\d+\\.ts")
 
         fun windowMs(free: Long?): Int {
             if (free == null) return TARGET_MS
@@ -369,7 +418,7 @@ class LiveTimeshift(private val root: File) {
 
 internal class TsSegmenter {
     private var pending = ByteArray(0)
-    private var current = ByteArray(0)
+    private val current = ByteArrayOutputStream(64 * 1024)
     private var startedAt = 0L
     private var synced = false
 
@@ -393,21 +442,21 @@ internal class TsSegmenter {
             offset += 188
             val now = System.currentTimeMillis()
             val elapsed = if (startedAt == 0L) 0 else (now - startedAt).toInt()
-            if (current.isNotEmpty() && randomAccess(packet) && (elapsed >= 2_000 || current.size >= 512 * 1024))
+            if (current.size() > 0 && randomAccess(packet) && (elapsed >= 2_000 || current.size() >= 512 * 1024))
                 out += take(elapsed.coerceAtLeast(2_000))
             if (startedAt == 0L) startedAt = now
-            current += packet
+            current.write(packet)
             if (startedAt != 0L && now - startedAt >= 6_000) out += take((now - startedAt).toInt())
         }
         pending = pending.copyOfRange(offset, pending.size)
         return out
     }
 
-    fun flush(): Cut? = if (current.isEmpty()) null else take(2_000)
+    fun flush(): Cut? = if (current.size() == 0) null else take(2_000)
 
     private fun take(durationMs: Int): Cut {
-        val bytes = current
-        current = ByteArray(0)
+        val bytes = current.toByteArray()
+        current.reset()
         startedAt = System.currentTimeMillis()
         return Cut(bytes, durationMs)
     }

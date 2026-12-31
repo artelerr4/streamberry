@@ -40,6 +40,20 @@ static class Timeshift
     {
         if (Holds(url)) return playUrl;
         Stop();
+        try
+        {
+            return StartCore(url, headers);
+        }
+        catch (Exception error)
+        {
+            Log.Write("timeshift: " + error.Message);
+            Stop();
+            return null;
+        }
+    }
+
+    static string StartCore(string url, Dictionary<string, string> headers)
+    {
         folder = Path.Combine(Application.Current.DirectoryInfo.Cache, "live-timeshift", DateTime.UtcNow.Ticks.ToString());
         Directory.CreateDirectory(folder);
         origin = url;
@@ -427,7 +441,7 @@ static class Timeshift
     class TsSegmenter
     {
         byte[] pending = new byte[0];
-        byte[] current = new byte[0];
+        readonly MemoryStream current = new MemoryStream();
         DateTime started = DateTime.MinValue;
         bool synced;
 
@@ -452,7 +466,7 @@ static class Timeshift
                 if (current.Length > 0 && RandomAccess(packet) && (elapsed >= 2000 || current.Length >= 512 * 1024))
                     cuts.Add(Take(Math.Max(2000, elapsed)));
                 if (started == DateTime.MinValue) started = DateTime.UtcNow;
-                current = Concat(current, packet);
+                current.Write(packet, 0, packet.Length);
                 if (started != DateTime.MinValue && (DateTime.UtcNow - started).TotalMilliseconds >= 6000)
                     cuts.Add(Take((int)(DateTime.UtcNow - started).TotalMilliseconds));
             }
@@ -464,8 +478,8 @@ static class Timeshift
 
         Cut Take(int durationMs)
         {
-            var cut = new Cut { Bytes = current, DurationMs = durationMs };
-            current = new byte[0];
+            var cut = new Cut { Bytes = current.ToArray(), DurationMs = durationMs };
+            current.SetLength(0);
             started = DateTime.UtcNow;
             return cut;
         }
