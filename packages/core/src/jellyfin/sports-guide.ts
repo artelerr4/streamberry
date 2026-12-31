@@ -19,6 +19,7 @@ import {
   type Programme,
 } from './livetv.js';
 import {
+  isSportsChannel,
   isSportsProgramme,
   type SportsChannelHint,
   type SportsProgrammeHint,
@@ -159,6 +160,23 @@ export function sportsTodayWindow(
   next.setDate(next.getDate() + 1);
   next.setHours(0, 0, 0, 0);
   return { from, to: next.getTime() };
+}
+
+/**
+ * A Sports request that names no window gets today's stable day bounds.
+ * Using the current millisecond as the start makes every repeat request miss.
+ */
+export function sportsGuideRequestWindow(
+  from: number | undefined,
+  to: number | undefined,
+  now = Date.now(),
+  timezoneOffsetMinutes?: number,
+  timeZone?: string
+): { from: number; to: number } | null {
+  const today = sportsTodayWindow(now, timezoneOffsetMinutes, timeZone);
+  const start = from ?? today.from;
+  const end = to ?? (from == null ? today.to : start + 86_400_000);
+  return sportsGuideWindow(start, end);
 }
 
 /** A Sports request may ask for one day, not an open-ended guide range. */
@@ -622,33 +640,66 @@ async function readProgrammes(
   return { guide, partial: failed > 0 };
 }
 
+/** Channels a refresh has to re-read: sports channels, and channels that already carried a sports programme. */
+export function sportsRefreshChannels(
+  channels: ListedChannel[],
+  previous: SportsGuideSnapshot
+): ListedChannel[] {
+  const matched = new Set(
+    previous.programmes.map(
+      (entry) => `${entry.channel.type}|${entry.channel.id}`
+    )
+  );
+  return channels.filter((listed) => {
+    const key = `${listed.meta.type}|${listed.meta.id}`;
+    if (matched.has(key)) return true;
+    return isSportsChannel({
+      id: key,
+      name: sportsChannelName(listed.meta),
+      genres: genresFrom(listed.meta),
+    });
+  });
+}
+
 export async function buildSportsGuide(
   engine: AIOStreams,
   scope: string,
   from: number,
-  to: number
+  to: number,
+  previous?: SportsGuideSnapshot
 ): Promise<SportsGuideSnapshot> {
   const started = Date.now();
   const channels = await listAllChannels(engine, scope);
+  const reading = previous
+    ? sportsRefreshChannels(channels, previous)
+    : channels;
   const { guide, partial } = await readProgrammes(
     engine,
     scope,
-    channels,
+    reading,
     from,
     to
   );
+  const readingKeys = new Set(
+    reading.map((listed) => `${listed.meta.type}|${listed.meta.id}`)
+  );
+  const kept =
+    previous?.programmes.filter(
+      (entry) => !readingKeys.has(`${entry.channel.type}|${entry.channel.id}`)
+    ) ?? [];
   const snapshot = slimSportsGuide({
     from,
     to,
     builtAt: Date.now(),
     partial,
     channels,
-    programmes: sportsProgrammesOf(channels, guide),
+    programmes: [...kept, ...sportsProgrammesOf(reading, guide)],
   });
   logger.info(
     {
       scope,
       channels: channels.length,
+      read: reading.length,
       programmes: snapshot.programmes.length,
       ms: snapshot.builtAt - started,
       partial,
@@ -798,7 +849,7 @@ export async function loadSportsGuide(
 
   let pending = building.get(key);
   if (!pending) {
-    pending = buildSportsGuide(engine, scope, from, to)
+    pending = buildSportsGuide(engine, scope, from, to, cached)
       .then((snapshot) => storeSportsGuide(snapshot, scope))
       .catch(async (error) => {
         await deferFailedSportsGuideRefresh(scope, from, to);
@@ -832,7 +883,8 @@ export async function rebuildSportsGuide(
   const key = sportsGuideKey(scope, from, to);
   let pending = building.get(key);
   if (!pending) {
-    pending = buildSportsGuide(engine, scope, from, to)
+    pending = peekSportsGuide(scope, from, to)
+      .then((previous) => buildSportsGuide(engine, scope, from, to, previous))
       .then((snapshot) => storeSportsGuide(snapshot, scope))
       .catch(async (error) => {
         await deferFailedSportsGuideRefresh(scope, from, to);
