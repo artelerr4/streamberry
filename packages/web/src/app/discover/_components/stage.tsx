@@ -452,6 +452,8 @@ export function DiscoverStage({
   const saved = viewId ? readDiscoverSpot(viewId) : null;
   const [hero, setHero] = React.useState<BaseItemDto | undefined>(items[0]);
   const restoreIndex = React.useRef<number | null>(saved?.index ?? null);
+  const restoreItemId = React.useRef<string | null>(saved?.itemId ?? null);
+  const seenList = React.useRef(false);
   const [page, setPage] = React.useState(() =>
     saved?.index != null ? tvPageOf(saved.index, pageSize) : (saved?.page ?? 0)
   );
@@ -467,6 +469,7 @@ export function DiscoverStage({
       if (!viewId || !item.Id) return;
       const index = items.findIndex((entry) => entry.Id === item.Id);
       if (index >= 0) restoreIndex.current = index;
+      restoreItemId.current = item.Id;
       rememberDiscoverSpot({
         viewId,
         page: index >= 0 ? tvPageOf(index, pageSize) : page,
@@ -485,6 +488,8 @@ export function DiscoverStage({
     setPage(0);
     pendingSlot.current = 0;
     restoreIndex.current = null;
+    restoreItemId.current = null;
+    seenList.current = false;
     restoreCatalog.current = catalog;
   }, [catalog]);
   React.useEffect(() => {
@@ -509,9 +514,29 @@ export function DiscoverStage({
     }
     const pageSizeChanged = pageSizeReady.current !== pageSize;
     const reloadSettled = restorePending.current;
+    const queryReload = seenList.current && reloadSettled;
+    if (items.length) seenList.current = true;
     if (!pageSizeChanged && !reloadSettled) return;
     pageSizeReady.current = pageSize;
     restorePending.current = false;
+    if (queryReload) {
+      const found = restoreItemId.current
+        ? items.findIndex((entry) => entry.Id === restoreItemId.current)
+        : -1;
+      if (found < 0) {
+        restoreIndex.current = null;
+        restoreItemId.current = null;
+        setPage(0);
+        pendingSlot.current = 0;
+        setFocusEpoch((epoch) => epoch + 1);
+        return;
+      }
+      restoreIndex.current = found;
+      setPage(clampPage(tvPageOf(found, pageSize), pages));
+      pendingSlot.current = tvSlotOnPage(found, pageSize);
+      setFocusEpoch((epoch) => epoch + 1);
+      return;
+    }
     const index = restoreIndex.current;
     if (index == null || !items.length) {
       setPage((currentPage) => clampPage(currentPage, pages));
@@ -521,7 +546,7 @@ export function DiscoverStage({
     setPage(clampPage(tvPageOf(index, pageSize), pages));
     pendingSlot.current = tvSlotOnPage(index, pageSize);
     setFocusEpoch((epoch) => epoch + 1);
-  }, [items.length, loading, pageSize, pages]);
+  }, [items, items.length, loading, pageSize, pages]);
 
   React.useEffect(() => {
     if (!items.length && total == null) return;
