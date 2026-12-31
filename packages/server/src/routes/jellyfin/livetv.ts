@@ -10,6 +10,7 @@ import {
   liveCatalogs,
   loadLiveGuide,
   loadSportsGuide,
+  peekCoveringLiveGuide,
   peekLiveGuide,
   peekSportsGuide,
   programmesFor,
@@ -486,6 +487,16 @@ async function kidsProgrammesFromGuide(
     if (opts.flags.some((name) => flags[name] !== flag(req, name))) continue;
     candidates.push(entry);
   }
+  if (!opts.sortBy.includes('sortname') && !opts.sortBy.includes('name'))
+    candidates.sort((a, b) => a.programme.start - b.programme.start);
+  else
+    candidates.sort((a, b) =>
+      String(a.programme.title).localeCompare(String(b.programme.title))
+    );
+  if (opts.descending) candidates.reverse();
+  const pageLimit = opts.requestedLimit
+    ? opts.limit
+    : Math.min(UNNAMED_CHANNELS, candidates.length || 1);
   const region = regionOf(language);
   const allows = (
     entry: LiveGuideSnapshot['programmes'][number],
@@ -507,7 +518,7 @@ async function kidsProgrammesFromGuide(
       ChannelGenres: entry.channelMeta.genres ?? entry.channel.genres ?? [],
       ChannelOfficialRating: entry.channelMeta.certification,
     });
-  const pending: LiveGuideSnapshot['programmes'] = [];
+  const need = opts.startIndex + pageLimit;
   for (const entry of candidates) {
     const id = encodeItemId({
       k: 'program',
@@ -515,61 +526,35 @@ async function kidsProgrammesFromGuide(
       i: entry.channel.id,
       at: entry.programme.start,
     });
+    let rating = entry.programme.certification;
+    // Look up only far enough to fill this page. Later pages look up the
+    // unrated programmes they reach, and the certification cache keeps that cheap.
     if (
       policy &&
-      strictestKnownAge(entry.programme.certification, region) == null &&
+      kept.length < need &&
+      strictestKnownAge(rating, region) == null &&
       entry.programme.imdbId
     ) {
-      pending.push(entry);
-      continue;
+      const filled = await fillTitleRating(
+        ctx.userData,
+        {
+          Id: id,
+          Type: 'Program',
+          Name: entry.programme.title,
+          OfficialRating: rating,
+          ProviderIds: { Imdb: entry.programme.imdbId },
+        },
+        language
+      );
+      rating = filled.OfficialRating ?? rating;
     }
-    if (allows(entry, entry.programme.certification, id)) kept.push(entry);
-  }
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(6, pending.length) }, async () => {
-      for (let i = next++; i < pending.length; i = next++) {
-        const entry = pending[i]!;
-        const id = encodeItemId({
-          k: 'program',
-          t: entry.channel.type,
-          i: entry.channel.id,
-          at: entry.programme.start,
-        });
-        const filled = await fillTitleRating(
-          ctx.userData,
-          {
-            Id: id,
-            Type: 'Program',
-            Name: entry.programme.title,
-            OfficialRating: entry.programme.certification,
-            ProviderIds: { Imdb: entry.programme.imdbId! },
-          },
-          language
-        );
-        const rating = filled.OfficialRating ?? entry.programme.certification;
-        if (!allows(entry, rating, id)) continue;
-        kept.push(
-          rating === entry.programme.certification
-            ? entry
-            : {
-                ...entry,
-                programme: { ...entry.programme, certification: rating },
-              }
-        );
-      }
-    })
-  );
-  if (!opts.sortBy.includes('sortname') && !opts.sortBy.includes('name'))
-    kept.sort((a, b) => a.programme.start - b.programme.start);
-  else
-    kept.sort((a, b) =>
-      String(a.programme.title).localeCompare(String(b.programme.title))
+    if (!allows(entry, rating, id)) continue;
+    kept.push(
+      rating === entry.programme.certification
+        ? entry
+        : { ...entry, programme: { ...entry.programme, certification: rating } }
     );
-  if (opts.descending) kept.reverse();
-  const pageLimit = opts.requestedLimit
-    ? opts.limit
-    : Math.min(UNNAMED_CHANNELS, kept.length || 1);
+  }
   const page = kept.slice(opts.startIndex, opts.startIndex + pageLimit);
   const items = page.map((entry) => {
     const listed = channels.get(`${entry.channel.type}|${entry.channel.id}`);
@@ -675,14 +660,14 @@ async function programmeItems(
   const genre = named.length ? undefined : await groupOf(req, ctx);
   if (kids && !named.length) {
     if (genre === '') return { items: [], total: 0, startIndex };
-    // Keep the prepared window on the request itself. Expanding it to whole
-    // UTC days can reach past a listing schedule and force a second guide read.
+    const day = Math.floor(from / DAY_MS) * DAY_MS;
     const window = {
-      from: Math.floor(from / 30_000) * 30_000,
-      to: Math.ceil(to / 30_000) * 30_000,
+      from: day,
+      to: Math.max(Math.ceil(to / DAY_MS) * DAY_MS, day + 2 * DAY_MS),
     };
     if (startIndex === 0) warmSportsGuide(req, engine, ctx.scope(), ctx);
     const snapshot =
+      (await peekCoveringLiveGuide(ctx.scope(), from, to)) ??
       (await peekLiveGuide(ctx.scope(), window.from, window.to)) ??
       (await loadLiveGuide(engine, ctx.scope(), window.from, window.to));
     return kidsProgrammesFromGuide(req, ctx, snapshot, {

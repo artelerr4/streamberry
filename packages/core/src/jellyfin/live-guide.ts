@@ -234,6 +234,31 @@ export async function peekLiveGuide(
   return snapshot;
 }
 
+/** A prepared guide whose window already covers the request. */
+export async function peekCoveringLiveGuide(
+  scope: string,
+  from: number,
+  to: number,
+  now = Date.now()
+): Promise<LiveGuideSnapshot | undefined> {
+  prune(now);
+  let best: LiveGuideSnapshot | undefined;
+  for (const [key, snapshot] of memory) {
+    if (!key.startsWith(`${scope}|`)) continue;
+    if (snapshot.from > from || snapshot.to < to) continue;
+    if (!best || snapshot.to - snapshot.from < best.to - best.from)
+      best = snapshot;
+  }
+  if (best) return best;
+  const day = 86_400_000;
+  const start = Math.floor(from / day) * day;
+  const end = Math.max(Math.ceil(to / day) * day, start + 2 * day);
+  return (
+    (await peekLiveGuide(scope, start, end, now)) ??
+    (await peekLiveGuide(scope, start - day, end, now))
+  );
+}
+
 async function writeLiveGuide(
   scope: string,
   snapshot: LiveGuideSnapshot

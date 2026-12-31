@@ -562,8 +562,11 @@ export async function programmesFor(
   const unplaced: { type: string; id: string }[] = [];
   const found = new Map<string, ChannelGuide>();
   const missing: { type: string; id: string; videos?: unknown }[] = [];
+  const heldByKey = new Map<string, Programme[]>();
   for (const channel of channels) {
     const held = programmesOf(channel);
+    const key = `${channel.type}|${channel.id}`;
+    if (held.length) heldByKey.set(key, held);
     // A listing may carry only part of the day. Use it only when that
     // schedule covers the requested window; otherwise read the guide.
     if (
@@ -571,7 +574,7 @@ export async function programmesFor(
       held[0]!.start <= from &&
       held[held.length - 1]!.end >= to
     ) {
-      found.set(`${channel.type}|${channel.id}`, {
+      found.set(key, {
         meta: channel as MetaPreview,
         programmes: held.filter((p) => p.end > from && p.start < to),
       });
@@ -660,6 +663,20 @@ export async function programmesFor(
     guide.programmes = [...byStart.values()]
       .filter((p) => p.end > from && p.start < to)
       .sort((a, b) => a.start - b.start);
+  }
+  // A failed or empty guide read must not drop shows the listing already had.
+  for (const channel of missing) {
+    const key = `${channel.type}|${channel.id}`;
+    const current = found.get(key);
+    if (current?.programmes.length) continue;
+    const held = (heldByKey.get(key) ?? []).filter(
+      (programme) => programme.end > from && programme.start < to
+    );
+    if (!held.length) continue;
+    found.set(key, {
+      meta: current?.meta ?? (channel as MetaPreview),
+      programmes: held,
+    });
   }
   return found;
 }
