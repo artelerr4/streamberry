@@ -84,8 +84,16 @@ describe('live playback banner', () => {
 });
 
 describe('live banner state', () => {
-  const play = (banner: LiveBanner, positions: Array<number | undefined>) =>
-    positions.reduce(noteLiveBannerPosition, banner);
+  const play = (
+    banner: LiveBanner,
+    positions: Array<number | undefined>,
+    playing = true
+  ) =>
+    positions.reduce(
+      (current, positionMs) =>
+        noteLiveBannerPosition(current, positionMs, playing),
+      banner
+    );
 
   it.each([
     {
@@ -132,5 +140,12 @@ describe('live banner state', () => {
     },
   ])('$name', ({ start, positions, phase }) => {
     expect(play(start, positions).phase).toBe(phase);
+  });
+
+  it('does not resume from playhead movement while playback is not running', () => {
+    expect(
+      play(failLiveBanner(10_000), [10_500, 11_000, 11_500, 12_000], false)
+        .phase
+    ).toBe('failed');
   });
 });

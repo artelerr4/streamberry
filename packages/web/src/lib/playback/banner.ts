@@ -59,13 +59,16 @@ export function visiblePlaybackError(
 
 /**
  * Count forward playhead steps after a failure. Buffer-only updates have no
- * timestamp and leave the count alone. Resume needs 2 s of those steps.
+ * timestamp and leave the count alone. Steps while paused, waiting, or not
+ * started are not playback. Resume needs 2 s of real playback.
  */
 export function noteLiveBannerPosition(
   banner: LiveBanner,
-  positionMs: number | undefined
+  positionMs: number | undefined,
+  playing: boolean
 ): LiveBanner {
   if (banner.phase !== 'failed' || positionMs === undefined) return banner;
+  if (!playing) return { ...banner, lastMs: positionMs };
   const lastMs = banner.lastMs ?? banner.failedAtMs;
   const step = positionMs - lastMs;
   const advancedMs =

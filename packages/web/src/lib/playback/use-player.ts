@@ -351,9 +351,12 @@ export function usePlayer(
       }
       case 'position': {
         const wasFailed = liveBanner.current.phase === 'failed';
+        const playing =
+          live.current.started && !live.current.waiting && !live.current.paused;
         liveBanner.current = noteLiveBannerPosition(
           liveBanner.current,
-          event.positionMs
+          event.positionMs,
+          playing
         );
         if (wasFailed && liveBanner.current.phase === 'resumed') {
           setRetry(undefined);
