@@ -2300,7 +2300,7 @@ msgstr ""
 msgid "Follow teams"
 msgstr ""
 
-#: src/app/sports/page.tsx
+#: src/app/sports/match-card.tsx
 msgid "Following"
 msgstr ""
 
@@ -2983,10 +2983,13 @@ msgstr "מציג גרסאות שמתנגנות ישירות מעמיתי הטו�
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
 msgstr "מציג גרסאות שהמכשיר מוריד ישירות משרתי Usenet שהוגדרו בתצורה שלך. החיבורים האלה נספרים במכסת החיבורים של כל שרת."
 
-#: src/app/sports/page.tsx
 #: src/features/player/live.tsx
 msgid "Live"
 msgstr "שידור חי"
+
+#: src/app/sports/match-card.tsx
+msgid "LIVE"
+msgstr ""
 
 #: src/app/sports/page.tsx
 msgid "Live now"

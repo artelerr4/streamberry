@@ -7,7 +7,9 @@ import {
   guideDaysBack,
   listChannels,
   liveCatalogs,
+  loadSportsBadge,
   loadSportsGuide,
+  matchSportsEvents,
   peekSportsGuide,
   programmesFor,
   rememberSportsGuideWindow,
@@ -356,6 +358,48 @@ async function sportsGuideItems(
   }
   return { channels, programmes };
 }
+
+router.post(
+  '/LiveTv/SportsMatchups',
+  jf(async (req, res) => {
+    const events = Array.isArray(req.body?.Events) ? req.body.Events : [];
+    const slim = events
+      .slice(0, 80)
+      .flatMap((event: Record<string, unknown>) => {
+        if (typeof event.Key !== 'string' || typeof event.Title !== 'string')
+          return [];
+        const start = Date.parse(String(event.Start ?? ''));
+        if (!Number.isFinite(start)) return [];
+        return [
+          {
+            key: event.Key,
+            title: event.Title,
+            start,
+            channelName:
+              typeof event.ChannelName === 'string' ? event.ChannelName : '',
+            genres: Array.isArray(event.Genres)
+              ? event.Genres.filter((g: unknown) => typeof g === 'string')
+              : [],
+          },
+        ];
+      });
+    // The Sports list has already rendered. A fixture miss stays a text card.
+    const matchups = await matchSportsEvents(slim).catch(() => []);
+    res.json({ Matchups: matchups });
+  })
+);
+
+router.get('/LiveTv/SportsBadge', async (req, res) => {
+  const url = qs(req, 'Url') ?? '';
+  const badge = await loadSportsBadge(url);
+  if (!badge) {
+    res.status(404).end();
+    return;
+  }
+  res.setHeader('Content-Type', badge.contentType);
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.send(Buffer.from(badge.body, 'base64'));
+});
 
 router.get(
   '/LiveTv/SportsGuide',

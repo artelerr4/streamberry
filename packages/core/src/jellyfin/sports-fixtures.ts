@@ -1,0 +1,310 @@
+/**
+ * Fixtures and badges from ESPN scoreboards and TheSportsDB.
+ * Cached values stay small. Upstream calls share a request budget and back
+ * off after a 429, and a miss never throws into the Sports list.
+ */
+
+import { Cache } from '../utils/cache.js';
+import { makeRequest } from '../utils/http/index.js';
+import { createLogger } from '../logging/logger.js';
+import { config as appConfig } from '../config/index.js';
+import type { SportKindId } from './sports.js';
+import {
+  matchFixture,
+  parseMatchup,
+  sportOfTitle,
+  type SportsFixture,
+} from './sports-match.js';
+
+const logger = createLogger('jellyfin');
+
+/** TheSportsDB's free public key. */
+const SPORTSDB_KEY = '123';
+const FIXTURE_TTL = 15 * 60;
+const BADGE_TTL = 7 * 24 * 3600;
+const BUDGET_WINDOW_MS = 60_000;
+const BUDGET_MAX = 30;
+
+const fixtures = Cache.getInstance<string, SportsFixture[]>(
+  'jellyfin-sports-fixtures',
+  500,
+  'sql',
+  { clone: false }
+);
+const badges = Cache.getInstance<string, SportsBadge>(
+  'jellyfin-sports-badges',
+  2_000,
+  'sql',
+  { clone: false }
+);
+
+export interface SportsBadge {
+  contentType: string;
+  body: string;
+}
+
+export interface SportsMatchupResult {
+  key: string;
+  sport: SportKindId;
+  home?: string;
+  away?: string;
+  homeBadge?: string;
+  awayBadge?: string;
+  league?: string;
+  leagueBadge?: string;
+}
+
+const ESPN: Partial<Record<SportKindId, string[]>> = {
+  'american-football': ['football/nfl'],
+  basketball: ['basketball/nba'],
+  baseball: ['baseball/mlb'],
+  hockey: ['hockey/nhl'],
+  football: [
+    'soccer/eng.1',
+    'soccer/esp.1',
+    'soccer/ita.1',
+    'soccer/ger.1',
+    'soccer/fra.1',
+    'soccer/usa.1',
+  ],
+  mma: ['mma/ufc'],
+};
+
+let budgetUsed = 0;
+let budgetReset = 0;
+const blockedUntil = new Map<string, number>();
+const backoffMs = new Map<string, number>();
+
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
+};
+
+function takeBudget(url: string, now = Date.now()): boolean {
+  if (now < (blockedUntil.get(hostOf(url)) ?? 0)) return false;
+  if (now >= budgetReset) {
+    budgetUsed = 0;
+    budgetReset = now + BUDGET_WINDOW_MS;
+  }
+  if (budgetUsed >= BUDGET_MAX) return false;
+  budgetUsed += 1;
+  return true;
+}
+
+function noteStatus(url: string, status: number, now = Date.now()): void {
+  const host = hostOf(url);
+  if (status !== 429) {
+    if (status >= 200 && status < 300) backoffMs.set(host, 30_000);
+    return;
+  }
+  const wait = backoffMs.get(host) ?? 30_000;
+  blockedUntil.set(host, now + wait);
+  backoffMs.set(host, Math.min(wait * 2, 15 * 60_000));
+  logger.warn({ host, backoffMs: wait }, 'sports fixture source rate limited');
+}
+
+async function readJson(url: string): Promise<unknown> {
+  if (!takeBudget(url)) return undefined;
+  try {
+    const res = await makeRequest(url, {
+      timeout: 8_000,
+      headers: { Accept: 'application/json' },
+    });
+    noteStatus(url, res.status);
+    if (!res.ok) return undefined;
+    return await res.json();
+  } catch (error) {
+    logger.warn(
+      { err: error instanceof Error ? error.message : String(error) },
+      'sports fixture request failed'
+    );
+    return undefined;
+  }
+}
+
+const dayStamp = (at: number) =>
+  new Date(at).toISOString().slice(0, 10).replace(/-/g, '');
+
+function espnFixtures(sport: SportKindId, payload: unknown): SportsFixture[] {
+  const events = (payload as { events?: unknown[] } | undefined)?.events ?? [];
+  const out: SportsFixture[] = [];
+  for (const raw of events) {
+    const event = raw as {
+      id?: string;
+      date?: string;
+      name?: string;
+      competitions?: {
+        competitors?: {
+          homeAway?: string;
+          team?: { displayName?: string; logo?: string };
+        }[];
+      }[];
+      league?: { name?: string };
+    };
+    const competitors = event.competitions?.[0]?.competitors ?? [];
+    const home = competitors.find((c) => c.homeAway === 'home')?.team;
+    const away = competitors.find((c) => c.homeAway === 'away')?.team;
+    if (!event.id || !home?.displayName || !away?.displayName) continue;
+    const start = Date.parse(event.date ?? '');
+    if (!Number.isFinite(start)) continue;
+    out.push({
+      id: event.id,
+      sport,
+      start,
+      league: event.league?.name,
+      home: { name: home.displayName, badge: home.logo },
+      away: { name: away.displayName, badge: away.logo },
+    });
+  }
+  return out;
+}
+
+async function loadLeague(
+  sport: SportKindId,
+  league: string,
+  day: number
+): Promise<SportsFixture[]> {
+  const key = `${league}|${dayStamp(day)}`;
+  const cached = await fixtures.get(key).catch(() => undefined);
+  if (cached) return cached;
+  const url = `https://site.api.espn.com/apis/site/v2/sports/${league}/scoreboard?dates=${dayStamp(day)}`;
+  const payload = await readJson(url);
+  if (!payload) return [];
+  const slim = espnFixtures(sport, payload);
+  const bytes = Buffer.byteLength(JSON.stringify(slim), 'utf8');
+  if (bytes < appConfig.resources.cache.maxValueBytes)
+    await fixtures.set(key, slim, FIXTURE_TTL).catch(() => undefined);
+  return slim;
+}
+
+async function sportsDbBadge(name: string): Promise<string | undefined> {
+  const key = `badge:${name.toLowerCase()}`;
+  const cached = await badges.get(key).catch(() => undefined);
+  if (cached?.body.startsWith('http')) return cached.body;
+  const url = `https://www.thesportsdb.com/api/v1/json/${SPORTSDB_KEY}/searchteams.php?t=${encodeURIComponent(name)}`;
+  const payload = (await readJson(url)) as
+    | {
+        teams?: {
+          strTeam?: string;
+          strBadge?: string;
+          strTeamBadge?: string;
+        }[];
+      }
+    | undefined;
+  const wanted = name.trim().toLowerCase();
+  const teams = payload?.teams ?? [];
+  const team =
+    teams.find((item) => item.strTeam?.trim().toLowerCase() === wanted) ??
+    teams.find((item) => item.strTeam?.trim().toLowerCase().includes(wanted));
+  const badge = team?.strBadge || team?.strTeamBadge;
+  if (!badge) return undefined;
+  await badges
+    .set(key, { contentType: 'text/plain', body: badge }, BADGE_TTL)
+    .catch(() => undefined);
+  return badge;
+}
+
+async function fixturesFor(
+  sport: SportKindId,
+  day: number
+): Promise<SportsFixture[]> {
+  const leagues = ESPN[sport] ?? [];
+  const pages = await Promise.all(
+    leagues.map((league) => loadLeague(sport, league, day))
+  );
+  return pages.flat();
+}
+
+export async function matchSportsEvents(
+  events: {
+    key: string;
+    title: string;
+    start: number;
+    channelName: string;
+    genres?: string[];
+  }[]
+): Promise<SportsMatchupResult[]> {
+  const loaded = new Map<string, SportsFixture[]>();
+  for (const event of events) {
+    const sport = sportOfTitle(event.title, event.channelName, event.genres);
+    if (!ESPN[sport]) continue;
+    const key = `${sport}|${dayStamp(event.start)}`;
+    if (loaded.has(key)) continue;
+    loaded.set(key, await fixturesFor(sport, event.start));
+  }
+  const out: SportsMatchupResult[] = [];
+  for (const event of events) {
+    const sport = sportOfTitle(event.title, event.channelName, event.genres);
+    const parsed = parseMatchup(event.title);
+    const fixture = matchFixture(
+      event.title,
+      sport,
+      event.start,
+      loaded.get(`${sport}|${dayStamp(event.start)}`) ?? []
+    );
+    const home = fixture?.home.name ?? parsed?.home;
+    const away = fixture?.away.name ?? parsed?.away;
+    let homeBadge = fixture?.home.badge;
+    let awayBadge = fixture?.away.badge;
+    if (home && !homeBadge) homeBadge = await sportsDbBadge(home);
+    if (away && !awayBadge) awayBadge = await sportsDbBadge(away);
+    const leagueBadge = fixture?.leagueBadge;
+    out.push({
+      key: event.key,
+      sport,
+      home,
+      away,
+      homeBadge,
+      awayBadge,
+      league: fixture?.league,
+      leagueBadge,
+    });
+  }
+  return out;
+}
+
+const BADGE_HOST = /(^|\.)(espncdn\.com|thesportsdb\.com)$/i;
+
+/** Fetch one badge and keep the bytes when they fit the cache value limit. */
+export async function loadSportsBadge(
+  url: string
+): Promise<SportsBadge | undefined> {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return undefined;
+  }
+  if (parsed.protocol !== 'https:' || !BADGE_HOST.test(parsed.hostname))
+    return undefined;
+  const cached = await badges.get(url).catch(() => undefined);
+  if (cached && !cached.body.startsWith('http')) return cached;
+  if (!takeBudget(url)) return undefined;
+  try {
+    const res = await makeRequest(url, { timeout: 8_000 });
+    noteStatus(url, res.status);
+    if (!res.ok) return undefined;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.byteLength >= appConfig.resources.cache.maxValueBytes)
+      return undefined;
+    const badge = {
+      contentType: res.headers.get('content-type') || 'image/png',
+      body: buf.toString('base64'),
+    };
+    await badges.set(url, badge, BADGE_TTL).catch(() => undefined);
+    return badge;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Test helper. */
+export function resetSportsFixtureBudget(): void {
+  budgetUsed = 0;
+  budgetReset = 0;
+  blockedUntil.clear();
+  backoffMs.clear();
+}
