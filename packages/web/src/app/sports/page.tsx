@@ -41,6 +41,7 @@ import type {
   SourceInfo,
 } from '@/lib/jellyfin/types';
 import {
+  sportsChannelsUnavailable,
   sportsFallbackChannelsReady,
   sportsUsesChannelFallback,
 } from './fallback';
@@ -295,15 +296,17 @@ export function SportsPage({
     [sourceChannels, prefs, clean]
   );
   const channelsReady = !fallback || sportsFallbackChannelsReady(all);
+  const channelsMissing = fallback && sportsChannelsUnavailable(all);
   const fallbackProgrammes = useFallbackProgrammes(
-    fallback && channelsReady && !all.isError
+    fallback && channelsReady && !channelsMissing
       ? channels.map((channel) => channel.Id!).filter(Boolean)
       : [],
     dayStart,
     dayEnd
   );
   const channelsLoading = fallback
-    ? (!all.isError && (all.isPending || all.isLoading || !channelsReady)) ||
+    ? (!channelsMissing &&
+        (all.isPending || all.isLoading || !channelsReady)) ||
       fallbackProgrammes.loading
     : prepared.isPending && !prepared.data;
   const programmes = fallback
@@ -380,8 +383,10 @@ export function SportsPage({
       if (!channelId) continue;
       const channel = channels.find((item) => item.Id === channelId);
       const source = preparedSportsSource(channel);
-      if (channel?.Id && source?.Id)
-        void queryClient.prefetchQuery(infoOptions(channel.Id, source.Id));
+      if (channel?.Id)
+        void queryClient.prefetchQuery(
+          infoOptions(channel.Id, source?.Id ?? undefined)
+        );
     }
   }, [liveChannels, channels, queryClient, infoOptions]);
 
@@ -534,7 +539,7 @@ export function SportsPage({
       ))}
       {!channelsLoading &&
         (fallback
-          ? all.isError || fallbackProgrammes.failed
+          ? channelsMissing || fallbackProgrammes.failed
           : prepared.isError && !prepared.data) && (
           <p className="text-[--muted]">
             <Trans>Could not load the guide for this day.</Trans>
@@ -542,7 +547,7 @@ export function SportsPage({
         )}
       {!channelsLoading &&
         !(fallback
-          ? all.isError || fallbackProgrammes.failed
+          ? channelsMissing || fallbackProgrammes.failed
           : prepared.isError && !prepared.data) &&
         !events.length && (
           <p className="text-[--muted]">

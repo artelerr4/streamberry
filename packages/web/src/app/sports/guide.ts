@@ -1,12 +1,9 @@
 import React from 'react';
-import {
-  keepPreviousData,
-  queryOptions,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { queryOptions, useQueryClient } from '@tanstack/react-query';
 import type { JellyfinClient } from '@/lib/jellyfin/client';
 import { useSession } from '@/lib/jellyfin/session';
 import { useKey } from '@/lib/jellyfin/queries';
+import { playerSupport } from '@/lib/playback/player-choice';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 
 export interface SportsGuideResult {
@@ -27,14 +24,19 @@ export function sportsGuideQuery(
     queryKey: [...key, 'sports-guide', from, to],
     staleTime: 60_000,
     gcTime: 30 * 60_000,
-    placeholderData: keepPreviousData,
     meta: { cache: 'home' as const },
-    queryFn: () =>
-      client.get<SportsGuideResult>('/LiveTv/SportsGuide', {
+    queryFn: () => {
+      const support = playerSupport();
+      return client.get<SportsGuideResult>('/LiveTv/SportsGuide', {
         UserId: userId,
         MinEndDate: new Date(from).toISOString(),
         MaxStartDate: new Date(to).toISOString(),
-      }),
+        EnableRequiredHttpHeaders: support.headers,
+        EnableYouTube: support.youtube,
+        EnableTorrents: support.torrent,
+        EnableUsenet: support.usenet,
+      });
+    },
   });
 }
 

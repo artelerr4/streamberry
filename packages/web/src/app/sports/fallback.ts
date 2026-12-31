@@ -14,3 +14,11 @@ export function sportsFallbackChannelsReady(all: {
 }) {
   return all.isError || (!all.isPending && !all.isLoading);
 }
+
+/** A failed channel refresh still leaves the lineup that already loaded. */
+export function sportsChannelsUnavailable(all: {
+  isError: boolean;
+  channels: readonly unknown[];
+}) {
+  return all.isError && all.channels.length === 0;
+}

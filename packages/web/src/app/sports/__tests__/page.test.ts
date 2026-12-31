@@ -7,6 +7,7 @@ import {
   sportKindOf,
 } from '@aiostreams/core/src/jellyfin/sports';
 import {
+  sportsChannelsUnavailable,
   sportsFallbackChannelsReady,
   sportsUsesChannelFallback,
 } from '../fallback';
@@ -84,6 +85,12 @@ describe('Sports page grouping', () => {
         isLoading: false,
       })
     ).toBe(true);
+    expect(
+      sportsChannelsUnavailable({ isError: true, channels: [{ Id: 'sky' }] })
+    ).toBe(false);
+    expect(sportsChannelsUnavailable({ isError: true, channels: [] })).toBe(
+      true
+    );
   });
 
   it('plays the stream the Sports list already resolved', () => {
