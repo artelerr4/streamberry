@@ -15,17 +15,21 @@ export function isCollectionCatalog(
 
 /**
  * Opens a catalog's full list. Phone Discover shows the card-deck landing
- * whenever `grid` is missing, so a row link has to carry `grid=1`. Collection
- * catalogs also pass `kind=BoxSet` so the grid asks for collections.
+ * whenever `grid` is missing, so a phone row link has to carry `grid=1`.
+ * Desktop and TV already open the catalog grid without `grid`, and leaving it
+ * off keeps catalog, type, and genre changes on the history stack.
+ * Collection catalogs also pass `kind=BoxSet` so the grid asks for collections.
  */
 export function catalogBrowsePath(
-  view: Pick<BaseItemDto, 'Id' | 'CollectionType' | 'Path'>
+  view: Pick<BaseItemDto, 'Id' | 'CollectionType' | 'Path'>,
+  opts: { phone?: boolean } = {}
 ): string {
   if (!view.Id) return '/discover';
   const params = new URLSearchParams();
   if (isCollectionCatalog(view)) params.set('kind', 'BoxSet');
-  params.set('grid', '1');
-  return `/discover/${view.Id}?${params}`;
+  if (opts.phone) params.set('grid', '1');
+  const query = params.toString();
+  return `/discover/${view.Id}${query ? `?${query}` : ''}`;
 }
 
 /** Catalog titles come from the addon; a known misspelling is shown correctly. */

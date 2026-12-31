@@ -17,10 +17,11 @@ const stage = readFileSync(
 
 describe('collection row links', () => {
   it('sends Home and Discover collection rows to that catalog grid', () => {
-    expect(home).toContain('link={catalogBrowsePath(view)}');
+    expect(home).toContain('link={catalogBrowsePath(view, { phone })}');
     expect(home).not.toContain('link={to.discover(view.Id!)}');
-    expect(phone).toContain('link={catalogBrowsePath(view)}');
+    expect(phone).toContain('catalogBrowsePath(view, { phone: true })');
     expect(phone).toContain('data-ui="discover-collection-rows"');
+    expect(phone).toContain('needsGenre(view)');
   });
 
   it('keeps the phone Discover landing only when the browse grid is closed', () => {

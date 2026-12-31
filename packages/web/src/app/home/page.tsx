@@ -454,6 +454,7 @@ function RecommendationRows() {
 
 function LibraryRow({ view, first }: { view: BaseItemDto; first: boolean }) {
   const { stock } = useServerInfo();
+  const phone = useMediaQuery('(max-width: 767px)') && !tvLayout();
   return (
     <ItemsRow
       id={`view:${view.Id}`}
@@ -466,7 +467,7 @@ function LibraryRow({ view, first }: { view: BaseItemDto; first: boolean }) {
       }}
       title={displayCatalogName(view.Name)}
       label={libraryLabel(view)}
-      link={catalogBrowsePath(view)}
+      link={catalogBrowsePath(view, { phone })}
       first={first}
     />
   );

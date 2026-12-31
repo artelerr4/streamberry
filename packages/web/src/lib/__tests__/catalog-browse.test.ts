@@ -39,14 +39,18 @@ describe('collection catalog browse links', () => {
   );
 
   it('opens each collection on its own Discover grid, not the Discover landing', () => {
-    expect(catalogBrowsePath(studios)).toBe(
+    expect(catalogBrowsePath(studios, { phone: true })).toBe(
       '/discover/studios-id?kind=BoxSet&grid=1'
     );
-    expect(catalogBrowsePath(documentaries)).toBe(
+    expect(catalogBrowsePath(documentaries, { phone: true })).toBe(
       '/discover/docs-id?kind=BoxSet&grid=1'
     );
-    expect(catalogBrowsePath(movies)).toBe('/discover/movies-id?grid=1');
-    expect(catalogBrowsePath(studios)).not.toBe('/discover');
+    expect(catalogBrowsePath(movies, { phone: true })).toBe(
+      '/discover/movies-id?grid=1'
+    );
+    expect(catalogBrowsePath(studios)).toBe('/discover/studios-id?kind=BoxSet');
+    expect(catalogBrowsePath(movies)).toBe('/discover/movies-id');
+    expect(catalogBrowsePath(studios, { phone: true })).not.toBe('/discover');
     expect(catalogBrowsePath({ Id: undefined })).toBe('/discover');
   });
 

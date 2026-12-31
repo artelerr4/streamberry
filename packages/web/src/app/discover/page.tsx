@@ -29,7 +29,7 @@ import type { MenuSection } from '@/components/option-menu';
 import { NoCatalogs } from '@/components/media/no-catalogs';
 import { PageBody, PageMessage } from '@/components/shell/page';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
-import { DiscoverStage } from './_components/stage';
+import { DiscoverStage, useDiscoverPhone } from './_components/stage';
 
 const FILTERS: { value: ItemFilter | undefined; label: string }[] = [
   {
@@ -274,7 +274,8 @@ export function DiscoverPage({
 
   // Phone See All is a grid over Discover; replacing keeps Back on Discover.
   // Desktop and TV still push, so Back restores the previous catalog or type.
-  const browseNav = grid ? { replace: true } : undefined;
+  const phoneBrowse = useDiscoverPhone();
+  const browseNav = grid && phoneBrowse ? { replace: true } : undefined;
   const open = (id: string, next: Kind) =>
     navigate(
       to.discover(id, {

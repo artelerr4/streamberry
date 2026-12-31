@@ -16,6 +16,7 @@ import {
   useRecommendations,
   useViews,
 } from '@/lib/jellyfin/queries';
+import { MediaRow } from '@/components/media/media-row';
 import { useSetFavorite } from '@/lib/jellyfin/watch-state';
 import { backdropUrl, cardImages, posterUrl } from '@/lib/artwork/urls';
 import {
@@ -1468,20 +1469,50 @@ function CollectionCatalogRows({ views }: { views: BaseItemDto[] }) {
   return (
     <div data-ui="discover-collection-rows" className="space-y-8 pt-6">
       {rows.map((view, i) => (
-        <ItemsRow
-          key={view.Id}
-          id={`discover-view:${view.Id}`}
-          parentId={view.Id!}
-          query={{
-            types: libraryTypes(view),
-            recursive: true,
-          }}
-          title={displayCatalogName(view.Name)}
-          label={libraryLabel(view)}
-          link={catalogBrowsePath(view)}
-          first={i === 0}
-        />
+        <CollectionCatalogRow key={view.Id} view={view} first={i === 0} />
       ))}
     </div>
+  );
+}
+
+function CollectionCatalogRow({
+  view,
+  first,
+}: {
+  view: BaseItemDto;
+  first: boolean;
+}) {
+  const required = needsGenre(view);
+  const genres = useGenres(required ? (view.Id ?? '') : '');
+  const opening = defaultGenre(genres.data?.Items, required)?.Name;
+  const title = displayCatalogName(view.Name);
+  const label = libraryLabel(view);
+  const link = catalogBrowsePath(view, { phone: true });
+  // A genre-required library lists nothing until a genre is sent. Wait for the
+  // opening genre so the row, and its Collections link, stay on screen.
+  if (required && !genres.isSuccess && !genres.isError) {
+    return (
+      <MediaRow
+        id={`discover-view:${view.Id}`}
+        title={title}
+        shape="poster"
+        loading
+      />
+    );
+  }
+  return (
+    <ItemsRow
+      id={`discover-view:${view.Id}`}
+      parentId={view.Id!}
+      query={{
+        types: libraryTypes(view),
+        recursive: true,
+        ...(opening && { genre: opening }),
+      }}
+      title={title}
+      label={label}
+      link={link}
+      first={first}
+    />
   );
 }
