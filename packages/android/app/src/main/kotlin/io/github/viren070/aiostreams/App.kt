@@ -10,5 +10,7 @@ class App : Application() {
         // Before anything else runs, services included.
         AppLog.open(File(filesDir, "logs"))
         Crashes.install(this)
+        // Playback and downloads start services that call startForeground; their channels must already exist.
+        Notifications.ensure(this)
     }
 }
