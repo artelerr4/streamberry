@@ -146,17 +146,16 @@ function EventCard({
   event,
   hideScores,
   teams,
+  channelName,
   onPlay,
 }: {
   event: SportsEvent;
   hideScores: boolean;
   teams: string[];
+  channelName: string;
   onPlay(): void;
 }) {
   const title = hideScores ? hideScoreText(event.title) : event.title;
-  const best = event.programmes.find(
-    (p) => p.channelId === event.channelIds[0]
-  );
   const league = leagueOf(eventText(event));
   const followed = eventFollowsTeams(event, teams);
   return (
@@ -182,7 +181,7 @@ function EventCard({
       </span>
       <span className="line-clamp-2 font-semibold">{title}</span>
       <span className="truncate text-xs text-gray-300">
-        {[league, best?.channelName].filter(Boolean).join(' · ')}
+        {[league, channelName].filter(Boolean).join(' · ')}
         {event.channelIds.length > 1 ? ` · ${event.channelIds.length}` : ''}
       </span>
     </button>
@@ -215,6 +214,13 @@ function EventRow({
             event={event}
             hideScores={hideScores}
             teams={teams}
+            channelName={
+              channels.find((item) => item.Id === event.channelIds[0])?.Name ??
+              event.programmes.find(
+                (item) => item.channelId === event.channelIds[0]
+              )?.channelName ??
+              ''
+            }
             onPlay={() => {
               const channelId = event.channelIds[0];
               const channel = channels.find((item) => item.Id === channelId);
@@ -298,21 +304,26 @@ export function SportsPage({
     const grouped = groupSportsEvents(
       programmes
         .filter((item) => visible.has(item.ChannelId ?? ''))
-        .map((item) => ({
-          id: item.Id ?? '',
-          title: item.Name ?? '',
-          start: startOf(item),
-          end: endOf(item),
-          genres: item.Genres ?? undefined,
-          overview: item.Overview ?? undefined,
-          channelId: item.ChannelId ?? '',
-          channelName:
-            channels.find((channel) => channel.Id === item.ChannelId)?.Name ??
-            item.ChannelName ??
-            '',
-          catchup: caughtUp(item),
-          sportsFlag: !!item.IsSports,
-        })),
+        .map((item) => {
+          const channel = channels.find(
+            (listed) => listed.Id === item.ChannelId
+          );
+          return {
+            id: item.Id ?? '',
+            title: item.Name ?? '',
+            start: startOf(item),
+            end: endOf(item),
+            genres: item.Genres ?? undefined,
+            overview: item.Overview ?? undefined,
+            channelId: item.ChannelId ?? '',
+            // Sport and league labels use the source name. A custom lineup name
+            // is only what the card shows.
+            channelName:
+              channel?.OriginalTitle || channel?.Name || item.ChannelName || '',
+            catchup: caughtUp(item),
+            sportsFlag: !!item.IsSports,
+          };
+        }),
       channels.map((channel) => ({
         id: channel.Id ?? '',
         name: channel.OriginalTitle || channel.Name || '',
