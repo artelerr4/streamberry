@@ -77,7 +77,7 @@ export function KidsPinPad({
       role="dialog"
       aria-modal="true"
       aria-labelledby="kids-pin-title"
-      className="fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto bg-[--background] px-4 py-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]"
+      className="fixed inset-0 z-[200] flex h-[100dvh] w-screen items-center justify-center overflow-y-auto bg-[--background] px-4 py-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]"
     >
       <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-4">
         <h1
