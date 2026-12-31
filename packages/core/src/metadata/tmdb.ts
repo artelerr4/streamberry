@@ -118,6 +118,22 @@ const FindResultsSchema = z.object({
       id: z.number(),
     })
   ),
+  tv_episode_results: z
+    .array(
+      z.object({
+        show_id: z.number(),
+      })
+    )
+    .optional()
+    .default([]),
+  tv_season_results: z
+    .array(
+      z.object({
+        show_id: z.number(),
+      })
+    )
+    .optional()
+    .default([]),
 });
 
 const ReleaseDateSchema = z.object({
@@ -410,17 +426,22 @@ export class TMDBMetadata {
     }
 
     const data = FindResultsSchema.parse(await response.json());
-    const results =
-      parsedId.mediaType === 'movie' ? data.movie_results : data.tv_results;
-    const meta = results[0];
+    // An episode IMDb id is returned in tv_episode_results, not tv_results.
+    // The series certification lives on the parent show.
+    const tmdbId =
+      parsedId.mediaType === 'movie'
+        ? data.movie_results[0]?.id.toString()
+        : (
+            data.tv_results[0]?.id ??
+            data.tv_episode_results[0]?.show_id ??
+            data.tv_season_results[0]?.show_id
+          )?.toString();
 
-    if (!meta) {
+    if (!tmdbId) {
       throw new Error(
         `No ${parsedId.mediaType} metadata found for ID: ${parsedId.type}:${parsedId.value}`
       );
     }
-
-    const tmdbId = meta.id.toString();
     // Cache the result
     TMDBMetadata.idCache.set(cacheKey, tmdbId, ID_CACHE_TTL);
     return tmdbId;
