@@ -278,51 +278,76 @@ async function programmeItems(
 
   const engine = await ctx.engine();
   const named = list(req, 'ChannelIds');
+  const startIndex = Math.max(0, Number(field(req, 'StartIndex')) || 0);
+  const requestedLimit = Number(field(req, 'Limit')) || 0;
+  const limit = Math.min(
+    Math.max(1, requestedLimit || UNNAMED_CHANNELS),
+    MAX_LIMIT * 4
+  );
   const channels: { meta: MetaPreview; number?: string }[] = [];
-  if (named.length) {
-    for (const id of named) {
-      const d = await decodeForRequest(ctx, id);
-      if (d?.kind === 'descriptor' && d.descriptor.k === 'movie')
-        channels.push({
-          meta: { id: d.descriptor.i, type: d.descriptor.t } as MetaPreview,
-        });
+  const kids = isKidsProfile(ctx.profile);
+  const genre = named.length ? undefined : await groupOf(req, ctx);
+  let channelCursor = 0;
+  const readChannels = async (count: number) => {
+    if (named.length) {
+      if (channels.length) return;
+      for (const id of named) {
+        const d = await decodeForRequest(ctx, id);
+        if (d?.kind === 'descriptor' && d.descriptor.k === 'movie')
+          channels.push({
+            meta: { id: d.descriptor.i, type: d.descriptor.t } as MetaPreview,
+          });
+      }
+      return;
     }
-  } else {
     const listed = await listChannels(engine, ctx.scope(), {
-      startIndex: 0,
-      limit: UNNAMED_CHANNELS,
-      genre: await groupOf(req, ctx),
+      startIndex: channelCursor,
+      limit: count,
+      genre,
     });
     channels.push(...listed.channels);
-  }
-  const guide = await programmesFor(
-    engine,
-    ctx.scope(),
-    channels.map((c) => c.meta),
-    from,
-    to
-  );
+    channelCursor += listed.channels.length;
+  };
+  await readChannels(UNNAMED_CHANNELS);
   const flags = FLAGS.filter((f) => flag(req, f) !== undefined);
   const genres = new Set(list(req, 'Genres').map((g) => g.toLowerCase()));
+  const language = kidsLanguage(req, ctx);
   let items: JellyfinItem[] = [];
-  for (const { meta, number } of channels) {
-    const found = guide.get(keyOf(meta));
-    const channelMeta = { ...meta, ...found?.meta };
-    const channel = buildChannelItem(ctx.build, channelMeta, { number });
-    for (const p of found?.programmes ?? []) {
-      if (minStart !== undefined && p.start < minStart) continue;
-      if (maxStart !== undefined && p.start > maxStart) continue;
-      if (minEnd !== undefined && p.end < minEnd) continue;
-      if (maxEnd !== undefined && p.end > maxEnd) continue;
-      if (airing !== undefined && (p.start <= now && now < p.end) !== airing)
-        continue;
-      if (aired !== undefined && p.end <= now !== aired) continue;
-      if (genres.size && !p.genres.some((g) => genres.has(g.toLowerCase())))
-        continue;
-      const item = buildProgramItem(ctx.build, channelMeta, p, channel);
-      if (flags.some((f) => item[f] !== flag(req, f))) continue;
-      items.push(item);
+  let builtThrough = 0;
+  for (;;) {
+    const guide = await programmesFor(
+      engine,
+      ctx.scope(),
+      channels.slice(builtThrough).map((c) => c.meta),
+      from,
+      to
+    );
+    for (const { meta, number } of channels.slice(builtThrough)) {
+      const found = guide.get(keyOf(meta));
+      const channelMeta = { ...meta, ...found?.meta };
+      const channel = buildChannelItem(ctx.build, channelMeta, { number });
+      for (const p of found?.programmes ?? []) {
+        if (minStart !== undefined && p.start < minStart) continue;
+        if (maxStart !== undefined && p.start > maxStart) continue;
+        if (minEnd !== undefined && p.end < minEnd) continue;
+        if (maxEnd !== undefined && p.end > maxEnd) continue;
+        if (airing !== undefined && (p.start <= now && now < p.end) !== airing)
+          continue;
+        if (aired !== undefined && p.end <= now !== aired) continue;
+        if (genres.size && !p.genres.some((g) => genres.has(g.toLowerCase())))
+          continue;
+        const item = buildProgramItem(ctx.build, channelMeta, p, channel);
+        if (flags.some((f) => item[f] !== flag(req, f))) continue;
+        items.push(item);
+      }
     }
+    builtThrough = channels.length;
+    items = await filterKidsItems(ctx, items, language);
+    if (!kids || named.length || items.length >= startIndex + limit) break;
+    if (channels.length >= 8000) break;
+    const before = channels.length;
+    await readChannels(UNNAMED_CHANNELS);
+    if (channels.length === before) break;
   }
   const sortBy = list(req, 'SortBy').map((s) => s.toLowerCase());
   if (!sortBy.includes('sortname') && !sortBy.includes('name'))
@@ -333,14 +358,9 @@ async function programmeItems(
   else items.sort((a, b) => String(a.Name).localeCompare(String(b.Name)));
   if (list(req, 'SortOrder')[0]?.toLowerCase() === 'descending')
     items = items.reverse();
-  items = await filterKidsItems(ctx, items, kidsLanguage(req, ctx));
-  const startIndex = Math.max(0, Number(field(req, 'StartIndex')) || 0);
-  const limit = Math.min(
-    Math.max(1, Number(field(req, 'Limit')) || items.length || 1),
-    MAX_LIMIT * 4
-  );
+  const pageLimit = requestedLimit ? limit : items.length || 1;
   return {
-    items: items.slice(startIndex, startIndex + limit),
+    items: items.slice(startIndex, startIndex + pageLimit),
     total: items.length,
     startIndex,
   };

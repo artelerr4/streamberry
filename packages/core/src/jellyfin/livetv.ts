@@ -78,6 +78,7 @@ export interface Programme {
   season?: number;
   episode?: number;
   imdbId?: string;
+  certification?: string;
 }
 
 const text = (v: unknown) =>
@@ -113,6 +114,8 @@ export function programmesOf(entry: unknown): Programme[] {
       season: whole(v.season),
       episode: whole(v.episode),
       imdbId: text(v.imdbId),
+      certification:
+        text(v.certification) ?? text(v.ageRating) ?? text(v.OfficialRating),
     });
   }
   out.sort((a, b) => a.start - b.start || b.end - a.end);
@@ -729,6 +732,7 @@ export function buildProgramItem(
       Id: personId({ k: 'person', n: name }),
     })),
     ProviderIds: programme.imdbId ? { Imdb: programme.imdbId } : {},
+    ...(programme.certification && { OfficialRating: programme.certification }),
     ...(caughtUp(channelMeta, programme.start) && {
       aiostreams: { catchup: true },
     }),

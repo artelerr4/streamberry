@@ -455,14 +455,14 @@ export async function kidsScanPage(
   const kept: JellyfinItem[] = [];
   let scanned = 0;
   let rawTotal = Number.POSITIVE_INFINITY;
-  const scanCap = Math.max((startIndex + limit) * 8, 80);
-  const hardCap = Math.max(scanCap, KIDS_PAGE_SCAN);
+  // Keep reading until this window is full. Most of a large catalog can sit
+  // above the kids cap, so a short raw scan returns a short page.
+  const hardCap = Math.max(KIDS_PAGE_SCAN, (startIndex + limit) * 12, 4000);
   // A fixed raw window keeps shuffled collections in the same order when the
   // client asks for 20 titles and later for 60.
   const ask = 24;
   while (kept.length < startIndex + limit && scanned < rawTotal) {
-    // Keep reading an empty window past the cap, or later allowed titles stay hidden.
-    if (scanned >= hardCap && kept.length > startIndex) break;
+    if (scanned >= hardCap) break;
     const page = await read(scanned, ask);
     rawTotal = page.total;
     if (!page.raw) {
@@ -473,7 +473,6 @@ export async function kidsScanPage(
       ...(await filterKidsItems(ctx, page.items, kidsLanguage(req, ctx)))
     );
     scanned += page.raw;
-    if (scanned >= scanCap && kept.length > startIndex) break;
   }
   const items = kept.slice(startIndex, startIndex + limit);
   const exhausted = scanned >= rawTotal;
@@ -1079,12 +1078,11 @@ async function handleItems(
       const kept: JellyfinItem[] = [];
       let scanned = 0;
       let catalogTotal = Number.POSITIVE_INFINITY;
-      const scanCap = Math.max((startIndex + limit) * 8, 80);
-      // Keep reading while this window is still empty, so a later page cannot
-      // land on allowed titles the client already skipped past.
-      const hardCap = Math.max(scanCap, 800);
+      // Keep reading until this window is full. A catalog that is mostly
+      // above the kids cap otherwise returns a short page.
+      const hardCap = Math.max(800, (startIndex + limit) * 12, 4000);
       while (kept.length < startIndex + limit && scanned < catalogTotal) {
-        if (scanned >= hardCap && kept.length > startIndex) break;
+        if (scanned >= hardCap) break;
         const page = await getCatalogPage(engine, catalog, {
           startIndex: scanned,
           limit: Math.max(limit, 24),
@@ -1108,7 +1106,6 @@ async function handleItems(
           ...(await filterKidsItems(ctx, built, kidsLanguage(req, ctx)))
         );
         scanned += page.items.length;
-        if (scanned >= scanCap && kept.length > startIndex) break;
       }
       const pageItems = kept.slice(startIndex, startIndex + limit);
       const exhausted = scanned >= catalogTotal;
@@ -1249,26 +1246,37 @@ router.get(
   ['/Items/Latest', '/Users/:userId/Items/Latest'],
   jf(async (req, res, ctx) => {
     const limit = Math.min(Math.max(1, qi(req, 'Limit', 16)), 100);
-    const fetchLimit = isKidsProfile(ctx.profile)
-      ? Math.min(limit * 4, 100)
-      : limit;
+    const kids = isKidsProfile(ctx.profile);
+    const fetchLimit = kids ? Math.min(limit * 4, 100) : limit;
     const parentId = qs(req, 'ParentId');
     const types = typeFilter(req);
     const engine = await ctx.engine();
     let items: JellyfinItem[] = [];
+    const language = kidsLanguage(req, ctx);
     if (parentId) {
       const d = await decodeForRequest(ctx, parentId);
       if (d?.kind === 'descriptor' && d.descriptor.k === 'view') {
         const catalog = findCatalog(engine, d.descriptor.t, d.descriptor.c);
         if (catalog && !requiresGenre(catalog)) {
-          const page = await getCatalogPage(engine, catalog, {
-            startIndex: 0,
-            limit: fetchLimit,
-          });
-          items = await itemsFromPreviews(ctx, page.items, {
-            parentId,
-            catalog,
-          });
+          let scanned = 0;
+          let allowed = 0;
+          while (scanned < 4000) {
+            const page = await getCatalogPage(engine, catalog, {
+              startIndex: scanned,
+              limit: kids ? Math.max(fetchLimit, 48) : fetchLimit,
+            });
+            if (!page.items.length) break;
+            const built = await itemsFromPreviews(ctx, page.items, {
+              parentId,
+              catalog,
+            });
+            items.push(...built);
+            scanned += page.items.length;
+            if (!kids) break;
+            allowed = (await filterKidsItems(ctx, items, language)).length;
+            if (allowed >= limit) break;
+            if (page.items.length < Math.max(fetchLimit, 48)) break;
+          }
         }
       }
     } else {
@@ -1301,13 +1309,40 @@ router.get(
           );
         if (items.length >= fetchLimit) break;
       }
+      if (kids) {
+        let allowed = (
+          await filterKidsItems(ctx, filterByType(items, types), language)
+        ).length;
+        let scanned = per;
+        while (allowed < limit && scanned < 4000) {
+          let grew = false;
+          for (const view of views) {
+            const page = await getCatalogPage(engine, view.catalog, {
+              startIndex: scanned,
+              limit: per,
+            }).catch(() => null);
+            if (!page?.items.length) continue;
+            grew = true;
+            items.push(
+              ...filterByType(
+                await itemsFromPreviews(ctx, page.items, {
+                  parentId: view.id,
+                  catalog: view.catalog,
+                }),
+                types
+              )
+            );
+          }
+          if (!grew) break;
+          scanned += per;
+          allowed = (
+            await filterKidsItems(ctx, filterByType(items, types), language)
+          ).length;
+        }
+      }
     }
     const latest = (
-      await filterKidsItems(
-        ctx,
-        filterByType(items, types),
-        kidsLanguage(req, ctx)
-      )
+      await filterKidsItems(ctx, filterByType(items, types), language)
     ).slice(0, limit);
     rememberListMarkers(ctx, latest);
     res.json(latest.map(stripInternal));
