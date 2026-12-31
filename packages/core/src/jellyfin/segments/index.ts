@@ -46,7 +46,7 @@ const cache = Cache.getInstance<string, Segment[]>('jellyfin-segments', 40_000);
 const MIN_SEGMENT_MS = 1000;
 
 /** Bumped when a provider changes what it returns, so old answers retire. */
-const KEY_VERSION = 'v2';
+const KEY_VERSION = 'v3';
 
 function contextFor(
   id: SegmentProviderId,
@@ -245,7 +245,7 @@ export function lookupFor(
 /** Never on the item id, so one episode reached through two catalogs is one lookup. */
 function cacheKey(id: SegmentProviderId, lookup: SegmentLookup) {
   const ids = ID_TYPES.map(([key]) => lookup.ids[key] ?? '').join('|');
-  return `${KEY_VERSION}|${id}|${lookup.kind}|${ids}|${lookup.season ?? ''}|${lookup.episode ?? ''}`;
+  return `${KEY_VERSION}|${id}|${lookup.kind}|${ids}|${lookup.season ?? ''}|${lookup.episode ?? ''}|${lookup.runtimeMs ?? ''}`;
 }
 
 /**
