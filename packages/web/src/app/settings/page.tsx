@@ -55,6 +55,7 @@ import {
   SettingsPageHeader,
   SettingsSearch,
   focusFirstSettingHit,
+  focusSettingItem,
   type Holds,
 } from './_components/settings-card';
 import { PlaybackSection } from './playback';
@@ -367,9 +368,18 @@ function SearchField({
       value={value}
       onValueChange={onChange}
       onKeyDown={(event) => {
-        if (event.key !== 'Enter') return;
+        if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
         event.preventDefault();
-        focusFirstSettingHit(document);
+        // Results follow a deferred query, so wait until they have painted.
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const results = document.querySelector<HTMLElement>(
+              '[data-ui=settings-results]:not([hidden])'
+            );
+            if (results && !results.closest('[inert]'))
+              focusFirstSettingHit(results);
+          });
+        });
       }}
     />
   );
@@ -422,10 +432,14 @@ function SearchResults({
         onClick={(event) => {
           const target = event.target as HTMLElement | null;
           const item = target?.closest?.('[data-ui=settings-card-item]');
-          if (!item || target?.closest(FOCUSABLE_IN_ITEM)) return;
-          const control = item.querySelector<HTMLElement>(FOCUSABLE_IN_ITEM);
-          item.scrollIntoView?.({ block: 'center', inline: 'nearest' });
-          control?.focus();
+          if (
+            !item ||
+            target?.closest(
+              `${FOCUSABLE_IN_ITEM}, [role=slider], input[type=range]`
+            )
+          )
+            return;
+          focusSettingItem(item as HTMLElement);
         }}
       >
         {all.map((s) => (

@@ -22,8 +22,10 @@ describe('settings search', () => {
 
   it('focuses the first visible matching setting', () => {
     document.body.innerHTML = `
+      <div inert><div data-ui="settings-card-item"><button id="old">Old</button></div></div>
       <div data-ui="settings-card-item" hidden><button>Hidden</button></div>
-      <div data-ui="settings-card-item"><button id="hit">Poster size</button></div>
+      <div data-ui="settings-card-item"></div>
+      <div data-ui="settings-card-item"><input type="file" /><button id="hit">Poster size</button></div>
     `;
     expect(focusFirstSettingHit(document)).toBe(true);
     expect(document.activeElement?.id).toBe('hit');

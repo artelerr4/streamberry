@@ -5,7 +5,12 @@ import { cn } from '@aiostreams/ui/core/styling';
 import { t } from '@lingui/core/macro';
 import { useSettingsLayer, type Layer } from '@/lib/settings';
 
-export { focusFirstSettingHit, hasWords, searchWords } from './settings-search';
+export {
+  focusFirstSettingHit,
+  focusSettingItem,
+  hasWords,
+  searchWords,
+} from './settings-search';
 import { hasWords } from './settings-search';
 
 export const SettingsSearch = React.createContext<readonly string[]>([]);
