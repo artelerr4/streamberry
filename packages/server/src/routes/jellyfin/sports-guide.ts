@@ -281,13 +281,8 @@ async function restoreSportsGuideSessions(now = Date.now()): Promise<void> {
       await forgetStoredSession(key);
       continue;
     }
-    const live = [...sessions.values()].find(
-      (session) =>
-        session.uuid === stored.uuid &&
-        (session.scope === stored.scope ||
-          session.lastAccess >= stored.lastAccess)
-    );
-    if (live) continue;
+    // Another profile of the same user can already be live. Skip only this scope.
+    if (sessions.has(stored.scope)) continue;
     const variants = stored.variants ?? [];
     const resolved = await resolveSportsUserData(
       stored.uuid,
