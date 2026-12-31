@@ -39,9 +39,9 @@ import type {
 import { usePlayheadWriter } from './playhead';
 import { shortOfTitle } from './sources';
 import {
-  noteLivePause,
-  noteLivePosition,
-  startLiveStop,
+  failLiveBanner,
+  idleLiveBanner,
+  noteLiveBannerPosition,
   visiblePlaybackError,
 } from './banner';
 import { thumbnailFeed } from './thumbnails';
@@ -232,20 +232,16 @@ export function usePlayer(
     if (!engine.ownVolume) storage.set(VOLUME_KEY, { volume, muted });
     patch({ volume, muted });
   };
-  const liveStopped = React.useRef(false);
-  const stoppedAt = React.useRef(0);
-  const liveResume = React.useRef(startLiveStop());
+  const liveBanner = React.useRef(idleLiveBanner());
   const restart = () => {
-    liveStopped.current = false;
-    liveResume.current = startLiveStop();
+    liveBanner.current = idleLiveBanner();
     setRetry(undefined);
     patch({ error: null, started: false, loaded: false, waiting: true });
   };
 
   // Reopening keeps the last picture and the controls up, unlike a restart.
   const reopen = () => {
-    liveStopped.current = false;
-    liveResume.current = startLiveStop();
+    liveBanner.current = idleLiveBanner();
     setRetry(undefined);
     patch({ error: null, waiting: true });
     engine.load({ ...latestFile.current(0), paused: false });
@@ -255,12 +251,8 @@ export function usePlayer(
     reopen,
     failed: async (error, retry) => {
       if (await latest.current.onLiveFailed?.()) return;
-      liveStopped.current = true;
-      stoppedAt.current = playhead.positionMs;
-      liveResume.current = startLiveStop();
-      engine.setPaused(true);
+      liveBanner.current = failLiveBanner(playhead.positionMs);
       patch({
-        paused: true,
         waiting: false,
         error:
           error ??
@@ -341,39 +333,31 @@ export function usePlayer(
         const started = event.state.started ?? live.current.started;
         const waiting = event.state.waiting ?? live.current.waiting;
         const paused = event.state.paused ?? live.current.paused;
-        if (liveStopped.current)
-          liveResume.current = noteLivePause(
-            liveResume.current,
-            event.state.paused
-          );
-        const playing = started && !waiting && !paused && !liveStopped.current;
+        const playing =
+          started &&
+          !waiting &&
+          !paused &&
+          liveBanner.current.phase !== 'failed';
         const error = visiblePlaybackError(
           live.current.error,
           started,
           !!latest.current.source.IsInfiniteStream,
-          playing
+          playing,
+          liveBanner.current.phase
         );
         return patch(
           error === live.current.error ? event.state : { ...event.state, error }
         );
       }
       case 'position': {
-        // Buffer updates carry no timestamp. Resume counts only after the
-        // failure pause is observed and playback starts again.
-        if (liveStopped.current) {
-          const next = noteLivePosition(
-            liveResume.current,
-            event.positionMs,
-            stoppedAt.current,
-            live.current.waiting
-          );
-          liveResume.current = next.resume;
-          if (next.cleared) {
-            liveStopped.current = false;
-            liveResume.current = startLiveStop();
-            setRetry(undefined);
-            patch({ error: null });
-          }
+        const wasFailed = liveBanner.current.phase === 'failed';
+        liveBanner.current = noteLiveBannerPosition(
+          liveBanner.current,
+          event.positionMs
+        );
+        if (wasFailed && liveBanner.current.phase === 'resumed') {
+          setRetry(undefined);
+          patch({ error: null });
         }
         return playhead.set(event);
       }
@@ -539,6 +523,7 @@ export function usePlayer(
     setRetry(undefined);
     setStatsPage(null);
     timing.clearRetimed();
+    liveBanner.current = idleLiveBanner();
     const file = latestFile.current(startMs);
     if (file.volume) patch(file.volume);
     carried.current = null;
