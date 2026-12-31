@@ -1597,6 +1597,7 @@ msgid "Could not load this catalog"
 msgstr "Δεν ήταν δυνατή η φόρτωση αυτού του καταλόγου"
 
 #: src/app/home/imported-collections.tsx
+#: src/app/item/_components/collection.tsx
 msgid "Could not load this collection."
 msgstr ""
 
@@ -3617,9 +3618,12 @@ msgstr "Δεν υπάρχει ακόμη τίποτα εδώ. Πρόσθεσε �
 #: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
-#: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "Δεν υπάρχει τίποτα εδώ."
+
+#: src/app/item/_components/collection.tsx
+msgid "Nothing in this collection."
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Nothing is playing there."

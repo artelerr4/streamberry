@@ -1611,6 +1611,7 @@ msgid "Could not load this catalog"
 msgstr "Kunne ikke laste denne katalogen"
 
 #: src/app/home/imported-collections.tsx
+#: src/app/item/_components/collection.tsx
 msgid "Could not load this collection."
 msgstr ""
 
@@ -3643,9 +3644,12 @@ msgstr "Ingenting her ennå. Legg til titler fra menyen deres, eller fra forslag
 #: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
-#: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "Ingenting her."
+
+#: src/app/item/_components/collection.tsx
+msgid "Nothing in this collection."
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Nothing is playing there."

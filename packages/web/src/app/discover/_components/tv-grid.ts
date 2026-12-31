@@ -21,21 +21,25 @@ export interface DiscoverSpot {
   index?: number;
 }
 
-export function tvPageCount(total: number): number {
-  return Math.max(1, Math.ceil(Math.max(0, total) / TV_PAGE));
+export function tvPageCount(total: number, pageSize = TV_PAGE): number {
+  return Math.max(1, Math.ceil(Math.max(0, total) / pageSize));
 }
 
-export function tvPageOf(index: number): number {
-  return Math.max(0, Math.floor(index / TV_PAGE));
+export function tvPageOf(index: number, pageSize = TV_PAGE): number {
+  return Math.max(0, Math.floor(index / pageSize));
 }
 
-export function tvSlotOnPage(index: number): number {
-  return ((index % TV_PAGE) + TV_PAGE) % TV_PAGE;
+export function tvSlotOnPage(index: number, pageSize = TV_PAGE): number {
+  return ((index % pageSize) + pageSize) % pageSize;
 }
 
-export function tvPageSlice<T>(items: T[], page: number): T[] {
-  const start = Math.max(0, page) * TV_PAGE;
-  return items.slice(start, start + TV_PAGE);
+export function tvPageSlice<T>(
+  items: T[],
+  page: number,
+  pageSize = TV_PAGE
+): T[] {
+  const start = Math.max(0, page) * pageSize;
+  return items.slice(start, start + pageSize);
 }
 
 export function clampPage(page: number, pages: number): number {
@@ -44,10 +48,14 @@ export function clampPage(page: number, pages: number): number {
 }
 
 /** Keep the same column when a page turn lands on a short last page. */
-export function tvFocusSlot(slot: number, count: number): number {
+export function tvFocusSlot(
+  slot: number,
+  count: number,
+  cols = TV_COLS
+): number {
   if (count <= 0) return 0;
-  const col = ((slot % TV_COLS) + TV_COLS) % TV_COLS;
-  const rowStart = slot >= TV_COLS ? TV_COLS : 0;
+  const col = ((slot % cols) + cols) % cols;
+  const rowStart = slot >= cols ? cols : 0;
   if (rowStart + col < count) return rowStart + col;
   if (col < count) return col;
   return count - 1;

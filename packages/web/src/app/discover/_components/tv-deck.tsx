@@ -3,10 +3,16 @@ import { Trans } from '@lingui/react/macro';
 import React from 'react';
 import { BiChevronLeft, BiChevronRight, BiInfoCircle } from 'react-icons/bi';
 import { IoPlay } from 'react-icons/io5';
+import { cn } from '@aiostreams/ui/core/styling';
 import { useSession } from '@/lib/jellyfin/session';
 import { useFetchNextUp } from '@/lib/jellyfin/queries';
-import { useSetFavorite } from '@/lib/jellyfin/watch-state';
-import { backdropUrl, posterUrl } from '@/lib/artwork/urls';
+import { offersFavourite, useSetFavorite } from '@/lib/jellyfin/watch-state';
+import {
+  backdropUrl,
+  cardImages,
+  cardShape,
+  posterUrl,
+} from '@/lib/artwork/urls';
 import { itemTitle, ticksToMs } from '@/lib/format';
 import { itemPath, navigate } from '@/lib/paths';
 import { tvLayout } from '@/lib/device';
@@ -163,7 +169,12 @@ export function TvDeck({
           data-ui="discover-deck"
           data-focus="own"
           aria-label={front ? itemTitle(front) : t`Discover`}
-          className="relative aspect-[2/3] h-full max-h-full w-auto max-w-[calc(100%-3.5rem)] rounded-[1.2rem] outline-none"
+          className={cn(
+            'relative max-h-full max-w-[calc(100%-3.5rem)] rounded-[1.2rem] outline-none',
+            front && cardShape(front) === 'landscape'
+              ? 'aspect-video w-full'
+              : 'aspect-[2/3] h-full w-auto'
+          )}
           onClick={openFront}
         >
           {deck.map((item, itemIndex) => {
@@ -179,7 +190,12 @@ export function TvDeck({
                       ? 'prev'
                       : null;
             if (!role) return null;
-            const poster = posterUrl(client, item, { maxWidth: 400 });
+            const poster =
+              cardShape(item) === 'landscape'
+                ? (cardImages(client, item, 'landscape', {
+                    maxWidth: 640,
+                  })[0] ?? posterUrl(client, item, { maxWidth: 400 }))
+                : posterUrl(client, item, { maxWidth: 400 });
             const hiddenPrev = role === 'prev' && fly !== -1;
             const transform =
               role === 'front' && fly
@@ -215,7 +231,11 @@ export function TvDeck({
                   <img
                     src={poster}
                     alt=""
-                    className="h-full w-full object-cover"
+                    className={
+                      cardShape(item) === 'landscape'
+                        ? 'h-full w-full object-contain'
+                        : 'h-full w-full object-cover'
+                    }
                   />
                 )}
                 {role === 'front' && (
@@ -274,6 +294,7 @@ function TvDeckActions({
   const fetchNextUp = useFetchNextUp();
   const setFavorite = useSetFavorite();
   const favorite = !!item.UserData?.IsFavorite;
+  const watchlist = offersFavourite(item.Type, favorite);
   const playable = deckPlayable(item);
   const play = () =>
     item.Type === 'Series'
@@ -317,19 +338,25 @@ function TvDeckActions({
           <Trans>Play Instant</Trans>
         </button>
       )}
-      <button
-        type="button"
-        data-ui="discover-hero-action"
-        data-name="watchlist"
-        data-focus="own"
-        className="inline-flex h-9 min-w-0 items-center whitespace-nowrap rounded-full bg-white/10 px-2.5 text-[12px] font-semibold text-white"
-        onClick={() =>
-          item.Id &&
-          setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
-        }
-      >
-        {favorite ? <Trans>✓ In Watchlist</Trans> : <Trans>+ Watchlist</Trans>}
-      </button>
+      {watchlist && (
+        <button
+          type="button"
+          data-ui="discover-hero-action"
+          data-name="watchlist"
+          data-focus="own"
+          className="inline-flex h-9 min-w-0 items-center whitespace-nowrap rounded-full bg-white/10 px-2.5 text-[12px] font-semibold text-white"
+          onClick={() =>
+            item.Id &&
+            setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
+          }
+        >
+          {favorite ? (
+            <Trans>✓ In Watchlist</Trans>
+          ) : (
+            <Trans>+ Watchlist</Trans>
+          )}
+        </button>
+      )}
       <button
         type="button"
         data-ui="discover-hero-action"

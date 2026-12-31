@@ -1623,6 +1623,7 @@ msgid "Could not load this catalog"
 msgstr "Bu katalog yüklenemedi"
 
 #: src/app/home/imported-collections.tsx
+#: src/app/item/_components/collection.tsx
 msgid "Could not load this collection."
 msgstr ""
 
@@ -3678,9 +3679,12 @@ msgstr "Burada henüz içerik yok. İçerikleri menülerinden veya aşağıdaki 
 #: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
-#: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "Burada içerik yok."
+
+#: src/app/item/_components/collection.tsx
+msgid "Nothing in this collection."
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Nothing is playing there."
