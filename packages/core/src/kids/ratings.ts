@@ -110,21 +110,28 @@ function imdbKey(raw: string | null | undefined): string | null {
   return value && /^tt\d+$/.test(value) ? value : null;
 }
 
+export interface CachedCertificationState {
+  ratings: Map<string, string>;
+  /** IMDb ids whose lookup finished and found no certification. */
+  unrated: Set<string>;
+}
+
 /**
  * Certifications already stored for these IMDb ids. This reads the cache only
  * and never calls TMDB or Wikidata, so a guide page can use a rating that a
  * lookup already saved without waiting on the network.
  */
-export async function peekCachedCertifications(
+export async function peekCachedCertificationState(
   imdbIds: Iterable<string | null | undefined>
-): Promise<Map<string, string>> {
+): Promise<CachedCertificationState> {
   const ids = [
     ...new Set(
       [...imdbIds].map(imdbKey).filter((id): id is string => Boolean(id))
     ),
   ];
-  const found = new Map<string, string>();
-  if (!ids.length) return found;
+  const ratings = new Map<string, string>();
+  const unrated = new Set<string>();
+  if (!ids.length) return { ratings, unrated };
 
   const [byImdb, byWikidata] = await Promise.all([
     readCacheMany(
@@ -139,10 +146,11 @@ export async function peekCachedCertifications(
   const missing: string[] = [];
   ids.forEach((id, index) => {
     const hit = byImdb[index] || byWikidata[index];
-    if (hit) found.set(id, hit);
+    if (hit) ratings.set(id, hit);
+    else if (byImdb[index] === '' || byWikidata[index] === '') unrated.add(id);
     else missing.push(id);
   });
-  if (!missing.length) return found;
+  if (!missing.length) return { ratings, unrated };
 
   const movieKeys = missing.map((id) => {
     const parsed = IdParser.parse(id, 'movie');
@@ -169,25 +177,53 @@ export async function peekCachedCertifications(
     if (seriesIds[index])
       tmdbLookups.push({ imdb, key: `tv:${seriesIds[index]}` });
   });
-  if (!tmdbLookups.length) return found;
-  const ratings = await readCacheMany(
+  if (!tmdbLookups.length) return { ratings, unrated };
+  const cached = await readCacheMany(
     cache,
     tmdbLookups.map((entry) => entry.key)
   );
+  const tmdbSeen = new Map<
+    string,
+    { hits: number; misses: number; reads: number }
+  >();
   tmdbLookups.forEach((entry, index) => {
-    const hit = ratings[index];
-    if (!hit) return;
-    const current = found.get(entry.imdb);
-    // A guide programme may be a film or a series. Keep the stricter mark
-    // when both TMDB caches have a rating for the same IMDb id.
-    if (
-      !current ||
-      (strictestKnownAge(hit) ?? -1) > (strictestKnownAge(current) ?? -1)
-    ) {
-      found.set(entry.imdb, hit);
+    const hit = cached[index];
+    const seen = tmdbSeen.get(entry.imdb) ?? { hits: 0, misses: 0, reads: 0 };
+    seen.reads += 1;
+    if (hit) {
+      seen.hits += 1;
+      const current = ratings.get(entry.imdb);
+      // A guide programme may be a film or a series. Keep the stricter mark
+      // when both TMDB caches have a rating for the same IMDb id.
+      if (
+        !current ||
+        (strictestKnownAge(hit) ?? -1) > (strictestKnownAge(current) ?? -1)
+      ) {
+        ratings.set(entry.imdb, hit);
+      }
+      unrated.delete(entry.imdb);
+    } else if (hit === '') {
+      seen.misses += 1;
     }
+    tmdbSeen.set(entry.imdb, seen);
   });
-  return found;
+  for (const [imdb, seen] of tmdbSeen) {
+    // Only a finished miss on every resolved TMDB id counts as unrated.
+    if (
+      !ratings.has(imdb) &&
+      seen.hits === 0 &&
+      seen.misses === seen.reads &&
+      seen.reads > 0
+    )
+      unrated.add(imdb);
+  }
+  return { ratings, unrated };
+}
+
+export async function peekCachedCertifications(
+  imdbIds: Iterable<string | null | undefined>
+): Promise<Map<string, string>> {
+  return (await peekCachedCertificationState(imdbIds)).ratings;
 }
 
 async function tmdbIdOf(

@@ -71,6 +71,8 @@ const channelCache = Cache.getInstance<string, ListedChannel[]>(
 const memory = new Map<string, LiveGuideSnapshot>();
 const storedBytes = new Map<string, number>();
 const building = new Map<string, Promise<LiveGuideSnapshot>>();
+/** A partial guide is reused briefly, then rebuilt so failed channels can return. */
+const PARTIAL_RETRY_MS = 60_000;
 
 export const liveGuideKey = (scope: string, from: number, to: number) =>
   `${scope}|${from}|${to}`;
@@ -426,11 +428,21 @@ export async function loadLiveGuide(
 ): Promise<LiveGuideSnapshot> {
   const key = liveGuideKey(scope, from, to);
   const cached = await peekLiveGuide(scope, from, to);
-  if (cached) return cached;
+  if (cached && !cached.partial) return cached;
+  if (
+    cached?.partial &&
+    Date.now() - cached.builtAt < PARTIAL_RETRY_MS &&
+    !building.has(key)
+  ) {
+    return cached;
+  }
   let pending = building.get(key);
   if (!pending) {
     pending = buildLiveGuide(engine, scope, from, to)
       .then(async (snapshot) => {
+        const current = memory.get(key);
+        // A failed rebuild must not replace a complete guide already in memory.
+        if (current && !current.partial && snapshot.partial) return current;
         memory.set(liveGuideKey(scope, snapshot.from, snapshot.to), snapshot);
         // Chunking the day is CPU work. Let the request that built it answer first.
         setImmediate(() => void writeLiveGuide(scope, snapshot));
@@ -439,7 +451,37 @@ export async function loadLiveGuide(
       .finally(() => building.delete(key));
     building.set(key, pending);
   }
+  // Keep serving the partial guide while the rebuild runs.
+  if (cached?.partial) {
+    void pending.catch(() => undefined);
+    return cached;
+  }
   return pending;
+}
+
+/** Keep a certification filled after the response on the guide later requests read. */
+export function rememberLiveGuideCertification(
+  scope: string,
+  channelType: string,
+  channelId: string,
+  start: number,
+  certification: string
+): void {
+  if (!certification) return;
+  for (const [key, snapshot] of memory) {
+    if (!key.startsWith(`${scope}|`)) continue;
+    for (const entry of snapshot.programmes) {
+      if (
+        entry.programme.start === start &&
+        (entry.channel.id === channelId ||
+          entry.channelMeta.id === channelId) &&
+        (entry.channel.type === channelType ||
+          entry.channelMeta.type === channelType)
+      ) {
+        entry.programme.certification = certification;
+      }
+    }
+  }
 }
 
 export function warmLiveGuide(

@@ -65,6 +65,19 @@ describe('kids policy', () => {
       kidsAllows(approved, { Id: 'abc', Type: 'Movie', OfficialRating: 'R' }),
       true
     );
+    const byImdb = kidsPolicyOf({
+      ...kids,
+      kidsApprovals: ['imdb:tt0111161'],
+    })!;
+    assert.equal(
+      kidsAllows(byImdb, {
+        Id: 'program-1',
+        Type: 'Program',
+        OfficialRating: 'R',
+        ProviderIds: { Imdb: 'tt0111161' },
+      }),
+      true
+    );
   });
 
   it('keeps collection tiles and hides adult live groups', () => {

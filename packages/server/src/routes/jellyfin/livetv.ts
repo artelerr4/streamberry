@@ -14,6 +14,7 @@ import {
   matchSportsEvents,
   peekCoveringLiveGuide,
   peekLiveGuide,
+  rememberLiveGuideCertification,
   peekSportsGuide,
   programmesFor,
   rememberSportsGuideWindow,
@@ -31,11 +32,12 @@ import {
   type SportsGuideSnapshot,
   Cache,
   isKidsProfile,
+  isApproved,
   kidsAllows,
   kidsAllowsChannelGroup,
   kidsPolicyOf,
   fillTitleRating,
-  peekCachedCertifications,
+  peekCachedCertificationState,
   regionOf,
   strictestKnownAge,
 } from '@aiostreams/core';
@@ -98,9 +100,11 @@ function warmSportsGuide(
     }
   );
   rememberSportsGuideWindow(scope, from, to);
+  // Cover a default day request and the Live TV page's six-hour schedule.
+  // A shorter warmup cannot be reused once the programme request asks for more.
   const window = sharedLiveGuideWindow(
     Date.now() - 30 * 60_000,
-    Date.now() + 6 * 60 * 60_000
+    Date.now() + DAY_MS
   );
   // Finish the shared Live TV window first. Sports can then read the same lineup
   // instead of listing 8,000 channels beside the guide the kid is waiting on.
@@ -458,6 +462,7 @@ async function kidsProgrammesFromGuide(
     startIndex: number;
     requestedLimit: number;
     limit: number;
+    channelKeys?: Set<string>;
   }
 ): Promise<{ items: JellyfinItem[]; total: number; startIndex: number }> {
   const language = kidsLanguage(req, ctx);
@@ -472,6 +477,11 @@ async function kidsProgrammesFromGuide(
   const candidates: LiveGuideSnapshot['programmes'] = [];
   for (const entry of snapshot.programmes) {
     const p = entry.programme;
+    if (
+      opts.channelKeys &&
+      !opts.channelKeys.has(`${entry.channel.type}|${entry.channel.id}`)
+    )
+      continue;
     if (p.end <= opts.from || p.start >= opts.to) continue;
     if (opts.minStart !== undefined && p.start < opts.minStart) continue;
     if (opts.maxStart !== undefined && p.start > opts.maxStart) continue;
@@ -514,11 +524,14 @@ async function kidsProgrammesFromGuide(
   if (opts.descending) candidates.reverse();
   const pageLimit = opts.requestedLimit
     ? opts.limit
-    : Math.min(UNNAMED_CHANNELS, candidates.length || 1);
+    : opts.channelKeys
+      ? Math.max(candidates.length, 1)
+      : Math.min(UNNAMED_CHANNELS, candidates.length || 1);
   const region = regionOf(language);
   // Apply certifications already in the cache for the whole candidate list
   // before paging. A later StartIndex must see the same kept set, and a
   // cached rating must count even when the guide itself has no mark.
+  let knownUnrated = new Set<string>();
   if (policy) {
     const pending = candidates.filter(
       (entry) =>
@@ -526,14 +539,15 @@ async function kidsProgrammesFromGuide(
         strictestKnownAge(entry.programme.certification, region) == null
     );
     if (pending.length) {
-      const cached = await peekCachedCertifications(
+      const cached = await peekCachedCertificationState(
         pending.map((entry) => entry.programme.imdbId)
       );
       for (const entry of pending) {
         const id = entry.programme.imdbId?.toLowerCase();
-        const rating = id ? cached.get(id) : undefined;
+        const rating = id ? cached.ratings.get(id) : undefined;
         if (rating) entry.programme.certification = rating;
       }
+      knownUnrated = cached.unrated;
     }
   }
   const allows = (
@@ -556,12 +570,9 @@ async function kidsProgrammesFromGuide(
       ChannelGenres: entry.channelMeta.genres ?? entry.channel.genres ?? [],
       ChannelOfficialRating: entry.channelMeta.certification,
     });
-  const needsId = Boolean(
-    policy && (policy.approvals.size || sessionHasUnlocks(ctx))
-  );
   const unverified: LiveGuideSnapshot['programmes'] = [];
   for (const entry of candidates) {
-    const id = needsId
+    const id = policy
       ? encodeItemId({
           k: 'program',
           t: entry.channel.type,
@@ -569,12 +580,32 @@ async function kidsProgrammesFromGuide(
           at: entry.programme.start,
         })
       : '';
+    const title = {
+      Id: id,
+      Type: 'Program',
+      Name: entry.programme.title,
+      ProviderIds: entry.programme.imdbId
+        ? { Imdb: entry.programme.imdbId }
+        : undefined,
+    };
+    const approved = Boolean(
+      policy && (isUnlocked(ctx, id) || isApproved(policy, title))
+    );
+    const channelName = entry.channelMeta.name ?? entry.channel.name;
+    // A programme whose channel name never arrived cannot be checked for an
+    // adult or over-cap channel, so it stays hidden unless a parent approved it.
+    if (policy && !channelName && !approved) continue;
     const rating = entry.programme.certification;
     // First paint uses a certification already on the guide or in the
-    // certification cache. An unverified programme stays hidden.
+    // certification cache. An unverified programme stays hidden until a
+    // lookup finishes. A finished miss follows hideUnrated.
     if (policy && strictestKnownAge(rating, region) == null) {
-      if (entry.programme.imdbId) unverified.push(entry);
-      if (!isUnlocked(ctx, id) && !(id && policy.approvals.has(id))) continue;
+      const imdb = entry.programme.imdbId?.toLowerCase();
+      const confirmedUnrated = Boolean(imdb && knownUnrated.has(imdb));
+      if (imdb && !confirmedUnrated) {
+        unverified.push(entry);
+        if (!approved) continue;
+      }
     }
     if (!allows(entry, rating, id)) continue;
     kept.push(entry);
@@ -625,8 +656,16 @@ async function fillKidsGuideRatings(
           },
           language
         ).catch(() => undefined);
-        if (filled?.OfficialRating)
+        if (filled?.OfficialRating) {
           entry.programme.certification = filled.OfficialRating;
+          rememberLiveGuideCertification(
+            ctx.scope(),
+            entry.channel.type,
+            entry.channel.id,
+            entry.programme.start,
+            filled.OfficialRating
+          );
+        }
       }
     })
   );
@@ -671,16 +710,27 @@ async function kidsSportsGuide(
   }
   const { channels, programmes } = await sportsGuideItems(ctx, snapshot);
   const language = kidsLanguage(req, ctx);
+  // Filter programmes on their own. A parent can approve one programme on a
+  // channel the kids profile otherwise hides.
+  const visibleProgrammes = await filterKidsItems(ctx, programmes, language);
   const kept = await filterKidsItems(ctx, channels, language);
-  const ids = new Set(kept.map((c) => c.Id));
-  const visibleProgrammes = await filterKidsItems(
-    ctx,
-    programmes.filter((p) => ids.has(String(p.ChannelId ?? ''))),
-    language
+  const keptIds = new Set(kept.map((channel) => channel.Id));
+  const needed = new Set(
+    visibleProgrammes.map((programme) => String(programme.ChannelId ?? ''))
+  );
+  const visibleChannels = [
+    ...kept,
+    ...channels.filter(
+      (channel) => needed.has(channel.Id) && !keptIds.has(channel.Id)
+    ),
+  ];
+  const channelIds = new Set(visibleChannels.map((channel) => channel.Id));
+  const programmesOnGuide = visibleProgrammes.filter((programme) =>
+    channelIds.has(String(programme.ChannelId ?? ''))
   );
   if (!sessionHasUnlocks(ctx))
-    await writeKidsGuide(cacheKey, [...kept, ...visibleProgrammes]);
-  return { channels: kept, programmes: visibleProgrammes };
+    await writeKidsGuide(cacheKey, [...visibleChannels, ...programmesOnGuide]);
+  return { channels: visibleChannels, programmes: programmesOnGuide };
 }
 
 async function programmeItems(
@@ -711,14 +761,26 @@ async function programmeItems(
   const channels: { meta: MetaPreview; number?: string }[] = [];
   const kids = isKidsProfile(ctx.profile);
   const genre = named.length ? undefined : await groupOf(req, ctx);
-  if (kids && !named.length) {
+  if (kids) {
     if (genre === '') return { items: [], total: 0, startIndex };
+    const channelKeys = new Set<string>();
+    if (named.length) {
+      for (const id of named) {
+        const d = await decodeForRequest(ctx, id);
+        if (d?.kind === 'descriptor' && d.descriptor.k === 'movie')
+          channelKeys.add(`${d.descriptor.t}|${d.descriptor.i}`);
+      }
+      if (!channelKeys.size) return { items: [], total: 0, startIndex };
+    }
     const window = sharedLiveGuideWindow(from, to);
-    if (startIndex === 0) warmSportsGuide(req, engine, ctx.scope(), ctx);
+    if (startIndex === 0 && !named.length)
+      warmSportsGuide(req, engine, ctx.scope(), ctx);
     const snapshot =
       (await peekCoveringLiveGuide(ctx.scope(), from, to)) ??
       (await peekLiveGuide(ctx.scope(), window.from, window.to)) ??
       (await loadLiveGuide(engine, ctx.scope(), window.from, window.to));
+    if (snapshot.partial)
+      warmLiveGuide(engine, ctx.scope(), snapshot.from, snapshot.to);
     return kidsProgrammesFromGuide(req, ctx, snapshot, {
       now,
       from,
@@ -737,6 +799,7 @@ async function programmeItems(
       startIndex,
       requestedLimit,
       limit,
+      channelKeys: named.length ? channelKeys : undefined,
     });
   }
   let channelCursor = 0;

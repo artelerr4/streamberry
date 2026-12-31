@@ -4,7 +4,10 @@ import '../index.js';
 import { initialiseConfig, config as appConfig } from '../config/index.js';
 import { closeDb, initDb } from '../db/index.js';
 import { Cache } from '../utils/cache.js';
-import { peekCachedCertifications } from './ratings.js';
+import {
+  peekCachedCertificationState,
+  peekCachedCertifications,
+} from './ratings.js';
 
 const certifications = Cache.getInstance<string, string>(
   'kids_certification_v2'
@@ -39,5 +42,7 @@ describe('cached kids certifications', () => {
     await certifications.set('wd:tt9999999', '', 60);
     const found = await peekCachedCertifications(['tt9999999']);
     assert.equal(found.has('tt9999999'), false);
+    const state = await peekCachedCertificationState(['tt9999999']);
+    assert.equal(state.unrated.has('tt9999999'), true);
   });
 });
