@@ -54,6 +54,7 @@ import {
   searchWords,
   SettingsPageHeader,
   SettingsSearch,
+  focusFirstSettingHit,
   type Holds,
 } from './_components/settings-card';
 import { PlaybackSection } from './playback';
@@ -365,11 +366,18 @@ function SearchField({
       data-ui="settings-search"
       value={value}
       onValueChange={onChange}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        focusFirstSettingHit(document);
+      }}
     />
   );
 }
 
 const SHOWN_CARD = '[data-ui=settings-card]:not([hidden])';
+const FOCUSABLE_IN_ITEM =
+  'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 const WHOLE: readonly string[] = [];
 
@@ -407,7 +415,19 @@ function SearchResults({
   }, []);
   return (
     <>
-      <div ref={list} data-ui="settings-results" className="space-y-10">
+      <div
+        ref={list}
+        data-ui="settings-results"
+        className="space-y-10"
+        onClick={(event) => {
+          const target = event.target as HTMLElement | null;
+          const item = target?.closest?.('[data-ui=settings-card-item]');
+          if (!item || target?.closest(FOCUSABLE_IN_ITEM)) return;
+          const control = item.querySelector<HTMLElement>(FOCUSABLE_IN_ITEM);
+          item.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+          control?.focus();
+        }}
+      >
         {all.map((s) => (
           <div
             key={s.id}

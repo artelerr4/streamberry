@@ -5,19 +5,8 @@ import { cn } from '@aiostreams/ui/core/styling';
 import { t } from '@lingui/core/macro';
 import { useSettingsLayer, type Layer } from '@/lib/settings';
 
-const fold = (text: string) =>
-  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
-export const searchWords = (query: string): string[] =>
-  fold(query).split(/\s+/).filter(Boolean);
-
-export const hasWords = (
-  text: string | null | undefined,
-  words: readonly string[]
-) => {
-  const folded = fold(text ?? '');
-  return words.every((word) => folded.includes(word));
-};
+export { focusFirstSettingHit, hasWords, searchWords } from './settings-search';
+import { hasWords } from './settings-search';
 
 export const SettingsSearch = React.createContext<readonly string[]>([]);
 
