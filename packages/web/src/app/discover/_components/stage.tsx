@@ -488,6 +488,11 @@ export function DiscoverStage({
     ).length >
       items.length / 2;
   const cols = wide ? TV_LANDSCAPE_COLS : TV_COLS;
+  const rowAspect = items.reduce((aspect, item) => {
+    const shape = item.Type === 'BoxSet' ? cardShape(item) : 'poster';
+    const next = shape === 'landscape' ? 16 / 9 : shape === 'square' ? 1 : 2 / 3;
+    return Math.min(aspect, next);
+  }, 16 / 9);
   const root = React.useRef<HTMLDivElement>(null);
   const gridRef = React.useRef<HTMLDivElement>(null);
   const [landscapeRows, setLandscapeRows] = React.useState(2);
@@ -507,7 +512,8 @@ export function DiscoverStage({
           grid.clientHeight - padY,
           grid.clientWidth - padX,
           TV_LANDSCAPE_COLS,
-          gap
+          gap,
+          rowAspect
         )
       );
     };
@@ -515,7 +521,7 @@ export function DiscoverStage({
     const observer = new ResizeObserver(measure);
     observer.observe(grid);
     return () => observer.disconnect();
-  }, [stage, wide]);
+  }, [stage, wide, rowAspect]);
   const rows = wide ? landscapeRows : 2;
   const pageSize = wide ? cols * rows : TV_PAGE;
   const [railInset, setRailInset] = React.useState(0);
@@ -946,11 +952,15 @@ export function DiscoverStage({
           focusOn(below);
           return true;
         }
-        if (at < cols && cards.length > cols) {
-          focusOn(cards[cards.length - 1]!);
+        const loadedThrough = page * pageSize + pageItems.length;
+        const pageIncomplete =
+          pageItems.length < pageSize &&
+          (hasMore || (total != null && loadedThrough < total));
+        if (pageIncomplete) {
+          onNeedMore();
           return true;
         }
-        if (page < pages - 1) {
+        if (at >= pageSize - cols && page < pages - 1) {
           turnPage(page + 1, at % cols);
           return true;
         }
@@ -958,7 +968,20 @@ export function DiscoverStage({
       }
       return false;
     },
-    [cols, leaveToGrid, page, pageSize, pages, rows, stage, turnPage]
+    [
+      cols,
+      hasMore,
+      leaveToGrid,
+      onNeedMore,
+      page,
+      pageItems.length,
+      pageSize,
+      pages,
+      rows,
+      stage,
+      total,
+      turnPage,
+    ]
   );
 
   useAction('nav.up', () => discoverMove('up'), stage);
@@ -1023,6 +1046,15 @@ export function DiscoverStage({
       if (below) {
         e.preventDefault();
         focusOn(below);
+        return;
+      }
+      const loadedThrough = page * pageSize + pageItems.length;
+      if (
+        pageItems.length < pageSize &&
+        (hasMore || (total != null && loadedThrough < total))
+      ) {
+        e.preventDefault();
+        onNeedMore();
         return;
       }
       if (at >= pageSize - cols && page < pages - 1) {

@@ -51,6 +51,8 @@ describe('TV Discover paging', () => {
     // A taller grid fits a third row once the card height and gaps allow it.
     expect(landscapeRowsThatFit(520, 720)).toBe(3);
     expect(landscapeRowsThatFit(0, 720)).toBe(2);
+    // A poster card is taller than 16:9, so the same grid fits fewer rows.
+    expect(landscapeRowsThatFit(520, 720, 3, 20, 2 / 3)).toBe(1);
   });
 
   it('remembers the page and title so Back from details can restore them', () => {

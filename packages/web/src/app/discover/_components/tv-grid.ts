@@ -16,18 +16,20 @@ export const TV_LANDSCAPE_COLS = 3;
 export const TV_ROW_GAP = 20;
 
 /**
- * How many 16:9 rows fit in the grid, using the card height that follows from
- * the column width. A third row is included when the leftover space holds it.
+ * How many rows fit in the grid, using the card height that follows from the
+ * column width and the tallest card shape on the page. A third row is included
+ * when the leftover space holds it.
  */
 export function landscapeRowsThatFit(
   gridHeight: number,
   gridWidth: number,
   cols = TV_LANDSCAPE_COLS,
-  gap = TV_ROW_GAP
+  gap = TV_ROW_GAP,
+  aspect = 16 / 9
 ): number {
-  if (gridHeight <= 0 || gridWidth <= 0 || cols <= 0) return 2;
+  if (gridHeight <= 0 || gridWidth <= 0 || cols <= 0 || aspect <= 0) return 2;
   const colWidth = (gridWidth - gap * (cols - 1)) / cols;
-  const cardHeight = (colWidth * 9) / 16;
+  const cardHeight = colWidth / aspect;
   if (cardHeight <= 0) return 2;
   return Math.max(1, Math.floor((gridHeight + gap) / (cardHeight + gap)));
 }
