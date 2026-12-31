@@ -46,6 +46,81 @@ export function sportsTimezoneOffset(value: unknown): number | undefined {
   return offset;
 }
 
+/** An IANA zone the Sports page can send, such as `America/New_York`. */
+export function sportsTimeZone(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const timeZone = value.trim();
+  if (!timeZone || timeZone.length > 64) return undefined;
+  try {
+    Intl.DateTimeFormat('en-US', { timeZone }).format(0);
+    return timeZone;
+  } catch {
+    return undefined;
+  }
+}
+
+function zonedParts(now: number, timeZone: string) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(now));
+  const value = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value);
+  return {
+    year: value('year'),
+    month: value('month'),
+    day: value('day'),
+    hour: value('hour'),
+    minute: value('minute'),
+    second: value('second'),
+  };
+}
+
+function utcFromZoned(
+  year: number,
+  month: number,
+  day: number,
+  timeZone: string
+): number {
+  const wanted = Date.UTC(year, month - 1, day, 0, 0, 0);
+  let utc = wanted;
+  for (let i = 0; i < 4; i++) {
+    const parts = zonedParts(utc, timeZone);
+    const seen = Date.UTC(
+      parts.year,
+      parts.month - 1,
+      parts.day,
+      parts.hour,
+      parts.minute,
+      parts.second
+    );
+    utc += wanted - seen;
+  }
+  return utc;
+}
+
+function sportsDayInZone(
+  now: number,
+  timeZone: string
+): { from: number; to: number } {
+  const local = zonedParts(now, timeZone);
+  const from = utcFromZoned(local.year, local.month, local.day, timeZone);
+  const next = new Date(Date.UTC(local.year, local.month - 1, local.day + 1));
+  const to = utcFromZoned(
+    next.getUTCFullYear(),
+    next.getUTCMonth() + 1,
+    next.getUTCDate(),
+    timeZone
+  );
+  return { from, to };
+}
+
 function sportsDayInOffset(
   now: number,
   timezoneOffsetMinutes: number
@@ -69,11 +144,14 @@ function sportsDayInOffset(
  */
 export function sportsTodayWindow(
   now = Date.now(),
-  timezoneOffsetMinutes?: number
+  timezoneOffsetMinutes?: number,
+  timeZone?: string
 ): {
   from: number;
   to: number;
 } {
+  const zone = sportsTimeZone(timeZone);
+  if (zone) return sportsDayInZone(now, zone);
   const offset = sportsTimezoneOffset(timezoneOffsetMinutes);
   if (offset != null) return sportsDayInOffset(now, offset);
   const from = new Date(now).setHours(0, 0, 0, 0);

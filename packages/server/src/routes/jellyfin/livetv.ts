@@ -14,6 +14,7 @@ import {
   sportsGuideNeedsRefresh,
   sportsGuideWindow,
   sportsMatchedChannels,
+  sportsTimeZone,
   sportsTimezoneOffset,
   sportsTodayWindow,
   stripInternal,
@@ -45,6 +46,10 @@ function sportsRequestOffset(req: Request): number | undefined {
   return sportsTimezoneOffset(qi(req, 'TimezoneOffset', Number.NaN));
 }
 
+function sportsRequestZone(req: Request): string | undefined {
+  return sportsTimeZone(qs(req, 'TimeZone'));
+}
+
 /** Start today's Sports prepare without holding the request that noticed Live TV. */
 function warmSportsGuide(
   req: Request,
@@ -53,7 +58,8 @@ function warmSportsGuide(
   ctx: JellyfinRequestContext
 ): void {
   const timezoneOffset = sportsRequestOffset(req);
-  const { from, to } = sportsTodayWindow(Date.now(), timezoneOffset);
+  const timeZone = sportsRequestZone(req);
+  const { from, to } = sportsTodayWindow(Date.now(), timezoneOffset, timeZone);
   rememberSportsGuideSession(
     ctx.uuid,
     ctx.userData,
@@ -62,6 +68,7 @@ function warmSportsGuide(
     {
       variants: ctx.userData.activeVariants,
       timezoneOffset,
+      timeZone,
       from,
       to,
     }
@@ -372,6 +379,7 @@ router.get(
       {
         variants: ctx.userData.activeVariants,
         timezoneOffset: sportsRequestOffset(req),
+        timeZone: sportsRequestZone(req),
         from: window.from,
         to: window.to,
       }

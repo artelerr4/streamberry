@@ -4,12 +4,15 @@ import {
   Cache,
   constants,
   decryptString,
+  getDb,
   memoScope,
+  sql,
   peekSportsGuide,
   rebuildSportsGuide,
   refreshSportsGuides,
   rememberSportsGuideWindow,
   sportsGuideNeedsRefresh,
+  sportsTimeZone,
   sportsTimezoneOffset,
   sportsTodayWindow,
   type SportsGuideWindow,
@@ -24,6 +27,7 @@ interface SportsGuideSession {
   scope: string;
   variants: string[];
   timezoneOffset?: number;
+  timeZone?: string;
   from?: number;
   to?: number;
   lastAccess: number;
@@ -35,6 +39,7 @@ interface StoredSportsGuideSession {
   scope: string;
   variants?: string[];
   timezoneOffset?: number;
+  timeZone?: string;
   from?: number;
   to?: number;
   lastAccess: number;
@@ -43,6 +48,7 @@ interface StoredSportsGuideSession {
 export interface SportsGuideSessionHint {
   variants?: string[];
   timezoneOffset?: number;
+  timeZone?: string;
   from?: number;
   to?: number;
 }
@@ -64,6 +70,11 @@ const storedSessions = Cache.getInstance<string, StoredSportsGuideSession>(
 const storedSessionIndex = Cache.getInstance<string, string[]>(
   'jellyfin-sports-session-index',
   10,
+  'sql'
+);
+const storedSessionMarkers = Cache.getInstance<string, string>(
+  'jellyfin-sports-session-markers',
+  2_000,
   'sql'
 );
 
@@ -109,14 +120,34 @@ function updateSessionIndex(
   return run;
 }
 
-function rememberSessionKey(key: string) {
+async function rememberSessionKey(key: string) {
+  await storedSessionMarkers.set(key, key, sessionTtl());
   return updateSessionIndex((keys) =>
     keys.includes(key) ? keys : [...keys, key]
   );
 }
 
-function forgetSessionKey(key: string) {
+async function forgetSessionKey(key: string) {
+  await storedSessionMarkers.delete(key).catch(() => undefined);
   return updateSessionIndex((keys) => keys.filter((item) => item !== key));
+}
+
+/** Per-session markers survive a replica that overwrites the shared index list. */
+async function listIndexedSessionKeys(): Promise<string[]> {
+  const keys = new Set(await readSessionIndex());
+  const backend = storedSessionMarkers.getType();
+  try {
+    if (backend === 'sql') {
+      const rows = await getDb().query<{ key: string }>(
+        sql`SELECT key FROM cache WHERE key LIKE ${'jellyfin-sports-session-markers:%'} AND expires_at >= ${Date.now()}`
+      );
+      for (const row of rows)
+        keys.add(row.key.slice('jellyfin-sports-session-markers:'.length));
+    }
+  } catch {
+    // The shared list is still enough when the marker scan fails.
+  }
+  return [...keys];
 }
 
 async function forgetStoredSession(key: string): Promise<void> {
@@ -131,6 +162,7 @@ function storedSession(session: SportsGuideSession): StoredSportsGuideSession {
     scope: session.scope,
     variants: session.variants,
     timezoneOffset: session.timezoneOffset,
+    timeZone: session.timeZone,
     from: session.from,
     to: session.to,
     lastAccess: session.lastAccess,
@@ -159,6 +191,8 @@ async function resolveSportsUserData(
 }
 
 function sessionWindow(session: SportsGuideSession, now = Date.now()) {
+  if (session.timeZone || session.timezoneOffset != null)
+    return sportsTodayWindow(now, session.timezoneOffset, session.timeZone);
   if (
     session.from != null &&
     session.to != null &&
@@ -166,7 +200,7 @@ function sessionWindow(session: SportsGuideSession, now = Date.now()) {
     now < session.to
   )
     return { from: session.from, to: session.to };
-  return sportsTodayWindow(now, session.timezoneOffset);
+  return sportsTodayWindow(now, session.timezoneOffset, session.timeZone);
 }
 
 /** Remember the configuration a Sports request used, so a later refresh can rebuild it. */
@@ -181,7 +215,8 @@ export function rememberSportsGuideSession(
   const previous = sessions.get(scope);
   const timezoneOffset =
     sportsTimezoneOffset(hint.timezoneOffset) ?? previous?.timezoneOffset;
-  const today = sportsTodayWindow(now, timezoneOffset);
+  const timeZone = sportsTimeZone(hint.timeZone) ?? previous?.timeZone;
+  const today = sportsTodayWindow(now, timezoneOffset, timeZone);
   const requestedToday =
     hint.from === today.from && hint.to === today.to
       ? { from: hint.from, to: hint.to }
@@ -196,6 +231,7 @@ export function rememberSportsGuideSession(
     variants:
       hint.variants ?? userData.activeVariants ?? previous?.variants ?? [],
     timezoneOffset,
+    timeZone,
     ...requestedToday,
     lastAccess: now,
   };
@@ -208,11 +244,18 @@ export function rememberSportsGuideSession(
 }
 
 async function restoreSportsGuideSessions(now = Date.now()): Promise<void> {
-  const keys = await readSessionIndex();
+  const keys = await listIndexedSessionKeys();
   for (const key of keys) {
-    const stored = await storedSessions.get(key).catch(() => undefined);
+    let stored: StoredSportsGuideSession | undefined;
+    try {
+      stored = await storedSessions.get(key);
+    } catch {
+      // A failed read is not a missing session. Leave the index key for later.
+      continue;
+    }
     if (!stored) {
-      await forgetSessionKey(key).catch(() => undefined);
+      // Cache reads return empty both for a missing row and for a failed read.
+      // Leave the index key so a later restore can try again.
       continue;
     }
     if (now - stored.lastAccess > SESSION_KEEP_MS) {
@@ -240,6 +283,7 @@ async function restoreSportsGuideSessions(now = Date.now()): Promise<void> {
       scope,
       variants,
       timezoneOffset: sportsTimezoneOffset(stored.timezoneOffset),
+      timeZone: sportsTimeZone(stored.timeZone),
       from: stored.from,
       to: stored.to,
       lastAccess: stored.lastAccess,
@@ -368,6 +412,7 @@ async function rebuildSession(session: SportsGuideSession): Promise<void> {
     {
       variants: next.variants,
       timezoneOffset: next.timezoneOffset,
+      timeZone: next.timeZone,
       from: next.from,
       to: next.to,
     },
