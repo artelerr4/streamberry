@@ -34,6 +34,7 @@ import {
   sportsMatchedChannels,
   sportsProgrammesOf,
   sportsRefreshChannels,
+  keptSportsProgrammes,
   clearSportsGuideSqlForTest,
   storeSportsGuideForTest,
   SPORTS_GUIDE_MAX_SPAN_MS,
@@ -231,6 +232,23 @@ describe('prepared sports guide', () => {
       refresh.map((listed) => listed.meta.id),
       ['bbc', 'espn']
     );
+  });
+
+  it('keeps stored programmes for a channel whose guide read did not finish', () => {
+    const news = channel('bbc', 'BBC One', ['News']);
+    const stored = {
+      channel: news,
+      channelMeta: news,
+      programme: programme('match', 'Premier League Football', ['Sports']),
+      catchup: false,
+    };
+    const kept = keptSportsProgrammes(
+      [stored],
+      new Set(['tv|bbc']),
+      new Set(['tv|bbc'])
+    );
+    assert.equal(kept.length, 1);
+    assert.equal(kept[0]?.programme.id, 'match');
   });
 
   it('starts an end-only Sports request at the current time', () => {

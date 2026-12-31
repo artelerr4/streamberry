@@ -588,7 +588,7 @@ export async function programmesFor(
   channels: { type: string; id: string }[],
   from: number,
   to: number,
-  opts: { onFailure?: () => void } = {}
+  opts: { onFailure?: () => void; incomplete?: Set<string> } = {}
 ): Promise<Map<string, ChannelGuide>> {
   const catalogs = new Map(liveCatalogs(engine).map((c) => [catalogKey(c), c]));
   const reads = new Map<string, GuideRead>();
@@ -650,6 +650,7 @@ export async function programmesFor(
         ids
       ).catch(() => {
         opts.onFailure?.();
+        for (const key of read.wanted) opts.incomplete?.add(key);
         return [];
       });
       for (const meta of metas) {
@@ -658,14 +659,17 @@ export async function programmesFor(
       }
     }),
     ...unplaced.map(async (channel) => {
+      const key = `${channel.type}|${channel.id}`;
       const meta = await engine
         .getMeta(channel.type, channel.id)
         .then((res) => res.data)
         .catch(() => {
           opts.onFailure?.();
+          opts.incomplete?.add(key);
           return null;
         });
-      add(`${channel.type}|${channel.id}`, meta);
+      // A failed meta read is not an empty guide for that channel.
+      if (meta) add(key, meta);
     }),
   ]);
   for (const guide of found.values()) {

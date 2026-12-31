@@ -601,8 +601,13 @@ async function readProgrammes(
   channels: ListedChannel[],
   from: number,
   to: number
-): Promise<{ guide: Map<string, ChannelGuide>; partial: boolean }> {
+): Promise<{
+  guide: Map<string, ChannelGuide>;
+  partial: boolean;
+  incomplete: Set<string>;
+}> {
   const guide = new Map<string, ChannelGuide>();
+  const incomplete = new Set<string>();
   const batches: ListedChannel[][] = [];
   for (let i = 0; i < channels.length; i += PROGRAMME_BATCH)
     batches.push(channels.slice(i, i + PROGRAMME_BATCH));
@@ -619,6 +624,7 @@ async function readProgrammes(
           from,
           to,
           {
+            incomplete,
             onFailure: () => {
               readFailed = true;
             },
@@ -630,6 +636,8 @@ async function readProgrammes(
           })
           .catch(() => {
             failed += 1;
+            for (const channel of batch)
+              incomplete.add(`${channel.meta.type}|${channel.meta.id}`);
             return new Map<string, ChannelGuide>();
           });
       })
@@ -639,7 +647,21 @@ async function readProgrammes(
   }
   if (batches.length && failed === batches.length && guide.size === 0)
     throw new Error('guide');
-  return { guide, partial: failed > 0 };
+  return { guide, partial: failed > 0, incomplete };
+}
+
+/** Stored programmes a refresh must keep: channels not re-read, and channels whose read did not finish. */
+export function keptSportsProgrammes(
+  previous: SportsGuideProgramme[] | undefined,
+  readingKeys: Set<string>,
+  incomplete: Set<string>
+): SportsGuideProgramme[] {
+  return (
+    previous?.filter((entry) => {
+      const key = `${entry.channel.type}|${entry.channel.id}`;
+      return !readingKeys.has(key) || incomplete.has(key);
+    }) ?? []
+  );
 }
 
 /** Channels a refresh has to re-read: sports channels, and channels that already carried a sports programme. */
@@ -677,7 +699,7 @@ export async function buildSportsGuide(
     previous && !previous.partial
       ? sportsRefreshChannels(channels, previous)
       : channels;
-  const { guide, partial } = await readProgrammes(
+  const { guide, partial, incomplete } = await readProgrammes(
     engine,
     scope,
     reading,
@@ -687,21 +709,24 @@ export async function buildSportsGuide(
   const readingKeys = new Set(
     reading.map((listed) => `${listed.meta.type}|${listed.meta.id}`)
   );
-  const kept =
-    previous?.programmes.filter((entry) => {
-      const key = `${entry.channel.type}|${entry.channel.id}`;
-      if (!readingKeys.has(key)) return true;
-      // A failed read leaves the channel out of the guide. Keep what was stored.
-      return partial && !guide.has(key);
-    }) ?? [];
+  const kept = keptSportsProgrammes(
+    previous?.programmes,
+    readingKeys,
+    incomplete
+  );
+  const fresh = reading.filter(
+    (listed) => !incomplete.has(`${listed.meta.type}|${listed.meta.id}`)
+  );
   const snapshot = slimSportsGuide({
     from,
     to,
     builtAt: Date.now(),
     partial:
-      partial || (!!previous?.partial && reading.length < channels.length),
+      partial ||
+      incomplete.size > 0 ||
+      (!!previous?.partial && reading.length < channels.length),
     channels,
-    programmes: [...kept, ...sportsProgrammesOf(reading, guide)],
+    programmes: [...kept, ...sportsProgrammesOf(fresh, guide)],
   });
   logger.info(
     {
@@ -710,7 +735,7 @@ export async function buildSportsGuide(
       read: reading.length,
       programmes: snapshot.programmes.length,
       ms: snapshot.builtAt - started,
-      partial,
+      partial: snapshot.partial,
     },
     'prepared sports guide'
   );
