@@ -158,11 +158,12 @@ async function fetchTmdb(
     };
   }
   // v3 lists are movies only. Current public lists, including mixed movie and
-  // TV lists, are served by the v4 API.
+  // TV lists, are served by the v4 API. An empty v4 list is still that list.
   try {
-    const current = await fetchTmdbV4List(parsed.id, userData);
-    if (current.titles.length) return current;
-  } catch {
+    return await fetchTmdbV4List(parsed.id, userData);
+  } catch (error) {
+    // A later page that fails is not a missing legacy list.
+    if (error instanceof TmdbListPageError) throw error;
     // Legacy movie lists still answer on the v3 endpoint.
   }
   const titles: ImportedTitle[] = [];
@@ -186,6 +187,9 @@ async function fetchTmdb(
   return { name, titles };
 }
 
+/** A v4 list that started loading and then failed on a later page. */
+class TmdbListPageError extends Error {}
+
 async function fetchTmdbV4List(
   id: string,
   userData: UserData
@@ -200,16 +204,25 @@ async function fetchTmdbV4List(
     url.searchParams.set('page', String(page));
     if (auth.apiKey && !auth.accessToken)
       url.searchParams.set('api_key', auth.apiKey);
-    const response = await makeRequest(url.href, {
-      timeout: 15_000,
-      headers: {
-        accept: 'application/json',
-        ...(auth.accessToken
-          ? { authorization: `Bearer ${auth.accessToken}` }
-          : {}),
-      },
-    });
-    if (!response.ok) throw new Error('TMDB did not return this list');
+    let response: Awaited<ReturnType<typeof makeRequest>>;
+    try {
+      response = await makeRequest(url.href, {
+        timeout: 15_000,
+        headers: {
+          accept: 'application/json',
+          ...(auth.accessToken
+            ? { authorization: `Bearer ${auth.accessToken}` }
+            : {}),
+        },
+      });
+    } catch (error) {
+      if (page > 1) throw new TmdbListPageError('TMDB did not return this list');
+      throw error;
+    }
+    if (!response.ok) {
+      if (page > 1) throw new TmdbListPageError('TMDB did not return this list');
+      throw new Error('TMDB did not return this list');
+    }
     const body = (await response.json()) as {
       name?: string;
       results?: Parameters<typeof tmdbTitle>[0][];
