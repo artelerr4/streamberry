@@ -50,25 +50,31 @@ export function parseCollectionUrl(raw: string): ParsedCollectionUrl | null {
   if (collection)
     return { kind: 'tmdb-collection', url: href, id: collection[1]! };
   const traktUser = href.match(TRAKT_USER_LIST);
-  if (traktUser)
+  if (traktUser) {
+    const user = decodeURIComponent(traktUser[1]!);
+    const slug = decodeURIComponent(traktUser[2]!);
     return {
       kind: 'trakt-list',
       url: href,
-      id: `${traktUser[1]}/${traktUser[2]}`,
-      user: traktUser[1],
-      slug: traktUser[2],
+      id: `${user}/${slug}`,
+      user,
+      slug,
     };
+  }
   const trakt = href.match(TRAKT_LIST);
   if (trakt) return { kind: 'trakt-list', url: href, id: trakt[1]! };
   const mdb = href.match(MDBLIST);
-  if (mdb)
+  if (mdb) {
+    const user = decodeURIComponent(mdb[1]!);
+    const slug = decodeURIComponent(mdb[2]!);
     return {
       kind: 'mdblist',
       url: href,
-      id: `${mdb[1]}/${mdb[2]}`,
-      user: mdb[1],
-      slug: mdb[2],
+      id: `${user}/${slug}`,
+      user,
+      slug,
     };
+  }
   return null;
 }
 
@@ -141,19 +147,63 @@ async function fetchTmdb(
         .filter((title): title is ImportedTitle => !!title),
     };
   }
+  try {
+    const titles: ImportedTitle[] = [];
+    let name = 'List';
+    for (let page = 1; page <= 5; page++) {
+      const body = (await tmdbGet(
+        `/list/${parsed.id}?page=${page}`,
+        userData
+      )) as {
+        name?: string;
+        items?: Parameters<typeof tmdbTitle>[0][];
+        total_pages?: number;
+      };
+      if (body.name) name = body.name;
+      for (const item of body.items ?? []) {
+        const title = tmdbTitle(item);
+        if (title) titles.push(title);
+      }
+      if (!body.total_pages || page >= body.total_pages) break;
+    }
+    if (titles.length) return { name, titles };
+  } catch {
+    // Current public lists are served by the v4 API.
+  }
+  return fetchTmdbV4List(parsed.id, userData);
+}
+
+async function fetchTmdbV4List(
+  id: string,
+  userData: UserData
+): Promise<{ name: string; titles: ImportedTitle[] }> {
+  const auth = tmdbAuth(userData);
+  if (!auth.accessToken && !auth.apiKey)
+    throw new Error('A TMDB key is needed to import this list');
   const titles: ImportedTitle[] = [];
   let name = 'List';
   for (let page = 1; page <= 5; page++) {
-    const body = (await tmdbGet(
-      `/list/${parsed.id}?page=${page}`,
-      userData
-    )) as {
+    const url = new URL(`https://api.themoviedb.org/4/list/${id}`);
+    url.searchParams.set('page', String(page));
+    if (auth.apiKey && !auth.accessToken)
+      url.searchParams.set('api_key', auth.apiKey);
+    const response = await makeRequest(url.href, {
+      timeout: 15_000,
+      headers: {
+        accept: 'application/json',
+        ...(auth.accessToken
+          ? { authorization: `Bearer ${auth.accessToken}` }
+          : {}),
+      },
+    });
+    if (!response.ok) throw new Error('TMDB did not return this list');
+    const body = (await response.json()) as {
       name?: string;
-      items?: Parameters<typeof tmdbTitle>[0][];
+      results?: Parameters<typeof tmdbTitle>[0][];
       total_pages?: number;
     };
     if (body.name) name = body.name;
-    for (const item of body.items ?? []) {
+    for (const item of body.results ?? []) {
       const title = tmdbTitle(item);
       if (title) titles.push(title);
     }

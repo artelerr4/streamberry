@@ -7197,6 +7197,10 @@ msgstr "Εσύ"
 msgid "You can change this later in Settings, under About."
 msgstr "Μπορείς να το αλλάξεις αργότερα από τις Ρυθμίσεις, στην ενότητα «Σχετικά»."
 
+#: src/app/settings/browsing.tsx
+msgid "You can keep 20 imported collections."
+msgstr ""
+
 #: src/lib/party/party.ts
 msgid "You left the party."
 msgstr "Αποχώρησες από την ομαδική προβολή."

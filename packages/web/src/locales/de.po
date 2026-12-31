@@ -7268,6 +7268,10 @@ msgstr "Du"
 msgid "You can change this later in Settings, under About."
 msgstr "Du kannst dies später in den Einstellungen unter \"Über\" ändern."
 
+#: src/app/settings/browsing.tsx
+msgid "You can keep 20 imported collections."
+msgstr ""
+
 #: src/lib/party/party.ts
 msgid "You left the party."
 msgstr "Du hast die Watch-Party verlassen."

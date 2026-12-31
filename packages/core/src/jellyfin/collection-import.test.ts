@@ -20,6 +20,11 @@ describe('collection import URLs', () => {
       parseCollectionUrl('https://trakt.tv/users/jane/lists/weekend')?.id,
       'jane/weekend'
     );
+    assert.equal(
+      parseCollectionUrl('https://trakt.tv/users/jane%20doe/lists/week%20end')
+        ?.user,
+      'jane doe'
+    );
     assert.equal(parseCollectionUrl('https://trakt.tv/lists/99')?.id, '99');
     assert.equal(
       parseCollectionUrl('https://mdblist.com/lists/jane/top-films')?.kind,

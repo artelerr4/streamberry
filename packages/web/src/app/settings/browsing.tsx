@@ -175,8 +175,15 @@ function ImportedCollectionsSetting() {
         url,
         name: loaded.Name || url,
       };
-      if (!collections.some((item) => item.url === url))
-        setCollections([...collections, next].slice(0, 20));
+      if (collections.some((item) => item.url === url)) {
+        setDraft('');
+        return;
+      }
+      if (collections.length >= 20) {
+        setError(t`You can keep 20 imported collections.`);
+        return;
+      }
+      setCollections([...collections, next]);
       setDraft('');
     } catch (caught) {
       setError(

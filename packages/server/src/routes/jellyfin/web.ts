@@ -19,6 +19,7 @@ import {
   WatchSessionRepository,
   WatchStateRepository,
   fetchImportedCollection,
+  IdMappingDataset,
   type Profile,
   type WatchHistoryCursor,
   type WatchScope,
@@ -510,13 +511,21 @@ router.get(
       const loaded = await fetchImportedCollection(url, ctx.userData);
       const engine = await ctx.engine();
       const previews = loaded.titles.flatMap((title) => {
-        const id =
-          title.imdbId ||
-          (title.tmdbId && engine.canGetMeta(title.type, `tmdb:${title.tmdbId}`)
-            ? `tmdb:${title.tmdbId}`
-            : title.tmdbId
-              ? `tmdb:${title.tmdbId}`
-              : undefined);
+        const tmdbId = title.tmdbId ? `tmdb:${title.tmdbId}` : undefined;
+        const mapped =
+          !title.imdbId && title.tmdbId
+            ? IdMappingDataset.getInstance().imdbIdFor(
+                title.type,
+                'tmdb',
+                title.tmdbId
+              )
+            : undefined;
+        const candidates = [title.imdbId, mapped, tmdbId].filter(
+          (id): id is string => !!id
+        );
+        const id = candidates.find((candidate) =>
+          engine.canGetMeta(title.type, candidate)
+        );
         if (!id) return [];
         return [
           {
