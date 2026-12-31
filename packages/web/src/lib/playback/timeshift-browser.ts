@@ -38,6 +38,8 @@ export class BrowserTimeshift {
   private targetDuration = 6;
   private nextSeq = 0;
   private seen = new Set<number>();
+  private sequenceHint = 0;
+  private lastUris: string[] = [];
   private abort = new AbortController();
   private readonly cacheName = `${CACHE}-${++cacheSeq}`;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -60,8 +62,12 @@ export class BrowserTimeshift {
 
   async start(): Promise<boolean> {
     const timeout = setTimeout(() => {
+      if (this.segments.length >= READY_SEGMENTS) {
+        this.resolveReady(true);
+        return;
+      }
       this.abort.abort();
-      this.resolveReady(this.segments.length >= READY_SEGMENTS);
+      this.resolveReady(false);
     }, READY_WAIT_MS);
     try {
       this.cache = await caches.open(this.cacheName);
@@ -185,8 +191,9 @@ export class BrowserTimeshift {
         this.mapBlob = await this.blobUrl('map', 'video/mp4');
       }
     }
+    const sequence = this.sequenceOf(parsed);
     for (const [index, segment] of parsed.segments.entries()) {
-      const id = parsed.mediaSequence + index;
+      const id = sequence + index;
       if (this.seen.has(id)) continue;
       const bytes = await this.download(segment.uri);
       if (!bytes) continue;
@@ -242,6 +249,24 @@ export class BrowserTimeshift {
         if (this.stopped) return;
       }
     }
+  }
+
+  /** A live playlist may omit MEDIA-SEQUENCE; infer the slide from the first URI. */
+  private sequenceOf(parsed: {
+    mediaSequence: number;
+    hasSequence: boolean;
+    segments: { uri: string }[];
+  }): number {
+    if (parsed.hasSequence) {
+      this.sequenceHint = parsed.mediaSequence;
+    } else if (this.lastUris.length && parsed.segments.length) {
+      const first = parsed.segments[0].uri.split('?')[0];
+      const at = this.lastUris.indexOf(first);
+      if (at > 0) this.sequenceHint += at;
+      else if (at < 0) this.sequenceHint += this.lastUris.length;
+    }
+    this.lastUris = parsed.segments.map((segment) => segment.uri.split('?')[0]);
+    return parsed.hasSequence ? parsed.mediaSequence : this.sequenceHint;
   }
 
   private async addSegment(

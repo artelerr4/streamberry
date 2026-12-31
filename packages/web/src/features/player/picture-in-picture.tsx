@@ -193,6 +193,7 @@ export function PictureInPicture({
               <SeekBar
                 playhead={player.playhead}
                 durationMs={durationMs}
+                startMs={player.state.seekableStartMs ?? 0}
                 segments={skipping?.segments ?? NO_SEGMENTS}
                 chapters={player.chapters ?? []}
                 previewPicture={false}

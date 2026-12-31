@@ -34,6 +34,9 @@ class LiveTimeshift(private val root: File) {
     private val seen = mutableSetOf<Int>()
     private var session = 0
     private var token = ""
+    private var handedOff = false
+    private var sequenceHint = 0
+    private var lastUris = emptyList<String>()
 
     init {
         // A buffer left by an earlier run is never read again.
@@ -64,6 +67,11 @@ class LiveTimeshift(private val root: File) {
             stop()
             return null
         }
+        if (!running.get()) {
+            stop()
+            return null
+        }
+        handedOff = true
         AppLog.i(TAG, "timeshift $local")
         return local
     }
@@ -71,6 +79,9 @@ class LiveTimeshift(private val root: File) {
     fun stop() {
         running.set(false)
         session++
+        handedOff = false
+        sequenceHint = 0
+        lastUris = emptyList()
         synchronized(lock) {
             playUrl = null
             origin = null
@@ -153,9 +164,10 @@ class LiveTimeshift(private val root: File) {
                 mapFile = file
             }
         }
+        val sequence = sequenceOf(parsed)
         parsed.segments.forEachIndexed { index, segment ->
             if (!alive(mine)) return
-            val id = parsed.sequence + index
+            val id = sequence + index
             if (id in seen) return@forEachIndexed
             val bytes = download(segment.uri, headers) ?: return@forEachIndexed
             seen.add(id)
@@ -301,7 +313,28 @@ class LiveTimeshift(private val root: File) {
 
     private fun fail(mine: Int) {
         if (session != mine) return
+        // After the player has the local URL, keep serving the buffer already recorded.
+        if (handedOff) {
+            running.set(false)
+            synchronized(lock) {
+                origin = null
+                lock.notifyAll()
+            }
+            return
+        }
         stop()
+    }
+
+    private fun sequenceOf(parsed: Parsed): Int {
+        if (parsed.hasSequence) sequenceHint = parsed.sequence
+        else if (lastUris.isNotEmpty() && parsed.segments.isNotEmpty()) {
+            val first = parsed.segments.first().uri.substringBefore('?')
+            val at = lastUris.indexOf(first)
+            if (at > 0) sequenceHint += at
+            else if (at < 0) sequenceHint += lastUris.size
+        }
+        lastUris = parsed.segments.map { it.uri.substringBefore('?') }
+        return if (parsed.hasSequence) parsed.sequence else sequenceHint
     }
 
     private fun download(url: String, headers: Map<String, String>) =
@@ -382,6 +415,7 @@ class LiveTimeshift(private val root: File) {
         internal fun parseMedia(text: String, base: String): Parsed {
             var target = 6
             var sequence = 0
+            var hasSequence = false
             var map: String? = null
             var duration = 0
             var discontinuity = false
@@ -391,8 +425,10 @@ class LiveTimeshift(private val root: File) {
                 when {
                     line.startsWith("#EXT-X-TARGETDURATION:") ->
                         target = line.substringAfter(':').toIntOrNull() ?: target
-                    line.startsWith("#EXT-X-MEDIA-SEQUENCE:") ->
+                    line.startsWith("#EXT-X-MEDIA-SEQUENCE:") -> {
                         sequence = line.substringAfter(':').toIntOrNull() ?: sequence
+                        hasSequence = true
+                    }
                     line.startsWith("#EXT-X-MAP:") ->
                         Regex("URI=\"([^\"]+)\"").find(line)?.groupValues?.get(1)?.let { map = resolve(it, base) }
                     line == "#EXT-X-DISCONTINUITY" -> discontinuity = true
@@ -405,7 +441,7 @@ class LiveTimeshift(private val root: File) {
                     }
                 }
             }
-            return Parsed(target, sequence, map, segments)
+            return Parsed(target, sequence, hasSequence, map, segments)
         }
 
         internal fun resolve(uri: String, base: String) = URI(base).resolve(uri).toString()
@@ -422,7 +458,7 @@ class LiveTimeshift(private val root: File) {
         }
     }
 
-    internal data class Parsed(val target: Int, val sequence: Int, val map: String?, val segments: List<MediaSeg>)
+    internal data class Parsed(val target: Int, val sequence: Int, val hasSequence: Boolean, val map: String?, val segments: List<MediaSeg>)
     internal data class MediaSeg(val durationMs: Int, val uri: String, val discontinuity: Boolean)
 }
 

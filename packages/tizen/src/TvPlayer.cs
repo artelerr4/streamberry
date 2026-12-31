@@ -76,9 +76,10 @@ sealed class TvPlayer
                     if (pair.Value is string value) headers[pair.Key] = value;
             string origin = m.Text("url");
             // Start waits for the buffer; keep that off the player message thread.
+            Timeshift.Want(load);
             string shifted = await Task.Run(() =>
             {
-                try { return Timeshift.Start(origin, headers); }
+                try { return Timeshift.Start(origin, headers, load); }
                 catch (Exception error)
                 {
                     Log.Write("timeshift: " + error.Message);

@@ -498,6 +498,8 @@ export function videoEngine(
           waiting: () => set({ waiting: true }),
           canplay: () => set({ waiting: false }),
           timeupdate: () => {
+            if (next.source.IsInfiniteStream)
+              set({ seekableStartMs: seekableStart(el) });
             embedded?.setPosition(el.currentTime * 1000, bufferedAhead(el));
             emit({
               type: 'position',

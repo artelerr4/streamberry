@@ -172,10 +172,10 @@ export function LiveBar({
 }) {
   const now = useNow();
   const { programme } = channel;
-  const behind = behindMs >= 15000;
+  const windowed = !!player && durationMs > 0 && !!onSeek;
+  const behind = behindMs >= (windowed ? 15000 : 8000);
   const from = programme?.StartDate ? airTime(programme.StartDate) : null;
   const to = programme?.EndDate ? airTime(programme.EndDate) : null;
-  const windowed = !!player && durationMs > 0 && !!onSeek;
   return (
     <div data-ui="player-live" className="space-y-2 px-0.5 pb-2">
       <div className="flex items-center gap-3 text-xs sm:text-[length:var(--time)]">

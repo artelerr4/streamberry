@@ -30,6 +30,12 @@ static class Timeshift
     static string token = "";
     static int session;
     static readonly object starting = new object();
+    static int wanted;
+    static bool handedOff;
+    static int sequenceHint;
+    static readonly List<string> lastUris = new List<string>();
+
+    public static void Want(int load) { wanted = load; }
     static string mapFile;
     static int targetDuration = 6;
     static int nextSeq;
@@ -39,31 +45,45 @@ static class Timeshift
         lock (held) return running && origin == url && playUrl != null;
     }
 
-    public static string Start(string url, Dictionary<string, string> headers)
+    public static string Start(string url, Dictionary<string, string> headers, int load)
     {
         lock (starting)
         {
+            if (load != wanted) return null;
             if (Holds(url)) return playUrl;
-            Stop();
+            StopCore();
             try
             {
-                return StartCore(url, headers);
+                if (!Begin(url, headers)) return null;
             }
             catch (Exception error)
             {
                 Log.Write("timeshift: " + error.Message);
-                Stop();
+                StopCore();
                 return null;
             }
         }
+        if (!WaitReady())
+        {
+            Log.Write("timeshift: did not fill; playing the live link");
+            if (load == wanted) Stop();
+            return null;
+        }
+        if (load != wanted) return null;
+        handedOff = true;
+        Log.Write("timeshift: " + playUrl);
+        return playUrl;
     }
 
-    static string StartCore(string url, Dictionary<string, string> headers)
+    static bool Begin(string url, Dictionary<string, string> headers)
     {
         folder = Path.Combine(Application.Current.DirectoryInfo.Cache, "live-timeshift", DateTime.UtcNow.Ticks.ToString());
         Directory.CreateDirectory(folder);
         origin = url;
         running = true;
+        handedOff = false;
+        sequenceHint = 0;
+        lastUris.Clear();
         int mine = ++session;
         token = Guid.NewGuid().ToString("N");
         listener = new TcpListener(IPAddress.Loopback, 0);
@@ -71,14 +91,7 @@ static class Timeshift
         playUrl = "http://127.0.0.1:" + ((IPEndPoint)listener.LocalEndpoint).Port + "/" + token + "/live.m3u8";
         Task.Run(() => Serve(mine, token));
         Task.Run(() => Record(url, headers ?? new Dictionary<string, string>(), mine));
-        if (!WaitReady())
-        {
-            Log.Write("timeshift: did not fill; playing the live link");
-            Stop();
-            return null;
-        }
-        Log.Write("timeshift: " + playUrl);
-        return playUrl;
+        return true;
     }
 
     public static void Stop()
@@ -130,8 +143,8 @@ static class Timeshift
         running = false;
         lock (held)
         {
-            playUrl = null;
             origin = null;
+            if (!handedOff) playUrl = null;
             Monitor.PulseAll(held);
         }
     }
@@ -213,11 +226,12 @@ static class Timeshift
                 File.WriteAllBytes(mapFile, bytes);
             }
         }
+        int sequence = SequenceOf(parsed);
         for (int i = 0; i < parsed.Segments.Count; i++)
         {
             if (!Alive(mine)) return;
             MediaSeg segment = parsed.Segments[i];
-            int id = parsed.Sequence + i;
+            int id = sequence + i;
             lock (held) { if (seen.Contains(id)) continue; }
             byte[] bytes = Download(segment.Uri, headers);
             if (bytes == null) continue;
@@ -231,6 +245,14 @@ static class Timeshift
         bool reconnect = false;
         while (Alive(mine))
         {
+            if (stream == null)
+            {
+                Thread.Sleep(PollMs);
+                response = Open(url, headers);
+                if (response == null) continue;
+                stream = response.GetResponseStream();
+                first = new byte[0];
+            }
             var segmenter = new TsSegmenter();
             bool gap = reconnect;
             foreach (var cut in segmenter.Push(first))
@@ -264,9 +286,9 @@ static class Timeshift
             if (!Alive(mine)) return;
             Thread.Sleep(PollMs);
             response = Open(url, headers);
-            if (response == null) continue;
-            stream = response.GetResponseStream();
+            stream = response == null ? null : response.GetResponseStream();
             first = new byte[0];
+            if (stream == null) continue;
         }
     }
 
@@ -458,6 +480,21 @@ static class Timeshift
         return uri;
     }
 
+    static int SequenceOf(Parsed parsed)
+    {
+        if (parsed.HasSequence) sequenceHint = parsed.Sequence;
+        else if (lastUris.Count > 0 && parsed.Segments.Count > 0)
+        {
+            string first = parsed.Segments[0].Uri.Split('?')[0];
+            int at = lastUris.IndexOf(first);
+            if (at > 0) sequenceHint += at;
+            else if (at < 0) sequenceHint += lastUris.Count;
+        }
+        lastUris.Clear();
+        foreach (MediaSeg segment in parsed.Segments) lastUris.Add(segment.Uri.Split('?')[0]);
+        return parsed.HasSequence ? parsed.Sequence : sequenceHint;
+    }
+
     static Parsed ParseMedia(string text, string baseUrl)
     {
         var parsed = new Parsed { Target = 6, Sequence = 0, Segments = new List<MediaSeg>() };
@@ -469,7 +506,10 @@ static class Timeshift
             if (line.StartsWith("#EXT-X-TARGETDURATION:"))
                 int.TryParse(line.Substring(22), out parsed.Target);
             else if (line.StartsWith("#EXT-X-MEDIA-SEQUENCE:"))
+            {
                 int.TryParse(line.Substring(22), out parsed.Sequence);
+                parsed.HasSequence = true;
+            }
             else if (line.StartsWith("#EXT-X-MAP:"))
             {
                 Match uri = Regex.Match(line, "URI=\"([^\"]+)\"");
@@ -499,7 +539,7 @@ static class Timeshift
 
     class Segment { public int Seq; public int DurationMs; public string Path; public bool Discontinuity; }
     class MediaSeg { public int DurationMs; public string Uri; public bool Discontinuity; }
-    class Parsed { public int Target; public int Sequence; public string Map; public List<MediaSeg> Segments; }
+    class Parsed { public int Target; public int Sequence; public bool HasSequence; public string Map; public List<MediaSeg> Segments; }
 
     class Cut { public byte[] Bytes; public int DurationMs; }
 

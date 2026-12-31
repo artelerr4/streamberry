@@ -54,6 +54,7 @@ describe('HLS playlists', () => {
       'https://cdn.example/live/index.m3u8'
     );
     expect(parsed.mediaSequence).toBe(10);
+    expect(parsed.hasSequence).toBe(true);
     expect(parsed.encrypted).toBe(false);
     expect(parsed.targetDuration).toBe(4);
     expect(

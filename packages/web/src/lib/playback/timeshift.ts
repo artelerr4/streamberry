@@ -27,6 +27,7 @@ export interface TimeshiftSegment {
 export interface MediaPlaylist {
   targetDuration: number;
   mediaSequence: number;
+  hasSequence: boolean;
   segments: { durationMs: number; uri: string; discontinuity: boolean }[];
   mapUri?: string;
   endList: boolean;
@@ -93,6 +94,7 @@ export function parseMediaPlaylist(text: string, base: string): MediaPlaylist {
   const segments: MediaPlaylist['segments'] = [];
   let targetDuration = 6;
   let mediaSequence = 0;
+  let hasSequence = false;
   let mapUri: string | undefined;
   let endList = false;
   let pending = 0;
@@ -103,8 +105,10 @@ export function parseMediaPlaylist(text: string, base: string): MediaPlaylist {
     if (!line) continue;
     if (line.startsWith('#EXT-X-TARGETDURATION:'))
       targetDuration = Number(line.slice(22)) || targetDuration;
-    else if (line.startsWith('#EXT-X-MEDIA-SEQUENCE:'))
+    else if (line.startsWith('#EXT-X-MEDIA-SEQUENCE:')) {
       mediaSequence = Number(line.slice(22)) || 0;
+      hasSequence = true;
+    }
     else if (line.startsWith('#EXT-X-KEY:') && !/METHOD=NONE\b/.test(line))
       encrypted = true;
     else if (line.startsWith('#EXT-X-MAP:')) {
@@ -127,7 +131,15 @@ export function parseMediaPlaylist(text: string, base: string): MediaPlaylist {
       discontinuity = false;
     }
   }
-  return { targetDuration, mediaSequence, segments, mapUri, endList, encrypted };
+  return {
+    targetDuration,
+    mediaSequence,
+    hasSequence,
+    segments,
+    mapUri,
+    endList,
+    encrypted,
+  };
 }
 
 /** How long a window of `targetMs` may grow before old segments go. */
