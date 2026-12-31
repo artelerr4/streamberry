@@ -499,7 +499,7 @@ async function kidsResumeRows(
       more: false,
     };
   }
-  let ask = Math.max(want * 4, 48);
+  let ask = Math.min(Math.max(want * 4, 48), 1000);
   for (;;) {
     const rows = await provider.listResume(ctx.watch, ask, kinds);
     const items = await filterKidsItems(
