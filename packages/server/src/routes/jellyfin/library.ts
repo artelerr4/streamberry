@@ -57,7 +57,12 @@ import {
   type WatchStateRow,
   isKidsProfile,
 } from '@aiostreams/core';
-import { filterKidsItems, kidsBlocksItem, kidsLanguage } from './kids.js';
+import {
+  filterKidsItems,
+  kidsBlocksItem,
+  kidsLanguage,
+  stripKidsCurrentPrograms,
+} from './kids.js';
 import { refreshWatchState } from './handoff.js';
 import {
   jf,
@@ -379,9 +384,16 @@ export async function send(
   total?: number,
   startIndex = 0
 ) {
-  const kept = req.jf
+  const filtered = req.jf
     ? await filterKidsItems(req.jf, items, kidsLanguage(req, req.jf))
     : items;
+  const kept = req.jf
+    ? await stripKidsCurrentPrograms(
+        req.jf,
+        filtered,
+        kidsLanguage(req, req.jf)
+      )
+    : filtered;
   if (req.jf) rememberListMarkers(req.jf, kept);
   const out = kept.map(stripInternal);
   // Keep the caller's total when filtering shortens a page, so clients
@@ -599,7 +611,13 @@ async function handleItems(
       res.status(403).json({ Message: 'Kids blocked' });
       return;
     }
-    const page = await visiblePage(req, ctx, items, startIndex, end - startIndex);
+    const page = await visiblePage(
+      req,
+      ctx,
+      items,
+      startIndex,
+      end - startIndex
+    );
     await send(req, res, page.items, page.total, startIndex);
     return;
   }
@@ -821,10 +839,26 @@ async function handleItems(
       await send(req, res, visible.items, visible.total, startIndex);
       return;
     }
+    const kids = isKidsProfile(ctx.profile);
+    // Kids lists filter after the rows are built, so every row has to be read.
+    // Other profiles only need the rows up to this page.
+    const pageRows = kids
+      ? sorted.rows
+      : sorted.rows.slice(0, startIndex + limit);
     const items = applySort(
       req,
-      filterByType(await itemsFromRows(ctx, sorted.rows), types)
+      filterByType(await itemsFromRows(ctx, pageRows), types)
     );
+    if (!kids) {
+      await send(
+        req,
+        res,
+        items.slice(startIndex, startIndex + limit),
+        sorted.rows.length,
+        startIndex
+      );
+      return;
+    }
     const visible = await visiblePage(req, ctx, items, startIndex, limit);
     await send(req, res, visible.items, visible.total, startIndex);
     return;
@@ -909,10 +943,13 @@ async function handleItems(
       let scanned = 0;
       let catalogTotal = Number.POSITIVE_INFINITY;
       const scanCap = Math.max((startIndex + limit) * 8, 80);
+      // Keep reading while this window is still empty, so a later page cannot
+      // land on allowed titles the client already skipped past.
+      const hardCap = Math.max(scanCap, 800);
       while (
         kept.length < startIndex + limit &&
         scanned < catalogTotal &&
-        scanned < scanCap
+        scanned < hardCap
       ) {
         const page = await getCatalogPage(engine, catalog, {
           startIndex: scanned,
@@ -937,14 +974,17 @@ async function handleItems(
           ...(await filterKidsItems(ctx, built, kidsLanguage(req, ctx)))
         );
         scanned += page.items.length;
+        if (scanned >= scanCap && kept.length > startIndex) break;
       }
-      const exhausted = scanned >= catalogTotal;
-      // An unfinished scan must leave the total past this window, even when
-      // every title so far was blocked, so the client can ask for the next page.
+      const pageItems = kept.slice(startIndex, startIndex + limit);
+      const exhausted =
+        scanned >= catalogTotal || (scanned >= hardCap && !pageItems.length);
+      // A short unfinished window stays open so the next StartIndex, which is
+      // the titles already returned, scans further. An empty window is the end.
       await send(
         req,
         res,
-        kept.slice(startIndex, startIndex + limit),
+        pageItems,
         exhausted
           ? kept.length
           : Math.max(kept.length + 1, startIndex + limit + 1),
@@ -1715,11 +1755,14 @@ async function recommendationItems(
 ) {
   const out = [];
   for (const row of rows) {
-    const items = await filterKidsItems(
-      ctx,
-      await itemsFromPreviews(ctx, row.items),
-      language
-    );
+    const kids = isKidsProfile(ctx.profile);
+    const items = kids
+      ? await filterKidsItems(
+          ctx,
+          await itemsFromPreviews(ctx, row.items),
+          language
+        )
+      : await itemsFromPreviews(ctx, row.items.slice(0, limit));
     items.splice(limit);
     rememberListMarkers(ctx, items);
     out.push({
@@ -1780,15 +1823,17 @@ router.get(
     const result = await profileRecommendations(ctx);
     const rows = [];
     for (const row of result.rows) {
-      const items = await filterKidsItems(
-        ctx,
-        await itemsFromPreviews(ctx, row.items),
-        kidsLanguage(req, ctx)
-      );
+      const kids = isKidsProfile(ctx.profile);
+      const items = kids
+        ? await filterKidsItems(
+            ctx,
+            await itemsFromPreviews(ctx, row.items),
+            kidsLanguage(req, ctx)
+          )
+        : await itemsFromPreviews(ctx, row.items.slice(0, limit));
       items.splice(limit);
       rememberListMarkers(ctx, items);
-      const seed =
-        isKidsProfile(ctx.profile) ? null : (row.seedTitle ?? null);
+      const seed = isKidsProfile(ctx.profile) ? null : (row.seedTitle ?? null);
       rows.push({
         Id: row.id,
         Kind: row.kind,
@@ -1901,8 +1946,8 @@ router.get(
       entry?.genre ?? name
     );
     if (
-      (await filterKidsItems(ctx, [genreItem], kidsLanguage(req, ctx))).length ===
-      0
+      (await filterKidsItems(ctx, [genreItem], kidsLanguage(req, ctx)))
+        .length === 0
     ) {
       res.status(404).json({ Message: 'Genre not found' });
       return;

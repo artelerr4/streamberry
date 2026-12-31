@@ -205,7 +205,12 @@ router.get(
       res.status(403).json({ Message: 'Kids blocked' });
       return;
     }
-    res.json(stripInternal(item));
+    const [visible] = await stripKidsCurrentPrograms(
+      ctx,
+      [item],
+      kidsLanguage(req, ctx)
+    );
+    res.json(stripInternal(visible ?? item));
   })
 );
 
@@ -285,6 +290,7 @@ async function programmeItems(
   else items.sort((a, b) => String(a.Name).localeCompare(String(b.Name)));
   if (list(req, 'SortOrder')[0]?.toLowerCase() === 'descending')
     items = items.reverse();
+  items = await filterKidsItems(ctx, items, kidsLanguage(req, ctx));
   const startIndex = Math.max(0, Number(field(req, 'StartIndex')) || 0);
   const limit = Math.min(
     Math.max(1, Number(field(req, 'Limit')) || items.length || 1),

@@ -111,20 +111,41 @@ function provedPassword(ctx: JellyfinRequestContext): boolean {
   return isOwner(ctx.profile) || readToken(ctx.token)?.o === 1;
 }
 
-type Secret = 'pin' | 'password' | 'password-pin' | 'parent-pin';
+type Secret =
+  | 'pin'
+  | 'password'
+  | 'password-pin'
+  | 'parent-pin'
+  | 'parent-pin-pin'
+  | 'parent-password'
+  | 'parent-password-pin';
 
-/** What switching to `user` asks of the caller. */
-function secretFor(ctx: JellyfinRequestContext, user: WebUser): Secret | null {
+/** What the destination profile itself asks, before a kids exit adds the parent PIN. */
+function destinationSecret(
+  ctx: JellyfinRequestContext,
+  user: WebUser
+): Exclude<Secret, `parent-${string}`> | null {
   const locked = !!user.profile.lock;
   // A PIN is asked on every switch, to the signed-in user too, or handing over
   // a signed-in device would hand over the owner.
   if (user.profile.id === ctx.profile.id) return locked ? 'pin' : null;
-  if (leavingKidsNeedsParent(ctx.profile, user.profile)) return 'parent-pin';
   // A profile's session may have begun with its PIN alone.
   if (!provedPassword(ctx) && (isOwner(user.profile) || !locked)) {
     return locked ? 'password-pin' : 'password';
   }
   return locked ? 'pin' : null;
+}
+
+/** What switching to `user` asks of the caller. */
+function secretFor(ctx: JellyfinRequestContext, user: WebUser): Secret | null {
+  const dest = destinationSecret(ctx, user);
+  if (!leavingKidsNeedsParent(ctx.profile, user.profile)) return dest;
+  // The parent PIN opens the kids gate. It does not replace the destination
+  // profile's own PIN or the configuration password.
+  if (dest === 'pin') return 'parent-pin-pin';
+  if (dest === 'password') return 'parent-password';
+  if (dest === 'password-pin') return 'parent-password-pin';
+  return 'parent-pin';
 }
 
 async function passwordOpens(ctx: JellyfinRequestContext, password: string) {
@@ -145,6 +166,22 @@ async function secretOpens(
   }
   if (needs === 'parent-pin') {
     return parentPinOpens(ctx, secret);
+  }
+  if (needs.startsWith('parent-')) {
+    const slash = secret.indexOf('/');
+    if (slash <= 0) return false;
+    if (!(await parentPinOpens(ctx, secret.slice(0, slash)))) return false;
+    const rest = secret.slice(slash + 1);
+    if (needs === 'parent-pin-pin') {
+      return userUnlocks(ctx.uuid, user.profile, rest);
+    }
+    if (needs === 'parent-password') return passwordOpens(ctx, rest);
+    const pinAt = rest.lastIndexOf('/');
+    if (pinAt <= 0) return false;
+    return (
+      (await passwordOpens(ctx, rest.slice(0, pinAt))) &&
+      userUnlocks(ctx.uuid, user.profile, rest.slice(pinAt + 1))
+    );
   }
   if (needs === 'password') return passwordOpens(ctx, secret);
   const slash = secret.lastIndexOf('/');

@@ -120,6 +120,7 @@ async function locate(
   }
   if (!decoded || decoded.kind !== 'descriptor') return null;
   let d = decoded.descriptor;
+  const programme = d.k === 'program' ? d : null;
   let playedId = itemId;
   if (d.k === 'program') {
     d = await programmeTarget(await ctx.engine(), ctx.scope(), d);
@@ -148,9 +149,25 @@ async function locate(
   );
   const item = await itemFromDescriptor(ctx, d).catch(() => null);
   if (isKidsProfile(ctx.profile)) {
+    const language = kidsLanguage(req, ctx);
+    // A programme id plays its channel. The channel can be allowed while the
+    // programme itself is not, so the programme is checked before the channel.
+    if (programme) {
+      const airing = await itemFromDescriptor(ctx, programme).catch(() => null);
+      if (!airing || (await kidsBlocksItem(ctx, airing, language))) {
+        return null;
+      }
+    }
     // Fail closed: a metadata miss must not skip the kids check.
-    if (!item || (await kidsBlocksItem(ctx, item, kidsLanguage(req, ctx)))) {
+    if (!item || (await kidsBlocksItem(ctx, item, language))) {
       return null;
+    }
+    if (item.Type === 'TvChannel' || item.Type === 'LiveTvChannel') {
+      const current = item.CurrentProgram as typeof item | undefined;
+      // No guide means the airing title is unknown, so live play stays closed.
+      if (!current || (await kidsBlocksItem(ctx, current, language))) {
+        return null;
+      }
     }
   }
   return {

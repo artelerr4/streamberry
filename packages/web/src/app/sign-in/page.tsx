@@ -648,23 +648,43 @@ function SecretPrompt({
   onSubmit(secret: string): Promise<boolean>;
   onBack(): void;
 }) {
-  const askPassword = user.needs !== 'pin' && user.needs !== 'parent-pin';
+  const needs = user.needs;
+  const askParent = !!needs?.startsWith('parent-');
+  const askPassword =
+    needs === 'password' ||
+    needs === 'password-pin' ||
+    needs === 'parent-password' ||
+    needs === 'parent-password-pin';
   const askPin =
-    user.needs === 'pin' ||
-    user.needs === 'password-pin' ||
-    user.needs === 'parent-pin';
+    needs === 'pin' ||
+    needs === 'password-pin' ||
+    needs === 'parent-pin-pin' ||
+    needs === 'parent-password-pin';
   const [password, setPassword] = React.useState('');
   const [pin, setPin] = React.useState('');
+  const [parentPin, setParentPin] = React.useState('');
   const [scope, shake] = useShake<HTMLDivElement>();
   useAction('back', onBack);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const secret =
-      askPassword && askPin ? `${password}/${pin}` : askPin ? pin : password;
+    const secret = askParent
+      ? needs === 'parent-pin'
+        ? parentPin
+        : needs === 'parent-pin-pin'
+          ? `${parentPin}/${pin}`
+          : needs === 'parent-password'
+            ? `${parentPin}/${password}`
+            : `${parentPin}/${pin}/${password}`
+      : askPassword && askPin
+        ? `${password}/${pin}`
+        : askPin
+          ? pin
+          : password;
     if (await onSubmit(secret)) return;
     setPassword('');
     setPin('');
+    setParentPin('');
     shake();
   };
 
@@ -685,27 +705,36 @@ function SecretPrompt({
           {user.user.Name}
         </h1>
         <div ref={scope} className="w-full space-y-3">
+          {askParent && (
+            <TextInput
+              label={t`Parent PIN`}
+              help={t`A parent PIN is needed to leave this kids profile.`}
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              autoFocus
+              value={parentPin}
+              onValueChange={(v) =>
+                setParentPin(v.replace(/\D/g, '').slice(0, 12))
+              }
+            />
+          )}
           {askPassword && (
             <PasswordInput
               label={t`Configuration password`}
               help={t`Needed to switch to this profile.`}
-              autoFocus
+              autoFocus={!askParent}
               value={password}
               onValueChange={setPassword}
             />
           )}
           {askPin && (
             <TextInput
-              label={user.needs === 'parent-pin' ? t`Parent PIN` : t`PIN`}
-              help={
-                user.needs === 'parent-pin'
-                  ? t`A parent PIN is needed to leave this kids profile.`
-                  : undefined
-              }
+              label={t`PIN`}
               type="password"
               inputMode="numeric"
               autoComplete="off"
-              autoFocus={!askPassword}
+              autoFocus={!askParent && !askPassword}
               value={pin}
               onValueChange={(v) => setPin(v.replace(/\D/g, '').slice(0, 12))}
             />
@@ -717,7 +746,11 @@ function SecretPrompt({
           intent="primary"
           className="w-full rounded-full"
           loading={busy}
-          disabled={(askPassword && !password) || (askPin && pin.length < 4)}
+          disabled={
+            (askParent && parentPin.length < 4) ||
+            (askPassword && !password) ||
+            (askPin && pin.length < 4)
+          }
         >
           <Trans>Continue</Trans>
         </Button>
@@ -873,7 +906,7 @@ export function UserPicker({
                             />
                             {(u.needs === 'pin' ||
                               u.needs === 'password-pin' ||
-                              u.needs === 'parent-pin') && (
+                              u.needs?.startsWith('parent-')) && (
                               <span className="absolute bottom-0 end-0 flex size-7 items-center justify-center rounded-full bg-gray-900 text-sm ring-2 ring-[--background]">
                                 <BiLockAlt aria-label={t`Has a PIN`} />
                               </span>

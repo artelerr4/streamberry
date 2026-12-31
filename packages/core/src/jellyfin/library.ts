@@ -150,9 +150,10 @@ function searchTermKey(term: string): string {
 function searchCacheKey(
   userData: UserData,
   catalog: Catalog,
-  term: string
+  term: string,
+  limit: number
 ): string {
-  return `${userScopeKey(userData)}|${catalogKey(catalog)}|${searchTermKey(term)}`;
+  return `${userScopeKey(userData)}|${catalogKey(catalog)}|${searchTermKey(term)}|${limit}`;
 }
 
 const MAX_LIBRARIES = 500;
@@ -1079,7 +1080,7 @@ async function searchCatalogItems(
   term: string,
   limit: number
 ): Promise<MetaPreview[]> {
-  const key = searchCacheKey(engine.getUserData(), catalog, term);
+  const key = searchCacheKey(engine.getUserData(), catalog, term, limit);
   const inflight = searchInflight.get(key);
   if (inflight) return inflight;
   const pending = (async () => {

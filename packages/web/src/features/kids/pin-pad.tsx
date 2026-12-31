@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { Button } from '@aiostreams/ui/button';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useAction } from '@/lib/input';
+import { usePageShown } from '@/lib/page-shown';
 
 const KEYS = [
   '1',
@@ -36,6 +37,7 @@ export function KidsPinPad({
   onSubmit(pin: string): void | Promise<void>;
   onCancel?: () => void;
 }) {
+  const shown = usePageShown();
   const [pin, setPin] = React.useState('');
   const submit = React.useCallback(
     (next: string) => {
@@ -53,8 +55,9 @@ export function KidsPinPad({
     if (!/^\d$/.test(key)) return;
     setPin((p) => (p + key).slice(0, 12));
   };
-  useAction('back', () => onCancel?.());
+  useAction('back', () => onCancel?.(), shown);
   React.useEffect(() => {
+    if (!shown) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key >= '0' && e.key <= '9') press(e.key);
       else if (e.key === 'Backspace') press('⌫');
@@ -64,17 +67,21 @@ export function KidsPinPad({
     return () => window.removeEventListener('keydown', onKey);
   });
   React.useEffect(() => {
+    if (!shown) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previous;
     };
-  }, []);
+  }, [shown]);
+
+  if (!shown) return null;
 
   return createPortal(
     <div
       data-ui="kids-pin"
       role="dialog"
+      data-state="open"
       aria-modal="true"
       aria-labelledby="kids-pin-title"
       className="fixed inset-0 z-[200] flex h-[100dvh] w-screen items-center justify-center overflow-y-auto bg-[--background] px-4 py-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]"

@@ -235,6 +235,7 @@ export function DiscoverPage({
   const kids = isKidsUser(user);
   React.useEffect(() => {
     if (!kids || pages.isFetchingNextPage || !pages.hasNextPage) return;
+    if (pages.isFetchNextPageError) return;
     if (items.length >= 24) return;
     if ((pages.data?.pages.length ?? 0) >= 12) return;
     void pages.fetchNextPage();
@@ -243,6 +244,7 @@ export function DiscoverPage({
     items.length,
     pages.hasNextPage,
     pages.isFetchingNextPage,
+    pages.isFetchNextPageError,
     pages.data?.pages.length,
     pages.fetchNextPage,
   ]);
