@@ -518,6 +518,41 @@ export function DiscoverStage({
   }, [stage, wide]);
   const rows = wide ? landscapeRows : 2;
   const pageSize = wide ? cols * rows : TV_PAGE;
+  const [railInset, setRailInset] = React.useState(0);
+  React.useLayoutEffect(() => {
+    if (!stage) return;
+    const measure = () => {
+      const rail = document.querySelector<HTMLElement>('[data-ui="tv-rail"]');
+      if (!rail) {
+        setRailInset(0);
+        return;
+      }
+      // The focus shade is wider than the rail and must not push the deck.
+      const panel =
+        rail.querySelector<HTMLElement>(':scope > [data-surface]') ?? rail;
+      const box = panel.getBoundingClientRect();
+      const right = box.right > 0 && box.width > 1 ? box.right : 0;
+      // Leave room for the deck card's focus ring past the rail.
+      setRailInset(right > 0 ? Math.ceil(right + 12) : 0);
+    };
+    measure();
+    const rail = document.querySelector('[data-ui="tv-rail"]');
+    const observer = new ResizeObserver(measure);
+    if (rail) {
+      observer.observe(rail);
+      const panel = rail.querySelector('[data-surface]');
+      if (panel) observer.observe(panel);
+    }
+    const later = window.setTimeout(measure, 240);
+    window.addEventListener('focusin', measure);
+    window.addEventListener('focusout', measure);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(later);
+      window.removeEventListener('focusin', measure);
+      window.removeEventListener('focusout', measure);
+    };
+  }, [stage]);
   const saved = viewId ? readDiscoverSpot(viewId) : null;
   const [hero, setHero] = React.useState<BaseItemDto | undefined>(items[0]);
   const restoreIndex = React.useRef<number | null>(saved?.index ?? null);
@@ -1016,7 +1051,17 @@ export function DiscoverStage({
         data-nav-start
         className="relative flex h-[calc(100dvh-var(--top-bar,0px))] overflow-hidden bg-[var(--background,#09090b)]"
       >
-        <section className="relative h-full w-[38%] min-w-[16rem] shrink-0">
+        <section
+          className="relative h-full w-[38%] min-w-[16rem] shrink-0"
+          style={
+            railInset
+              ? {
+                  width: `calc(38% + ${railInset}px)`,
+                  paddingInlineStart: railInset,
+                }
+              : undefined
+          }
+        >
           <TvDeck
             items={pageItems}
             frontId={hero?.Id}
