@@ -108,6 +108,93 @@ export function programmeMentionsTeam(title: string, team: string): boolean {
   return fold(title).includes(needle);
 }
 
+/** Guide text classified into a sport. Order matters: specific leagues before generic football. */
+export const SPORT_KINDS = [
+  {
+    id: 'american-football',
+    pattern: /\b(american football|nfl|ncaa football)\b/i,
+  },
+  { id: 'basketball', pattern: /\b(basketball|nba|wnba|euroleague)\b/i },
+  { id: 'baseball', pattern: /\b(baseball|mlb)\b/i },
+  { id: 'hockey', pattern: /\b(ice hockey|hockey|nhl)\b/i },
+  { id: 'tennis', pattern: /\b(tennis|atp|wta|wimbledon)\b/i },
+  { id: 'golf', pattern: /\b(golf|pga|lpga|ryder cup)\b/i },
+  { id: 'cricket', pattern: /\b(cricket|t20|\bipl\b)\b/i },
+  { id: 'rugby', pattern: /\b(rugby|six nations)\b/i },
+  { id: 'f1', pattern: /\b(formula\s*1|\bf1\b|formula one)\b/i },
+  {
+    id: 'motorsport',
+    pattern: /\b(motorsport|motogp|nascar|indycar|formula e)\b/i,
+  },
+  { id: 'mma', pattern: /\b(mma|ufc|bellator)\b/i },
+  { id: 'boxing', pattern: /\bboxing\b/i },
+  {
+    id: 'football',
+    pattern:
+      /\b(football|soccer|premier league|la liga|serie a|bundesliga|ligue 1|mls|champions league|world cup)\b/i,
+  },
+] as const;
+
+export type SportKindId = (typeof SPORT_KINDS)[number]['id'] | 'other';
+
+const LEAGUES = [
+  'UEFA Champions League',
+  'Premier League',
+  'La Liga',
+  'Bundesliga',
+  'Serie A',
+  'Ligue 1',
+  'MLS',
+  'NBA',
+  'WNBA',
+  'NFL',
+  'MLB',
+  'NHL',
+  'UFC',
+  'Formula 1',
+  'Wimbledon',
+].map((name) => ({ name, pattern: new RegExp(`\\b${name}\\b`, 'i') }));
+
+export function sportKindOf(
+  ...parts: (string | null | undefined)[]
+): SportKindId {
+  const text = parts.filter(Boolean).join(' ');
+  return SPORT_KINDS.find((kind) => kind.pattern.test(text))?.id ?? 'other';
+}
+
+export function leagueOf(
+  ...parts: (string | null | undefined)[]
+): string | undefined {
+  const text = parts.filter(Boolean).join(' ');
+  return LEAGUES.find((league) => league.pattern.test(text))?.name;
+}
+
+export function eventFollowsTeams(
+  event: Pick<SportsEvent, 'programmes' | 'title'>,
+  teams: string[]
+): boolean {
+  if (!teams.length) return false;
+  return teams.some(
+    (team) =>
+      programmeMentionsTeam(event.title, team) ||
+      event.programmes.some((programme) =>
+        programmeMentionsTeam(programme.title, team)
+      )
+  );
+}
+
+/** Followed teams first, then the order the events were given. */
+export function followedFirst(
+  events: SportsEvent[],
+  teams: string[]
+): SportsEvent[] {
+  if (!teams.length) return events;
+  return [...events].sort(
+    (a, b) =>
+      Number(eventFollowsTeams(b, teams)) - Number(eventFollowsTeams(a, teams))
+  );
+}
+
 /**
  * Groups guide programmes into events. The same title overlapping in time is
  * one event; channels are ordered favourite first, then the given channel order.

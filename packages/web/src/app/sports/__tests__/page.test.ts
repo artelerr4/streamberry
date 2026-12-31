@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import {
+  eventFollowsTeams,
+  followedFirst,
+  groupSportsEvents,
+  leagueOf,
+  sportKindOf,
+} from '@aiostreams/core/src/jellyfin/sports';
+
+const now = Date.parse('2026-12-31T18:00:00Z');
+
+describe('Sports page grouping', () => {
+  it('groups a game, names its sport and league, and lists followed teams first', () => {
+    const events = groupSportsEvents(
+      [
+        {
+          id: 'a',
+          title: 'Premier League: Arsenal vs Chelsea',
+          start: now - 1000,
+          end: now + 1000,
+          channelId: 'sky',
+          channelName: 'Sky Sports',
+        },
+        {
+          id: 'b',
+          title: 'Lakers vs Celtics',
+          start: now + 2000,
+          end: now + 3000,
+          channelId: 'nba',
+          channelName: 'NBA TV',
+        },
+      ],
+      [
+        { id: 'sky', name: 'Sky Sports' },
+        { id: 'nba', name: 'NBA TV' },
+      ],
+      now
+    );
+    expect(sportKindOf(events[0]!.title)).toBe('football');
+    expect(leagueOf(events[0]!.title)).toBe('Premier League');
+    expect(eventFollowsTeams(events[1]!, ['Lakers'])).toBe(true);
+    expect(
+      followedFirst(events, ['Lakers']).map((event) => event.title)
+    ).toEqual(['Lakers vs Celtics', 'Premier League: Arsenal vs Chelsea']);
+    expect(events[0]!.channelIds[0]).toBe('sky');
+  });
+});
