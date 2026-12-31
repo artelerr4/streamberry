@@ -432,61 +432,65 @@ async function programmeItems(
   if (cacheable) {
     const pending = kidsGuideInflight.get(cacheKey);
     if (pending) return pageOf(await pending);
-    kidsGuideInflight.set(
-      cacheKey,
-      new Promise<JellyfinItem[]>((resolve, reject) => {
-        finishBuild = resolve;
-        failBuild = reject;
-      })
-    );
+    const building = new Promise<JellyfinItem[]>((resolve, reject) => {
+      finishBuild = resolve;
+      failBuild = reject;
+    });
+    // A failed build rejects waiters; keep that rejection from going unhandled
+    // when this request is the only one.
+    building.catch(() => undefined);
+    kidsGuideInflight.set(cacheKey, building);
   }
   let items: JellyfinItem[] = [];
   let builtThrough = 0;
-  for (;;) {
-    const guide = await programmesFor(
-      engine,
-      ctx.scope(),
-      channels.slice(builtThrough).map((c) => c.meta),
-      from,
-      to
-    );
-    for (const { meta, number } of channels.slice(builtThrough)) {
-      const found = guide.get(keyOf(meta));
-      const channelMeta = { ...meta, ...found?.meta };
-      const channel = buildChannelItem(ctx.build, channelMeta, { number });
-      for (const p of found?.programmes ?? []) {
-        if (minStart !== undefined && p.start < minStart) continue;
-        if (maxStart !== undefined && p.start > maxStart) continue;
-        if (minEnd !== undefined && p.end < minEnd) continue;
-        if (maxEnd !== undefined && p.end > maxEnd) continue;
-        if (airing !== undefined && (p.start <= now && now < p.end) !== airing)
-          continue;
-        if (aired !== undefined && p.end <= now !== aired) continue;
-        if (genres.size && !p.genres.some((g) => genres.has(g.toLowerCase())))
-          continue;
-        const item = buildProgramItem(ctx.build, channelMeta, p, channel);
-        if (flags.some((f) => item[f] !== flag(req, f))) continue;
-        items.push(item);
-      }
-    }
-    builtThrough = channels.length;
-    // Sort happens after the guide is read. Stopping once enough programmes
-    // have passed the kids filter can drop a later channel that sorts onto
-    // this page.
-    if (!kids || named.length) break;
-    const before = channels.length;
-    await readChannels(UNNAMED_CHANNELS);
-    if (channels.length === before) break;
-  }
-  items = await filterKidsItems(ctx, items, language);
-  if (!sortBy.includes('sortname') && !sortBy.includes('name'))
-    items.sort(
-      (a, b) =>
-        Date.parse(String(a.StartDate)) - Date.parse(String(b.StartDate))
-    );
-  else items.sort((a, b) => String(a.Name).localeCompare(String(b.Name)));
-  if (descending) items = items.reverse();
   try {
+    for (;;) {
+      const guide = await programmesFor(
+        engine,
+        ctx.scope(),
+        channels.slice(builtThrough).map((c) => c.meta),
+        from,
+        to
+      );
+      for (const { meta, number } of channels.slice(builtThrough)) {
+        const found = guide.get(keyOf(meta));
+        const channelMeta = { ...meta, ...found?.meta };
+        const channel = buildChannelItem(ctx.build, channelMeta, { number });
+        for (const p of found?.programmes ?? []) {
+          if (minStart !== undefined && p.start < minStart) continue;
+          if (maxStart !== undefined && p.start > maxStart) continue;
+          if (minEnd !== undefined && p.end < minEnd) continue;
+          if (maxEnd !== undefined && p.end > maxEnd) continue;
+          if (
+            airing !== undefined &&
+            (p.start <= now && now < p.end) !== airing
+          )
+            continue;
+          if (aired !== undefined && p.end <= now !== aired) continue;
+          if (genres.size && !p.genres.some((g) => genres.has(g.toLowerCase())))
+            continue;
+          const item = buildProgramItem(ctx.build, channelMeta, p, channel);
+          if (flags.some((f) => item[f] !== flag(req, f))) continue;
+          items.push(item);
+        }
+      }
+      builtThrough = channels.length;
+      // Sort happens after the guide is read. Stopping once enough programmes
+      // have passed the kids filter can drop a later channel that sorts onto
+      // this page.
+      if (!kids || named.length) break;
+      const before = channels.length;
+      await readChannels(UNNAMED_CHANNELS);
+      if (channels.length === before) break;
+    }
+    items = await filterKidsItems(ctx, items, language);
+    if (!sortBy.includes('sortname') && !sortBy.includes('name'))
+      items.sort(
+        (a, b) =>
+          Date.parse(String(a.StartDate)) - Date.parse(String(b.StartDate))
+      );
+    else items.sort((a, b) => String(a.Name).localeCompare(String(b.Name)));
+    if (descending) items = items.reverse();
     if (cacheable) await writeKidsGuide(cacheKey, items);
     finishBuild?.(items);
     return pageOf(items);
