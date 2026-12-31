@@ -1,0 +1,31 @@
+/* eslint-disable lingui/no-unlocalized-strings -- unit test names */
+import { describe, expect, it } from 'vitest';
+import { visiblePlaybackError } from '../banner';
+
+const RATE_LIMIT = '⚠️ Rate limit exceeded. Wait a few minutes and try again.';
+
+describe('live playback banner', () => {
+  it('keeps a rate-limit error while the channel has not started', () => {
+    expect(visiblePlaybackError(RATE_LIMIT, false, true)).toBe(RATE_LIMIT);
+  });
+
+  it('clears a rate-limit banner once the live channel is playing', () => {
+    expect(visiblePlaybackError(RATE_LIMIT, true, true)).toBeNull();
+  });
+
+  it('clears a rate-limit banner once any playback has started', () => {
+    expect(
+      visiblePlaybackError(
+        'the link answered HTTP 429 (too many requests)',
+        true,
+        false
+      )
+    ).toBeNull();
+  });
+
+  it('keeps a later failure on a title that is not live', () => {
+    expect(visiblePlaybackError('the stream stalled', true, false)).toBe(
+      'the stream stalled'
+    );
+  });
+});

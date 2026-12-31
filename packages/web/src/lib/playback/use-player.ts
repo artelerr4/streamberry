@@ -38,6 +38,7 @@ import type {
 } from './engine';
 import { usePlayheadWriter } from './playhead';
 import { shortOfTitle } from './sources';
+import { visiblePlaybackError } from './banner';
 import { thumbnailFeed } from './thumbnails';
 import { chooseTracks, serverFacts, trackFacts } from './track-picks';
 import { createLive } from '@/lib/live-value';
@@ -319,8 +320,17 @@ export function usePlayer(
 
   handle.current = (event) => {
     switch (event.type) {
-      case 'state':
-        return patch(event.state);
+      case 'state': {
+        const started = event.state.started ?? live.current.started;
+        const error = visiblePlaybackError(
+          live.current.error,
+          started,
+          !!latest.current.source.IsInfiniteStream
+        );
+        return patch(
+          error === live.current.error ? event.state : { ...event.state, error }
+        );
+      }
       case 'position':
         return playhead.set(event);
       case 'tracks':

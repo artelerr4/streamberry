@@ -9,7 +9,6 @@ import {
   runtimeForLookup,
   couldHaveSegments,
   programmeTarget,
-  isChannel,
   isMemoFresh,
   offeredSources,
   playableSources,
@@ -51,6 +50,7 @@ import {
   resolvePlayback,
 } from './resolve.js';
 import { stremioStreamRateLimiter } from '../../middlewares/ratelimit.js';
+import { livePressSkipsStreamLimiter } from './live-limit.js';
 
 const logger = createLogger('jellyfin');
 const router: Router = Router({ mergeParams: true });
@@ -278,14 +278,14 @@ function hasSegments(ctx: JellyfinRequestContext, memo: PlaybackMemo): boolean {
  */
 async function livePlayback(loc: Located): Promise<boolean> {
   const descriptor = loc.descriptor;
+  if (livePressSkipsStreamLimiter(descriptor)) return true;
   if (descriptor.k !== 'movie' && descriptor.k !== 'episode') return false;
-  if (descriptor.t === 'tv' || descriptor.t === 'channel') return true;
   const meta = await getMeta(
     loc.ctx,
     descriptor.t,
     descriptor.k === 'movie' ? (descriptor.p ?? descriptor.i) : descriptor.i
   ).catch(() => null);
-  return isChannel(descriptor.t, meta);
+  return livePressSkipsStreamLimiter(descriptor, meta);
 }
 
 async function playbackInfo(req: Request, res: Response) {
