@@ -108,11 +108,15 @@ function HeroArt({
   const [shownFit, setShownFit] = React.useState(fit);
   const [prev, setPrev] = React.useState<string | null>(null);
   React.useEffect(() => {
-    if (!src || src === shown) return;
+    if (!src) return;
+    if (src === shown) {
+      if (fit !== shownFit) setShownFit(fit);
+      return;
+    }
     setPrev(shown);
     setShown(src);
     setShownFit(fit);
-  }, [src, shown, fit]);
+  }, [src, shown, fit, shownFit]);
   const contain = shownFit === 'contain';
   return (
     <div

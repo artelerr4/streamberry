@@ -83,8 +83,9 @@ export function Backdrop({
         }))
       }
       className={cn(
-        'absolute inset-0 h-full w-full',
-        contain ? 'object-contain' : 'object-cover',
+        contain
+          ? 'absolute inset-x-0 top-0 h-[38vh] w-full object-contain lg:inset-0 lg:h-full'
+          : 'absolute inset-0 h-full w-full object-cover',
         loaded && arrived.late && 'transition-opacity duration-700',
         wash ? 'scale-125 blur-3xl saturate-150' : contain ? '' : 'object-top',
         !loaded ? 'opacity-0' : wash ? 'opacity-50' : 'opacity-100'
@@ -136,7 +137,10 @@ export function Backdrop({
       {wash && !moving ? (
         image
       ) : contain ? (
-        image
+        <>
+          {image}
+          {moving}
+        </>
       ) : (
         <BackdropFrame
           className={
