@@ -55,13 +55,52 @@ const KIDS_GUIDE_CHUNK_BYTES = 1_500_000;
 const KIDS_GUIDE_TTL = 60;
 const kidsGuideMeta = Cache.getInstance<
   string,
-  { chunks: number; total: number }
+  { chunks: number; total: number; generation: string }
 >('jellyfin-kids-guide-meta', 200, 'memory');
 const kidsGuideChunks = Cache.getInstance<string, JellyfinItem[]>(
   'jellyfin-kids-guide',
   2_000,
   'memory'
 );
+const kidsGuideInflight = new Map<string, Promise<JellyfinItem[]>>();
+
+async function readKidsGuide(
+  cacheKey: string
+): Promise<JellyfinItem[] | undefined> {
+  const meta = await kidsGuideMeta.get(cacheKey).catch(() => undefined);
+  if (!meta) return undefined;
+  const cached: JellyfinItem[] = [];
+  for (let i = 0; i < meta.chunks; i++) {
+    const chunk = await kidsGuideChunks
+      .get(`${cacheKey}|${meta.generation}|${i}`)
+      .catch(() => undefined);
+    if (!chunk) return undefined;
+    cached.push(...chunk);
+  }
+  return cached;
+}
+
+async function writeKidsGuide(
+  cacheKey: string,
+  items: JellyfinItem[]
+): Promise<void> {
+  const generation = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  const chunks = kidsGuideChunksOf(items);
+  await Promise.all(
+    chunks.map((chunk, i) =>
+      kidsGuideChunks
+        .set(`${cacheKey}|${generation}|${i}`, chunk, KIDS_GUIDE_TTL)
+        .catch(() => undefined)
+    )
+  );
+  await kidsGuideMeta
+    .set(
+      cacheKey,
+      { chunks: chunks.length, total: items.length, generation },
+      KIDS_GUIDE_TTL
+    )
+    .catch(() => undefined);
+}
 
 function kidsGuideChunksOf(items: JellyfinItem[]): JellyfinItem[][] {
   const chunks: JellyfinItem[][] = [];
@@ -372,32 +411,34 @@ async function programmeItems(
     descending ? 'desc' : 'asc',
     `${Math.floor(from / 30_000)}:${Math.floor(to / 30_000)}`,
   ].join('|');
+  const pageOf = (all: JellyfinItem[]) => {
+    const pageLimit = requestedLimit
+      ? limit
+      : kids && !named.length
+        ? Math.min(UNNAMED_CHANNELS, all.length || 1)
+        : all.length || 1;
+    return {
+      items: all.slice(startIndex, startIndex + pageLimit),
+      total: all.length,
+      startIndex,
+    };
+  };
+  let finishBuild: ((items: JellyfinItem[]) => void) | undefined;
+  let failBuild: ((error: unknown) => void) | undefined;
   if (cacheable) {
-    const meta = await kidsGuideMeta.get(cacheKey).catch(() => undefined);
-    if (meta) {
-      const cached: JellyfinItem[] = [];
-      let complete = true;
-      for (let i = 0; i < meta.chunks; i++) {
-        const chunk = await kidsGuideChunks
-          .get(`${cacheKey}|${i}`)
-          .catch(() => undefined);
-        if (!chunk) {
-          complete = false;
-          break;
-        }
-        cached.push(...chunk);
-      }
-      if (complete) {
-        const pageLimit = requestedLimit
-          ? limit
-          : Math.min(UNNAMED_CHANNELS, cached.length || 1);
-        return {
-          items: cached.slice(startIndex, startIndex + pageLimit),
-          total: meta.total,
-          startIndex,
-        };
-      }
-    }
+    const cached = await readKidsGuide(cacheKey);
+    if (cached) return pageOf(cached);
+  }
+  if (cacheable) {
+    const pending = kidsGuideInflight.get(cacheKey);
+    if (pending) return pageOf(await pending);
+    kidsGuideInflight.set(
+      cacheKey,
+      new Promise<JellyfinItem[]>((resolve, reject) => {
+        finishBuild = resolve;
+        failBuild = reject;
+      })
+    );
   }
   let items: JellyfinItem[] = [];
   let builtThrough = 0;
@@ -445,33 +486,16 @@ async function programmeItems(
     );
   else items.sort((a, b) => String(a.Name).localeCompare(String(b.Name)));
   if (descending) items = items.reverse();
-  if (cacheable) {
-    const chunks = kidsGuideChunksOf(items);
-    await kidsGuideMeta
-      .set(
-        cacheKey,
-        { chunks: chunks.length, total: items.length },
-        KIDS_GUIDE_TTL
-      )
-      .catch(() => undefined);
-    await Promise.all(
-      chunks.map((chunk, i) =>
-        kidsGuideChunks
-          .set(`${cacheKey}|${i}`, chunk, KIDS_GUIDE_TTL)
-          .catch(() => undefined)
-      )
-    );
+  try {
+    if (cacheable) await writeKidsGuide(cacheKey, items);
+    finishBuild?.(items);
+    return pageOf(items);
+  } catch (error) {
+    failBuild?.(error);
+    throw error;
+  } finally {
+    if (cacheable) kidsGuideInflight.delete(cacheKey);
   }
-  const pageLimit = requestedLimit
-    ? limit
-    : kids
-      ? Math.min(UNNAMED_CHANNELS, items.length || 1)
-      : items.length || 1;
-  return {
-    items: items.slice(startIndex, startIndex + pageLimit),
-    total: items.length,
-    startIndex,
-  };
 }
 
 async function sportsGuideItems(
