@@ -38,6 +38,8 @@ export interface KidsTitle {
   Type?: string;
   Name?: string | null;
   ChannelName?: string | null;
+  ChannelGenres?: string[] | null;
+  ChannelOfficialRating?: string | null;
   OfficialRating?: string | null;
   CustomRating?: string | null;
   Genres?: string[] | null;
@@ -139,7 +141,11 @@ export function kidsAllows(
   }
   if (
     title.Type === 'Program' &&
-    !kidsAllowsChannelGroup(title.ChannelName)
+    isAdultChannel({
+      Name: title.ChannelName,
+      Genres: title.ChannelGenres,
+      OfficialRating: title.ChannelOfficialRating,
+    })
   ) {
     return false;
   }

@@ -69,6 +69,9 @@ async function rated(
   item: JellyfinItem,
   language: string
 ): Promise<JellyfinItem> {
+  // A channel id can resolve to a movie or series certification. That rating
+  // is not the channel's, and using it would hide an otherwise visible channel.
+  if (item.Type === 'TvChannel' || item.Type === 'LiveTvChannel') return item;
   const filledKnown = await fillTitleRating(
     ctx.userData,
     {

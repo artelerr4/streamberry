@@ -731,6 +731,8 @@ export function buildProgramItem(
     Overview: programme.overview,
     ChannelId: channel.Id,
     ChannelName: channel.Name,
+    ChannelGenres: channel.Genres,
+    ChannelOfficialRating: channel.OfficialRating,
     ChannelNumber: channel.ChannelNumber,
     ChannelPrimaryImageTag: (channel.ImageTags as { Primary?: string })
       ?.Primary,

@@ -101,6 +101,16 @@ describe('kids policy', () => {
       }),
       false
     );
+    assert.equal(
+      kidsAllows(policy, {
+        Type: 'Program',
+        Name: 'Kids Show',
+        ChannelName: 'Late Night',
+        ChannelGenres: ['Adult'],
+        OfficialRating: 'PG',
+      }),
+      false
+    );
   });
 
   it('does not turn kids mode on for existing profiles', () => {
