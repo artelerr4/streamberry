@@ -31,6 +31,9 @@ import {
   kidsAllows,
   kidsAllowsChannelGroup,
   kidsPolicyOf,
+  fillTitleRating,
+  regionOf,
+  strictestKnownAge,
 } from '@aiostreams/core';
 import { jf, param, qb, qi, qlist, qs } from './context.js';
 import type { JellyfinRequestContext } from './context.js';
@@ -407,13 +410,6 @@ router.get(
 
 const FLAGS = ['IsMovie', 'IsSeries', 'IsNews', 'IsKids', 'IsSports'];
 
-function coveringDays(from: number, to: number): { from: number; to: number } {
-  const start = Math.floor(from / DAY_MS) * DAY_MS;
-  let end = Math.ceil(to / DAY_MS) * DAY_MS;
-  if (end <= start) end = start + DAY_MS;
-  return { from: start, to: end };
-}
-
 const FLAG_GENRES: [string, RegExp][] = [
   ['IsMovie', /\b(movie|film)s?\b/i],
   ['IsNews', /\bnews\b/i],
@@ -454,6 +450,7 @@ async function kidsProgrammesFromGuide(
     ])
   );
   const kept: LiveGuideSnapshot['programmes'] = [];
+  const candidates: LiveGuideSnapshot['programmes'] = [];
   for (const entry of snapshot.programmes) {
     const p = entry.programme;
     if (p.end <= opts.from || p.start >= opts.to) continue;
@@ -487,32 +484,82 @@ async function kidsProgrammesFromGuide(
       ),
     };
     if (opts.flags.some((name) => flags[name] !== flag(req, name))) continue;
-    const id =
-      policy && (policy.approvals.size || sessionHasUnlocks(ctx))
-        ? encodeItemId({
-            k: 'program',
-            t: entry.channel.type,
-            i: entry.channel.id,
-            at: p.start,
-          })
-        : '';
+    candidates.push(entry);
+  }
+  const region = regionOf(language);
+  const allows = (
+    entry: LiveGuideSnapshot['programmes'][number],
+    rating: string | undefined,
+    id: string
+  ) =>
+    !policy ||
+    isUnlocked(ctx, id) ||
+    kidsAllows(policy, {
+      Id: id,
+      Type: 'Program',
+      Name: entry.programme.title,
+      OfficialRating: rating,
+      Genres: entry.programme.genres,
+      ProviderIds: entry.programme.imdbId
+        ? { Imdb: entry.programme.imdbId }
+        : undefined,
+      ChannelName: entry.channelMeta.name ?? entry.channel.name,
+      ChannelGenres: entry.channelMeta.genres ?? entry.channel.genres ?? [],
+      ChannelOfficialRating: entry.channelMeta.certification,
+    });
+  const pending: LiveGuideSnapshot['programmes'] = [];
+  for (const entry of candidates) {
+    const id = encodeItemId({
+      k: 'program',
+      t: entry.channel.type,
+      i: entry.channel.id,
+      at: entry.programme.start,
+    });
     if (
       policy &&
-      !isUnlocked(ctx, id) &&
-      !kidsAllows(policy, {
-        Id: id || undefined,
-        Type: 'Program',
-        Name: p.title,
-        OfficialRating: p.certification,
-        Genres: p.genres,
-        ChannelName: entry.channelMeta.name ?? entry.channel.name,
-        ChannelGenres: channelGenres,
-        ChannelOfficialRating: entry.channelMeta.certification,
-      })
-    )
+      strictestKnownAge(entry.programme.certification, region) == null &&
+      entry.programme.imdbId
+    ) {
+      pending.push(entry);
       continue;
-    kept.push(entry);
+    }
+    if (allows(entry, entry.programme.certification, id)) kept.push(entry);
   }
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(6, pending.length) }, async () => {
+      for (let i = next++; i < pending.length; i = next++) {
+        const entry = pending[i]!;
+        const id = encodeItemId({
+          k: 'program',
+          t: entry.channel.type,
+          i: entry.channel.id,
+          at: entry.programme.start,
+        });
+        const filled = await fillTitleRating(
+          ctx.userData,
+          {
+            Id: id,
+            Type: 'Program',
+            Name: entry.programme.title,
+            OfficialRating: entry.programme.certification,
+            ProviderIds: { Imdb: entry.programme.imdbId! },
+          },
+          language
+        );
+        const rating = filled.OfficialRating ?? entry.programme.certification;
+        if (!allows(entry, rating, id)) continue;
+        kept.push(
+          rating === entry.programme.certification
+            ? entry
+            : {
+                ...entry,
+                programme: { ...entry.programme, certification: rating },
+              }
+        );
+      }
+    })
+  );
   if (!opts.sortBy.includes('sortname') && !opts.sortBy.includes('name'))
     kept.sort((a, b) => a.programme.start - b.programme.start);
   else
@@ -531,12 +578,18 @@ async function kidsProgrammesFromGuide(
       listed?.meta ?? entry.channelMeta,
       { number: listed?.number }
     );
-    return buildProgramItem(
+    const item = buildProgramItem(
       ctx.build,
       entry.channelMeta,
       entry.programme,
       channel
     );
+    if (entry.catchup)
+      item.aiostreams = {
+        ...(item.aiostreams as object),
+        catchup: true,
+      };
+    return item;
   });
   return { items, total: kept.length, startIndex: opts.startIndex };
 }
@@ -622,7 +675,12 @@ async function programmeItems(
   const genre = named.length ? undefined : await groupOf(req, ctx);
   if (kids && !named.length) {
     if (genre === '') return { items: [], total: 0, startIndex };
-    const window = coveringDays(from, to);
+    // Keep the prepared window on the request itself. Expanding it to whole
+    // UTC days can reach past a listing schedule and force a second guide read.
+    const window = {
+      from: Math.floor(from / 30_000) * 30_000,
+      to: Math.ceil(to / 30_000) * 30_000,
+    };
     if (startIndex === 0) warmSportsGuide(req, engine, ctx.scope(), ctx);
     const snapshot =
       (await peekLiveGuide(ctx.scope(), window.from, window.to)) ??

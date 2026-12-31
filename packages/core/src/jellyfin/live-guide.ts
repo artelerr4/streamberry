@@ -13,7 +13,6 @@ import {
   caughtUp,
   listAllChannels,
   programmesFor,
-  programmesOf,
   type ChannelGuide,
   type ListedChannel,
   type Programme,
@@ -90,6 +89,7 @@ function slimMeta(meta: MetaPreview): MetaPreview {
     ...(typeof meta.certification === 'string' && meta.certification
       ? { certification: meta.certification }
       : {}),
+    ...(meta.behaviorHints ? { behaviorHints: meta.behaviorHints } : {}),
   } as MetaPreview;
 }
 
@@ -294,25 +294,6 @@ async function writeLiveGuide(
   );
 }
 
-function programmesFromListed(
-  channels: ListedChannel[],
-  from: number,
-  to: number
-): Map<string, ChannelGuide> | undefined {
-  if (!channels.some((listed) => programmesOf(listed.meta).length))
-    return undefined;
-  const guide = new Map<string, ChannelGuide>();
-  for (const { meta } of channels) {
-    guide.set(`${meta.type}|${meta.id}`, {
-      meta,
-      programmes: programmesOf(meta).filter(
-        (programme) => programme.end > from && programme.start < to
-      ),
-    });
-  }
-  return guide;
-}
-
 async function readProgrammes(
   engine: AIOStreams,
   scope: string,
@@ -320,8 +301,6 @@ async function readProgrammes(
   from: number,
   to: number
 ): Promise<{ guide: Map<string, ChannelGuide>; partial: boolean }> {
-  const held = programmesFromListed(channels, from, to);
-  if (held) return { guide: held, partial: false };
   const guide = new Map<string, ChannelGuide>();
   const batches: ListedChannel[][] = [];
   for (let i = 0; i < channels.length; i += PROGRAMME_BATCH)

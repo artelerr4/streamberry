@@ -22,7 +22,6 @@ import {
   searchDeadline,
   supportsExtra,
 } from './library.js';
-import { config as appConfig } from '../config/index.js';
 import { channelNameMatches } from './channel-name.js';
 import { msToTicks } from './media.js';
 import type {
@@ -227,11 +226,23 @@ async function lineupOf(
   const cached = await lineups.get(key).catch(() => undefined);
   if (cached && (cached.done || cached.channels.length >= want)) return cached;
   const lineup: Lineup = cached
-    ? { ...cached, channels: [...cached.channels], skips: [...cached.skips] }
+    ? {
+        ...cached,
+        channels: [...cached.channels],
+        skips: [...cached.skips],
+        failed: false,
+      }
     : { channels: [], skips: [], next: 0, done: false, placed: 0 };
   const seen = new Set(lineup.channels.map((c) => `${c.type}|${c.id}`));
   let pages = 0;
-  const take = (page: MetaPreview[], skip: number) => {
+  while (!lineup.done && lineup.channels.length < want && pages < MAX_PAGES) {
+    const page = await readPageOrFail(engine, catalog, lineup.next, genre);
+    pages++;
+    // Do not cache a failed read as the end of this playlist.
+    if (!page) {
+      lineup.failed = true;
+      return lineup;
+    }
     let fresh = 0;
     for (const meta of page) {
       const id = `${meta?.type}|${meta?.id}`;
@@ -240,59 +251,11 @@ async function lineupOf(
       // Keep a schedule the catalog already returned, so the guide is not
       // fetched a second time for the same channels.
       lineup.channels.push({ ...meta });
-      lineup.skips.push(skip);
+      lineup.skips.push(lineup.next);
       fresh++;
     }
-    lineup.next = skip + page.length;
+    lineup.next += page.length;
     if (!fresh || !supportsExtra(catalog, 'skip')) lineup.done = true;
-    return fresh;
-  };
-  if (!lineup.done && lineup.channels.length < want && pages < MAX_PAGES) {
-    const page = await readPageOrFail(engine, catalog, lineup.next, genre);
-    pages++;
-    // Do not cache a failed read as the end of this playlist.
-    if (!page) {
-      lineup.failed = true;
-      return lineup;
-    }
-    take(page, lineup.next);
-    const pageSize = page.length;
-    const concurrency = Math.max(1, appConfig.jellyfin.catalogConcurrency);
-    while (
-      pageSize > 0 &&
-      !lineup.done &&
-      lineup.channels.length < want &&
-      pages < MAX_PAGES
-    ) {
-      const room = Math.min(
-        concurrency,
-        MAX_PAGES - pages,
-        Math.ceil((want - lineup.channels.length) / pageSize)
-      );
-      if (room <= 0) break;
-      const skips = Array.from(
-        { length: room },
-        (_, i) => lineup.next + i * pageSize
-      );
-      const batch = await Promise.all(
-        skips.map((skip) => readPageOrFail(engine, catalog, skip, genre))
-      );
-      pages += batch.length;
-      for (let i = 0; i < batch.length; i++) {
-        const next = batch[i];
-        if (!next) {
-          lineup.failed = true;
-          if (pages) await lineups.set(key, lineup, LINEUP_TTL);
-          return lineup;
-        }
-        take(next, skips[i]!);
-        if (next.length < pageSize) {
-          lineup.done = true;
-          break;
-        }
-        if (lineup.done || lineup.channels.length >= want) break;
-      }
-    }
   }
   if (pages) await lineups.set(key, lineup, LINEUP_TTL);
   return lineup;
@@ -601,7 +564,13 @@ export async function programmesFor(
   const missing: { type: string; id: string; videos?: unknown }[] = [];
   for (const channel of channels) {
     const held = programmesOf(channel);
-    if (held.length) {
+    // A listing may carry only part of the day. Use it only when that
+    // schedule covers the requested window; otherwise read the guide.
+    if (
+      held.length &&
+      held[0]!.start <= from &&
+      held[held.length - 1]!.end >= to
+    ) {
       found.set(`${channel.type}|${channel.id}`, {
         meta: channel as MetaPreview,
         programmes: held.filter((p) => p.end > from && p.start < to),
