@@ -499,21 +499,20 @@ async function kidsResumeRows(
       more: false,
     };
   }
-  let ask = Math.min(Math.max(want * 4, 48), 1000);
+  let ask = Math.min(Math.max(Math.min(want, 250) * 4, 48), 1000);
   for (;;) {
     const rows = await provider.listResume(ctx.watch, ask, kinds);
-    const items = await filterKidsItems(
-      ctx,
-      await itemsFromRows(ctx, await latestSpellings(ctx.watch, rows)),
-      language
-    );
-    if (rows.length < ask || ask >= 1000) {
-      return { rows, more: rows.length >= ask };
+    if (rows.length < ask) return { rows, more: false };
+    if (Number.isFinite(want)) {
+      const items = await filterKidsItems(
+        ctx,
+        await itemsFromRows(ctx, await latestSpellings(ctx.watch, rows)),
+        language
+      );
+      if (items.length >= want) return { rows, more: true };
     }
-    if (items.length >= want) return { rows, more: true };
-    ask = Math.min(ask * 2, 1000);
+    ask += 1000;
   }
-  return { rows: [], more: false };
 }
 
 /** Filter first for a kids profile, then take the requested page. */
@@ -946,7 +945,7 @@ async function handleItems(
             ctx,
             provider,
             isKidsProfile(ctx.profile) && !resumeOrderStable
-              ? 1000
+              ? Number.POSITIVE_INFINITY
               : startIndex + limit,
             kinds ?? ['movie', 'episode'],
             kidsLanguage(req, ctx)
