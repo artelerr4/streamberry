@@ -9,6 +9,9 @@ import type { KidsTitle } from './policy.js';
 
 const TTL = 7 * 24 * 60 * 60;
 const cache = Cache.getInstance<string, string>('kids_certification_v2');
+const tmdbIds = Cache.getInstance<string, string>('tmdb_id_conversion');
+/** SQLite rejects an oversized `IN` list, so cache reads stay in batches. */
+const CACHE_READ_BATCH = 400;
 
 export interface CertificationLookup {
   certification: string | null;
@@ -78,8 +81,113 @@ async function wikidataCertification(imdb: string): Promise<string | null> {
     await cache.set(key, '', TTL);
     return null;
   }
-  await cache.set(key, best.value, TTL);
+  await rememberCertification(key, best.value, imdb);
   return best.value;
+}
+
+async function rememberCertification(
+  key: string,
+  value: string,
+  imdb?: string | null
+): Promise<void> {
+  await cache.set(key, value, TTL);
+  if (imdb && value) await cache.set(`imdb:${imdb}`, value, TTL);
+}
+
+async function readCacheMany(
+  store: Cache<string, string>,
+  keys: string[]
+): Promise<(string | undefined)[]> {
+  const out: (string | undefined)[] = [];
+  for (let i = 0; i < keys.length; i += CACHE_READ_BATCH) {
+    out.push(...(await store.getMany(keys.slice(i, i + CACHE_READ_BATCH))));
+  }
+  return out;
+}
+
+function imdbKey(raw: string | null | undefined): string | null {
+  const value = raw?.trim().toLowerCase();
+  return value && /^tt\d+$/.test(value) ? value : null;
+}
+
+/**
+ * Certifications already stored for these IMDb ids. This reads the cache only
+ * and never calls TMDB or Wikidata, so a guide page can use a rating that a
+ * lookup already saved without waiting on the network.
+ */
+export async function peekCachedCertifications(
+  imdbIds: Iterable<string | null | undefined>
+): Promise<Map<string, string>> {
+  const ids = [
+    ...new Set(
+      [...imdbIds].map(imdbKey).filter((id): id is string => Boolean(id))
+    ),
+  ];
+  const found = new Map<string, string>();
+  if (!ids.length) return found;
+
+  const [byImdb, byWikidata] = await Promise.all([
+    readCacheMany(
+      cache,
+      ids.map((id) => `imdb:${id}`)
+    ),
+    readCacheMany(
+      cache,
+      ids.map((id) => `wd:${id}`)
+    ),
+  ]);
+  const missing: string[] = [];
+  ids.forEach((id, index) => {
+    const hit = byImdb[index] || byWikidata[index];
+    if (hit) found.set(id, hit);
+    else missing.push(id);
+  });
+  if (!missing.length) return found;
+
+  const movieKeys = missing.map((id) => {
+    const parsed = IdParser.parse(id, 'movie');
+    return parsed ? `${parsed.type}:${parsed.value}:movie` : '';
+  });
+  const seriesKeys = missing.map((id) => {
+    const parsed = IdParser.parse(id, 'series');
+    return parsed ? `${parsed.type}:${parsed.value}:series` : '';
+  });
+  const [movieIds, seriesIds] = await Promise.all([
+    readCacheMany(
+      tmdbIds,
+      movieKeys.map((key) => key || 'missing')
+    ),
+    readCacheMany(
+      tmdbIds,
+      seriesKeys.map((key) => key || 'missing')
+    ),
+  ]);
+  const tmdbLookups: { imdb: string; key: string }[] = [];
+  missing.forEach((imdb, index) => {
+    if (movieIds[index])
+      tmdbLookups.push({ imdb, key: `movie:${movieIds[index]}` });
+    if (seriesIds[index])
+      tmdbLookups.push({ imdb, key: `tv:${seriesIds[index]}` });
+  });
+  if (!tmdbLookups.length) return found;
+  const ratings = await readCacheMany(
+    cache,
+    tmdbLookups.map((entry) => entry.key)
+  );
+  tmdbLookups.forEach((entry, index) => {
+    const hit = ratings[index];
+    if (!hit) return;
+    const current = found.get(entry.imdb);
+    // A guide programme may be a film or a series. Keep the stricter mark
+    // when both TMDB caches have a rating for the same IMDb id.
+    if (
+      !current ||
+      (strictestKnownAge(hit) ?? -1) > (strictestKnownAge(current) ?? -1)
+    ) {
+      found.set(entry.imdb, hit);
+    }
+  });
+  return found;
 }
 
 async function tmdbIdOf(
@@ -131,6 +239,8 @@ export async function lookupCertification(
       const key = `${found.media}:${found.id}`;
       const cached = await cache.get(key);
       if (cached) {
+        const imdb = imdbOf(title);
+        if (imdb) await cache.set(`imdb:${imdb}`, cached, TTL);
         return {
           certification: cached,
           local: cached,
@@ -144,7 +254,7 @@ export async function lookupCertification(
               ? await tmdb.getMovieCertification(found.id, region)
               : await tmdb.getTvCertification(found.id, region);
           if (picked && strictestKnownAge(picked, region) != null) {
-            await cache.set(key, picked, TTL);
+            await rememberCertification(key, picked, imdbOf(title));
             return {
               certification: picked,
               local: picked,

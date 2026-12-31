@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+import '../index.js';
+import { initialiseConfig, config as appConfig } from '../config/index.js';
+import { closeDb, initDb } from '../db/index.js';
+import { Cache } from '../utils/cache.js';
+import { peekCachedCertifications } from './ratings.js';
+
+const certifications = Cache.getInstance<string, string>(
+  'kids_certification_v2'
+);
+const tmdbIds = Cache.getInstance<string, string>('tmdb_id_conversion');
+
+describe('cached kids certifications', () => {
+  before(async () => {
+    await initDb(appConfig.bootstrap.databaseUri);
+    await initialiseConfig();
+  });
+
+  after(async () => {
+    await closeDb();
+  });
+
+  it('returns a Wikidata rating already stored for an IMDb id', async () => {
+    await certifications.set('wd:tt0111161', 'R', 60);
+    const found = await peekCachedCertifications(['TT0111161', 'tt0000001']);
+    assert.equal(found.get('tt0111161'), 'R');
+    assert.equal(found.has('tt0000001'), false);
+  });
+
+  it('returns a TMDB rating when only the id conversion is cached', async () => {
+    await tmdbIds.set('imdbId:tt1375666:movie', '27205', 60);
+    await certifications.set('movie:27205', 'PG-13', 60);
+    const found = await peekCachedCertifications(['tt1375666']);
+    assert.equal(found.get('tt1375666'), 'PG-13');
+  });
+
+  it('ignores a cached miss and does not invent a rating', async () => {
+    await certifications.set('wd:tt9999999', '', 60);
+    const found = await peekCachedCertifications(['tt9999999']);
+    assert.equal(found.has('tt9999999'), false);
+  });
+});

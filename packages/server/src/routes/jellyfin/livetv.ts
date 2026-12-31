@@ -35,6 +35,7 @@ import {
   kidsAllowsChannelGroup,
   kidsPolicyOf,
   fillTitleRating,
+  peekCachedCertifications,
   regionOf,
   strictestKnownAge,
 } from '@aiostreams/core';
@@ -515,6 +516,26 @@ async function kidsProgrammesFromGuide(
     ? opts.limit
     : Math.min(UNNAMED_CHANNELS, candidates.length || 1);
   const region = regionOf(language);
+  // Apply certifications already in the cache for the whole candidate list
+  // before paging. A later StartIndex must see the same kept set, and a
+  // cached rating must count even when the guide itself has no mark.
+  if (policy) {
+    const pending = candidates.filter(
+      (entry) =>
+        entry.programme.imdbId &&
+        strictestKnownAge(entry.programme.certification, region) == null
+    );
+    if (pending.length) {
+      const cached = await peekCachedCertifications(
+        pending.map((entry) => entry.programme.imdbId)
+      );
+      for (const entry of pending) {
+        const id = entry.programme.imdbId?.toLowerCase();
+        const rating = id ? cached.get(id) : undefined;
+        if (rating) entry.programme.certification = rating;
+      }
+    }
+  }
   const allows = (
     entry: LiveGuideSnapshot['programmes'][number],
     rating: string | undefined,
@@ -549,8 +570,8 @@ async function kidsProgrammesFromGuide(
         })
       : '';
     const rating = entry.programme.certification;
-    // First paint uses a certification already on the guide. An unverified
-    // programme stays hidden until a later request can read a cached rating.
+    // First paint uses a certification already on the guide or in the
+    // certification cache. An unverified programme stays hidden.
     if (policy && strictestKnownAge(rating, region) == null) {
       if (entry.programme.imdbId) unverified.push(entry);
       if (!isUnlocked(ctx, id) && !(id && policy.approvals.has(id))) continue;
