@@ -226,7 +226,13 @@ internal class Stream(
         if (task.failures > 0 && !failed(task, IOException("the link stalled"))) return
         while (true) {
             val from = lock.withLock { next(source?.let { at }, task) } ?: break
-            if (waited) meter.pause()
+            if (waited) {
+                meter.pause()
+                // The cache sits idle once enough is ahead. Holding the HTTP connection
+                // lets the CDN reset it (~2.5 min here); close it and open a new one to refill.
+                retire(source)
+                source = null
+            }
             try {
                 if (source == null || at != from) {
                     if (connections++ > 0) reconnects.write(Log.INFO, "connecting again at ${from shr 20} MB")
@@ -236,7 +242,8 @@ internal class Stream(
                     at = from
                     meter.pause()
                 }
-                val n = watched(source, task) { source.read(scratch, 0, CHUNK) }
+                val reading = source ?: break
+                val n = watched(reading, task) { reading.read(scratch, 0, CHUNK) }
                 if (n == C.RESULT_END_OF_INPUT) {
                     lock.withLock {
                         if (length != C.LENGTH_UNSET.toLong() && at < length) throw EOFException("the link ended early")

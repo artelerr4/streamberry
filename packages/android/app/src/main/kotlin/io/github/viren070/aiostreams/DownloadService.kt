@@ -9,7 +9,6 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.os.SystemClock
-import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
@@ -23,9 +22,16 @@ class DownloadService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        ServiceCompat.startForeground(
-            this, NOTIFICATION, notification(this, latest), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
-        )
+        Notifications.downloads(this)
+        try {
+            ServiceCompat.startForeground(
+                this, NOTIFICATION, notification(this, latest), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+            )
+        } catch (e: RuntimeException) {
+            // A refused startForeground must not take the process down; the queue keeps going.
+            AppLog.w("downloads", "could not keep downloads in the foreground", e)
+            stopSelf()
+        }
         return START_NOT_STICKY
     }
 
@@ -36,7 +42,7 @@ class DownloadService : Service() {
 
     companion object {
         const val NOTIFICATION = 2
-        private const val CHANNEL = "downloads"
+        private const val CHANNEL = Notifications.DOWNLOADS_CHANNEL
         private const val UPDATE_MS = 1_000L
 
         @Volatile
@@ -72,10 +78,7 @@ class DownloadService : Service() {
         }
 
         fun notification(context: Context, running: List<Running>): Notification {
-            NotificationManagerCompat.from(context).createNotificationChannel(
-                NotificationChannelCompat.Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_LOW)
-                    .setName(context.getString(R.string.channel_downloads)).build(),
-            )
+            Notifications.downloads(context)
             val total = running.sumOf { it.total ?: 0 }
             val known = running.all { it.total != null } && total > 0
             val share = if (known) (running.sumOf { it.bytes } * 100 / total).toInt() else 0
@@ -83,7 +86,7 @@ class DownloadService : Service() {
                 context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
             )
             return NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(android.R.drawable.stat_sys_download)
+                .setSmallIcon(R.drawable.ic_stat_download)
                 .setContentTitle(
                     running.singleOrNull()?.title
                         ?: context.resources.getQuantityString(R.plurals.downloading_items, running.size, running.size),
