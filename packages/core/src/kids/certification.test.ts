@@ -5,6 +5,7 @@ import {
   minimumAge,
   regionOf,
   strictestAge,
+  strictestKnownAge,
 } from './certification.js';
 
 describe('kids certification ages', () => {
@@ -53,5 +54,11 @@ describe('kids certification ages', () => {
     assert.equal(regionOf('en-GB'), 'GB');
     assert.equal(regionOf('it'), 'IT');
     assert.equal(regionOf(undefined), 'US');
+  });
+
+  it('uses the strictest country meaning when the rating country is unknown', () => {
+    assert.equal(strictestKnownAge('A', 'ES'), 18);
+    assert.equal(strictestKnownAge('A', 'IN'), 18);
+    assert.equal(strictestKnownAge('PG', 'US'), 7);
   });
 });

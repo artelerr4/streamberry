@@ -3692,6 +3692,7 @@ msgstr "Kapalıysa video konumu doğrudan değiştirilir."
 
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/usage-stats.tsx
+#: src/features/kids/pin-pad.tsx
 msgid "OK"
 msgstr ""
 

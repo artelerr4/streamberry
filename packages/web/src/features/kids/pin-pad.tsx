@@ -50,11 +50,7 @@ export function KidsPinPad({
       return;
     }
     if (!/^\d$/.test(key)) return;
-    setPin((p) => {
-      const next = (p + key).slice(0, 12);
-      if (next.length === 4) submit(next);
-      return next;
-    });
+    setPin((p) => (p + key).slice(0, 12));
   };
   useAction('back', () => onCancel?.());
   React.useEffect(() => {
@@ -111,6 +107,14 @@ export function KidsPinPad({
           )
         )}
       </div>
+      <Button
+        intent="primary"
+        className="rounded-full"
+        disabled={busy || pin.length < 4}
+        onClick={() => submit(pin)}
+      >
+        <Trans>OK</Trans>
+      </Button>
       {onCancel && (
         <Button
           intent="gray-outline"

@@ -3626,6 +3626,7 @@ msgstr "Kad je opcija isključena, reprodukcija umjesto toga preskače na odgova
 
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/usage-stats.tsx
+#: src/features/kids/pin-pad.tsx
 msgid "OK"
 msgstr "U redu"
 

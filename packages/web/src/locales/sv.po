@@ -3625,6 +3625,7 @@ msgstr "Av: videon hoppar i stället."
 
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/usage-stats.tsx
+#: src/features/kids/pin-pad.tsx
 msgid "OK"
 msgstr "OK"
 

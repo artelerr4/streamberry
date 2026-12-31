@@ -2,6 +2,7 @@ import type { Request } from 'express';
 import {
   decryptString,
   fillTitleRating,
+  isKidsProfile,
   kidsAllows,
   kidsAllowsChannelGroup,
   kidsPolicyOf,
@@ -62,8 +63,7 @@ async function rated(
   item: JellyfinItem,
   language: string
 ): Promise<JellyfinItem> {
-  if (item.OfficialRating) return item;
-  const filled = await fillTitleRating(
+  const filledKnown = await fillTitleRating(
     ctx.userData,
     {
       Id: item.Id,
@@ -76,11 +76,11 @@ async function rated(
     },
     language
   );
-  if (!filled.OfficialRating) return item;
+  if (filledKnown.OfficialRating === item.OfficialRating) return item;
   return {
     ...item,
-    OfficialRating: filled.OfficialRating,
-    CustomRating: filled.CustomRating ?? item.CustomRating,
+    OfficialRating: filledKnown.OfficialRating ?? item.OfficialRating,
+    CustomRating: filledKnown.CustomRating ?? item.CustomRating,
   };
 }
 

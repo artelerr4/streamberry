@@ -10,6 +10,7 @@ import { deduplicateTitles, Metadata, MetadataTitle } from './utils.js';
 import { iso31661ToIso6391 } from '../utils/languages.js';
 import { normaliseCountryCode } from '../utils/countries.js';
 import { z } from 'zod';
+import { strictestKnownAge } from '../kids/certification.js';
 
 export type TMDBIdType = 'imdb_id' | 'tmdb_id' | 'tvdb_id';
 
@@ -1105,15 +1106,25 @@ function pickCertification(
   rows: { region: string; values: Array<string | undefined> }[],
   region: string
 ): string | null {
-  const wanted = [region.toUpperCase(), 'US'];
-  for (const code of wanted) {
-    const row = rows.find((r) => r.region.toUpperCase() === code);
-    const value = row?.values.map((v) => v?.trim()).find((v) => v);
-    if (value) return value;
-  }
+  let best: { value: string; age: number } | null = null;
+  let fallback: string | null = null;
+  const prefer = [region.toUpperCase(), 'US'];
   for (const row of rows) {
-    const value = row.values.map((v) => v?.trim()).find((v) => v);
-    if (value) return value;
+    for (const raw of row.values) {
+      const value = raw?.trim();
+      if (!value) continue;
+      const age = strictestKnownAge(value, row.region);
+      if (age == null) {
+        if (
+          !fallback &&
+          prefer.includes(row.region.toUpperCase())
+        ) {
+          fallback = value;
+        }
+        continue;
+      }
+      if (!best || age > best.age) best = { value, age };
+    }
   }
-  return null;
+  return best?.value ?? fallback;
 }

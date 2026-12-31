@@ -3,9 +3,9 @@ import { ownerOf } from '../utils/profiles.js';
 import {
   KIDS_CAP_MAX_AGE,
   isKidsCap,
-  minimumAge,
   regionOf,
   strictestAge,
+  strictestKnownAge,
   type KidsCap,
 } from './certification.js';
 
@@ -96,10 +96,8 @@ export function isApproved(policy: KidsPolicy, title: KidsTitle): boolean {
 
 export function titleAge(title: KidsTitle, region: string): number | null {
   return strictestAge(
-    minimumAge(title.OfficialRating, region),
-    minimumAge(title.CustomRating, region),
-    minimumAge(title.OfficialRating, 'US'),
-    minimumAge(title.CustomRating, 'US')
+    strictestKnownAge(title.OfficialRating, region),
+    strictestKnownAge(title.CustomRating, region)
   );
 }
 

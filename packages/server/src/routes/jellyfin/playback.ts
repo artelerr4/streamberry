@@ -24,6 +24,7 @@ import {
   type MemoPointer,
   type PlaybackMemo,
   type PlaySupport,
+  isKidsProfile,
 } from '@aiostreams/core';
 import {
   bodyField,
@@ -146,8 +147,11 @@ async function locate(
     (m) => m ?? null
   );
   const item = await itemFromDescriptor(ctx, d).catch(() => null);
-  if (item && (await kidsBlocksItem(ctx, item, kidsLanguage(req, ctx)))) {
-    return null;
+  if (isKidsProfile(ctx.profile)) {
+    // Fail closed: a metadata miss must not skip the kids check.
+    if (!item || (await kidsBlocksItem(ctx, item, kidsLanguage(req, ctx)))) {
+      return null;
+    }
   }
   return {
     ctx,

@@ -240,6 +240,15 @@ const ProfilesSchema = z.array(ProfileSchema).superRefine((profiles, ctx) => {
       issue(`Profile name "${profile.name}" looks like a configuration id.`);
     }
   }
+  const owner = profiles.find((p) => p.id === '');
+  if (
+    profiles.some((p) => p.kids) &&
+    owner &&
+    !owner.lock &&
+    !owner.parentLock
+  ) {
+    issue('A kids profile needs a parent PIN on the owner.');
+  }
 });
 
 /** No secret is stored: a key's token carries the credential itself. */

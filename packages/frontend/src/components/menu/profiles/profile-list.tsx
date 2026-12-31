@@ -596,6 +596,15 @@ export function ProfileList({
       return;
     }
     if (
+      editingOwner &&
+      others.some((p) => p.kids) &&
+      !value.lock &&
+      !value.parentLock
+    ) {
+      toast.error('Keep a parent PIN while a kids profile exists.');
+      return;
+    }
+    if (
       pinSignIn &&
       !editingOwner &&
       value.lock &&

@@ -40,6 +40,13 @@ describe('kids policy', () => {
       false
     );
     assert.equal(kidsAllows(policy, { Type: 'Movie' }), false);
+    assert.equal(
+      kidsAllows(kidsPolicyOf(kids, 'es')!, {
+        Type: 'Movie',
+        OfficialRating: 'A',
+      }),
+      false
+    );
   });
 
   it('can show unrated titles and honour a parent approval', () => {

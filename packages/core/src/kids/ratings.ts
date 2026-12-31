@@ -3,7 +3,7 @@ import { IdParser } from '../utils/id-parser.js';
 import { TMDBMetadata } from '../metadata/tmdb.js';
 import type { UserData } from '../db/schemas.js';
 import { tmdbFor } from '../jellyfin/tmdb-titles.js';
-import { minimumAge, regionOf, strictestAge } from './certification.js';
+import { regionOf, strictestAge, strictestKnownAge } from './certification.js';
 import type { KidsTitle } from './policy.js';
 
 const TTL = 7 * 24 * 60 * 60;
@@ -51,9 +51,8 @@ export async function lookupCertification(
 ): Promise<CertificationLookup> {
   const region = regionOf(language);
   const known = strictestAge(
-    minimumAge(title.OfficialRating, region),
-    minimumAge(title.CustomRating, region),
-    minimumAge(title.OfficialRating, 'US')
+    strictestKnownAge(title.OfficialRating, region),
+    strictestKnownAge(title.CustomRating, region)
   );
   if (known != null) {
     return {
@@ -84,7 +83,7 @@ export async function lookupCertification(
     return {
       certification: cached,
       local: cached,
-      age: minimumAge(cached, region) ?? minimumAge(cached, 'US'),
+      age: strictestKnownAge(cached, region),
     };
   }
   try {
@@ -96,7 +95,7 @@ export async function lookupCertification(
     return {
       certification: picked,
       local: picked,
-      age: minimumAge(picked, region) ?? minimumAge(picked, 'US'),
+      age: strictestKnownAge(picked, region),
     };
   } catch {
     return { certification: null, local: null, age: null };
@@ -108,7 +107,13 @@ export async function fillTitleRating(
   title: KidsTitle,
   language?: string | null
 ): Promise<KidsTitle> {
-  if (title.OfficialRating) return title;
+  const region = regionOf(language);
+  if (
+    strictestKnownAge(title.OfficialRating, region) != null ||
+    strictestKnownAge(title.CustomRating, region) != null
+  ) {
+    return title;
+  }
   const looked = await lookupCertification(userData, title, language);
   if (!looked.certification) return title;
   return {

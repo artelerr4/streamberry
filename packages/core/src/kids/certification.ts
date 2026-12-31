@@ -113,6 +113,27 @@ export function strictestAge(
   return known.length ? Math.max(...known) : null;
 }
 
+/**
+ * Age used when the certification's country is unknown. A mark that means
+ * different things in different countries counts as the strictest of those
+ * meanings, so a client cannot soften `A` by sending another language.
+ */
+export function strictestKnownAge(
+  certification: string | null | undefined,
+  region?: string | null
+): number | null {
+  const value = certification?.trim().toUpperCase();
+  if (!value) return null;
+  const ages: Array<number | null> = [
+    minimumAge(value, region),
+    minimumAge(value, 'US'),
+  ];
+  for (const table of Object.values(COUNTRY_AGES)) {
+    if (table[value] != null) ages.push(table[value]!);
+  }
+  return strictestAge(...ages);
+}
+
 export function isKidsCap(value: unknown): value is KidsCap {
   return (
     typeof value === 'string' &&
