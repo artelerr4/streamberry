@@ -5,7 +5,11 @@
  */
 
 import { Cache } from '../utils/cache.js';
-import { makeRequest, readBodyCapped } from '../utils/http/index.js';
+import {
+  makeRequest,
+  RateLimitedError,
+  readBodyCapped,
+} from '../utils/http/index.js';
 import { createLogger } from '../logging/logger.js';
 import { config as appConfig } from '../config/index.js';
 import type { SportKindId } from './sports.js';
@@ -151,7 +155,10 @@ async function readJson(
       { err: error instanceof Error ? error.message : String(error) },
       'sports fixture request failed'
     );
-    return { payload: undefined, skipped: false };
+    return {
+      payload: undefined,
+      skipped: error instanceof RateLimitedError,
+    };
   }
 }
 
