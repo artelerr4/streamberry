@@ -45,7 +45,7 @@ import {
   sportsFallbackChannelsReady,
   sportsUsesChannelFallback,
 } from './fallback';
-import { sportsGuideQuery } from './guide';
+import { useSportsGuideQuery } from './guide';
 import { preparedSportsSource } from './play';
 
 const PAGE = cn(
@@ -117,10 +117,9 @@ function useFallbackProgrammes(channelIds: string[], from: number, to: number) {
 }
 
 function usePreparedSportsGuide(from: number, to: number, enabled: boolean) {
-  const { client, user } = useSession();
-  const key = useKey();
+  const { user } = useSession();
   return useQuery({
-    ...sportsGuideQuery(client, user.Id ?? '', key, from, to),
+    ...useSportsGuideQuery(from, to),
     enabled: enabled && !!user.Id,
   });
 }
@@ -572,11 +571,7 @@ export function SportsGamePage({
 }) {
   const now = useNow();
   const today = midnight(now);
-  const prepared = usePreparedSportsGuide(
-    today - DAY_MS,
-    today + DAY_MS,
-    true
-  );
+  const prepared = usePreparedSportsGuide(today - DAY_MS, today + DAY_MS, true);
   const playChannel = useSportsPlay();
   const [hideScores] = useSetting(settings.interface.hideSportsScores);
   const programme = (prepared.data?.Programmes ?? []).find(

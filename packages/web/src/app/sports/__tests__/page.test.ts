@@ -11,7 +11,11 @@ import {
   sportsFallbackChannelsReady,
   sportsUsesChannelFallback,
 } from '../fallback';
-import { preparedSportsSource } from '../play';
+import {
+  preparedSportsSource,
+  sportsGuideSupportKey,
+  sportsPlaybackPending,
+} from '../play';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 
 const now = Date.parse('2026-12-31T18:00:00Z');
@@ -108,5 +112,51 @@ describe('Sports page grouping', () => {
       } as BaseItemDto)?.Id
     ).toBe('stream-1');
     expect(preparedSportsSource({ Id: 'sky' })).toBeUndefined();
+  });
+
+  it('keys a Sports day by the player support that chose its streams', () => {
+    expect(
+      sportsGuideSupportKey({
+        headers: true,
+        youtube: false,
+        torrent: true,
+        usenet: false,
+      })
+    ).toEqual([true, false, true, false]);
+    expect(
+      sportsGuideSupportKey({
+        headers: true,
+        youtube: false,
+        torrent: false,
+        usenet: false,
+      })
+    ).not.toEqual(
+      sportsGuideSupportKey({
+        headers: true,
+        youtube: false,
+        torrent: true,
+        usenet: false,
+      })
+    );
+  });
+
+  it('keeps asking for a Sports day until its channels have streams', () => {
+    expect(sportsPlaybackPending(undefined)).toBe(false);
+    expect(sportsPlaybackPending([])).toBe(false);
+    expect(sportsPlaybackPending([{ Id: 'sky' } as BaseItemDto])).toBe(true);
+    expect(
+      sportsPlaybackPending([
+        {
+          Id: 'sky',
+          MediaSources: [
+            {
+              Id: 'live-1',
+              Path: '/Videos/sky/stream',
+              aiostreams: { id: 'stream-1' },
+            },
+          ],
+        } as unknown as BaseItemDto,
+      ])
+    ).toBe(false);
   });
 });

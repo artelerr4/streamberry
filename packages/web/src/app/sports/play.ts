@@ -13,3 +13,20 @@ export function preparedSportsSource(
   const id = source.aiostreams?.id ?? source.Id;
   return id ? { ...source, Id: id } : source;
 }
+
+export function sportsGuideSupportKey(support: {
+  headers: boolean;
+  youtube: boolean;
+  torrent: boolean;
+  usenet: boolean;
+}): readonly [boolean, boolean, boolean, boolean] {
+  return [support.headers, support.youtube, support.torrent, support.usenet];
+}
+
+/** True when a prepared day still has channels without a playable stream. */
+export function sportsPlaybackPending(
+  channels: readonly BaseItemDto[] | undefined
+): boolean {
+  if (!channels?.length) return false;
+  return channels.some((channel) => !preparedSportsSource(channel));
+}
