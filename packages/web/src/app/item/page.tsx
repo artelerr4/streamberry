@@ -10,7 +10,7 @@ import {
   backgroundVideoOf,
   posterUrl,
 } from '@/lib/artwork/urls';
-import { useArtBackground } from '@/lib/artwork/background';
+import { useArtBackground, useTitleTint } from '@/lib/artwork/background';
 import { lacksDetails } from '@/lib/format';
 import { itemPath, navigate } from '@/lib/paths';
 import { PAGE_TOP, PageMessage } from '@/components/shell/page';
@@ -51,6 +51,7 @@ export function ItemPage({
   const data = item.data;
   useShowAhead(itemId, data?.Type === 'Series', seasonId);
   useArtBackground(data);
+  useTitleTint(data);
   const [season, setSeason] = React.useState<BaseItemDto>();
   useExternalReturn();
   const trailer = useItemTrailer(

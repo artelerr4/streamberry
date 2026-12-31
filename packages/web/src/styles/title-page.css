@@ -1,0 +1,155 @@
+/*
+ * Title pages take the artwork's colour, and the details layout follows the
+ * glass details reference: poster, genre chips, Play, round cast, crew,
+ * details, and more like this, on that tinted field.
+ *
+ * Loaded after a skin so these rules win on the item page only. Home,
+ * Discover, and collections keep the skin they already have.
+ */
+
+html[data-title-tint]:not(.playing) {
+  --background: var(--title-page) !important;
+}
+
+html[data-title-tint]:not(.playing) [data-ui='page-background'] {
+  background-color: var(--title-page) !important;
+  transition: background-color 600ms ease;
+}
+
+html[data-title-tint]:not(.playing) [data-ui='art-wash'] {
+  background: transparent !important;
+}
+
+/* The wash stays a browsing backdrop. Title pages use the solid tint. */
+html[data-title-tint]:not(.playing):has([data-page='item']:not([inert]))
+  [data-ui='art-wash']
+  canvas {
+  display: none !important;
+}
+
+html[data-title-tint]:not(.playing) [data-page='item'] [data-ui='item-backdrop-shade'][data-name='side'] {
+  background: linear-gradient(
+    to right,
+    var(--title-page),
+    transparent
+  ) !important;
+}
+
+html[dir='rtl'][data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='item-backdrop-shade'][data-name='side'] {
+  background: linear-gradient(
+    to left,
+    var(--title-page),
+    transparent
+  ) !important;
+}
+
+html[data-title-tint]:not(.playing) [data-page='item'] [data-ui='item-backdrop-shade'][data-name='bottom'] {
+  background: var(--title-page) !important;
+  mask-image: linear-gradient(
+    to top,
+    black,
+    rgb(0 0 0 / 0.72),
+    transparent
+  ) !important;
+  -webkit-mask-image: linear-gradient(
+    to top,
+    black,
+    rgb(0 0 0 / 0.72),
+    transparent
+  ) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-title-tint]:not(.playing) [data-ui='page-background'] {
+    transition: none;
+  }
+}
+
+/* Compact hero: poster, chips, Play. */
+[data-page='item'] [data-ui='item-poster'] {
+  display: block !important;
+}
+
+[data-page='item'] [data-ui='item-header'] {
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  min-height: 0 !important;
+}
+
+[data-page='item'] [data-ui='item-body'] {
+  padding-top: 28vh;
+}
+
+@media (min-width: 1024px) {
+  [data-page='item'] [data-ui='item-body'] {
+    padding-top: 22vh;
+  }
+}
+
+@media (max-width: 767px) {
+  [data-page='item'] [data-ui='item-header'] {
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 0.85rem !important;
+  }
+
+  [data-page='item'] [data-ui='item-poster'] {
+    width: 5.5rem !important;
+    aspect-ratio: 2 / 3;
+  }
+
+  [data-page='item'] [data-ui='item-body'] {
+    padding-top: 22vh;
+  }
+}
+
+[data-page='item'] [data-ui='item-genres'] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 0.4rem !important;
+}
+
+[data-page='item'] [data-ui='item-genres'] > * {
+  background: rgb(255 255 255 / 0.1) !important;
+  border: 1px solid rgb(255 255 255 / 0.16) !important;
+  border-radius: 9999px !important;
+  padding: 0.15rem 0.65rem !important;
+  color: #fff !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+}
+
+[data-page='item'] [data-ui='item-genres'] > *:not(:last-child)::after {
+  content: none !important;
+}
+
+[data-page='item'] [data-ui='item-action'][data-name='play'] {
+  border-radius: 9999px !important;
+}
+
+[data-page='item'] [data-ui='item-detail'] dt {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Rows keep room for a TV focus ring. */
+[data-page='item'] [data-nav-row] {
+  padding-block: 0.4rem;
+}
+
+html[data-tv] [data-page='item'] [data-ui='item-body'] {
+  padding-top: 18vh;
+  padding-inline-start: 5.75rem;
+  overflow: visible;
+}
+
+html[data-tv] [data-page='item'] [data-nav-row] {
+  padding-block: 0.65rem;
+  padding-inline: 0.45rem;
+}
+
+html[data-tv] [data-page='item'] [data-ui='item-poster'] {
+  width: 9.5rem !important;
+}

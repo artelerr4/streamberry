@@ -16,6 +16,7 @@ import { appTag } from '@/lib/community';
 import { checkCssItems, loadCss, storedCss } from '@/lib/css-items';
 import { storage } from '@/lib/storage';
 import { skinCss } from '@/styles/skins';
+import titlePageCss from '@/styles/title-page.css?raw';
 
 const CHECKED_KEY = 'aiostreams-web-css-items-checked';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -76,9 +77,17 @@ function useTakedownCheck(
 export function SkinStyles() {
   const [skin] = useSetting(settings.theme.skin);
   // Kept in the head even when empty, so a later pick still sits before server CSS.
-  if (CUSTOM_CSS_OFF) return null;
+  // Title-page rules still load in safe mode: they are the app's own layout.
+  if (CUSTOM_CSS_OFF)
+    return createPortal(
+      <style data-ui="title-page">{titlePageCss}</style>,
+      document.head
+    );
   return createPortal(
-    <style data-ui="theme-skin">{skinCss(skin)}</style>,
+    <>
+      <style data-ui="theme-skin">{skinCss(skin)}</style>
+      <style data-ui="title-page">{titlePageCss}</style>
+    </>,
     document.head
   );
 }

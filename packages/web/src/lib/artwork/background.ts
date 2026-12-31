@@ -18,6 +18,7 @@ import {
   WASH_W,
   type Wash,
 } from './wash';
+import { pageColorFromTint, paintTitlePage } from './title-color';
 
 export interface WashFrame {
   src: string;
@@ -268,6 +269,64 @@ const artSrc = (client: JellyfinClient, item: BaseItemDto) =>
   backdropUrls(client, item, { maxWidth: 300 })[0] ??
   posterUrl(client, item, { maxWidth: 160 }) ??
   undefined;
+
+/** Page colours already made from a wash, keyed by the artwork URL. */
+const titlePages = new Map<string, string>();
+const TITLE_PAGES = 40;
+/** Which title page last asked for a colour, so a swap does not flash the theme. */
+let titleTintOwner = 0;
+
+function rememberTitlePage(src: string, tint: string): string {
+  const kept = titlePages.get(src);
+  if (kept) return kept;
+  const fallback =
+    getComputedStyle(document.documentElement)
+      .getPropertyValue('--background')
+      .trim() || '#09090b';
+  const color = pageColorFromTint(tint, fallback);
+  titlePages.set(src, color);
+  if (titlePages.size > TITLE_PAGES)
+    titlePages.delete(titlePages.keys().next().value!);
+  return color;
+}
+
+/**
+ * Tints the title page from its artwork. Extraction runs off the first paint,
+ * reuses the wash cache, and falls back to the theme when there is no art.
+ */
+export function useTitleTint(item: BaseItemDto | null | undefined) {
+  const { client } = useSession();
+  const pageShown = usePageShown();
+  const src = pageShown && item ? artSrc(client, item) : undefined;
+  React.useEffect(() => {
+    const owner = ++titleTintOwner;
+    if (!src) {
+      paintTitlePage(null);
+      return;
+    }
+    const cached = titlePages.get(src);
+    if (cached) paintTitlePage(cached);
+    let live = true;
+    void frameOf(src).then((made) => {
+      if (!live) {
+        if (made) retire(made);
+        return;
+      }
+      if (!made) {
+        paintTitlePage(null);
+        return;
+      }
+      paintTitlePage(rememberTitlePage(src, made.tint));
+      retire(made);
+    });
+    return () => {
+      live = false;
+      queueMicrotask(() => {
+        if (titleTintOwner === owner) paintTitlePage(null);
+      });
+    };
+  }, [src]);
+}
 
 /** Puts the title's artwork behind the pages while it is shown; `over` for a dialog's. */
 export function useArtBackground(
