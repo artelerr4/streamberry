@@ -167,6 +167,19 @@ const ProfileSchema = z.object({
     .string()
     .regex(PROFILE_LOCK_PATTERN, 'A PIN must be 4 to 12 digits.')
     .optional(),
+  /** Off unless set. Existing profiles stay unrestricted. */
+  kids: z.boolean().optional(),
+  /** Highest certification a kids profile may open. Default PG. */
+  kidsCap: z.enum(['G', 'PG', 'PG-13']).optional(),
+  /** Hide titles with no readable certification. Default on for kids. */
+  hideUnrated: z.boolean().optional(),
+  /** Item ids or `imdb:tt…` keys a parent approved for this kids profile. */
+  kidsApprovals: z.array(z.string().min(1).max(200)).max(500).optional(),
+  /** Owner only. Parent PIN hash used to leave a kids profile or change it. */
+  parentLock: z
+    .string()
+    .regex(PROFILE_LOCK_PATTERN, 'A PIN must be 4 to 12 digits.')
+    .optional(),
 });
 
 export type Profile = z.infer<typeof ProfileSchema>;
@@ -195,6 +208,15 @@ const ProfilesSchema = z.array(ProfileSchema).superRefine((profiles, ctx) => {
     if (!owner && !profile.name) issue(`Profile "${profile.id}" needs a name.`);
     if (owner && (profile.history || profile.address)) {
       issue('The owner keeps its own history and has no address.');
+    }
+    if (owner && (profile.kids || profile.kidsCap || profile.kidsApprovals)) {
+      issue('The owner cannot be a kids profile.');
+    }
+    if (!owner && profile.parentLock) {
+      issue('The parent PIN is kept on the owner.');
+    }
+    if (profile.kids && profile.hidden) {
+      issue('A kids profile stays on the picker.');
     }
     if (profile.history === 'shared' && profile.trackers) {
       issue(

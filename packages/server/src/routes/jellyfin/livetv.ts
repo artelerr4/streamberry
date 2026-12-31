@@ -27,6 +27,7 @@ import {
   itemFromDescriptor,
 } from './items.js';
 import { send } from './library.js';
+import { filterKidsItems, kidsBlocksItem, kidsLanguage } from './kids.js';
 import { rememberSportsGuideSession } from './sports-guide.js';
 
 /*
@@ -150,7 +151,7 @@ router.get(
     const limit = Math.min(Math.max(1, qi(req, 'Limit', 100)), MAX_LIMIT);
     if (qb(req, 'IsFavorite') === true) {
       const items = await favouriteChannels(ctx);
-      send(
+      await send(
         req,
         res,
         items.slice(startIndex, startIndex + limit),
@@ -169,7 +170,7 @@ router.get(
       channels,
       qb(req, 'AddCurrentProgram') !== false
     );
-    send(
+    await send(
       req,
       res,
       qb(req, 'EnableFavoriteSorting') ? favouritesFirst(items) : items,
@@ -189,6 +190,10 @@ router.get(
         : null;
     if (item?.Type !== 'TvChannel') {
       res.status(404).json({ Message: 'Channel not found' });
+      return;
+    }
+    if (await kidsBlocksItem(ctx, item, kidsLanguage(req, ctx))) {
+      res.status(403).json({ Message: 'Kids blocked' });
       return;
     }
     res.json(stripInternal(item));
@@ -333,9 +338,13 @@ router.get(
     const snapshot =
       cached ?? (await loadSportsGuide(engine, scope, window.from, window.to));
     const { channels, programmes } = await sportsGuideItems(ctx, snapshot);
+    const kept = await filterKidsItems(ctx, channels, kidsLanguage(req, ctx));
+    const ids = new Set(kept.map((c) => c.Id));
     res.json({
-      Channels: channels.map(stripInternal),
-      Programmes: programmes.map(stripInternal),
+      Channels: kept.map(stripInternal),
+      Programmes: programmes
+        .filter((p) => ids.has(String(p.ChannelId ?? '')))
+        .map(stripInternal),
       Partial: snapshot.partial,
       From: new Date(snapshot.from).toISOString(),
       To: new Date(snapshot.to).toISOString(),
@@ -352,7 +361,7 @@ router.all(
       return;
     }
     const { items, total, startIndex } = await programmeItems(req, ctx, false);
-    send(req, res, items, total, startIndex);
+    await send(req, res, items, total, startIndex);
   })
 );
 
@@ -360,7 +369,7 @@ router.get(
   '/LiveTv/Programs/Recommended',
   jf(async (req, res, ctx) => {
     const { items, total, startIndex } = await programmeItems(req, ctx, true);
-    send(req, res, items, total, startIndex);
+    await send(req, res, items, total, startIndex);
   })
 );
 
@@ -374,6 +383,10 @@ router.get(
         : null;
     if (!item) {
       res.status(404).json({ Message: 'Program not found' });
+      return;
+    }
+    if (await kidsBlocksItem(ctx, item, kidsLanguage(req, ctx))) {
+      res.status(403).json({ Message: 'Kids blocked' });
       return;
     }
     res.json(stripInternal(item));

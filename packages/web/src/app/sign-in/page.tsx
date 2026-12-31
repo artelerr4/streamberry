@@ -648,8 +648,11 @@ function SecretPrompt({
   onSubmit(secret: string): Promise<boolean>;
   onBack(): void;
 }) {
-  const askPassword = user.needs !== 'pin';
-  const askPin = user.needs === 'pin' || user.needs === 'password-pin';
+  const askPassword = user.needs !== 'pin' && user.needs !== 'parent-pin';
+  const askPin =
+    user.needs === 'pin' ||
+    user.needs === 'password-pin' ||
+    user.needs === 'parent-pin';
   const [password, setPassword] = React.useState('');
   const [pin, setPin] = React.useState('');
   const [scope, shake] = useShake<HTMLDivElement>();
@@ -693,7 +696,12 @@ function SecretPrompt({
           )}
           {askPin && (
             <TextInput
-              label={t`PIN`}
+              label={user.needs === 'parent-pin' ? t`Parent PIN` : t`PIN`}
+              help={
+                user.needs === 'parent-pin'
+                  ? t`A parent PIN is needed to leave this kids profile.`
+                  : undefined
+              }
               type="password"
               inputMode="numeric"
               autoComplete="off"
@@ -864,7 +872,8 @@ export function UserPicker({
                               )}
                             />
                             {(u.needs === 'pin' ||
-                              u.needs === 'password-pin') && (
+                              u.needs === 'password-pin' ||
+                              u.needs === 'parent-pin') && (
                               <span className="absolute bottom-0 end-0 flex size-7 items-center justify-center rounded-full bg-gray-900 text-sm ring-2 ring-[--background]">
                                 <BiLockAlt aria-label={t`Has a PIN`} />
                               </span>
@@ -874,6 +883,12 @@ export function UserPicker({
                             <span className="block truncate text-sm font-medium">
                               {u.user.Name}
                             </span>
+                            {(u.user as { aiostreams?: { kids?: boolean } })
+                              .aiostreams?.kids && (
+                              <span className="mt-1 block text-xs text-[--muted]">
+                                <Trans>Kids</Trans>
+                              </span>
+                            )}
                             {mixed && (
                               <span
                                 data-ui="user-picker-server"

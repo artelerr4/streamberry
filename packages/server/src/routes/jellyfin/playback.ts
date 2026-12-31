@@ -36,11 +36,13 @@ import {
 } from './context.js';
 import {
   decodeForRequest,
+  itemFromDescriptor,
   mediaSourcesFrom,
   trackPreferences,
   nothingToPlayPath,
   placeholderSources,
 } from './items.js';
+import { kidsBlocksItem, kidsLanguage } from './kids.js';
 import {
   applyProbedMediaInfo,
   enrichSourceSubtitles,
@@ -143,6 +145,10 @@ async function locate(
   const memo = await resolveByItem(ctx.uuid, scope, playedId).then(
     (m) => m ?? null
   );
+  const item = await itemFromDescriptor(ctx, d).catch(() => null);
+  if (item && (await kidsBlocksItem(ctx, item, kidsLanguage(req, ctx)))) {
+    return null;
+  }
   return {
     ctx,
     descriptor: d as ContentDescriptor,

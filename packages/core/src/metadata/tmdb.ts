@@ -122,6 +122,7 @@ const FindResultsSchema = z.object({
 const ReleaseDateSchema = z.object({
   release_date: z.string(),
   type: z.number().min(0).max(6),
+  certification: z.string().optional(),
 });
 
 export type ReleaseDate = z.infer<typeof ReleaseDateSchema>;
@@ -674,6 +675,58 @@ export class TMDBMetadata {
     return data.results.flatMap((result) => result.release_dates);
   }
 
+  /** Region certification, then US, then any readable mark. */
+  public async getMovieCertification(
+    tmdbId: number,
+    region: string
+  ): Promise<string | null> {
+    const url = new URL(API_BASE_URL + `/movie/${tmdbId}/release_dates`);
+    this.addSearchParams(url);
+    const response = await makeRequest(url.toString(), {
+      timeout: 5000,
+      headers: this.getHeaders(),
+    });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch release dates: ${response.statusText}`);
+    }
+    const json = await response.json();
+    const data = ReleaseDatesResponseSchema.parse(json);
+    return pickCertification(
+      data.results.map((row) => ({
+        region: row.iso_3166_1,
+        values: row.release_dates.map((d) => d.certification),
+      })),
+      region
+    );
+  }
+
+  public async getTvCertification(
+    tmdbId: number,
+    region: string
+  ): Promise<string | null> {
+    const url = new URL(API_BASE_URL + `/tv/${tmdbId}/content_ratings`);
+    this.addSearchParams(url);
+    const response = await makeRequest(url.toString(), {
+      timeout: 5000,
+      headers: this.getHeaders(),
+    });
+    if (!response.ok) {
+      throw new Error(
+        `Failed to fetch content ratings: ${response.statusText}`
+      );
+    }
+    const json = (await response.json()) as {
+      results?: { iso_3166_1?: string; rating?: string }[];
+    };
+    return pickCertification(
+      (json.results ?? []).map((row) => ({
+        region: row.iso_3166_1 ?? '',
+        values: [row.rating],
+      })),
+      region
+    );
+  }
+
   public async getEpisodeDetails(
     tmdbId: number,
     seasonNumber: number,
@@ -1046,4 +1099,21 @@ export class TMDBMetadata {
     );
     return isValid;
   }
+}
+
+function pickCertification(
+  rows: { region: string; values: Array<string | undefined> }[],
+  region: string
+): string | null {
+  const wanted = [region.toUpperCase(), 'US'];
+  for (const code of wanted) {
+    const row = rows.find((r) => r.region.toUpperCase() === code);
+    const value = row?.values.map((v) => v?.trim()).find((v) => v);
+    if (value) return value;
+  }
+  for (const row of rows) {
+    const value = row.values.map((v) => v?.trim()).find((v) => v);
+    if (value) return value;
+  }
+  return null;
 }

@@ -1,0 +1,92 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { kidsAllows, kidsAllowsChannelGroup, kidsPolicyOf } from './policy.js';
+import { migrateKidsProfiles } from '../utils/profiles.js';
+import type { Profile } from '../db/schemas.js';
+
+const kids: Profile = {
+  id: 'kid',
+  name: 'Kid',
+  kids: true,
+  kidsCap: 'PG',
+  hideUnrated: true,
+};
+
+describe('kids policy', () => {
+  it('leaves ordinary profiles unfiltered', () => {
+    assert.equal(kidsPolicyOf({ id: 'sam', name: 'Sam' }), null);
+    assert.equal(
+      kidsAllows(null, { Type: 'Movie', OfficialRating: 'R' }),
+      true
+    );
+  });
+
+  it('hides titles above the cap and unrated titles by default', () => {
+    const policy = kidsPolicyOf(kids, 'en-US')!;
+    assert.equal(
+      kidsAllows(policy, { Type: 'Movie', OfficialRating: 'PG' }),
+      true
+    );
+    assert.equal(
+      kidsAllows(policy, { Type: 'Movie', OfficialRating: 'TV-Y7' }),
+      true
+    );
+    assert.equal(
+      kidsAllows(policy, { Type: 'Movie', OfficialRating: 'PG-13' }),
+      false
+    );
+    assert.equal(
+      kidsAllows(policy, { Type: 'Series', OfficialRating: 'TV-14' }),
+      false
+    );
+    assert.equal(kidsAllows(policy, { Type: 'Movie' }), false);
+  });
+
+  it('can show unrated titles and honour a parent approval', () => {
+    const open = kidsPolicyOf({ ...kids, hideUnrated: false })!;
+    assert.equal(kidsAllows(open, { Type: 'Movie' }), true);
+    const approved = kidsPolicyOf({
+      ...kids,
+      kidsApprovals: ['abc'],
+    })!;
+    assert.equal(
+      kidsAllows(approved, { Id: 'abc', Type: 'Movie', OfficialRating: 'R' }),
+      true
+    );
+  });
+
+  it('keeps collection tiles and hides adult live groups', () => {
+    const policy = kidsPolicyOf(kids)!;
+    assert.equal(kidsAllows(policy, { Type: 'BoxSet', Name: 'Pixar' }), true);
+    assert.equal(
+      kidsAllows(policy, {
+        Type: 'TvChannel',
+        Name: 'Adult Swim Late',
+        Genres: ['Adult'],
+      }),
+      false
+    );
+    assert.equal(kidsAllowsChannelGroup('News'), true);
+    assert.equal(kidsAllowsChannelGroup('Adult'), false);
+  });
+
+  it('does not turn kids mode on for existing profiles', () => {
+    const config = {
+      profiles: [
+        { id: '', name: 'Owner' },
+        { id: 'sam', name: 'Sam' },
+      ] as Profile[],
+    };
+    migrateKidsProfiles(config);
+    assert.equal(config.profiles[1]?.kids, undefined);
+    const withKids = {
+      profiles: [
+        { id: '', kids: true, kidsCap: 'G' },
+        { id: 'kid', name: 'Kid', kids: true },
+      ] as Profile[],
+    };
+    migrateKidsProfiles(withKids);
+    assert.equal(withKids.profiles[0]?.kids, undefined);
+    assert.equal(withKids.profiles[1]?.kidsCap, 'PG');
+  });
+});

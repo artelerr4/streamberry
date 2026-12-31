@@ -56,6 +56,7 @@ import {
   type WatchKind,
   type WatchStateRow,
 } from '@aiostreams/core';
+import { filterKidsItems, kidsBlocksItem, kidsLanguage } from './kids.js';
 import { refreshWatchState } from './handoff.js';
 import {
   jf,
@@ -370,16 +371,25 @@ function browseLimit(req: Request): number {
   return Math.min(Math.max(1, qi(req, 'Limit', 100)), cap);
 }
 
-export function send(
+export async function send(
   req: Request,
   res: Response,
   items: JellyfinItem[],
   total?: number,
   startIndex = 0
 ) {
-  if (req.jf) rememberListMarkers(req.jf, items);
-  const out = items.map(stripInternal);
-  res.json(listResult(out, wantsTotal(req) ? total : out.length, startIndex));
+  const kept = req.jf
+    ? await filterKidsItems(req.jf, items, kidsLanguage(req, req.jf))
+    : items;
+  if (req.jf) rememberListMarkers(req.jf, kept);
+  const out = kept.map(stripInternal);
+  const counted =
+    kept.length === items.length
+      ? wantsTotal(req)
+        ? total
+        : out.length
+      : out.length;
+  res.json(listResult(out, counted, startIndex));
 }
 
 function untilClosed(res: Response): AbortSignal {
@@ -455,7 +465,7 @@ router.get(
   ['/UserViews', '/Users/:userId/Views'],
   jf(async (req, res, ctx) => {
     const items = await userViews(ctx);
-    send(req, res, items, items.length);
+    await send(req, res, items, items.length);
   })
 );
 router.get(
@@ -469,7 +479,7 @@ router.get(
   jf(async (req, res, ctx) => {
     const items = await viewItems(ctx);
     if (/MediaFolders/i.test(req.path)) {
-      send(req, res, items, items.length);
+      await send(req, res, items, items.length);
       return;
     }
     res.json(
@@ -532,7 +542,13 @@ async function handleItems(
       )
     );
     const end = qs(req, 'Limit') ? startIndex + limit : items.length;
-    send(req, res, items.slice(startIndex, end), items.length, startIndex);
+    await send(
+      req,
+      res,
+      items.slice(startIndex, end),
+      items.length,
+      startIndex
+    );
     return;
   }
 
@@ -547,7 +563,13 @@ async function handleItems(
       limit,
       genre,
     });
-    send(req, res, await channelListItems(ctx, channels), total, startIndex);
+    await send(
+      req,
+      res,
+      await channelListItems(ctx, channels),
+      total,
+      startIndex
+    );
     return;
   }
 
@@ -560,7 +582,7 @@ async function handleItems(
     if (types?.has('episode') || recursive) {
       const r = await episodesForSeries(ctx, pd);
       const eps = applyUserFilters(req, r?.episodes ?? []);
-      send(
+      await send(
         req,
         res,
         filterByType(eps, types ?? new Set(['episode'])).slice(
@@ -573,7 +595,7 @@ async function handleItems(
       return;
     }
     const seasons = (await seasonsForSeries(ctx, pd))?.seasons ?? [];
-    send(
+    await send(
       req,
       res,
       seasons.slice(startIndex, startIndex + limit),
@@ -587,7 +609,7 @@ async function handleItems(
       req,
       (await episodesForSeries(ctx, pd, pd.s))?.episodes ?? []
     );
-    send(
+    await send(
       req,
       res,
       eps.slice(startIndex, startIndex + limit),
@@ -628,11 +650,11 @@ async function handleItems(
         }
       );
       const items = await itemsFromPreviews(ctx, page.items, { parentId });
-      send(req, res, applySort(req, items), page.total, startIndex);
+      await send(req, res, applySort(req, items), page.total, startIndex);
       return;
     }
     if (pd.k === 'part') {
-      send(req, res, [], 0, startIndex);
+      await send(req, res, [], 0, startIndex);
       return;
     }
     const r = await boxSetChildren(ctx, pd);
@@ -640,7 +662,7 @@ async function handleItems(
       req,
       filterByType(applyUserFilters(req, r?.children ?? []), types)
     );
-    send(
+    await send(
       req,
       res,
       applySort(req, children.slice(startIndex, startIndex + limit)),
@@ -672,14 +694,14 @@ async function handleItems(
         limit,
       });
       const items = await itemsFromPreviews(ctx, page.previews);
-      send(req, res, excludeTypes(req, items), page.total, startIndex);
+      await send(req, res, excludeTypes(req, items), page.total, startIndex);
       return;
     }
     // Without TMDB, a search for the name finds what it can.
     const name = person?.n;
     const previews = name ? await searchCatalogs(engine, name, limit) : [];
     const items = filterByType(await itemsFromPreviews(ctx, previews), types);
-    send(req, res, items, items.length, 0);
+    await send(req, res, items, items.length, 0);
     return;
   }
 
@@ -705,7 +727,13 @@ async function handleItems(
     );
     const pageEnd =
       startIndex + Math.min(Math.max(1, qi(req, 'Limit', 500)), 500);
-    send(req, res, items.slice(startIndex, pageEnd), items.length, startIndex);
+    await send(
+      req,
+      res,
+      items.slice(startIndex, pageEnd),
+      items.length,
+      startIndex
+    );
     return;
   }
 
@@ -727,7 +755,7 @@ async function handleItems(
         : await provider.listPlayed(ctx.watch, kinds);
     const sorted = await sortRows(req, ctx, rows, types);
     if ('items' in sorted) {
-      send(
+      await send(
         req,
         res,
         sorted.items.slice(startIndex, startIndex + limit),
@@ -743,7 +771,7 @@ async function handleItems(
         types
       )
     );
-    send(
+    await send(
       req,
       res,
       items.slice(startIndex, startIndex + limit),
@@ -780,7 +808,7 @@ async function handleItems(
       !catalogCanList(types) ||
       (requiresGenre(catalog) && !genreFromId && !searchTerm)
     ) {
-      send(req, res, [], 0, startIndex);
+      await send(req, res, [], 0, startIndex);
       return;
     }
     if (searchTerm && !supportsExtra(catalog, 'search')) {
@@ -792,7 +820,7 @@ async function handleItems(
           startIndex + limit
         );
         const items = await channelListItems(ctx, channels);
-        send(
+        await send(
           req,
           res,
           items.slice(startIndex, startIndex + limit),
@@ -813,7 +841,7 @@ async function handleItems(
         ctx.userData
       );
       const items = filterByType(await itemsFromPreviews(ctx, previews), types);
-      send(
+      await send(
         req,
         res,
         items.slice(startIndex, startIndex + limit),
@@ -836,7 +864,7 @@ async function handleItems(
       parentId,
       catalog,
     });
-    send(req, res, applySort(req, items), page.total, startIndex);
+    await send(req, res, applySort(req, items), page.total, startIndex);
     return;
   }
 
@@ -868,7 +896,7 @@ async function handleItems(
       ...people,
       ...(await channelListItems(ctx, channels)),
     ];
-    send(
+    await send(
       req,
       res,
       items.slice(startIndex, startIndex + limit),
@@ -880,18 +908,18 @@ async function handleItems(
 
   if (!parentId && !recursive) {
     const views = await userViews(ctx);
-    send(req, res, views, views.length);
+    await send(req, res, views, views.length);
     return;
   }
 
   /* A parent that resolved to nothing browsable holds nothing. */
   if (parentId) {
-    send(req, res, [], 0, startIndex);
+    await send(req, res, [], 0, startIndex);
     return;
   }
   /* a crawl with no parent gets the first page of each library, never a walk */
   if (!catalogCanList(types)) {
-    send(req, res, [], 0, startIndex);
+    await send(req, res, [], 0, startIndex);
     return;
   }
   const views = withoutRequiredGenre(
@@ -927,7 +955,7 @@ async function handleItems(
       offset++;
     }
   }
-  send(req, res, items, more ? want + limit : offset, startIndex);
+  await send(req, res, items, more ? want + limit : offset, startIndex);
 }
 
 router.get(['/Items', '/Users/:userId/Items'], jf(handleItems));
@@ -983,7 +1011,11 @@ router.get(
         if (items.length >= limit) break;
       }
     }
-    const latest = filterByType(items, types).slice(0, limit);
+    const latest = await filterKidsItems(
+      ctx,
+      filterByType(items, types).slice(0, limit),
+      kidsLanguage(req, ctx)
+    );
     rememberListMarkers(ctx, latest);
     res.json(latest.map(stripInternal));
   })
@@ -996,12 +1028,12 @@ router.get(
     const startIndex = Math.max(0, qi(req, 'StartIndex', 0));
     const mediaTypes = qlist(req, 'MediaTypes').map((m) => m.toLowerCase());
     if (mediaTypes.length && !mediaTypes.includes('video')) {
-      send(req, res, [], 0, startIndex);
+      await send(req, res, [], 0, startIndex);
       return;
     }
     /* Not attributable to a catalog; see the watch-state branch in handleItems. */
     if (qs(req, 'ParentId')) {
-      send(req, res, [], 0, startIndex);
+      await send(req, res, [], 0, startIndex);
       return;
     }
     refreshWatchState(ctx);
@@ -1018,7 +1050,7 @@ router.get(
       )
     );
     const items = await itemsFromRows(ctx, rows);
-    send(
+    await send(
       req,
       res,
       items.slice(startIndex, startIndex + limit),
@@ -1140,7 +1172,7 @@ router.get(
       found.sort((a, b) => b.at - a.at);
       items.push(...found.slice(0, limit).map((f) => f.item));
     }
-    send(req, res, items, items.length, 0);
+    await send(req, res, items, items.length, 0);
   })
 );
 
@@ -1340,7 +1372,7 @@ router.get(
     const startIndex = Math.max(0, qi(req, 'StartIndex', 0));
     /* Not attributable to a catalog, as for Resume and Next Up. */
     if (qs(req, 'ParentId')) {
-      send(req, res, [], 0, startIndex);
+      await send(req, res, [], 0, startIndex);
       return;
     }
     refreshWatchState(ctx);
@@ -1349,7 +1381,7 @@ router.get(
       Date.now() + appConfig.jellyfin.upcomingDays * DAY_MS
     );
 
-    send(
+    await send(
       req,
       res,
       items.slice(startIndex, startIndex + limit),
@@ -1371,7 +1403,7 @@ router.get(
       return;
     }
     const seasons = (await seasonsForSeries(ctx, d.descriptor))?.seasons ?? [];
-    send(req, res, seasons, seasons.length, 0);
+    await send(req, res, seasons, seasons.length, 0);
   })
 );
 
@@ -1420,7 +1452,7 @@ router.get(
     const limit = qs(req, 'Limit')
       ? Math.max(1, qi(req, 'Limit', eps.length))
       : eps.length;
-    send(
+    await send(
       req,
       res,
       eps.slice(startIndex, startIndex + limit),
@@ -1442,6 +1474,10 @@ router.get(
     });
     if (!item) {
       res.status(404).json({ Message: 'Item not found' });
+      return;
+    }
+    if (await kidsBlocksItem(ctx, item, kidsLanguage(req, ctx))) {
+      res.status(403).json({ Message: 'Kids blocked' });
       return;
     }
     res.json(stripInternal(item));
@@ -1498,7 +1534,7 @@ router.get(
     const desc = await decodeItemForRequest(ctx, param(req, 'itemId'));
     const limit = Math.min(Math.max(1, qi(req, 'Limit', 12)), 50);
     if (desc?.k !== 'movie' && desc?.k !== 'series') {
-      send(req, res, [], 0, 0);
+      await send(req, res, [], 0, 0);
       return;
     }
     const meta = await getMeta(ctx, desc.t, desc.i);
@@ -1516,7 +1552,7 @@ router.get(
       ));
     if (recommended) {
       const items = await itemsFromPreviews(ctx, recommended);
-      send(req, res, items, items.length, 0);
+      await send(req, res, items, items.length, 0);
       return;
     }
     const genre = (meta?.genres ?? [])[0];
@@ -1539,11 +1575,11 @@ router.get(
             { catalog: view.catalog }
           )
         ).slice(0, limit);
-        send(req, res, items, items.length, 0);
+        await send(req, res, items, items.length, 0);
         return;
       }
     }
-    send(req, res, [], 0, 0);
+    await send(req, res, [], 0, 0);
   })
 );
 
@@ -1695,7 +1731,7 @@ router.get(
     const items = entries.map((e) =>
       buildGenre(ctx.build, e.type, e.catalogId, e.genre)
     );
-    send(req, res, items, items.length, 0);
+    await send(req, res, items, items.length, 0);
   })
 );
 router.get(
@@ -1839,7 +1875,14 @@ router.get(
       hintItems(ctx, term, limit, types),
       wantsPeople ? personResults(ctx, term, limit) : [],
     ]);
-    const items = [...filterByType(titles, types), ...people];
+    const items = [
+      ...(await filterKidsItems(
+        ctx,
+        filterByType(titles, types),
+        kidsLanguage(req, ctx)
+      )),
+      ...people,
+    ];
     res.json({
       SearchHints: items.map((i) => ({
         ItemId: i.Id,
@@ -1866,7 +1909,7 @@ router.get(
     const term = qs(req, 'SearchTerm')?.trim();
     const limit = Math.min(Math.max(1, qi(req, 'Limit', 20)), 50);
     const people = term ? await personResults(ctx, term, limit) : [];
-    send(req, res, people, people.length, 0);
+    await send(req, res, people, people.length, 0);
   })
 );
 

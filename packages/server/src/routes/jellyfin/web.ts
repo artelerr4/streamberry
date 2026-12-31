@@ -32,6 +32,12 @@ import {
   qs,
   type JellyfinRequestContext,
 } from './context.js';
+import {
+  leavingKidsNeedsParent,
+  parentPinOpens,
+  rememberUnlock,
+  saveKidsApprovals,
+} from './kids.js';
 import { summaryItem } from './items.js';
 import { mapLimited, ROW_CONCURRENCY } from './library.js';
 import {
@@ -105,7 +111,7 @@ function provedPassword(ctx: JellyfinRequestContext): boolean {
   return isOwner(ctx.profile) || readToken(ctx.token)?.o === 1;
 }
 
-type Secret = 'pin' | 'password' | 'password-pin';
+type Secret = 'pin' | 'password' | 'password-pin' | 'parent-pin';
 
 /** What switching to `user` asks of the caller. */
 function secretFor(ctx: JellyfinRequestContext, user: WebUser): Secret | null {
@@ -113,6 +119,7 @@ function secretFor(ctx: JellyfinRequestContext, user: WebUser): Secret | null {
   // A PIN is asked on every switch, to the signed-in user too, or handing over
   // a signed-in device would hand over the owner.
   if (user.profile.id === ctx.profile.id) return locked ? 'pin' : null;
+  if (leavingKidsNeedsParent(ctx.profile, user.profile)) return 'parent-pin';
   // A profile's session may have begun with its PIN alone.
   if (!provedPassword(ctx) && (isOwner(user.profile) || !locked)) {
     return locked ? 'password-pin' : 'password';
@@ -135,6 +142,9 @@ async function secretOpens(
 ): Promise<boolean> {
   if (needs === 'pin') {
     return userUnlocks(ctx.uuid, user.profile, secret);
+  }
+  if (needs === 'parent-pin') {
+    return parentPinOpens(ctx, secret);
   }
   if (needs === 'password') return passwordOpens(ctx, secret);
   const slash = secret.lastIndexOf('/');
@@ -458,6 +468,64 @@ router.post(
       if (!(error instanceof AppReportsDisabledError)) throw error;
       res.status(404).json({ Message: 'This server keeps no reports' });
     }
+  })
+);
+
+router.post(
+  '/AIOStreams/Kids/Parent',
+  web(async (req, res, ctx) => {
+    const pin = String(bodyOf(req).Pin ?? bodyOf(req).pin ?? '');
+    if (!(await parentPinOpens(ctx, pin))) {
+      res.status(401).json({ Message: 'Invalid PIN' });
+      return;
+    }
+    res.json({ Ok: true });
+  })
+);
+
+router.post(
+  '/AIOStreams/Kids/Unlock',
+  web(async (req, res, ctx) => {
+    const body = bodyOf(req);
+    const pin = String(body.Pin ?? body.pin ?? '');
+    const itemId = String(body.ItemId ?? body.itemId ?? '');
+    if (!itemId) {
+      res.status(400).json({ Message: 'Item required' });
+      return;
+    }
+    if (!(await parentPinOpens(ctx, pin))) {
+      res.status(401).json({ Message: 'Invalid PIN' });
+      return;
+    }
+    rememberUnlock(ctx, itemId.replace(/-/g, '').toLowerCase());
+    res.json({ Ok: true });
+  })
+);
+
+router.post(
+  '/AIOStreams/Kids/Approve',
+  web(async (req, res, ctx) => {
+    const body = bodyOf(req);
+    const pin = String(body.Pin ?? body.pin ?? '');
+    const itemId = String(body.ItemId ?? body.itemId ?? '');
+    const profileId = String(body.ProfileId ?? ctx.profile.id);
+    if (!itemId) {
+      res.status(400).json({ Message: 'Item required' });
+      return;
+    }
+    if (!(await parentPinOpens(ctx, pin))) {
+      res.status(401).json({ Message: 'Invalid PIN' });
+      return;
+    }
+    const target = profilesOf(ctx.userData).find((p) => p.id === profileId);
+    if (!target?.kids) {
+      res.status(400).json({ Message: 'Not a kids profile' });
+      return;
+    }
+    const approvals = [...new Set([...(target.kidsApprovals ?? []), itemId])];
+    await saveKidsApprovals(ctx, profileId, approvals);
+    rememberUnlock(ctx, itemId.replace(/-/g, '').toLowerCase());
+    res.json({ Ok: true, Approvals: approvals });
   })
 );
 

@@ -69,6 +69,7 @@ import { AccountSection } from './account';
 import { DevicesSection } from './devices';
 import { AppSection, AppSettingsSection } from './apps';
 import { AboutSection } from './about';
+import { KidsSettingsGate } from '@/features/kids/gate';
 
 type Group = 'watching' | 'look' | 'app';
 
@@ -778,17 +779,19 @@ export function SettingsPage({ tab, who }: { tab: string; who: string }) {
   };
 
   return (
-    <SettingsLayer value={layer}>
-      {whose.target && !layer ? (
-        <PageBody>
-          <LoadingSpinner />
-        </PageBody>
-      ) : wide ? (
-        <WideSettings {...shared} active={picked ?? shown[0]} />
-      ) : (
-        <NarrowSettings {...shared} picked={picked} />
-      )}
-      <DonationModal open={donation.isOpen} onOpenChange={donation.toggle} />
-    </SettingsLayer>
+    <KidsSettingsGate>
+      <SettingsLayer value={layer}>
+        {whose.target && !layer ? (
+          <PageBody>
+            <LoadingSpinner />
+          </PageBody>
+        ) : wide ? (
+          <WideSettings {...shared} active={picked ?? shown[0]} />
+        ) : (
+          <NarrowSettings {...shared} picked={picked} />
+        )}
+        <DonationModal open={donation.isOpen} onOpenChange={donation.toggle} />
+      </SettingsLayer>
+    </KidsSettingsGate>
   );
 }

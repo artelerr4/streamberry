@@ -43,3 +43,31 @@ export function migrateProfiles(config: any): void {
     ...(Array.isArray(personas) ? personas : []),
   ];
 }
+
+const KIDS_CAPS = new Set(['G', 'PG', 'PG-13']);
+
+/**
+ * Kids fields are optional and off by default. Strip them from the owner and
+ * from profiles that are not kids; give a kids profile a default cap.
+ */
+export function migrateKidsProfiles(config: any): void {
+  const profiles = config?.profiles;
+  if (!Array.isArray(profiles)) return;
+  for (const profile of profiles) {
+    if (!profile || typeof profile !== 'object') continue;
+    if (profile.id === OWNER_ID) {
+      delete profile.kids;
+      delete profile.kidsCap;
+      delete profile.hideUnrated;
+      delete profile.kidsApprovals;
+      continue;
+    }
+    if (!profile.kids) {
+      delete profile.kidsCap;
+      delete profile.hideUnrated;
+      delete profile.kidsApprovals;
+    } else if (!KIDS_CAPS.has(profile.kidsCap)) {
+      profile.kidsCap = 'PG';
+    }
+  }
+}

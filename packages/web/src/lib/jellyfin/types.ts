@@ -47,6 +47,9 @@ export type AiostreamsUser = UserDto & {
     /** Manages the other profiles' settings and everyone's. */
     owner?: boolean;
     everyone?: string;
+    kids?: boolean;
+    kidsCap?: 'G' | 'PG' | 'PG-13';
+    hideUnrated?: boolean;
   };
 };
 
@@ -81,7 +84,7 @@ export interface PickableUser {
   user: UserDto;
   avatar: string | null;
   /** `password-pin` is sent as `<password>/<pin>`. */
-  needs: 'pin' | 'password' | 'password-pin' | null;
+  needs: 'pin' | 'password' | 'password-pin' | 'parent-pin' | null;
 }
 
 export interface WebActivity {
