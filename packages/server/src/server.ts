@@ -579,7 +579,7 @@ async function start() {
     registerJellyfinTasks();
     const { prebuildSportsGuides } =
       await import('./routes/jellyfin/sports-guide.js');
-    void prebuildSportsGuides().catch((error) =>
+    await prebuildSportsGuides().catch((error) =>
       logger.warn('Failed to pre-build Sports guides:', error)
     );
     // Otherwise sessions from the last run stay active forever.
