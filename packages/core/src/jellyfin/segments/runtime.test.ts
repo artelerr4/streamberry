@@ -19,8 +19,18 @@ describe('segment lookup runtime', () => {
         },
       ],
     };
-    assert.equal(runtimeForLookup(memo), 6_900_000);
+    assert.equal(runtimeForLookup(memo), 7_200_000);
     assert.equal(runtimeForLookup(memo, 'file-b'), 7_050_000);
+    assert.equal(
+      runtimeForLookup({
+        runtimeMs: 7_200_000,
+        sources: [
+          { msid: 'file-a', durationMs: 6_900_000, live: false },
+          { msid: 'file-b', durationMs: 6_900_000, live: false },
+        ],
+      }),
+      6_900_000
+    );
   });
 
   it('falls back to the catalog runtime when the file length is missing', () => {

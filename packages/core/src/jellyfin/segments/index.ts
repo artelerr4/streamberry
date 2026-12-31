@@ -248,10 +248,18 @@ export function runtimeForLookup(
   requestedMsid?: string
 ): number | undefined {
   if (!memo) return undefined;
-  const source = requestedMsid
-    ? memo.sources.find((item) => item.msid === requestedMsid)
-    : memo.sources.find((item) => !item.needs);
-  if (source?.durationMs && !source.live) return source.durationMs;
+  if (requestedMsid) {
+    const source = memo.sources.find((item) => item.msid === requestedMsid);
+    if (source?.durationMs && !source.live) return source.durationMs;
+    return memo.runtimeMs;
+  }
+  // Without a source id, use a file length only when every version agrees.
+  const lengths = new Set(
+    memo.sources
+      .filter((item) => !item.live && item.durationMs)
+      .map((item) => item.durationMs)
+  );
+  if (lengths.size === 1) return [...lengths][0];
   return memo.runtimeMs;
 }
 

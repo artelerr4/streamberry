@@ -252,13 +252,15 @@ export function useRefreshPlaybackInfo(itemId: string, purpose?: Purpose) {
 }
 
 /** Intro, recap and credits times, looked up once the server has a runtime. */
-export function useSegments(itemId: string) {
+export function useSegments(itemId: string, sourceId?: string) {
   const { client } = useSession();
   return useQuery({
-    queryKey: [...useKey(), 'segments', itemId],
+    queryKey: [...useKey(), 'segments', itemId, sourceId ?? null],
     meta: { cache: 'titles' },
     queryFn: () =>
-      client.get<MediaSegmentDtoQueryResult>(`/MediaSegments/${itemId}`),
+      client.get<MediaSegmentDtoQueryResult>(`/MediaSegments/${itemId}`, {
+        ...(sourceId ? { MediaSourceId: sourceId } : {}),
+      }),
     staleTime: 60 * 60_000,
   });
 }
