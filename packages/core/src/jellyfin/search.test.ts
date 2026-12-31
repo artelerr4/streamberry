@@ -212,6 +212,45 @@ describe('jellyfin search', { concurrency: 1 }, () => {
     );
   });
 
+  it('keeps channels from the playlists that answered when one playlist fails', async () => {
+    const good = catalog('tv', 'good.live');
+    const bad = catalog('tv', 'bad.live');
+    const { engine } = mockEngine({
+      uuid: 'playlist-skip',
+      catalogs: [bad, good],
+      getCatalog: async (_type, id) => {
+        if (id === 'bad.live') throw new Error('playlist down');
+        return { data: [preview('tv', 'good.one', 'Good Channel')] };
+      },
+    });
+    const listed = await listChannels(engine, 'playlist-skip-scope', {
+      startIndex: 0,
+      limit: 20,
+    });
+    assert.deepEqual(
+      listed.channels.map((channel) => channel.meta.id),
+      ['good.one']
+    );
+
+    const again = mockEngine({
+      uuid: 'playlist-skip',
+      catalogs: [bad, good],
+      getCatalog: async (_type, id) => {
+        if (id === 'bad.live')
+          return { data: [preview('tv', 'bad.one', 'Bad Channel')] };
+        return { data: [preview('tv', 'good.one', 'Good Channel')] };
+      },
+    });
+    const retried = await listChannels(again.engine, 'playlist-skip-scope', {
+      startIndex: 0,
+      limit: 20,
+    });
+    assert.deepEqual(
+      retried.channels.map((channel) => channel.meta.id),
+      ['bad.one', 'good.one']
+    );
+  });
+
   it('still finds channels from a cached lineup', async () => {
     const live = catalog('tv', 'nexotv.roku');
     const scope = 'search-channels-scope';

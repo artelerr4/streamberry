@@ -13,6 +13,10 @@ import {
   sportsGuideKey,
   sportsGuideNeedsRefresh,
   sportsGuideWindow,
+  sportsTimeZone,
+  sportsTimezoneOffset,
+  sportsTodayWindow,
+  sportsMatchedChannels,
   sportsProgrammesOf,
   SPORTS_GUIDE_MAX_SPAN_MS,
   SPORTS_GUIDE_REFRESH_MS,
@@ -156,6 +160,34 @@ describe('prepared sports guide', () => {
     assert.equal(SPORTS_GUIDE_REFRESH_MS < 300_000, true);
   });
 
+  it('prepares the local Sports day from midnight to the next midnight', () => {
+    const window = sportsTodayWindow(now);
+    assert.equal(window.from, new Date(now).setHours(0, 0, 0, 0));
+    assert.equal(window.to > window.from, true);
+    assert.equal(window.to - window.from <= SPORTS_GUIDE_MAX_SPAN_MS, true);
+  });
+
+  it('prepares the viewer Sports day when the server clock is in another zone', () => {
+    const eastern = sportsTodayWindow(now, 300);
+    assert.equal(eastern.from, Date.parse('2026-12-24T05:00:00Z'));
+    assert.equal(eastern.to, Date.parse('2026-12-25T05:00:00Z'));
+    const japan = sportsTodayWindow(now, -540);
+    assert.equal(japan.from, Date.parse('2026-12-24T15:00:00Z'));
+    assert.equal(japan.to, Date.parse('2026-12-25T15:00:00Z'));
+    assert.equal(sportsTimezoneOffset(300), 300);
+    assert.equal(sportsTimezoneOffset(15 * 60), undefined);
+  });
+
+  it('prepares a 23-hour Sports day when the viewer zone changes clocks', () => {
+    const spring = Date.parse('2026-03-08T16:00:00Z');
+    const window = sportsTodayWindow(spring, 300, 'America/New_York');
+    assert.equal(window.from, Date.parse('2026-03-08T05:00:00Z'));
+    assert.equal(window.to, Date.parse('2026-03-09T04:00:00Z'));
+    assert.equal(window.to - window.from, 23 * 60 * 60_000);
+    assert.equal(sportsTimeZone('America/New_York'), 'America/New_York');
+    assert.equal(sportsTimeZone('Not/AZone'), undefined);
+  });
+
   it('accepts one Sports day and rejects an unbounded guide window', () => {
     assert.deepEqual(sportsGuideWindow(now, now + 86_400_000), {
       from: now,
@@ -165,6 +197,31 @@ describe('prepared sports guide', () => {
     assert.equal(
       sportsGuideWindow(now, now + SPORTS_GUIDE_MAX_SPAN_MS + 1),
       null
+    );
+  });
+
+  it('keeps only the channels that carry a sports programme', () => {
+    const snapshot = {
+      from: now,
+      to: now + 1,
+      builtAt: now,
+      partial: false,
+      channels: [
+        { meta: channel('sky', 'Sky Sports') },
+        { meta: channel('news', 'BBC News') },
+      ],
+      programmes: [
+        {
+          channel: channel('sky', 'Sky Sports'),
+          channelMeta: channel('sky', 'Sky Sports'),
+          programme: programme('ars', 'Arsenal vs Chelsea', ['Football']),
+          catchup: false,
+        },
+      ],
+    } satisfies SportsGuideSnapshot;
+    assert.deepEqual(
+      sportsMatchedChannels(snapshot).map((listed) => listed.meta.id),
+      ['sky']
     );
   });
 

@@ -94,7 +94,7 @@ export function registerJellyfinTasks(): void {
     id: 'jellyfin-sports-guide',
     label: 'Refresh prepared Sports guides',
     description:
-      'Rebuilds the Sports list for configurations that recently opened Sports, before the saved guide data expires. At most two day windows are rebuilt in one run, and a window nobody has opened for six hours is left alone.',
+      "Keeps today's Sports list ready for configurations that use Live TV. A new day is built when the date changes, and a stale day is refreshed before the saved guide data expires.",
     category: 'jellyfin',
     kind: 'scheduled',
     intervalMs: 60_000,

@@ -702,6 +702,10 @@ msgstr "Alla kanaler"
 msgid "All episodes"
 msgstr "Alla avsnitt"
 
+#: src/app/sports/page.tsx
+msgid "All Events"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "All fields"
 msgstr "Alla fält"
@@ -743,6 +747,10 @@ msgstr "Alltid"
 #: src/app/settings/subtitles.tsx
 msgid "Always shows subtitles, in your language when the version has them."
 msgstr "Visar alltid undertexter, på ditt språk om det finns tillgängligt i versionen."
+
+#: src/app/sports/page.tsx
+msgid "American football"
+msgstr ""
 
 #: src/app/settings/audio.tsx
 #, fuzzy
@@ -969,9 +977,17 @@ msgstr "Märken från gemenskapen"
 msgid "Bar"
 msgstr "Fält"
 
+#: src/app/sports/page.tsx
+msgid "Baseball"
+msgstr ""
+
 #: src/app/based-on-you/page.tsx
 #: src/app/home/based-on-you.tsx
 msgid "Based on You"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Basketball"
 msgstr ""
 
 #: src/app/discover/_components/phone.tsx
@@ -1051,6 +1067,10 @@ msgstr "Född i {place}"
 #: src/app/settings/interface.tsx
 msgid "Bottom bar"
 msgstr "Nedre fält"
+
+#: src/app/sports/page.tsx
+msgid "Boxing"
+msgstr ""
 
 #: src/features/player/gestures.ts
 msgid "Brightness {percent}%"
@@ -1344,6 +1364,10 @@ msgstr "Visa filmer och serier tillsammans i sökresultaten"
 msgid "Coming Soon"
 msgstr ""
 
+#: src/app/sports/page.tsx
+msgid "Coming up"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 #: src/lib/playback/controller.ts
 msgid "Commentary"
@@ -1522,6 +1546,7 @@ msgid "Could not load channels"
 msgstr ""
 
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "Could not load Live TV"
 msgstr "Det gick inte att läsa in direktsänd tv"
 
@@ -1536,6 +1561,10 @@ msgstr "Det gick inte att läsa in kalendern"
 #: src/features/player/episodes.tsx
 msgid "Could not load the episodes."
 msgstr "Det gick inte att läsa in avsnitten."
+
+#: src/app/sports/page.tsx
+msgid "Could not load the guide for this day."
+msgstr ""
 
 #: src/app/history/page.tsx
 msgid "Could not load the history"
@@ -1567,6 +1596,10 @@ msgstr "Det gick inte att läsa in katalogen"
 
 #: src/app/home/imported-collections.tsx
 msgid "Could not load this collection."
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Could not load this game"
 msgstr ""
 
 #: src/app/person/page.tsx
@@ -1665,6 +1698,10 @@ msgstr "Eftertexterna i slutet av ett avsnitt lämnas kvar tills frågan om näs
 #: src/components/media/people.tsx
 msgid "Crew"
 msgstr "Medverkande"
+
+#: src/app/sports/page.tsx
+msgid "Cricket"
+msgstr ""
 
 #: src/app/settings/theme.tsx
 msgid "Crimson"
@@ -2263,6 +2300,18 @@ msgstr "Flytande etiketter"
 msgid "Folder"
 msgstr "Mapp"
 
+#: src/app/sports/page.tsx
+msgid "Follow"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Follow teams"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Following"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 msgid "Following pins it above the rows and shows the card the pointer, keyboard or remote is on, starting with a featured title, behind the whole page or in its top corner. Touch screens and narrow windows keep it rotating."
 msgstr "Följande fäster den ovanför raderna och visar kortet som pekaren, tangentbordet eller fjärrkontrollen markerar. Den börjar med en utvald titel och visas bakom hela sidan eller i det övre hörnet. På pekskärmar och smala fönster fortsätter den att rotera."
@@ -2283,6 +2332,10 @@ msgstr "Teckensnitt"
 msgid "Font file"
 msgstr "Typsnittsfil"
 
+#: src/app/sports/page.tsx
+msgid "Football"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "For a receiver on an optical or ARC link, which gets other surround formats as stereo otherwise."
 msgstr "För en mottagare via optisk anslutning eller ARC, som annars spelar upp andra surroundformat i stereo."
@@ -2302,6 +2355,10 @@ msgstr "Tvingad, endast för främmande tal"
 #: src/app/settings/audio.tsx
 msgid "Formats"
 msgstr "Format"
+
+#: src/app/sports/page.tsx
+msgid "Formula 1"
+msgstr ""
 
 #: src/components/shell/history-buttons.tsx
 msgid "Forward"
@@ -2334,6 +2391,10 @@ msgstr "Full"
 #: src/lib/input/actions.ts
 msgid "Full screen"
 msgstr "Helskärm"
+
+#: src/app/sports/page.tsx
+msgid "Game"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "General"
@@ -2390,6 +2451,10 @@ msgstr "Gå till direktsändning"
 #: src/components/media/item-menu.tsx
 msgid "Go to show"
 msgstr "Gå till serien"
+
+#: src/app/sports/page.tsx
+msgid "Golf"
+msgstr ""
 
 #: src/lib/i18n.ts
 msgid "Green"
@@ -2498,6 +2563,10 @@ msgstr "Dölj avsnitt"
 msgid "Hide QR code"
 msgstr "Dölj QR-kod"
 
+#: src/app/sports/page.tsx
+msgid "Hide scores"
+msgstr ""
+
 #: src/app/live-tv/organize.tsx
 msgid "Hide, reorder, rename and group channels for this profile only. Other people on this server keep their own lineup."
 msgstr ""
@@ -2590,6 +2659,10 @@ msgstr ""
 #: src/lib/subtitles/style.ts
 msgid "Huge"
 msgstr "Enorm"
+
+#: src/app/sports/page.tsx
+msgid "Ice hockey"
+msgstr ""
 
 #: src/components/shell/new-app-notice.tsx
 msgid "If this app doesn't update by itself, the page this code opens has the new one."
@@ -2918,14 +2991,20 @@ msgstr "Visar versioner som spelas upp direkt från torrentens noder."
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
 msgstr "Visar versioner som enheten hämtar direkt från Usenet via servrarna i konfigurationen. Anslutningarna räknas mot varje servers gräns."
 
+#: src/app/sports/page.tsx
 #: src/features/player/live.tsx
 msgid "Live"
 msgstr "Direkt"
+
+#: src/app/sports/page.tsx
+msgid "Live now"
+msgstr ""
 
 #: src/app/home/page.tsx
 #: src/app/live-tv/page.tsx
 #: src/app/settings/browsing.tsx
 #: src/app/settings/interface.tsx
+#: src/app/sports/page.tsx
 #: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Live TV"
@@ -2942,6 +3021,10 @@ msgstr ""
 
 #: src/app/based-on-you/page.tsx
 msgid "Loading more…"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Loading the guide…"
 msgstr ""
 
 #: src/app/settings/_components/pack-list.tsx
@@ -3085,6 +3168,10 @@ msgstr "Saknas"
 msgid "Missing data"
 msgstr "Data saknas"
 
+#: src/app/sports/page.tsx
+msgid "MMA"
+msgstr ""
+
 #: src/app/settings/subtitles.tsx
 msgid "Monospace"
 msgstr "Fast bredd"
@@ -3117,6 +3204,10 @@ msgstr "Fler språk ({hidden})"
 #: src/app/item/_components/similar.tsx
 msgid "More like this"
 msgstr "Liknande titlar"
+
+#: src/app/sports/page.tsx
+msgid "Motorsport"
+msgstr ""
 
 #: src/app/settings/_components/common.tsx
 msgid "Move {name} down"
@@ -3189,6 +3280,10 @@ msgstr "Ljud av"
 #: src/lib/input/keys.ts
 msgid "Mute key"
 msgstr "Ljud av-knapp"
+
+#: src/app/sports/page.tsx
+msgid "My Sports"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 #: src/components/media/sort-picker.tsx
@@ -3357,6 +3452,7 @@ msgid "No line matches."
 msgstr "Ingen rad matchar."
 
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "No live TV here"
 msgstr "Ingen direktsänd tv här"
 
@@ -3403,6 +3499,10 @@ msgstr "Ingen server svarade på den adressen."
 #: src/app/settings/page.tsx
 msgid "No setting matches."
 msgstr "Ingen inställning matchar."
+
+#: src/app/sports/page.tsx
+msgid "No sports programmes in the guide for this day."
+msgstr ""
 
 #: src/lib/subtitles/files.ts
 msgid "No subtitles were found in that file"
@@ -3859,6 +3959,10 @@ msgstr "Andra sidor, till exempel inställningar"
 #: src/app/sign-in/page.tsx
 msgid "Other profile"
 msgstr "Annan profil"
+
+#: src/app/sports/page.tsx
+msgid "Other sports"
+msgstr ""
 
 #: src/app/player/page.tsx
 msgid "Other versions"
@@ -4852,6 +4956,10 @@ msgstr "Rad"
 msgid "Rows, catalogs and the calendar."
 msgstr "Rader, kataloger och kalendern."
 
+#: src/app/sports/page.tsx
+msgid "Rugby"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Running short of data"
 msgstr "Snart slut på data"
@@ -5492,6 +5600,10 @@ msgstr "Mindre undertexter"
 msgid "Solid"
 msgstr "Enfärgad"
 
+#: src/app/sports/page.tsx
+msgid "Some channels did not return a guide."
+msgstr ""
+
 #: src/lib/party/actions.ts
 #: src/lib/party/party.ts
 msgid "Someone"
@@ -5543,6 +5655,11 @@ msgstr "Hastighet {shown}×"
 #: src/lib/input/actions.ts
 msgid "Speed up while held"
 msgstr "Öka hastigheten medan knappen hålls ned"
+
+#: src/app/sports/page.tsx
+#: src/components/shell/layout.tsx
+msgid "Sports"
+msgstr ""
 
 #: src/app/settings/apps.tsx
 msgid "Stable"
@@ -5851,6 +5968,14 @@ msgstr "Tryck när du hör en replik och när dess undertext visas, i valfri ord
 #: src/lib/format.ts
 msgid "TBA"
 msgstr "TBA"
+
+#: src/app/sports/page.tsx
+msgid "Team name"
+msgstr ""
+
+#: src/app/sports/page.tsx
+msgid "Tennis"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/subtitles.tsx
@@ -6452,10 +6577,16 @@ msgstr "Titlar, sammanfattningar och versionsnamn visas på det språk servern s
 
 #: src/app/calendar/page.tsx
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "Today"
 msgstr "I dag"
 
+#: src/app/sports/page.tsx
+msgid "Today and upcoming games from your Live TV guide. One press plays the channel carrying the event. Scores and league tables are not in the guide, so they are not shown."
+msgstr ""
+
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "Tomorrow"
 msgstr "I morgon"
 
@@ -6610,6 +6741,10 @@ msgstr "Ångra släpp av serie"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Unfinished"
 msgstr "Oavslutad"
+
+#: src/app/sports/page.tsx
+msgid "Unfollow {team}"
+msgstr ""
 
 #: src/features/player/options.tsx
 #: src/lib/playback/controller.ts
@@ -6907,6 +7042,7 @@ msgid "Wasted"
 msgstr "Bortkastat"
 
 #: src/app/live-tv/_components/channel-details.tsx
+#: src/app/sports/page.tsx
 #: src/features/live-tv/live-reminders.tsx
 msgid "Watch"
 msgstr "Titta"
@@ -7167,6 +7303,7 @@ msgid "Yellow"
 msgstr "Gul"
 
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "Yesterday"
 msgstr "I går"
 

@@ -39,6 +39,128 @@ export const SPORTS_GUIDE_KEEP_MS = 6 * 60 * 60_000;
  */
 export const SPORTS_GUIDE_MAX_SPAN_MS = 2 * 86_400_000;
 
+/** `Date#getTimezoneOffset` is minutes west of UTC, and stays within ±14 hours. */
+export function sportsTimezoneOffset(value: unknown): number | undefined {
+  const offset = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(offset) || Math.abs(offset) > 14 * 60) return undefined;
+  return offset;
+}
+
+/** An IANA zone the Sports page can send, such as `America/New_York`. */
+export function sportsTimeZone(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const timeZone = value.trim();
+  if (!timeZone || timeZone.length > 64) return undefined;
+  try {
+    Intl.DateTimeFormat('en-US', { timeZone }).format(0);
+    return timeZone;
+  } catch {
+    return undefined;
+  }
+}
+
+function zonedParts(now: number, timeZone: string) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(now));
+  const value = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value);
+  return {
+    year: value('year'),
+    month: value('month'),
+    day: value('day'),
+    hour: value('hour'),
+    minute: value('minute'),
+    second: value('second'),
+  };
+}
+
+function utcFromZoned(
+  year: number,
+  month: number,
+  day: number,
+  timeZone: string
+): number {
+  const wanted = Date.UTC(year, month - 1, day, 0, 0, 0);
+  let utc = wanted;
+  for (let i = 0; i < 4; i++) {
+    const parts = zonedParts(utc, timeZone);
+    const seen = Date.UTC(
+      parts.year,
+      parts.month - 1,
+      parts.day,
+      parts.hour,
+      parts.minute,
+      parts.second
+    );
+    utc += wanted - seen;
+  }
+  return utc;
+}
+
+function sportsDayInZone(
+  now: number,
+  timeZone: string
+): { from: number; to: number } {
+  const local = zonedParts(now, timeZone);
+  const from = utcFromZoned(local.year, local.month, local.day, timeZone);
+  const next = new Date(Date.UTC(local.year, local.month - 1, local.day + 1));
+  const to = utcFromZoned(
+    next.getUTCFullYear(),
+    next.getUTCMonth() + 1,
+    next.getUTCDate(),
+    timeZone
+  );
+  return { from, to };
+}
+
+function sportsDayInOffset(
+  now: number,
+  timezoneOffsetMinutes: number
+): { from: number; to: number } {
+  const offsetMs = timezoneOffsetMinutes * 60_000;
+  const local = new Date(now - offsetMs);
+  const from =
+    Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) +
+    offsetMs;
+  const next = new Date(from - offsetMs);
+  next.setUTCDate(next.getUTCDate() + 1);
+  const to =
+    Date.UTC(next.getUTCFullYear(), next.getUTCMonth(), next.getUTCDate()) +
+    offsetMs;
+  return { from, to };
+}
+
+/**
+ * Local midnight through the next local midnight, including a 23-hour or 25-hour day.
+ * A viewer offset prepares the same day the Sports page asks for.
+ */
+export function sportsTodayWindow(
+  now = Date.now(),
+  timezoneOffsetMinutes?: number,
+  timeZone?: string
+): {
+  from: number;
+  to: number;
+} {
+  const zone = sportsTimeZone(timeZone);
+  if (zone) return sportsDayInZone(now, zone);
+  const offset = sportsTimezoneOffset(timezoneOffsetMinutes);
+  if (offset != null) return sportsDayInOffset(now, offset);
+  const from = new Date(now).setHours(0, 0, 0, 0);
+  const next = new Date(from);
+  next.setDate(next.getDate() + 1);
+  next.setHours(0, 0, 0, 0);
+  return { from, to: next.getTime() };
+}
+
 /** A Sports request may ask for one day, not an open-ended guide range. */
 export function sportsGuideWindow(
   from: number,
@@ -48,9 +170,9 @@ export function sportsGuideWindow(
   if (to - from > SPORTS_GUIDE_MAX_SPAN_MS) return null;
   return { from, to };
 }
-const PROGRAMME_BATCH = 40;
-/** Modest: two guide batches at a time, below the Live TV page's three. */
-const PROGRAMME_CONCURRENCY = 2;
+const PROGRAMME_BATCH = 80;
+/** Background prepare: a few guide batches at a time, still below a burst of Live TV pages. */
+const PROGRAMME_CONCURRENCY = 4;
 const MAX_REFRESH_PER_RUN = 2;
 
 export interface SportsGuideProgramme {
@@ -79,7 +201,7 @@ export interface SportsGuideWindow {
 const snapshots = Cache.getInstance<string, SportsGuideSnapshot>(
   'jellyfin-sports-guide',
   2_000,
-  'memory',
+  'sql',
   { clone: false }
 );
 
@@ -168,6 +290,20 @@ const programmeHint = (
   channelName: sportsChannelName(channelMeta),
   sportsFlag: programme.genres.some((g) => /\bsports?\b/i.test(g)),
 });
+
+/** Channels that actually carry a sports programme in this prepared day. */
+export function sportsMatchedChannels(
+  snapshot: SportsGuideSnapshot
+): ListedChannel[] {
+  const keys = new Set(
+    snapshot.programmes.map(
+      (entry) => `${entry.channel.type}|${entry.channel.id}`
+    )
+  );
+  return snapshot.channels.filter((listed) =>
+    keys.has(`${listed.meta.type}|${listed.meta.id}`)
+  );
+}
 
 /** Sports programmes from every channel's guide, including non-sports channels. */
 export function sportsProgrammesOf(
