@@ -32,7 +32,6 @@ import {
 } from './items.js';
 import { send } from './library.js';
 import { rememberSportsGuideSession } from './sports-guide.js';
-import { attachSportsPlayback } from './sports-play.js';
 
 /*
  * Live TV over the user's live catalogs. Recordings, timers, tuners and
@@ -393,7 +392,6 @@ router.get(
     const snapshot =
       cached ?? (await loadSportsGuide(engine, scope, window.from, window.to));
     const { channels, programmes } = await sportsGuideItems(ctx, snapshot);
-    await attachSportsPlayback(req, ctx, channels);
     res.json({
       Channels: channels.map(stripInternal),
       Programmes: programmes.map(stripInternal),

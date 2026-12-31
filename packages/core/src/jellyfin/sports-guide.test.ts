@@ -16,6 +16,7 @@ import {
   sportsTimeZone,
   sportsTimezoneOffset,
   sportsTodayWindow,
+  slimSportsGuide,
   sportsMatchedChannels,
   sportsProgrammesOf,
   SPORTS_GUIDE_MAX_SPAN_MS,
@@ -223,6 +224,39 @@ describe('prepared sports guide', () => {
       sportsMatchedChannels(snapshot).map((listed) => listed.meta.id),
       ['sky']
     );
+  });
+
+  it('stores only matched channels, well under the cache value limit', () => {
+    const channels = [
+      { meta: channel('sky', 'Sky Sports', ['Sports']) },
+      ...Array.from({ length: 8_000 }, (_, i) => ({
+        meta: {
+          ...channel(`ch${i}`, `Channel ${i}`, ['Entertainment']),
+          description: 'x'.repeat(400),
+        },
+      })),
+    ];
+    const fat = {
+      from: now,
+      to: now + 86_400_000,
+      builtAt: now,
+      partial: false,
+      channels,
+      programmes: [
+        {
+          channel: channel('sky', 'Sky Sports', ['Sports']),
+          channelMeta: channel('sky', 'Sky Sports', ['Sports']),
+          programme: programme('ars', 'Arsenal vs Chelsea', ['Football']),
+          catchup: false,
+        },
+      ],
+    } satisfies SportsGuideSnapshot;
+    const raw = Buffer.byteLength(JSON.stringify(fat), 'utf8');
+    const slim = slimSportsGuide(fat);
+    const bytes = Buffer.byteLength(JSON.stringify(slim), 'utf8');
+    assert.equal(raw > 2_000_000, true);
+    assert.equal(slim.channels.length, 1);
+    assert.equal(bytes < 2_000_000, true);
   });
 
   it('keys a prepared day by configuration scope and the requested window', () => {

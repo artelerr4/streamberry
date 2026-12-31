@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Button } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
@@ -33,13 +33,7 @@ import { airTime, dayLabel } from '@/lib/format';
 import { navigate, to } from '@/lib/paths';
 import { PAGE_TOP, PageHeader, PageMessage } from '@/components/shell/page';
 import { useVersionPicker } from '@/features/versions/version-picker';
-import { usePlay } from '@/features/player/use-play';
-import { usePlaybackInfoOptions } from '@/lib/jellyfin/playback-info';
-import type {
-  BaseItemDto,
-  BaseItemDtoQueryResult,
-  SourceInfo,
-} from '@/lib/jellyfin/types';
+import type { BaseItemDto, BaseItemDtoQueryResult } from '@/lib/jellyfin/types';
 import {
   sportsChannelsUnavailable,
   sportsFallbackChannelsReady,
@@ -47,7 +41,6 @@ import {
   sportsUsesChannelFallback,
 } from './fallback';
 import { useSportsGuideQuery } from './guide';
-import { preparedSportsSource } from './play';
 
 const PAGE = cn(
   'relative z-[1] flex flex-col gap-4 overflow-y-auto px-4 pb-16 lg:ps-[var(--page-start,0px)] lg:pe-10',
@@ -125,21 +118,11 @@ function usePreparedSportsGuide(from: number, to: number, enabled: boolean) {
   });
 }
 
-/** Start a channel from the stream the Sports list already resolved. */
+/** Play the channel the same way Live TV does: the channel's own stream. */
 function useSportsPlay() {
   const picker = useVersionPicker();
-  const play = usePlay();
-  const queryClient = useQueryClient();
-  const infoOptions = usePlaybackInfoOptions();
   return (channel: BaseItemDto) => {
-    const source = preparedSportsSource(channel);
-    if (!source) {
-      picker.play(channel);
-      return;
-    }
-    if (source.Id)
-      void queryClient.prefetchQuery(infoOptions(channel.Id!, source.Id));
-    void play(channel, { source, startMs: 0 });
+    picker.play(channel);
   };
 }
 
@@ -147,14 +130,7 @@ function eventText(event: SportsEvent): string {
   const programme =
     event.programmes.find((item) => item.channelId === event.channelIds[0]) ??
     event.programmes[0];
-  return [
-    event.title,
-    programme?.overview,
-    ...(programme?.genres ?? []),
-    programme?.channelName,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  return [event.title, ...(programme?.genres ?? [])].filter(Boolean).join(' ');
 }
 
 const nextMidnight = (dayStart: number) => {
@@ -281,8 +257,6 @@ export function SportsPage({
   const dayStart = new Date(today).setDate(new Date(today).getDate() + offset);
   const dayEnd = nextMidnight(dayStart);
   const playChannel = useSportsPlay();
-  const queryClient = useQueryClient();
-  const infoOptions = usePlaybackInfoOptions();
   // The prepared day does not wait on the Live TV view; a saved copy can paint first.
   const prepared = usePreparedSportsGuide(dayStart, dayEnd, true);
   // A later refetch can fail while the earlier guide is still cached.
@@ -377,18 +351,6 @@ export function SportsPage({
   };
 
   const live = events.filter((event) => event.phase === 'live');
-  const liveChannels = live.map((event) => event.channelIds[0] ?? '').join();
-  React.useEffect(() => {
-    for (const channelId of liveChannels.split(',')) {
-      if (!channelId) continue;
-      const channel = channels.find((item) => item.Id === channelId);
-      const source = preparedSportsSource(channel);
-      if (channel?.Id)
-        void queryClient.prefetchQuery(
-          infoOptions(channel.Id, source?.Id ?? undefined)
-        );
-    }
-  }, [liveChannels, channels, queryClient, infoOptions]);
 
   if (view.isError)
     return (

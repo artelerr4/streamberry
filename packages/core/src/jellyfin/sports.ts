@@ -5,9 +5,16 @@
  */
 
 const SPORT_TEXT =
-  /\b(sports?|football|soccer|nfl|nba|mlb|nhl|ncaa|espn|bein|dazn|tennis|golf|cricket|rugby|formula\s*1|\bf1\b|ufc|boxing|wrestling|olympic|premier league|la liga|serie a|bundesliga|ligue 1|mls|world cup)\b/i;
+  /\b(sports?|football|soccer|nfl|nba|mlb|nhl|ncaa|espn|bein|dazn|tennis|golf|cricket|rugby|formula\s*1|\bf1\b|ufc|boxing|wrestling|olympic|premier league|la liga|serie a|bundesliga|ligue 1|mls|world cup|mma|basketball|baseball|hockey)\b/i;
 
-const MATCH_TITLE = /\b.+\s(?:vs\.?|v\.?|@)\s.+|\b.+\sat\s.+/i;
+/** XMLTV categories that mark a programme as sport. */
+const SPORT_CATEGORY =
+  /\b(sports?|football|soccer|american football|basketball|baseball|hockey|tennis|golf|cricket|rugby|motorsport|formula\s*1|mma|boxing|wrestling|athletics|cycling)\b/i;
+
+const GENERIC_TITLE =
+  /^(episode|ep\.?|chapter|part)\s*\d+\b|\b(news|sitcom|comedy)\b/i;
+
+const NEWS_OR_COMEDY = /\b(news|sitcom|comedy|soap)\b/i;
 
 const HIGHLIGHT =
   /\b(highlights?|replay|replays|extended highlights|match of the day)\b/i;
@@ -60,20 +67,34 @@ export function looksLikeSport(text: string | null | undefined): boolean {
 
 export function isSportsChannel(channel: SportsChannelHint): boolean {
   if (looksLikeSport(channel.name)) return true;
-  return (channel.genres ?? []).some((g) => looksLikeSport(g));
+  return (channel.genres ?? []).some((g) => SPORT_CATEGORY.test(g));
 }
 
+export function isGenericProgrammeTitle(title: string): boolean {
+  return GENERIC_TITLE.test(title.trim());
+}
+
+function hasSportsCategory(genres: string[] | undefined): boolean {
+  return (genres ?? []).some((genre) => SPORT_CATEGORY.test(genre));
+}
+
+function isNewsOrComedy(programme: SportsProgrammeHint): boolean {
+  if (NEWS_OR_COMEDY.test(programme.title)) return true;
+  return (programme.genres ?? []).some((genre) => NEWS_OR_COMEDY.test(genre));
+}
+
+/**
+ * A programme is sport only when its guide category is sport, or it is on a
+ * sports channel and the title is not a generic episode, news, or comedy.
+ */
 export function isSportsProgramme(
   programme: SportsProgrammeHint,
   channel?: SportsChannelHint
 ): boolean {
-  if (programme.sportsFlag) return true;
-  if ((programme.genres ?? []).some((g) => looksLikeSport(g))) return true;
-  if (looksLikeSport(programme.title) || looksLikeSport(programme.overview))
-    return true;
-  if (channel && isSportsChannel(channel) && MATCH_TITLE.test(programme.title))
-    return true;
-  return false;
+  if (isGenericProgrammeTitle(programme.title) || isNewsOrComedy(programme))
+    return false;
+  if (programme.sportsFlag || hasSportsCategory(programme.genres)) return true;
+  return !!channel && isSportsChannel(channel);
 }
 
 export function isHighlightTitle(title: string): boolean {

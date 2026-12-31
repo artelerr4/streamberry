@@ -205,7 +205,12 @@ const snapshots = Cache.getInstance<string, SportsGuideSnapshot>(
   { clone: false }
 );
 
+/** Same-process copy. The SQL cache refuses a value over `cache.maxValueBytes`. */
+const memory = new Map<string, SportsGuideSnapshot>();
 const building = new Map<string, Promise<SportsGuideSnapshot>>();
+
+/** Bytes of the last snapshot written for a key, for tests and logs. */
+const storedBytes = new Map<string, number>();
 const windows = new Map<string, SportsGuideWindow>();
 
 export const sportsGuideKey = (scope: string, from: number, to: number) =>
@@ -261,7 +266,71 @@ export async function peekSportsGuide(
   from: number,
   to: number
 ): Promise<SportsGuideSnapshot | undefined> {
-  return snapshots.get(sportsGuideKey(scope, from, to)).catch(() => undefined);
+  const key = sportsGuideKey(scope, from, to);
+  const local = memory.get(key);
+  if (local) return local;
+  const cached = await snapshots.get(key).catch(() => undefined);
+  if (cached) memory.set(key, cached);
+  return cached;
+}
+
+export function sportsGuideStoredBytes(
+  scope: string,
+  from: number,
+  to: number
+): number | undefined {
+  return storedBytes.get(sportsGuideKey(scope, from, to));
+}
+
+/** Keep only the channels and programme fields the Sports page reads. */
+export function slimSportsGuide(
+  snapshot: SportsGuideSnapshot
+): SportsGuideSnapshot {
+  const keys = new Set(
+    snapshot.programmes.map(
+      (entry) => `${entry.channel.type}|${entry.channel.id}`
+    )
+  );
+  return {
+    from: snapshot.from,
+    to: snapshot.to,
+    builtAt: snapshot.builtAt,
+    partial: snapshot.partial,
+    channels: snapshot.channels
+      .filter((listed) => keys.has(`${listed.meta.type}|${listed.meta.id}`))
+      .map((listed) => ({
+        number: listed.number,
+        meta: slimMeta(listed.meta),
+      })),
+    programmes: snapshot.programmes.map((entry) => ({
+      channel: slimMeta(entry.channel),
+      channelMeta: slimMeta(entry.channelMeta),
+      catchup: entry.catchup,
+      programme: {
+        id: entry.programme.id,
+        title: entry.programme.title,
+        start: entry.programme.start,
+        end: entry.programme.end,
+        overview: entry.programme.overview,
+        image: entry.programme.image,
+        genres: entry.programme.genres,
+        cast: [],
+        directors: [],
+      },
+    })),
+  };
+}
+
+function slimMeta(meta: MetaPreview): MetaPreview {
+  return {
+    id: meta.id,
+    type: meta.type,
+    name: meta.name,
+    poster: meta.poster,
+    logo: meta.logo,
+    background: meta.background,
+    genres: meta.genres,
+  } as MetaPreview;
 }
 
 /** Same source name the Sports page classifies: OriginalTitle, then Name, then id. */
@@ -391,14 +460,14 @@ export async function buildSportsGuide(
     from,
     to
   );
-  const snapshot: SportsGuideSnapshot = {
+  const snapshot = slimSportsGuide({
     from,
     to,
     builtAt: Date.now(),
     partial,
     channels,
     programmes: sportsProgrammesOf(channels, guide),
-  };
+  });
   logger.info(
     {
       scope,
@@ -439,10 +508,24 @@ async function deferSportsGuideRefresh(
   scope: string
 ): Promise<SportsGuideSnapshot> {
   const kept = deferredSportsGuideSnapshot(existing);
-  await snapshots
-    .set(sportsGuideKey(scope, kept.from, kept.to), kept, SPORTS_GUIDE_TTL)
-    .catch(() => undefined);
+  await writeSportsGuide(scope, kept);
   return kept;
+}
+
+async function writeSportsGuide(
+  scope: string,
+  snapshot: SportsGuideSnapshot
+): Promise<void> {
+  const slim = slimSportsGuide(snapshot);
+  const key = sportsGuideKey(scope, slim.from, slim.to);
+  const bytes = Buffer.byteLength(JSON.stringify(slim), 'utf8');
+  storedBytes.set(key, bytes);
+  memory.set(key, slim);
+  logger.info(
+    { scope, bytes, programmes: slim.programmes.length },
+    'stored sports guide'
+  );
+  await snapshots.set(key, slim, SPORTS_GUIDE_TTL).catch(() => undefined);
 }
 
 async function storeSportsGuide(
@@ -452,14 +535,9 @@ async function storeSportsGuide(
   const existing = await peekSportsGuide(scope, snapshot.from, snapshot.to);
   if (keepExistingSportsGuide(existing, snapshot) && existing)
     return deferSportsGuideRefresh(existing, scope);
-  await snapshots
-    .set(
-      sportsGuideKey(scope, snapshot.from, snapshot.to),
-      snapshot,
-      SPORTS_GUIDE_TTL
-    )
-    .catch(() => undefined);
-  return snapshot;
+  const slim = slimSportsGuide(snapshot);
+  await writeSportsGuide(scope, slim);
+  return slim;
 }
 
 async function deferFailedSportsGuideRefresh(
@@ -600,5 +678,7 @@ export async function refreshSportsGuides(
 export async function resetSportsGuideState(): Promise<void> {
   windows.clear();
   building.clear();
+  memory.clear();
+  storedBytes.clear();
   await snapshots.clear().catch(() => undefined);
 }
