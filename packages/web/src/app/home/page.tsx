@@ -38,6 +38,7 @@ import {
   ticksToMs,
   untilLabel,
 } from '@/lib/format';
+import { catalogBrowsePath, displayCatalogName } from '@/lib/catalog-browse';
 import { href, itemPath, navigate, to, versionsPath } from '@/lib/paths';
 import { settings, useSetting, type FeaturedSource } from '@/lib/settings';
 import { useFeature, useServerInfo } from '@/lib/jellyfin/server-info';
@@ -463,9 +464,9 @@ function LibraryRow({ view, first }: { view: BaseItemDto; first: boolean }) {
         // A catalog's order is its own; a server's own files show newest first.
         ...(stock && { sortBy: NEWEST, descending: true }),
       }}
-      title={view.Name ?? ''}
+      title={displayCatalogName(view.Name)}
       label={libraryLabel(view)}
-      link={to.discover(view.Id!)}
+      link={catalogBrowsePath(view)}
       first={first}
     />
   );

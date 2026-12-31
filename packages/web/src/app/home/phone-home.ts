@@ -1,4 +1,5 @@
 import type { BaseItemDto } from '@/lib/jellyfin/types';
+import { isCollectionCatalog } from '@/lib/catalog-browse';
 
 /**
  * A Home row of collections, as Home itself labels them. CollectionType
@@ -7,9 +8,7 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
  * collection catalogs still appear on Home.
  */
 export function isCollectionHomeRow(view: BaseItemDto): boolean {
-  if (view.CollectionType === 'boxsets') return true;
-  const path = view.Path ?? '';
-  return /^\/aiostreams\/collections?\//i.test(path);
+  return isCollectionCatalog(view);
 }
 
 /** Home keeps collection rows when the account has any; otherwise the usual catalogs. */

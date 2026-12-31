@@ -8,6 +8,7 @@ import { cn } from '@aiostreams/ui/core/styling';
 import { useSession } from '@/lib/jellyfin/session';
 import {
   defaultGenre,
+  libraryTypes,
   needsGenre,
   useFetchNextUp,
   useGenres,
@@ -17,8 +18,20 @@ import {
 } from '@/lib/jellyfin/queries';
 import { useSetFavorite } from '@/lib/jellyfin/watch-state';
 import { backdropUrl, cardImages, posterUrl } from '@/lib/artwork/urls';
-import { duration, itemSubtitle, itemTitle, ticksToMs } from '@/lib/format';
+import {
+  duration,
+  itemSubtitle,
+  itemTitle,
+  libraryLabel,
+  ticksToMs,
+} from '@/lib/format';
+import {
+  catalogBrowsePath,
+  displayCatalogName,
+  isCollectionCatalog,
+} from '@/lib/catalog-browse';
 import { href, itemPath, navigate, to } from '@/lib/paths';
+import { ItemsRow } from '@/components/media/items-row';
 import { Artwork } from '@/components/media/cards';
 import { ItemMenu } from '@/components/media/item-menu';
 import { Anchor } from '@/components/anchor';
@@ -1443,6 +1456,32 @@ export function PhoneDiscover({
               />
             );
           })}
+      <CollectionCatalogRows views={allViews} />
+    </div>
+  );
+}
+
+/** Collection catalogs skipped by the movie and series rows, each with its own list. */
+function CollectionCatalogRows({ views }: { views: BaseItemDto[] }) {
+  const rows = views.filter(isCollectionCatalog);
+  if (!rows.length) return null;
+  return (
+    <div data-ui="discover-collection-rows" className="space-y-8 pt-6">
+      {rows.map((view, i) => (
+        <ItemsRow
+          key={view.Id}
+          id={`discover-view:${view.Id}`}
+          parentId={view.Id!}
+          query={{
+            types: libraryTypes(view),
+            recursive: true,
+          }}
+          title={displayCatalogName(view.Name)}
+          label={libraryLabel(view)}
+          link={catalogBrowsePath(view)}
+          first={i === 0}
+        />
+      ))}
     </div>
   );
 }

@@ -14,6 +14,7 @@ import {
 import { useInView } from '@/hooks/use-in-view';
 import { navigate, to } from '@/lib/paths';
 import { lastCatalog, rememberCatalog } from '@/lib/settings';
+import { displayCatalogName, isCollectionCatalog } from '@/lib/catalog-browse';
 import { useFeature, useServerInfo } from '@/lib/jellyfin/server-info';
 import {
   SORTS,
@@ -105,7 +106,12 @@ const KINDS: { kind: Kind; label: string; collectionType: string }[] = [
 const ALL = '\u0000all';
 
 function kindOf(view: BaseItemDto | undefined): Kind | undefined {
-  return KINDS.find((k) => k.collectionType === view?.CollectionType)?.kind;
+  const typed = KINDS.find(
+    (k) => k.collectionType === view?.CollectionType
+  )?.kind;
+  if (typed) return typed;
+  if (view && isCollectionCatalog(view)) return 'BoxSet';
+  return undefined;
 }
 
 /**
@@ -160,7 +166,7 @@ function catalogSections(
             kindOf(v) === k.kind ||
             (k.kind === current && !kindOf(v) && current !== 'BoxSet')
         )
-        .map((v) => ({ value: v.Id!, label: v.Name ?? '' })),
+        .map((v) => ({ value: v.Id!, label: displayCatalogName(v.Name) })),
     }))
     .filter((section) => section.options.length);
   return sections.length > 1
@@ -309,7 +315,7 @@ export function DiscoverPage({
     [items.length, viewId, genre, current, filter]
   );
 
-  const name = view?.Name ?? t`Discover`;
+  const name = displayCatalogName(view?.Name) || t`Discover`;
   const needMore = React.useCallback(() => {
     if (pages.hasNextPage && !pages.isFetchingNextPage)
       void pages.fetchNextPage();

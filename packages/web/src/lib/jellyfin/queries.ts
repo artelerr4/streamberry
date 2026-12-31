@@ -14,6 +14,7 @@ import { useSession } from './session';
 import { useFeature, useServerInfo } from './server-info';
 import { settings, useSetting } from '@/lib/settings';
 import { episodeMarks, lacksDetails, pickable } from '@/lib/format';
+import { isCollectionCatalog } from '@/lib/catalog-browse';
 import type {
   BaseItemDto,
   BaseItemDtoQueryResult,
@@ -76,6 +77,7 @@ export function useLiveTvView() {
 /** What a library holds by its type; one without a type holds both. */
 export function libraryTypes(view: BaseItemDto): string {
   /* eslint-disable lingui/no-unlocalized-strings -- Jellyfin's item types */
+  if (isCollectionCatalog(view)) return 'BoxSet';
   switch (view.CollectionType) {
     case 'movies':
       return 'Movie';
