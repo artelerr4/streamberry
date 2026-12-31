@@ -501,11 +501,19 @@ export function DiscoverStage({
   const pageLabel = total == null ? `${page + 1}` : `${page + 1} / ${pages}`;
   const pageItems = tvPageSlice(items, page, pageSize);
   const pageSizeReady = React.useRef(pageSize);
+  const restorePending = React.useRef(loading);
   React.useEffect(() => {
-    if (pageSizeReady.current === pageSize) return;
+    if (loading) {
+      restorePending.current = true;
+      return;
+    }
+    const pageSizeChanged = pageSizeReady.current !== pageSize;
+    const reloadSettled = restorePending.current;
+    if (!pageSizeChanged && !reloadSettled) return;
     pageSizeReady.current = pageSize;
+    restorePending.current = false;
     const index = restoreIndex.current;
-    if (index == null) {
+    if (index == null || !items.length) {
       setPage((currentPage) => clampPage(currentPage, pages));
       setFocusEpoch((epoch) => epoch + 1);
       return;
@@ -513,7 +521,7 @@ export function DiscoverStage({
     setPage(clampPage(tvPageOf(index, pageSize), pages));
     pendingSlot.current = tvSlotOnPage(index, pageSize);
     setFocusEpoch((epoch) => epoch + 1);
-  }, [pageSize, pages]);
+  }, [items.length, loading, pageSize, pages]);
 
   React.useEffect(() => {
     if (!items.length && total == null) return;
@@ -540,7 +548,7 @@ export function DiscoverStage({
   }, [client, items, page, pageSize, stage]);
   React.useLayoutEffect(() => {
     if (loading) return;
-    if (pageSizeReady.current !== pageSize) return;
+    if (restorePending.current || pageSizeReady.current !== pageSize) return;
     const cards = stageCards(root.current);
     if (!cards.length) return;
     if (restoreCatalog.current === catalog) {
@@ -571,7 +579,7 @@ export function DiscoverStage({
   useStart(root, stage && !loading && pageItems.length > 0);
   React.useEffect(() => {
     if (!stage || loading || !pageItems.length) return;
-    if (pageSizeReady.current !== pageSize) return;
+    if (restorePending.current || pageSizeReady.current !== pageSize) return;
     const at = document.activeElement;
     if (at instanceof HTMLElement && at !== document.body) return;
     const start =
