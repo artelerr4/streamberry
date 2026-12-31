@@ -3225,6 +3225,10 @@ msgstr "Moves between what's on screen, and to Search and Home. A gamepad's d-pa
 msgid "Movie"
 msgstr "Movie"
 
+#: src/app/settings/about.tsx
+msgid "Movie skip times, used under the Open Database License (ODbL)."
+msgstr "Movie skip times, used under the Open Database License (ODbL)."
+
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -5219,6 +5223,10 @@ msgstr "Sent when this device downloads a release's NZB. Some indexers only answ
 #: src/app/discover/_components/phone.tsx
 msgid "Series"
 msgstr "Series"
+
+#: src/app/settings/about.tsx
+msgid "Series skip times, used under the Open Database License (ODbL)."
+msgstr "Series skip times, used under the Open Database License (ODbL)."
 
 #: src/app/settings/subtitles.tsx
 msgid "Serif"

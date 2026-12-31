@@ -3237,6 +3237,10 @@ msgstr "Move-se entre o que está no ecrã e para a Pesquisa e o Início. O dire
 msgid "Movie"
 msgstr ""
 
+#: src/app/settings/about.tsx
+msgid "Movie skip times, used under the Open Database License (ODbL)."
+msgstr ""
+
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -5236,6 +5240,10 @@ msgstr "Enviado quando este dispositivo descarrega o NZB de um release. Alguns i
 
 #: src/app/discover/_components/phone.tsx
 msgid "Series"
+msgstr ""
+
+#: src/app/settings/about.tsx
+msgid "Series skip times, used under the Open Database License (ODbL)."
 msgstr ""
 
 #: src/app/settings/subtitles.tsx

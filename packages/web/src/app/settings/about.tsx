@@ -134,6 +134,16 @@ function credits(
       help: t`The API this app speaks.`,
       url: 'https://jellyfin.org',
     },
+    {
+      name: 'SkipDB',
+      help: t`Movie skip times, used under the Open Database License (ODbL).`,
+      url: 'https://skipdb.tv',
+    },
+    {
+      name: 'IntroHater',
+      help: t`Series skip times, used under the Open Database License (ODbL).`,
+      url: 'https://introhater.com',
+    },
     ...(shell
       ? [
           { name: 'mpv', help: t`Plays the video.`, url: 'https://mpv.io' },

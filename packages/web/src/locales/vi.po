@@ -3267,6 +3267,10 @@ msgstr ""
 msgid "Movie"
 msgstr ""
 
+#: src/app/settings/about.tsx
+msgid "Movie skip times, used under the Open Database License (ODbL)."
+msgstr ""
+
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
@@ -5260,6 +5264,10 @@ msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Series"
+msgstr ""
+
+#: src/app/settings/about.tsx
+msgid "Series skip times, used under the Open Database License (ODbL)."
 msgstr ""
 
 #: src/app/settings/subtitles.tsx
