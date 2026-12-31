@@ -457,12 +457,13 @@ export async function kidsScanPage(
   let rawTotal = Number.POSITIVE_INFINITY;
   const scanCap = Math.max((startIndex + limit) * 8, 80);
   const hardCap = Math.max(scanCap, KIDS_PAGE_SCAN);
-  while (
-    kept.length < startIndex + limit &&
-    scanned < rawTotal &&
-    scanned < hardCap
-  ) {
-    const page = await read(scanned, Math.max(limit, 24));
+  // A fixed raw window keeps shuffled collections in the same order when the
+  // client asks for 20 titles and later for 60.
+  const ask = 24;
+  while (kept.length < startIndex + limit && scanned < rawTotal) {
+    // Keep reading an empty window past the cap, or later allowed titles stay hidden.
+    if (scanned >= hardCap && kept.length > startIndex) break;
+    const page = await read(scanned, ask);
     rawTotal = page.total;
     if (!page.raw) {
       rawTotal = scanned;
@@ -475,8 +476,7 @@ export async function kidsScanPage(
     if (scanned >= scanCap && kept.length > startIndex) break;
   }
   const items = kept.slice(startIndex, startIndex + limit);
-  const exhausted =
-    scanned >= rawTotal || (scanned >= hardCap && !items.length);
+  const exhausted = scanned >= rawTotal;
   return {
     items,
     total: exhausted
@@ -494,7 +494,10 @@ async function kidsResumeRows(
   language = 'en-US'
 ) {
   if (!isKidsProfile(ctx.profile)) {
-    return provider.listResume(ctx.watch, want, kinds);
+    return {
+      rows: await provider.listResume(ctx.watch, want, kinds),
+      more: false,
+    };
   }
   let ask = Math.max(want * 4, 48);
   for (;;) {
@@ -504,9 +507,12 @@ async function kidsResumeRows(
       await itemsFromRows(ctx, await latestSpellings(ctx.watch, rows)),
       language
     );
-    if (items.length >= want || rows.length < ask || ask >= 1000) return rows;
+    if (items.length >= want || rows.length < ask || ask >= 1000) {
+      return { rows, more: rows.length >= ask };
+    }
     ask = Math.min(ask * 2, 1000);
   }
+  return { rows: [], more: false };
 }
 
 /** Filter first for a kids profile, then take the requested page. */
@@ -929,19 +935,19 @@ async function handleItems(
     refreshWatchState(ctx);
     const provider = getWatchStateProvider();
     const kinds = kindsFor(types);
+    const resume = wantsResumable
+      ? await kidsResumeRows(
+          ctx,
+          provider,
+          startIndex + limit,
+          kinds ?? ['movie', 'episode'],
+          kidsLanguage(req, ctx)
+        )
+      : null;
     const rows = wantsFavorites
       ? await provider.listFavorites(ctx.watch, kinds)
-      : wantsResumable
-        ? await latestSpellings(
-            ctx.watch,
-            await kidsResumeRows(
-              ctx,
-              provider,
-              startIndex + limit,
-              kinds ?? ['movie', 'episode'],
-              kidsLanguage(req, ctx)
-            )
-          )
+      : resume
+        ? await latestSpellings(ctx.watch, resume.rows)
         : await provider.listPlayed(ctx.watch, kinds);
     const sorted = await sortRows(req, ctx, rows, types);
     if ('items' in sorted) {
@@ -952,7 +958,11 @@ async function handleItems(
         startIndex,
         limit
       );
-      await send(req, res, visible.items, visible.total, startIndex);
+      const total =
+        resume?.more && isKidsProfile(ctx.profile)
+          ? Math.max(visible.total, startIndex + limit + 1)
+          : visible.total;
+      await send(req, res, visible.items, total, startIndex);
       return;
     }
     const kids = isKidsProfile(ctx.profile);
@@ -976,7 +986,11 @@ async function handleItems(
       return;
     }
     const visible = await visiblePage(req, ctx, items, startIndex, limit);
-    await send(req, res, visible.items, visible.total, startIndex);
+    const total =
+      resume?.more && isKidsProfile(ctx.profile)
+        ? Math.max(visible.total, startIndex + limit + 1)
+        : visible.total;
+    await send(req, res, visible.items, total, startIndex);
     return;
   }
 
@@ -1062,11 +1076,8 @@ async function handleItems(
       // Keep reading while this window is still empty, so a later page cannot
       // land on allowed titles the client already skipped past.
       const hardCap = Math.max(scanCap, 800);
-      while (
-        kept.length < startIndex + limit &&
-        scanned < catalogTotal &&
-        scanned < hardCap
-      ) {
+      while (kept.length < startIndex + limit && scanned < catalogTotal) {
+        if (scanned >= hardCap && kept.length > startIndex) break;
         const page = await getCatalogPage(engine, catalog, {
           startIndex: scanned,
           limit: Math.max(limit, 24),
@@ -1093,8 +1104,7 @@ async function handleItems(
         if (scanned >= scanCap && kept.length > startIndex) break;
       }
       const pageItems = kept.slice(startIndex, startIndex + limit);
-      const exhausted =
-        scanned >= catalogTotal || (scanned >= hardCap && !pageItems.length);
+      const exhausted = scanned >= catalogTotal;
       // A short unfinished window stays open so the next StartIndex, which is
       // the titles already returned, scans further. An empty window is the end.
       await send(
@@ -1317,19 +1327,21 @@ router.get(
       'movie',
       'episode',
     ];
-    const rows = await latestSpellings(
-      ctx.watch,
-      await kidsResumeRows(
-        ctx,
-        getWatchStateProvider(),
-        startIndex + limit,
-        kinds.length ? kinds : ['movie', 'episode'],
-        kidsLanguage(req, ctx)
-      )
+    const resume = await kidsResumeRows(
+      ctx,
+      getWatchStateProvider(),
+      startIndex + limit,
+      kinds.length ? kinds : ['movie', 'episode'],
+      kidsLanguage(req, ctx)
     );
+    const rows = await latestSpellings(ctx.watch, resume.rows);
     const items = await itemsFromRows(ctx, rows);
     const visible = await visiblePage(req, ctx, items, startIndex, limit);
-    await send(req, res, visible.items, visible.total, startIndex);
+    const total =
+      resume.more && isKidsProfile(ctx.profile)
+        ? Math.max(visible.total, startIndex + limit + 1)
+        : visible.total;
+    await send(req, res, visible.items, total, startIndex);
   })
 );
 
