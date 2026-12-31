@@ -54,7 +54,14 @@ describe('HLS playlists', () => {
       'https://cdn.example/live/index.m3u8'
     );
     expect(parsed.mediaSequence).toBe(10);
+    expect(parsed.encrypted).toBe(false);
     expect(parsed.targetDuration).toBe(4);
+    expect(
+      parseMediaPlaylist(
+        '#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="key"\n#EXTINF:2,\na.ts\n',
+        'https://cdn.example/live/index.m3u8'
+      ).encrypted
+    ).toBe(true);
     expect(parsed.segments).toEqual([
       {
         durationMs: 4000,

@@ -59,6 +59,11 @@ async function openHls(
   const { default: Hls } = await import('hls.js/light');
   if (!current()) return null;
   if (!Hls.isSupported()) {
+    if (timeshift) {
+      timeshift.stop();
+      el.src = file.url;
+      return null;
+    }
     failed(browserCannot());
     return null;
   }
@@ -117,7 +122,7 @@ async function openHls(
                   cfg: unknown,
                   callbacks: unknown
                 ) => void
-              )(context, cfg, callbacks);
+              ).call(target, context, cfg, callbacks);
             };
           },
         });
@@ -161,14 +166,22 @@ const browserCannot = () =>
       'this browser cannot play this version. Nothing is converted on the server, so try another version, an external player or the desktop app.',
   });
 
-const finiteDuration = (el: HTMLVideoElement) => {
+const finiteDuration = (el: HTMLVideoElement, live = false) => {
   if (Number.isFinite(el.duration) && el.duration > 0)
     return el.duration * 1000;
-  if (el.seekable.length) {
+  // A live link's seekable end is not a timeshift window. Only a recorded
+  // EVENT playlist reports a finite duration.
+  if (!live && el.seekable.length) {
     const end = el.seekable.end(el.seekable.length - 1);
     if (Number.isFinite(end) && end > 0) return end * 1000;
   }
   return 0;
+};
+
+const seekableStart = (el: HTMLVideoElement) => {
+  if (!el.seekable.length) return 0;
+  const start = el.seekable.start(0);
+  return Number.isFinite(start) && start > 0 ? start * 1000 : 0;
 };
 
 const HLS = 'application/vnd.apple.mpegurl';
@@ -464,11 +477,18 @@ export function videoEngine(
         const handlers: Record<string, () => void> = {
           loadedmetadata: () => {
             if (next.startMs) el.currentTime = next.startMs / 1000;
-            set({ durationMs: finiteDuration(el) });
+            set({
+              durationMs: finiteDuration(el, !!next.source.IsInfiniteStream),
+              seekableStartMs: seekableStart(el),
+            });
             listTracks();
             loaded();
           },
-          durationchange: () => set({ durationMs: finiteDuration(el) }),
+          durationchange: () =>
+            set({
+              durationMs: finiteDuration(el, !!next.source.IsInfiniteStream),
+              seekableStartMs: seekableStart(el),
+            }),
           playing: () => {
             embedded?.setPlaying(true);
             set({ started: true, paused: false, waiting: false });

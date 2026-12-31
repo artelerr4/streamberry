@@ -21,6 +21,7 @@ export const arrowDirection = (key: string) =>
 export function SeekBar({
   playhead,
   durationMs,
+  startMs = 0,
   segments,
   chapters,
   preview,
@@ -33,6 +34,8 @@ export function SeekBar({
 }: {
   playhead: Playhead;
   durationMs: number;
+  /** Timeline start, when a live window has slid past zero. */
+  startMs?: number;
   segments: Segment[];
   chapters: Chapter[];
   /** Where a swipe on the video would seek to. */
@@ -55,12 +58,18 @@ export function SeekBar({
   const [drag, setDrag] = React.useState<number | null>(null);
   const at = (clientX: number) => {
     const rect = bar.current?.getBoundingClientRect();
-    if (!rect || !durationMs) return 0;
+    const span = durationMs - startMs;
+    if (!rect || !(span > 0)) return startMs;
     const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-    return ratio * durationMs;
+    return startMs + ratio * span;
   };
+  const span = durationMs - startMs;
   const percent = (ms: number) =>
-    durationMs ? `${Math.min(100, (ms / durationMs) * 100)}%` : '0%';
+    span > 0
+      ? `${Math.min(100, Math.max(0, ((ms - startMs) / span) * 100))}%`
+      : '0%';
+  const width = (ms: number) =>
+    span > 0 ? `${Math.min(100, Math.max(0, (ms / span) * 100))}%` : '0%';
   const shown = drag ?? previewMs ?? positionMs;
   const previewPeek = previewPicture ? previewMs : null;
   // A skip lands about when its picture does, so the picture outlasts it.
@@ -129,7 +138,7 @@ export function SeekBar({
             className="absolute inset-y-0 bg-white/30"
             style={{
               left: percent(r.startMs),
-              width: percent(r.endMs - r.startMs),
+              width: width(r.endMs - r.startMs),
             }}
           />
         ))}
@@ -141,7 +150,7 @@ export function SeekBar({
             className="absolute inset-y-0 bg-amber-300/60"
             style={{
               left: percent(s.startMs),
-              width: percent(s.endMs - s.startMs),
+              width: width(s.endMs - s.startMs),
             }}
           />
         ))}

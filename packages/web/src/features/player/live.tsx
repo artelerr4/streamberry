@@ -159,6 +159,7 @@ export function LiveBar({
   onGoLive,
   player,
   durationMs = 0,
+  startMs = 0,
   onSeek,
 }: {
   channel: LiveChannel;
@@ -166,11 +167,12 @@ export function LiveBar({
   onGoLive(): void;
   player?: PlayerController;
   durationMs?: number;
+  startMs?: number;
   onSeek?(ms: number): void;
 }) {
   const now = useNow();
   const { programme } = channel;
-  const behind = behindMs >= 8000;
+  const behind = behindMs >= 15000;
   const from = programme?.StartDate ? airTime(programme.StartDate) : null;
   const to = programme?.EndDate ? airTime(programme.EndDate) : null;
   const windowed = !!player && durationMs > 0 && !!onSeek;
@@ -228,6 +230,7 @@ export function LiveBar({
         <SeekBar
           playhead={player.playhead}
           durationMs={durationMs}
+          startMs={startMs}
           segments={NO_LIVE_SEGMENTS}
           chapters={[]}
           previewPicture={false}

@@ -695,13 +695,17 @@ export function PlayerControls({
             onGoLive={behind.goLive}
             player={player}
             durationMs={behind.durationMs}
+            startMs={state.seekableStartMs ?? 0}
             onSeek={
               timeshift
                 ? (ms) =>
                     player.seek(
                       Math.min(
-                        Math.max(0, state.durationMs - 3000),
-                        Math.max(0, ms)
+                        Math.max(
+                          state.seekableStartMs ?? 0,
+                          state.durationMs - 3000
+                        ),
+                        Math.max(state.seekableStartMs ?? 0, ms)
                       )
                     )
                 : undefined

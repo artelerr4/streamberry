@@ -30,6 +30,7 @@ export interface MediaPlaylist {
   segments: { durationMs: number; uri: string; discontinuity: boolean }[];
   mapUri?: string;
   endList: boolean;
+  encrypted: boolean;
 }
 
 export interface MasterVariant {
@@ -96,6 +97,7 @@ export function parseMediaPlaylist(text: string, base: string): MediaPlaylist {
   let endList = false;
   let pending = 0;
   let discontinuity = false;
+  let encrypted = false;
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) continue;
@@ -103,6 +105,8 @@ export function parseMediaPlaylist(text: string, base: string): MediaPlaylist {
       targetDuration = Number(line.slice(22)) || targetDuration;
     else if (line.startsWith('#EXT-X-MEDIA-SEQUENCE:'))
       mediaSequence = Number(line.slice(22)) || 0;
+    else if (line.startsWith('#EXT-X-KEY:') && !/METHOD=NONE\b/.test(line))
+      encrypted = true;
     else if (line.startsWith('#EXT-X-MAP:')) {
       const attrs = new Map(
         [...line.slice(11).matchAll(ATTR)].map((m) => [m[1], m[2]])
@@ -123,7 +127,7 @@ export function parseMediaPlaylist(text: string, base: string): MediaPlaylist {
       discontinuity = false;
     }
   }
-  return { targetDuration, mediaSequence, segments, mapUri, endList };
+  return { targetDuration, mediaSequence, segments, mapUri, endList, encrypted };
 }
 
 /** How long a window of `targetMs` may grow before old segments go. */

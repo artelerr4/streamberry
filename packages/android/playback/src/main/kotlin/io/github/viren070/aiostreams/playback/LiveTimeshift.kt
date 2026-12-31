@@ -31,7 +31,7 @@ class LiveTimeshift(private val root: File) {
     private var mapFile: File? = null
     private var targetDuration = 6
     private var nextSeq = 0
-    private val seen = mutableSetOf<String>()
+    private val seen = mutableSetOf<Int>()
     private var session = 0
     private var token = ""
 
@@ -153,11 +153,12 @@ class LiveTimeshift(private val root: File) {
                 mapFile = file
             }
         }
-        for (segment in parsed.segments) {
+        parsed.segments.forEachIndexed { index, segment ->
             if (!alive(mine)) return
-            if (segment.uri in seen) continue
-            val bytes = download(segment.uri, headers) ?: continue
-            seen.add(segment.uri)
+            val id = parsed.sequence + index
+            if (id in seen) return@forEachIndexed
+            val bytes = download(segment.uri, headers) ?: return@forEachIndexed
+            seen.add(id)
             addSegment(bytes, segment.durationMs, segment.discontinuity, mine)
         }
     }
@@ -374,6 +375,7 @@ class LiveTimeshift(private val root: File) {
 
         internal fun parseMedia(text: String, base: String): Parsed {
             var target = 6
+            var sequence = 0
             var map: String? = null
             var duration = 0
             var discontinuity = false
@@ -383,6 +385,8 @@ class LiveTimeshift(private val root: File) {
                 when {
                     line.startsWith("#EXT-X-TARGETDURATION:") ->
                         target = line.substringAfter(':').toIntOrNull() ?: target
+                    line.startsWith("#EXT-X-MEDIA-SEQUENCE:") ->
+                        sequence = line.substringAfter(':').toIntOrNull() ?: sequence
                     line.startsWith("#EXT-X-MAP:") ->
                         Regex("URI=\"([^\"]+)\"").find(line)?.groupValues?.get(1)?.let { map = resolve(it, base) }
                     line == "#EXT-X-DISCONTINUITY" -> discontinuity = true
@@ -395,7 +399,7 @@ class LiveTimeshift(private val root: File) {
                     }
                 }
             }
-            return Parsed(target, map, segments)
+            return Parsed(target, sequence, map, segments)
         }
 
         internal fun resolve(uri: String, base: String) = URI(base).resolve(uri).toString()
@@ -412,7 +416,7 @@ class LiveTimeshift(private val root: File) {
         }
     }
 
-    internal data class Parsed(val target: Int, val map: String?, val segments: List<MediaSeg>)
+    internal data class Parsed(val target: Int, val sequence: Int, val map: String?, val segments: List<MediaSeg>)
     internal data class MediaSeg(val durationMs: Int, val uri: String, val discontinuity: Boolean)
 }
 

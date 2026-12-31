@@ -17,6 +17,7 @@ const CACHE = 'aiostreams-live-timeshift';
 const POLL_MS = 1_000;
 const READY_SEGMENTS = 2;
 const READY_WAIT_MS = 12_000;
+let cacheSeq = 0;
 
 export const TIMESHIFT_PLAYLIST = 'https://timeshift.invalid/live.m3u8';
 
@@ -36,8 +37,9 @@ export class BrowserTimeshift {
   private mapBlob: string | null = null;
   private targetDuration = 6;
   private nextSeq = 0;
-  private seen = new Set<string>();
+  private seen = new Set<number>();
   private abort = new AbortController();
+  private readonly cacheName = `${CACHE}-${++cacheSeq}`;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private stopped = false;
   private ready: Promise<boolean>;
@@ -57,25 +59,22 @@ export class BrowserTimeshift {
   }
 
   async start(): Promise<boolean> {
+    const timeout = setTimeout(() => {
+      this.abort.abort();
+      this.resolveReady(this.segments.length >= READY_SEGMENTS);
+    }, READY_WAIT_MS);
     try {
-      this.cache = await caches.open(CACHE);
-      const keys = await this.cache.keys();
-      await Promise.all(keys.map((k) => this.cache!.delete(k)));
+      this.cache = await caches.open(this.cacheName);
+      void caches.delete(CACHE).catch(() => {});
     } catch {
       this.cache = null;
     }
-    const opened = await this.openSource();
-    if (!opened) {
-      this.resolveReady(false);
-      return false;
-    }
-    const timeout = setTimeout(
-      () => this.resolveReady(this.segments.length > 0),
-      READY_WAIT_MS
-    );
+    void this.openSource().then((opened) => {
+      if (!opened) this.resolveReady(false);
+    });
     const ok = await this.ready;
     clearTimeout(timeout);
-    return ok;
+    return ok && !this.stopped;
   }
 
   stop(): void {
@@ -90,7 +89,7 @@ export class BrowserTimeshift {
     this.segments = [];
     this.memory.clear();
     this.playlist = '';
-    void caches.delete(CACHE).catch(() => {});
+    void caches.delete(this.cacheName).catch(() => {});
   }
 
   blobFor(uri: string): string | null {
@@ -145,8 +144,9 @@ export class BrowserTimeshift {
       mediaBase = response.url;
     }
     this.mediaUrl = mediaBase;
-    await this.ingestMedia(media, mediaBase);
-    this.schedulePoll();
+    if (isMasterPlaylist(text) && parseMaster(text, base).audio.length)
+      return false;
+    void this.ingestMedia(media, mediaBase).then(() => this.schedulePoll());
     return true;
   }
 
@@ -172,6 +172,11 @@ export class BrowserTimeshift {
 
   private async ingestMedia(text: string, base: string): Promise<void> {
     const parsed = parseMediaPlaylist(text, base);
+    if (parsed.encrypted) {
+      this.resolveReady(false);
+      this.stop();
+      return;
+    }
     this.targetDuration = parsed.targetDuration;
     if (parsed.mapUri && !this.mapBlob) {
       const bytes = await this.download(parsed.mapUri);
@@ -180,11 +185,12 @@ export class BrowserTimeshift {
         this.mapBlob = await this.blobUrl('map', 'video/mp4');
       }
     }
-    for (const segment of parsed.segments) {
-      if (this.seen.has(segment.uri)) continue;
-      this.seen.add(segment.uri);
+    for (const [index, segment] of parsed.segments.entries()) {
+      const id = parsed.mediaSequence + index;
+      if (this.seen.has(id)) continue;
       const bytes = await this.download(segment.uri);
       if (!bytes) continue;
+      this.seen.add(id);
       await this.addSegment(bytes, segment.durationMs, segment.discontinuity);
     }
   }
@@ -193,23 +199,44 @@ export class BrowserTimeshift {
     reader: ReadableStreamDefaultReader<Uint8Array>,
     first: Uint8Array
   ): Promise<void> {
-    const segmenter = new TsSegmenter();
-    const take = async (parts: { bytes: Uint8Array; durationMs: number }[]) => {
-      for (const part of parts)
-        await this.addSegment(part.bytes, part.durationMs, false);
-    };
-    await take(segmenter.push(first));
-    try {
-      while (!this.stopped) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (value) await take(segmenter.push(value));
+    let current = reader;
+    let head = first;
+    while (!this.stopped) {
+      const segmenter = new TsSegmenter();
+      const take = async (
+        parts: { bytes: Uint8Array; durationMs: number }[]
+      ) => {
+        for (const part of parts)
+          await this.addSegment(part.bytes, part.durationMs, false);
+      };
+      await take(segmenter.push(head));
+      try {
+        while (!this.stopped) {
+          const { done, value } = await current.read();
+          if (done) break;
+          if (value) await take(segmenter.push(value));
+        }
+      } catch {
+        /* aborted or the live link dropped */
       }
-    } catch {
-      /* aborted or the live link dropped */
+      const last = segmenter.flush();
+      if (last) await this.addSegment(last.bytes, last.durationMs, false);
+      if (this.stopped) return;
+      await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+      if (this.stopped) return;
+      try {
+        const response = await fetch(this.source, {
+          headers: this.headers,
+          signal: this.abort.signal,
+        });
+        const next = response.body?.getReader();
+        if (!response.ok || !next) continue;
+        current = next;
+        head = new Uint8Array();
+      } catch {
+        if (this.stopped) return;
+      }
     }
-    const last = segmenter.flush();
-    if (last) await this.addSegment(last.bytes, last.durationMs, false);
   }
 
   private async addSegment(
