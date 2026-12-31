@@ -227,13 +227,16 @@ export function usePlayer(
     if (!engine.ownVolume) storage.set(VOLUME_KEY, { volume, muted });
     patch({ volume, muted });
   };
+  const liveStopped = React.useRef(false);
   const restart = () => {
+    liveStopped.current = false;
     setRetry(undefined);
     patch({ error: null, started: false, loaded: false, waiting: true });
   };
 
   // Reopening keeps the last picture and the controls up, unlike a restart.
   const reopen = () => {
+    liveStopped.current = false;
     setRetry(undefined);
     patch({ error: null, waiting: true });
     engine.load({ ...latestFile.current(0), paused: false });
@@ -243,6 +246,7 @@ export function usePlayer(
     reopen,
     failed: async (error, retry) => {
       if (await latest.current.onLiveFailed?.()) return;
+      liveStopped.current = true;
       patch({
         waiting: false,
         error:
@@ -322,10 +326,12 @@ export function usePlayer(
     switch (event.type) {
       case 'state': {
         const started = event.state.started ?? live.current.started;
+        const playing = started && !liveStopped.current;
         const error = visiblePlaybackError(
           live.current.error,
           started,
-          !!latest.current.source.IsInfiniteStream
+          !!latest.current.source.IsInfiniteStream,
+          playing
         );
         return patch(
           error === live.current.error ? event.state : { ...event.state, error }

@@ -31,7 +31,6 @@ import {
   lastVersions,
   playableSources,
 } from '@/lib/playback/sources';
-import { visiblePlaybackError } from '@/lib/playback/banner';
 import { type Live, useLive } from '@/lib/live-value';
 import { chosenPlayer } from '@/lib/playback/player-choice';
 import {
@@ -1107,12 +1106,7 @@ function Player({
   useRemotePlayer(controls, item, source, act, queue);
   useKeepAwake(player, !hostPlayer);
   const launchedName = launched?.name ?? '';
-  const failure =
-    visiblePlaybackError(
-      player.state.error,
-      player.state.started,
-      !!source.IsInfiniteStream
-    ) ?? '';
+  const failure = player.state.error ?? '';
   const pip = useAppPip();
   const covered = !pip && (!player.state.started || !!launched);
   React.useLayoutEffect(() => onCovered(covered), [covered, onCovered]);
@@ -1277,11 +1271,7 @@ export function PlayerSurface({
       }
     : controls;
   const elsewhere = !!inWindow || !!player.state.pictureInPicture;
-  const error = visiblePlaybackError(
-    player.state.error,
-    player.state.started,
-    !!source.IsInfiniteStream
-  );
+  const { error } = player.state;
 
   if (pip)
     return (
