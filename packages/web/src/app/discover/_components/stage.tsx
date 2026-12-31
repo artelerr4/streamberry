@@ -44,8 +44,11 @@ import { PhoneDiscover } from './phone';
 import { TvDeck } from './tv-deck';
 import {
   TV_COLS,
+  TV_LANDSCAPE_COLS,
   TV_PAGE,
+  TV_ROW_GAP,
   clampPage,
+  landscapeRowsThatFit,
   stageCards,
   readDiscoverSpot,
   rememberDiscoverSpot,
@@ -484,9 +487,37 @@ export function DiscoverStage({
       (item) => item.Type === 'BoxSet' && cardShape(item) === 'landscape'
     ).length >
       items.length / 2;
-  const cols = wide ? 3 : TV_COLS;
-  const pageSize = wide ? 6 : TV_PAGE;
+  const cols = wide ? TV_LANDSCAPE_COLS : TV_COLS;
   const root = React.useRef<HTMLDivElement>(null);
+  const gridRef = React.useRef<HTMLDivElement>(null);
+  const [landscapeRows, setLandscapeRows] = React.useState(2);
+  React.useLayoutEffect(() => {
+    if (!stage || !wide) return;
+    const grid = gridRef.current;
+    if (!grid) return;
+    const measure = () => {
+      const style = getComputedStyle(grid);
+      const padY =
+        parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const padX =
+        parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const gap = parseFloat(style.rowGap) || TV_ROW_GAP;
+      setLandscapeRows(
+        landscapeRowsThatFit(
+          grid.clientHeight - padY,
+          grid.clientWidth - padX,
+          TV_LANDSCAPE_COLS,
+          gap
+        )
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, [stage, wide]);
+  const rows = wide ? landscapeRows : 2;
+  const pageSize = wide ? cols * rows : TV_PAGE;
   const saved = viewId ? readDiscoverSpot(viewId) : null;
   const [hero, setHero] = React.useState<BaseItemDto | undefined>(items[0]);
   const restoreIndex = React.useRef<number | null>(saved?.index ?? null);
@@ -847,7 +878,7 @@ export function DiscoverStage({
         }
         if (at >= 0 && at < cols) {
           if (page > 0) {
-            turnPage(page - 1, at + cols);
+            turnPage(page - 1, at + cols * (rows - 1));
             return true;
           }
           if (!picker) return false;
@@ -874,12 +905,14 @@ export function DiscoverStage({
         focusOn(card);
         return true;
       }
-      if (at >= 0 && at < cols) {
-        const below =
-          cards[at + cols] ??
-          (cards.length > cols ? cards[cards.length - 1] : undefined);
+      if (at >= 0) {
+        const below = cards[at + cols];
         if (below) {
           focusOn(below);
+          return true;
+        }
+        if (at < cols && cards.length > cols) {
+          focusOn(cards[cards.length - 1]!);
           return true;
         }
         if (page < pages - 1) {
@@ -888,13 +921,9 @@ export function DiscoverStage({
         }
         return true;
       }
-      if (at >= cols && page < pages - 1) {
-        turnPage(page + 1, at % cols);
-        return true;
-      }
       return false;
     },
-    [cols, leaveToGrid, page, pageSize, pages, stage, turnPage]
+    [cols, leaveToGrid, page, pageSize, pages, rows, stage, turnPage]
   );
 
   useAction('nav.up', () => discoverMove('up'), stage);
@@ -954,21 +983,22 @@ export function DiscoverStage({
     ];
     const at = cards.indexOf(document.activeElement as HTMLElement);
     if (at < 0) return;
-    if (e.key === 'ArrowDown' && at < cols) {
+    if (e.key === 'ArrowDown') {
       const below = cards[at + cols];
       if (below) {
         e.preventDefault();
         focusOn(below);
+        return;
+      }
+      if (at >= pageSize - cols && page < pages - 1) {
+        e.preventDefault();
+        turnPage(page + 1, at % cols);
       }
       return;
     }
-    if (e.key === 'ArrowDown' && at >= pageSize - cols && page < pages - 1) {
-      e.preventDefault();
-      turnPage(page + 1, at % cols);
-    }
     if (e.key === 'ArrowUp' && at < cols && page > 0) {
       e.preventDefault();
-      turnPage(page - 1, at + cols);
+      turnPage(page - 1, at + cols * (rows - 1));
     }
   };
 
@@ -998,30 +1028,39 @@ export function DiscoverStage({
         <section className="flex min-h-0 min-w-0 flex-1 flex-col px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:pe-6">
           {pickers}
           <div
+            ref={gridRef}
             data-ui="discover-tv-grid"
             data-nav-group
             data-row="discover-tv"
+            data-rows={rows}
             onKeyDown={onGridKey}
             className={cn(
-              'mt-2 grid min-h-0 min-w-0 flex-1 grid-rows-2 gap-1.5 overflow-visible p-0.5',
-              wide ? 'grid-cols-3' : 'grid-cols-4'
+              'mt-2 grid min-h-0 min-w-0 flex-1 overflow-visible p-0.5',
+              wide
+                ? 'content-start grid-cols-3 gap-5'
+                : 'grid-cols-4 grid-rows-2 gap-1.5'
             )}
           >
             {loading &&
               Array.from({ length: pageSize }, (_, i) => (
                 <div
                   key={i}
-                  className="flex h-full min-h-0 items-center justify-center p-0.5"
+                  className={cn(
+                    'flex min-h-0 items-center justify-center p-0.5',
+                    !wide && 'h-full'
+                  )}
                 >
                   <Skeleton
                     className={cn(
-                      'h-full max-h-full w-auto max-w-full rounded-xl',
-                      wide ? 'aspect-video' : 'aspect-[2/3]'
+                      'rounded-xl',
+                      wide
+                        ? 'aspect-video w-full'
+                        : 'h-full max-h-full w-auto max-w-full aspect-[2/3]'
                     )}
                   />
                 </div>
               ))}
-            {!loading && posters(pageItems, false, true)}
+            {!loading && posters(pageItems, false, !wide)}
           </div>
           {!loading && !items.length && (
             <p className="py-8 text-[--muted]">

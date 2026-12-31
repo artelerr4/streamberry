@@ -11,6 +11,26 @@ export function stageCards(root: ParentNode | null): HTMLElement[] {
 /** TV Discover shows a 4×2 poster page and pages with the D-pad. */
 export const TV_PAGE = 8;
 export const TV_COLS = 4;
+/** Landscape collection pages use three columns and pack as many rows as fit. */
+export const TV_LANDSCAPE_COLS = 3;
+export const TV_ROW_GAP = 20;
+
+/**
+ * How many 16:9 rows fit in the grid, using the card height that follows from
+ * the column width. A third row is included when the leftover space holds it.
+ */
+export function landscapeRowsThatFit(
+  gridHeight: number,
+  gridWidth: number,
+  cols = TV_LANDSCAPE_COLS,
+  gap = TV_ROW_GAP
+): number {
+  if (gridHeight <= 0 || gridWidth <= 0 || cols <= 0) return 2;
+  const colWidth = (gridWidth - gap * (cols - 1)) / cols;
+  const cardHeight = (colWidth * 9) / 16;
+  if (cardHeight <= 0) return 2;
+  return Math.max(1, Math.floor((gridHeight + gap) / (cardHeight + gap)));
+}
 
 const SPOT_KEY = 'aiostreams-discover-tv-spot';
 
@@ -55,9 +75,11 @@ export function tvFocusSlot(
 ): number {
   if (count <= 0) return 0;
   const col = ((slot % cols) + cols) % cols;
-  const rowStart = slot >= cols ? cols : 0;
-  if (rowStart + col < count) return rowStart + col;
-  if (col < count) return col;
+  const row = Math.max(0, Math.floor(slot / cols));
+  for (let at = row; at >= 0; at -= 1) {
+    const candidate = at * cols + col;
+    if (candidate < count) return candidate;
+  }
   return count - 1;
 }
 

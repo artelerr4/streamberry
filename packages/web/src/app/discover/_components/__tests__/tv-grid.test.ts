@@ -4,6 +4,7 @@ import {
   clearDiscoverSpot,
   readDiscoverSpot,
   rememberDiscoverSpot,
+  landscapeRowsThatFit,
   tvFocusSlot,
   tvPageCount,
   tvPageOf,
@@ -39,8 +40,17 @@ describe('TV Discover paging', () => {
     expect(tvFocusSlot(7, 3)).toBe(2);
     expect(tvFocusSlot(6, 3)).toBe(2);
     expect(tvFocusSlot(4, 5)).toBe(4);
+    expect(tvFocusSlot(7, 5, 3)).toBe(4);
     expect(clampPage(4, 3)).toBe(2);
     expect(clampPage(-1, 3)).toBe(0);
+  });
+
+  it('fits-landscape-rows', () => {
+    // 720×360 leaves room for two 16:9 rows in three columns, not three.
+    expect(landscapeRowsThatFit(360, 720)).toBe(2);
+    // A taller grid fits a third row once the card height and gaps allow it.
+    expect(landscapeRowsThatFit(520, 720)).toBe(3);
+    expect(landscapeRowsThatFit(0, 720)).toBe(2);
   });
 
   it('remembers the page and title so Back from details can restore them', () => {
