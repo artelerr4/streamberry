@@ -40,6 +40,12 @@ class DownloadService : Service() {
         stopSelf()
     }
 
+    override fun onDestroy() {
+        // Lets the next progress update start the service again after a refused promotion or a timeout.
+        started = false
+        super.onDestroy()
+    }
+
     companion object {
         const val NOTIFICATION = 2
         private const val CHANNEL = Notifications.DOWNLOADS_CHANNEL
@@ -47,6 +53,7 @@ class DownloadService : Service() {
 
         @Volatile
         private var latest = emptyList<Running>()
+        @Volatile
         private var started = false
         private var notifiedAt = 0L
 
