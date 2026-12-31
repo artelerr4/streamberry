@@ -490,6 +490,10 @@ msgstr ""
 msgid "A new major version can change how it looks a lot."
 msgstr ""
 
+#: src/app/sign-in/page.tsx
+msgid "A parent PIN is needed to leave this kids profile."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "A regular expression. Case never matters."
 msgstr "Ein regulärer Ausdruck. Groß- und Kleinschreibung werden immer ignoriert."
@@ -847,6 +851,14 @@ msgstr "Auch auf formatierte Untertitel anwenden"
 msgid "Approve"
 msgstr "Genehmigen"
 
+#: src/features/kids/blocked.tsx
+msgid "Approve for this profile"
+msgstr ""
+
+#: src/features/kids/blocked.tsx
+msgid "Approve this title for this kids profile."
+msgstr ""
+
 #: src/app/activate/page.tsx
 msgid "Approve this TV"
 msgstr ""
@@ -882,6 +894,10 @@ msgstr "Als Host"
 #: src/components/media/sort-picker.tsx
 msgid "Ascending"
 msgstr "Aufsteigend"
+
+#: src/features/kids/blocked.tsx
+msgid "Ask a parent"
+msgstr ""
 
 #: src/app/settings/playback.tsx
 msgid "Ask if you are still watching"
@@ -1165,6 +1181,7 @@ msgstr "Server nicht erreichbar"
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/streaming.tsx
 #: src/components/send-report.tsx
+#: src/features/kids/pin-pad.tsx
 #: src/features/playlists/playlists.tsx
 #: src/lib/i18n.ts
 msgid "Cancel"
@@ -2793,6 +2810,10 @@ msgstr "Enthält Angaben zu diesem Gerät und das aktuelle App-Protokoll. Passw�
 msgid "It didn't reach the developer, only this server: {forwardError}"
 msgstr "Der Bericht hat nur diesen Server erreicht, nicht den Entwickler: {forwardError}"
 
+#: src/features/kids/blocked.tsx
+msgid "It is outside this kids profile’s age limit, or it has no rating."
+msgstr ""
+
 #: src/app/settings/devices.tsx
 msgid "It will be signed out on its next request. Other devices stay signed in."
 msgstr ""
@@ -2883,6 +2904,10 @@ msgstr "Tastenkürzel"
 #: src/app/settings/page.tsx
 msgid "Keys, remotes and gamepads"
 msgstr "Tasten, Fernbedienungen und Gamepads"
+
+#: src/app/sign-in/page.tsx
+msgid "Kids"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Label"
@@ -3761,6 +3786,7 @@ msgstr "Wenn deaktiviert, springt das Video stattdessen."
 
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/usage-stats.tsx
+#: src/features/kids/pin-pad.tsx
 msgid "OK"
 msgstr "OK"
 
@@ -3920,6 +3946,10 @@ msgstr "Downloads der App öffnen"
 msgid "Open this on another device"
 msgstr "Auf anderem Gerät abspielen"
 
+#: src/features/kids/blocked.tsx
+msgid "Open this title once."
+msgstr ""
+
 #: src/lib/input/actions.ts
 msgid "Opens the menu of what is selected, as a right click does."
 msgstr "Öffnet das Menü des ausgewählten Elements, wie ein Rechtsklick."
@@ -4078,6 +4108,12 @@ msgstr "Seiten werden wieder vom Server geladen, bis sie erneut gespeichert wurd
 msgid "Paramount+"
 msgstr ""
 
+#: src/app/sign-in/page.tsx
+#: src/features/kids/blocked.tsx
+#: src/features/kids/gate.tsx
+msgid "Parent PIN"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "Surround-Ton durchleiten"
@@ -4228,6 +4264,10 @@ msgstr "Schaltflächen über der Versionsliste, die jeweils eine gespeicherte Su
 #: src/app/sign-in/page.tsx
 msgid "PIN"
 msgstr "PIN"
+
+#: src/features/kids/pin-pad.tsx
+msgid "PIN digits entered"
+msgstr ""
 
 #: src/app/sign-in/page.tsx
 msgid "PIN or password"
@@ -5325,6 +5365,10 @@ msgstr "Einstellungen"
 msgid "Settings for"
 msgstr "Einstellungen"
 
+#: src/features/kids/gate.tsx
+msgid "Settings on a kids profile need a parent PIN."
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "Shader files (.wgsl) for the WebGPU engine, applied in name order to what plays. They stay in this browser. Heavy ones can make video stutter."
 msgstr "Shader-Dateien (.wgsl) für die WebGPU-Engine, die alphabetisch auf die Wiedergabe angewendet werden. Sie bleiben lokal in diesem Browser gespeichert. Rechenintensive Shader können zu Rucklern führen."
@@ -6114,6 +6158,11 @@ msgstr "Diese Watch-Party lässt keine neuen Teilnehmer zu."
 msgid "That pattern is not a valid regular expression."
 msgstr "Dieses Muster ist kein gültiger regulärer Ausdruck."
 
+#: src/features/kids/blocked.tsx
+#: src/features/kids/gate.tsx
+msgid "That PIN did not match."
+msgstr ""
+
 #: src/lib/party/party.ts
 msgid "That relay doesn't let you in."
 msgstr "Dieses Relay lässt dich nicht beitreten."
@@ -6586,6 +6635,10 @@ msgstr "Dieser Server gibt das Design der App für alle vor. Dein eigenes CSS wi
 #: src/components/media/random-pick.tsx
 msgid "This show has no episodes to pick from yet."
 msgstr "Für diese Serie stehen noch keine Episoden zur Auswahl."
+
+#: src/features/kids/blocked.tsx
+msgid "This title is blocked"
+msgstr ""
 
 #: src/app/trailer/page.tsx
 msgid "This trailer can't play in the app."

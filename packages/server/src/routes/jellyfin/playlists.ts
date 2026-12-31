@@ -32,6 +32,7 @@ import {
   playlistOwner,
 } from './items.js';
 import { mapLimited, ROW_CONCURRENCY } from './library.js';
+import { filterKidsItems, kidsLanguage } from './kids.js';
 
 /*
  * Jellyfin's playlists, kept per user. An entry's `PlaylistItemId` is its
@@ -225,7 +226,14 @@ router.get(
     const playlist = await playlistFor(req, res, ctx);
     if (!playlist) return;
     const { items, total, startIndex } = await entries(req, ctx, playlist);
-    res.json(listResult(items, total, startIndex));
+    const kept = await filterKidsItems(ctx, items, kidsLanguage(req, ctx));
+    res.json(
+      listResult(
+        kept,
+        kept.length === items.length ? total : kept.length,
+        startIndex
+      )
+    );
   })
 );
 
@@ -404,7 +412,14 @@ router.get(['/Items', '/Users/:userId/Items'], async (req, res, next) => {
         return;
       }
       const { items, total, startIndex } = await entries(req, ctx, playlist);
-      res.json(listResult(items, total, startIndex));
+      const kept = await filterKidsItems(ctx, items, kidsLanguage(req, ctx));
+      res.json(
+        listResult(
+          kept,
+          kept.length === items.length ? total : kept.length,
+          startIndex
+        )
+      );
       return;
     }
     const playlists = await JellyfinPlaylistRepository.list(playlistOwner(ctx));

@@ -355,10 +355,12 @@ function PinField({
   value,
   onChange,
   help,
+  label = 'PIN',
 }: {
   value: string | undefined;
   onChange(value: string | undefined): void;
   help: string;
+  label?: string;
 }) {
   const [saved] = useState(isSavedPin(value) ? value : undefined);
   const [mode, setMode] = useState<'saved' | 'edit' | 'removed'>(
@@ -369,7 +371,7 @@ function PinField({
     return (
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium">PIN</p>
+          <p className="text-sm font-medium">{label}</p>
           <p className="text-xs text-[--muted]">
             {mode === 'saved' ? 'Set. ' + help : 'Removed when you save.'}
           </p>
@@ -416,7 +418,7 @@ function PinField({
   }
   return (
     <TextInput
-      label="PIN"
+      label={label}
       type="password"
       inputMode="numeric"
       autoComplete="new-password"
@@ -575,6 +577,34 @@ export function ProfileList({
       return;
     }
     if (
+      value.parentLock &&
+      !isSavedPin(value.parentLock) &&
+      !PIN_SHAPE.test(value.parentLock)
+    ) {
+      toast.error('A parent PIN is 4 to 12 digits.');
+      return;
+    }
+    if (
+      value.kids &&
+      !owner.lock &&
+      !owner.parentLock &&
+      !(editingOwner && value.parentLock)
+    ) {
+      toast.error(
+        'Set a parent PIN on the owner before marking a kids profile.'
+      );
+      return;
+    }
+    if (
+      editingOwner &&
+      others.some((p) => p.kids) &&
+      !value.lock &&
+      !value.parentLock
+    ) {
+      toast.error('Keep a parent PIN while a kids profile exists.');
+      return;
+    }
+    if (
       pinSignIn &&
       !editingOwner &&
       value.lock &&
@@ -612,13 +642,20 @@ export function ProfileList({
       avatar: value.avatar?.trim() || undefined,
       variants: value.variants?.length ? value.variants : undefined,
       trackers,
-      hidden: value.hidden || undefined,
+      hidden: value.kids ? undefined : value.hidden || undefined,
       lock: value.lock || undefined,
       ...(editingOwner
-        ? {}
+        ? { parentLock: value.parentLock || undefined }
         : {
             history: value.history === 'shared' ? 'shared' : undefined,
-            address: value.hidden ? (value.address ?? newAddress()) : undefined,
+            address:
+              !value.kids && value.hidden
+                ? (value.address ?? newAddress())
+                : undefined,
+            kids: value.kids || undefined,
+            kidsCap: value.kids ? (value.kidsCap ?? 'PG') : undefined,
+            hideUnrated: value.kids ? value.hideUnrated !== false : undefined,
+            kidsApprovals: value.kids ? value.kidsApprovals : undefined,
           }),
     };
     if (editingOwner) write([next, ...others]);
@@ -665,6 +702,7 @@ export function ProfileList({
             : 'all trackers',
           profile.hidden ? 'hidden from the picker' : null,
           profile.lock ? 'PIN' : null,
+          profile.parentLock ? 'parent PIN' : null,
         ]
       : [
           variantsLabel(profile.variants),
@@ -680,6 +718,9 @@ export function ProfileList({
             : null,
           profile.hidden ? 'kept separate' : null,
           profile.lock ? 'PIN' : null,
+          profile.kids
+            ? `kids · ${profile.kidsCap ?? 'PG'}${profile.hideUnrated === false ? '' : ' · hides unrated'}`
+            : null,
         ]
     )
       .filter(Boolean)
@@ -855,6 +896,58 @@ export function ProfileList({
                     pinSignIn={pinSignIn}
                     onRenew={() => set({ address: newAddress() })}
                   />
+                )}
+              </>
+            )}
+
+            {editingOwner ? (
+              <PinField
+                label="Parent PIN"
+                value={value.parentLock}
+                onChange={(parentLock) => set({ parentLock })}
+                help="Asked when someone leaves a kids profile, opens Settings on it, or wants a blocked title. Uses the owner PIN if this is empty."
+              />
+            ) : (
+              <>
+                <Switch
+                  label="Kids profile"
+                  help="Hides titles above the age cap. Existing profiles stay off."
+                  side="right"
+                  value={value.kids ?? false}
+                  onValueChange={(kids) =>
+                    set({
+                      kids: kids || undefined,
+                      kidsCap: kids ? (value.kidsCap ?? 'PG') : undefined,
+                      hideUnrated: kids
+                        ? value.hideUnrated !== false
+                        : undefined,
+                      hidden: kids ? undefined : value.hidden,
+                    })
+                  }
+                />
+                {value.kids && (
+                  <>
+                    <Select
+                      label="Age cap"
+                      help="G allows G / TV-Y / TV-G. PG also allows PG / TV-Y7 / TV-PG. PG-13 also allows PG-13 / TV-14. Other countries’ marks are mapped where the data allows."
+                      value={value.kidsCap ?? 'PG'}
+                      onValueChange={(kidsCap) =>
+                        set({ kidsCap: kidsCap as Profile['kidsCap'] })
+                      }
+                      options={[
+                        { label: 'G · TV-Y / TV-G', value: 'G' },
+                        { label: 'PG · TV-Y7 / TV-PG', value: 'PG' },
+                        { label: 'PG-13 · TV-14', value: 'PG-13' },
+                      ]}
+                    />
+                    <Switch
+                      label="Hide unrated titles"
+                      help="Titles with no readable certification stay hidden unless a parent approves them."
+                      side="right"
+                      value={value.hideUnrated !== false}
+                      onValueChange={(hideUnrated) => set({ hideUnrated })}
+                    />
+                  </>
                 )}
               </>
             )}

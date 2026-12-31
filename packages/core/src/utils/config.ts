@@ -34,7 +34,7 @@ import {
   validateConditionalActivation,
   validateVariants,
 } from '../variants/runtime.js';
-import { isOwner, migrateProfiles } from './profiles.js';
+import { isOwner, migrateKidsProfiles, migrateProfiles } from './profiles.js';
 import { renameLegacyServiceIds } from './service-ids.js';
 import { parseSyncedUrl } from './sync/index.js';
 import { ZodError } from 'zod';
@@ -614,6 +614,7 @@ export function applyMigrations(config: any): UserData {
   }
 
   migrateProfiles(config);
+  migrateKidsProfiles(config);
 
   if (typeof config.digitalReleaseFilter === 'boolean') {
     const oldValue = config.digitalReleaseFilter;

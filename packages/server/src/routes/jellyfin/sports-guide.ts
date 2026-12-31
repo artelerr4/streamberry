@@ -7,6 +7,7 @@ import {
   getDb,
   memoScope,
   sql,
+  loadLiveGuide,
   peekSportsGuide,
   rebuildSportsGuide,
   refreshSportsGuides,
@@ -344,7 +345,6 @@ async function buildToday(
   const { from, to } = sessionWindow(session);
   rememberSportsGuideWindow(session.scope, from, to);
   const cached = await peekSportsGuide(session.scope, from, to);
-  if (cached && !opts.force && !sportsGuideNeedsRefresh(cached)) return true;
   const ready = await engineFor({
     scope: session.scope,
     from,
@@ -352,6 +352,15 @@ async function buildToday(
     lastAccess: session.lastAccess,
   }).catch(() => null);
   if (!ready) return false;
+  const hour = 3_600_000;
+  const guideFrom = Math.floor(Date.now() / hour) * hour - hour;
+  void loadLiveGuide(
+    ready.engine,
+    ready.scope,
+    guideFrom,
+    guideFrom + 26 * hour
+  ).catch(() => undefined);
+  if (cached && !opts.force && !sportsGuideNeedsRefresh(cached)) return true;
   await rebuildSportsGuide(ready.engine, ready.scope, from, to);
   session.from = from;
   session.to = to;

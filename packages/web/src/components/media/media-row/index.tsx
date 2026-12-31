@@ -74,11 +74,10 @@ export function MediaRow({
   const section = React.useRef<HTMLElement>(null);
   const ref = React.useMemo(() => mergeRefs([section, rowRef]), [rowRef]);
   const rushed = useRushed(section, !loading && !empty);
-  const [held, setHeld] = useHeld(section, loading, items, start);
+  const [, setHeld] = useHeld(section, loading, items, start);
   // A finger scrolls a plain scroller on the compositor; Embla is for a mouse to drag.
   const touch = useTouchScreen();
-  // Focus would be lost with the row it is on.
-  if (empty && !held) return null;
+  if (empty) return null;
   const native = tvLayout() || touch;
   const placeholder = (
     <Placeholder shape={shape} still={waiting || rushed || empty} />

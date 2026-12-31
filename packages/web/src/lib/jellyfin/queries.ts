@@ -13,6 +13,7 @@ import type { JellyfinClient } from './client';
 import { useSession } from './session';
 import { useFeature, useServerInfo } from './server-info';
 import { settings, useSetting } from '@/lib/settings';
+import { isKidsUser } from '@/features/kids/gate';
 import { episodeMarks, lacksDetails, pickable } from '@/lib/format';
 import { isCollectionCatalog } from '@/lib/catalog-browse';
 import type {
@@ -239,6 +240,7 @@ export interface ItemPagesOptions {
 export function useItemPages(parentId: string, opts: ItemPagesOptions = {}) {
   const { client, user } = useSession();
   const pageSize = opts.pageSize ?? PAGE;
+  const kids = isKidsUser(user);
   return useInfiniteQuery({
     queryKey: [
       ...useKey(),
@@ -274,11 +276,16 @@ export function useItemPages(parentId: string, opts: ItemPagesOptions = {}) {
           : undefined,
         EnableTotalRecordCount: true,
       }),
-    getNextPageParam: (last, pages) => {
+    getNextPageParam: (last, pages, lastPageParam) => {
       const loaded = pages.reduce((n, p) => n + (p.Items?.length ?? 0), 0);
-      return last.Items?.length && loaded < (last.TotalRecordCount ?? 0)
-        ? loaded
-        : undefined;
+      const total = last.TotalRecordCount ?? 0;
+      if (kids) {
+        // StartIndex counts titles already returned. An empty page means the
+        // server finished this window, so the next offset stays at `loaded`.
+        if (pages.length >= 12 || loaded >= total) return undefined;
+        return last.Items?.length ? loaded : undefined;
+      }
+      return last.Items?.length && loaded < total ? loaded : undefined;
     },
     enabled: opts.enabled ?? true,
     staleTime: 5 * 60_000,

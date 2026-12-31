@@ -364,6 +364,9 @@ export function slimSportsGuide(
         genres: entry.programme.genres,
         cast: [],
         directors: [],
+        ...(entry.programme.certification
+          ? { certification: entry.programme.certification }
+          : {}),
       },
     })),
   };
@@ -527,6 +530,9 @@ function slimMeta(meta: MetaPreview): MetaPreview {
     // the same genres the server used to classify the channel.
     genres: genresFrom(meta),
     ...(originalTitle ? { originalTitle } : {}),
+    ...(typeof meta.certification === 'string' && meta.certification
+      ? { certification: meta.certification }
+      : {}),
   } as MetaPreview;
 }
 

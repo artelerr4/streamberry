@@ -491,6 +491,10 @@ msgstr ""
 msgid "A new major version can change how it looks a lot."
 msgstr ""
 
+#: src/app/sign-in/page.tsx
+msgid "A parent PIN is needed to leave this kids profile."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "A regular expression. Case never matters."
 msgstr "正则表达式。不区分大小写。"
@@ -850,6 +854,14 @@ msgstr "同时应用于带样式的字幕"
 msgid "Approve"
 msgstr ""
 
+#: src/features/kids/blocked.tsx
+msgid "Approve for this profile"
+msgstr ""
+
+#: src/features/kids/blocked.tsx
+msgid "Approve this title for this kids profile."
+msgstr ""
+
 #: src/app/activate/page.tsx
 msgid "Approve this TV"
 msgstr ""
@@ -886,6 +898,10 @@ msgstr "作为主持人"
 #, fuzzy
 msgid "Ascending"
 msgstr "正在发送…"
+
+#: src/features/kids/blocked.tsx
+msgid "Ask a parent"
+msgstr ""
 
 #: src/app/settings/playback.tsx
 msgid "Ask if you are still watching"
@@ -1171,6 +1187,7 @@ msgstr "无法连接到服务器"
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/streaming.tsx
 #: src/components/send-report.tsx
+#: src/features/kids/pin-pad.tsx
 #: src/features/playlists/playlists.tsx
 #: src/lib/i18n.ts
 msgid "Cancel"
@@ -2818,6 +2835,10 @@ msgstr "其中包含此设备的详细信息和应用近期日志，不会包含
 msgid "It didn't reach the developer, only this server: {forwardError}"
 msgstr "未能发送给开发者，仅发送到了此服务器：{forwardError}"
 
+#: src/features/kids/blocked.tsx
+msgid "It is outside this kids profile’s age limit, or it has no rating."
+msgstr ""
+
 #: src/app/settings/devices.tsx
 msgid "It will be signed out on its next request. Other devices stay signed in."
 msgstr ""
@@ -2908,6 +2929,10 @@ msgstr "键盘快捷键"
 #: src/app/settings/page.tsx
 msgid "Keys, remotes and gamepads"
 msgstr "按键、遥控器和游戏手柄"
+
+#: src/app/sign-in/page.tsx
+msgid "Kids"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Label"
@@ -3796,6 +3821,7 @@ msgstr "关闭后，视频会直接跳转。"
 
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/usage-stats.tsx
+#: src/features/kids/pin-pad.tsx
 msgid "OK"
 msgstr ""
 
@@ -3954,6 +3980,10 @@ msgstr "打开应用的下载"
 #, fuzzy
 msgid "Open this on another device"
 msgstr "在其他设备上播放"
+
+#: src/features/kids/blocked.tsx
+msgid "Open this title once."
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "Opens the menu of what is selected, as a right click does."
@@ -4115,6 +4145,12 @@ msgstr "在重新保存之前，页面会继续从服务器加载。"
 msgid "Paramount+"
 msgstr ""
 
+#: src/app/sign-in/page.tsx
+#: src/features/kids/blocked.tsx
+#: src/features/kids/gate.tsx
+msgid "Parent PIN"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "直通环绕声音频"
@@ -4265,6 +4301,10 @@ msgstr "显示在版本列表上方的胶囊标签，每个标签都会应用已
 #: src/app/sign-in/page.tsx
 msgid "PIN"
 msgstr "PIN 码"
+
+#: src/features/kids/pin-pad.tsx
+msgid "PIN digits entered"
+msgstr ""
 
 #: src/app/sign-in/page.tsx
 msgid "PIN or password"
@@ -5380,6 +5420,10 @@ msgstr "设置"
 msgid "Settings for"
 msgstr "设置"
 
+#: src/features/kids/gate.tsx
+msgid "Settings on a kids profile need a parent PIN."
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "Shader files (.wgsl) for the WebGPU engine, applied in name order to what plays. They stay in this browser. Heavy ones can make video stutter."
 msgstr ""
@@ -6177,6 +6221,11 @@ msgstr "该房间不再接受新成员。"
 msgid "That pattern is not a valid regular expression."
 msgstr "匹配模式不是有效的正则表达式。"
 
+#: src/features/kids/blocked.tsx
+#: src/features/kids/gate.tsx
+msgid "That PIN did not match."
+msgstr ""
+
 #: src/lib/party/party.ts
 msgid "That relay doesn't let you in."
 msgstr "该中继服务器不允许你加入。"
@@ -6654,6 +6703,10 @@ msgstr "此服务器为所有用户设置应用样式。你自己的 CSS 会在�
 #: src/components/media/random-pick.tsx
 msgid "This show has no episodes to pick from yet."
 msgstr "此剧目前没有可供选择的剧集。"
+
+#: src/features/kids/blocked.tsx
+msgid "This title is blocked"
+msgstr ""
 
 #: src/app/trailer/page.tsx
 msgid "This trailer can't play in the app."

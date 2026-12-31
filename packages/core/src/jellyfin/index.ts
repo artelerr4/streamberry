@@ -22,6 +22,7 @@ export * from './because-you-watched.js';
 export * from './based-on-you-genre.js';
 export * from './suggestions/index.js';
 export * from './livetv.js';
+export * from './live-guide.js';
 export * from './channel-name.js';
 export * from './lineup-prefs.js';
 export * from './sports.js';

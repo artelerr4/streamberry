@@ -78,6 +78,7 @@ export interface Programme {
   season?: number;
   episode?: number;
   imdbId?: string;
+  certification?: string;
 }
 
 const text = (v: unknown) =>
@@ -113,6 +114,8 @@ export function programmesOf(entry: unknown): Programme[] {
       season: whole(v.season),
       episode: whole(v.episode),
       imdbId: text(v.imdbId),
+      certification:
+        text(v.certification) ?? text(v.ageRating) ?? text(v.OfficialRating),
     });
   }
   out.sort((a, b) => a.start - b.start || b.end - a.end);
@@ -226,7 +229,12 @@ async function lineupOf(
   const cached = await lineups.get(key).catch(() => undefined);
   if (cached && (cached.done || cached.channels.length >= want)) return cached;
   const lineup: Lineup = cached
-    ? { ...cached, channels: [...cached.channels], skips: [...cached.skips] }
+    ? {
+        ...cached,
+        channels: [...cached.channels],
+        skips: [...cached.skips],
+        failed: false,
+      }
     : { channels: [], skips: [], next: 0, done: false, placed: 0 };
   const seen = new Set(lineup.channels.map((c) => `${c.type}|${c.id}`));
   let pages = 0;
@@ -237,8 +245,9 @@ async function lineupOf(
       const id = `${meta?.type}|${meta?.id}`;
       if (!meta?.id || seen.has(id)) continue;
       seen.add(id);
-      // The guide's programmes are read again from the page on demand.
-      lineup.channels.push({ ...meta, videos: undefined });
+      // Keep a schedule the catalog already returned, so the guide is not
+      // fetched a second time for the same channels.
+      lineup.channels.push({ ...meta });
       lineup.skips.push(skip);
       fresh++;
     }
@@ -375,7 +384,7 @@ export async function listChannels(
   return { channels, total: complete ? offset : Math.max(offset, end) + 1 };
 }
 
-const ALL_CHANNELS_PAGE = 500;
+const ALL_CHANNELS_PAGE = 4_000;
 
 /**
  * Every listed channel, read through to the end of the lineup. Sports uses
@@ -586,7 +595,7 @@ interface GuideRead {
 export async function programmesFor(
   engine: AIOStreams,
   scope: string,
-  channels: { type: string; id: string }[],
+  channels: { type: string; id: string; videos?: unknown }[],
   from: number,
   to: number,
   opts: { onFailure?: () => void; incomplete?: Set<string> } = {}
@@ -594,12 +603,36 @@ export async function programmesFor(
   const catalogs = new Map(liveCatalogs(engine).map((c) => [catalogKey(c), c]));
   const reads = new Map<string, GuideRead>();
   const unplaced: { type: string; id: string }[] = [];
-  const placed = await placements
-    .getMany(channels.map((channel) => channelKey(scope, channel)))
-    .catch(() => channels.map(() => undefined));
-  for (let index = 0; index < channels.length; index++) {
-    const channel = channels[index];
-    const placement = placed[index];
+  const found = new Map<string, ChannelGuide>();
+  const missing: { type: string; id: string; videos?: unknown }[] = [];
+  const heldByKey = new Map<string, Programme[]>();
+  for (const channel of channels) {
+    const held = programmesOf(channel);
+    const key = `${channel.type}|${channel.id}`;
+    if (held.length) heldByKey.set(key, held);
+    // A listing may carry only part of the day. Use it only when that
+    // schedule covers the requested window; otherwise read the guide.
+    if (
+      held.length &&
+      held[0]!.start <= from &&
+      held[held.length - 1]!.end >= to
+    ) {
+      found.set(key, {
+        meta: channel as MetaPreview,
+        programmes: held.filter((p) => p.end > from && p.start < to),
+      });
+      continue;
+    }
+    missing.push(channel);
+  }
+  const placed = missing.length
+    ? await placements
+        .getMany(missing.map((channel) => channelKey(scope, channel)))
+        .catch(() => missing.map(() => undefined))
+    : [];
+  for (let i = 0; i < missing.length; i++) {
+    const channel = missing[i]!;
+    const placement = placed[i];
     const catalog = placement && catalogs.get(placement.catalog);
     if (!catalog || !hasGuide(catalog)) {
       unplaced.push(channel);
@@ -631,7 +664,6 @@ export async function programmesFor(
       chunks.push({ read, ids: ids.slice(at, at + IDS_PER_REQUEST) });
     return chunks;
   });
-  const found = new Map<string, ChannelGuide>();
   const add = (key: string, meta: MetaPreview | null | undefined) =>
     found.set(key, {
       meta: found.get(key)?.meta ?? meta ?? undefined,
@@ -685,6 +717,20 @@ export async function programmesFor(
     guide.programmes = [...byStart.values()]
       .filter((p) => p.end > from && p.start < to)
       .sort((a, b) => a.start - b.start);
+  }
+  // A failed or empty guide read must not drop shows the listing already had.
+  for (const channel of missing) {
+    const key = `${channel.type}|${channel.id}`;
+    const current = found.get(key);
+    if (current?.programmes.length) continue;
+    const held = (heldByKey.get(key) ?? []).filter(
+      (programme) => programme.end > from && programme.start < to
+    );
+    if (!held.length) continue;
+    found.set(key, {
+      meta: current?.meta ?? (channel as MetaPreview),
+      programmes: held,
+    });
   }
   return found;
 }
@@ -798,6 +844,8 @@ export function buildProgramItem(
     Overview: programme.overview,
     ChannelId: channel.Id,
     ChannelName: channel.Name,
+    ChannelGenres: channel.Genres,
+    ChannelOfficialRating: channel.OfficialRating,
     ChannelNumber: channel.ChannelNumber,
     ChannelPrimaryImageTag: (channel.ImageTags as { Primary?: string })
       ?.Primary,
@@ -818,6 +866,7 @@ export function buildProgramItem(
       Id: personId({ k: 'person', n: name }),
     })),
     ProviderIds: programme.imdbId ? { Imdb: programme.imdbId } : {},
+    ...(programme.certification && { OfficialRating: programme.certification }),
     ...(caughtUp(channelMeta, programme.start) && {
       aiostreams: { catchup: true },
     }),

@@ -483,6 +483,10 @@ msgstr "Aplikasi baharu untuk TV Samsung"
 msgid "A new major version can change how it looks a lot."
 msgstr "Versi utama baharu boleh mengubah rupanya dengan ketara."
 
+#: src/app/sign-in/page.tsx
+msgid "A parent PIN is needed to leave this kids profile."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "A regular expression. Case never matters."
 msgstr "Ungkapan nalar (regex). Huruf besar/kecil tidak berpengaruh."
@@ -837,6 +841,14 @@ msgstr "Gunakan pada sarikata berstail juga"
 msgid "Approve"
 msgstr "Luluskan"
 
+#: src/features/kids/blocked.tsx
+msgid "Approve for this profile"
+msgstr ""
+
+#: src/features/kids/blocked.tsx
+msgid "Approve this title for this kids profile."
+msgstr ""
+
 #: src/app/activate/page.tsx
 msgid "Approve this TV"
 msgstr ""
@@ -872,6 +884,10 @@ msgstr "Sebagai hos"
 #: src/components/media/sort-picker.tsx
 msgid "Ascending"
 msgstr "Menaik"
+
+#: src/features/kids/blocked.tsx
+msgid "Ask a parent"
+msgstr ""
 
 #: src/app/settings/playback.tsx
 msgid "Ask if you are still watching"
@@ -1154,6 +1170,7 @@ msgstr "Tidak dapat mencapai pelayan"
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/streaming.tsx
 #: src/components/send-report.tsx
+#: src/features/kids/pin-pad.tsx
 #: src/features/playlists/playlists.tsx
 #: src/lib/i18n.ts
 msgid "Cancel"
@@ -2770,6 +2787,10 @@ msgstr "Ia mengandungi butiran peranti ini dan log terkini apl. Kata laluan dan 
 msgid "It didn't reach the developer, only this server: {forwardError}"
 msgstr "Ia tidak sampai kepada pembangun, hanya pelayan ini: {forwardError}"
 
+#: src/features/kids/blocked.tsx
+msgid "It is outside this kids profile’s age limit, or it has no rating."
+msgstr ""
+
 #: src/app/settings/devices.tsx
 msgid "It will be signed out on its next request. Other devices stay signed in."
 msgstr ""
@@ -2860,6 +2881,10 @@ msgstr "Pintasan papan kekunci"
 #: src/app/settings/page.tsx
 msgid "Keys, remotes and gamepads"
 msgstr "Kekunci, kawalan jauh dan pad permainan"
+
+#: src/app/sign-in/page.tsx
+msgid "Kids"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Label"
@@ -3728,6 +3753,7 @@ msgstr "Dimatikan, video akan melompat secara terus."
 
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/usage-stats.tsx
+#: src/features/kids/pin-pad.tsx
 msgid "OK"
 msgstr "OK"
 
@@ -3882,6 +3908,10 @@ msgstr "Buka muat turun aplikasi"
 #: src/components/shell/link-code.tsx
 msgid "Open this on another device"
 msgstr "Buka ini pada peranti lain"
+
+#: src/features/kids/blocked.tsx
+msgid "Open this title once."
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "Opens the menu of what is selected, as a right click does."
@@ -4040,6 +4070,12 @@ msgstr "Halaman dimuatkan semula daripada pelayan sehingga ia disimpan semula."
 msgid "Paramount+"
 msgstr ""
 
+#: src/app/sign-in/page.tsx
+#: src/features/kids/blocked.tsx
+#: src/features/kids/gate.tsx
+msgid "Parent PIN"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "Lalukan audio bunyi sekeliling (Passthrough)"
@@ -4188,6 +4224,10 @@ msgstr "Pil di atas senarai versi yang setiap satunya menggunakan carian yang di
 #: src/app/sign-in/page.tsx
 msgid "PIN"
 msgstr "PIN"
+
+#: src/features/kids/pin-pad.tsx
+msgid "PIN digits entered"
+msgstr ""
 
 #: src/app/sign-in/page.tsx
 msgid "PIN or password"
@@ -5275,6 +5315,10 @@ msgstr "Tetapan"
 msgid "Settings for"
 msgstr "Tetapan untuk"
 
+#: src/features/kids/gate.tsx
+msgid "Settings on a kids profile need a parent PIN."
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "Shader files (.wgsl) for the WebGPU engine, applied in name order to what plays. They stay in this browser. Heavy ones can make video stutter."
 msgstr "Fail shader (.wgsl) untuk enjin WebGPU, dikenakan mengikut urutan nama pada kandungan yang dimainkan. Ia kekal dalam pelayar ini. Yang berat boleh menyebabkan video tersekat-sekat."
@@ -6054,6 +6098,11 @@ msgstr "Sesi tersebut tidak membenarkan peserta baharu masuk."
 msgid "That pattern is not a valid regular expression."
 msgstr "Corak tersebut bukan ungkapan nalar yang sah."
 
+#: src/features/kids/blocked.tsx
+#: src/features/kids/gate.tsx
+msgid "That PIN did not match."
+msgstr ""
+
 #: src/lib/party/party.ts
 msgid "That relay doesn't let you in."
 msgstr "Geganti tersebut tidak membenarkan anda masuk."
@@ -6516,6 +6565,10 @@ msgstr "Pelayan ini menggayakan aplikasi untuk semua orang. CSS anda terpakai di
 #: src/components/media/random-pick.tsx
 msgid "This show has no episodes to pick from yet."
 msgstr "Rancangan ini belum mempunyai episod untuk dipilih."
+
+#: src/features/kids/blocked.tsx
+msgid "This title is blocked"
+msgstr ""
 
 #: src/app/trailer/page.tsx
 msgid "This trailer can't play in the app."

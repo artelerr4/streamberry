@@ -150,6 +150,9 @@ export function userDto(
       profile: profile.id,
       owner: isOwner(profile),
       everyone: everyoneUserId(uuid),
+      kids: !!profile.kids,
+      kidsCap: profile.kids ? (profile.kidsCap ?? 'PG') : undefined,
+      hideUnrated: profile.kids ? profile.hideUnrated !== false : undefined,
     },
     Policy: opts.forKey
       ? userPolicy({
