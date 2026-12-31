@@ -10,7 +10,7 @@ import {
 import type { SegmentProviderId } from '../../utils/constants.js';
 import { IdParser, type IdType } from '../../utils/id-parser.js';
 import { createLogger } from '../../logging/logger.js';
-import type { ContentDescriptor } from '../types.js';
+import type { ContentDescriptor, PlaybackMemo } from '../types.js';
 import { SEGMENT_PROVIDER_REGISTRY } from './providers/index.js';
 import type {
   ProviderContext,
@@ -240,6 +240,19 @@ export function lookupFor(
     episode: descriptor.k === 'episode' ? descriptor.e : undefined,
     runtimeMs,
   };
+}
+
+/** Prefer the playing file's length; catalog runtime is only a fallback. */
+export function runtimeForLookup(
+  memo: Pick<PlaybackMemo, 'runtimeMs' | 'sources'> | null | undefined,
+  requestedMsid?: string
+): number | undefined {
+  if (!memo) return undefined;
+  const source = requestedMsid
+    ? memo.sources.find((item) => item.msid === requestedMsid)
+    : memo.sources.find((item) => !item.needs);
+  if (source?.durationMs && !source.live) return source.durationMs;
+  return memo.runtimeMs;
 }
 
 /** Never on the item id, so one episode reached through two catalogs is one lookup. */

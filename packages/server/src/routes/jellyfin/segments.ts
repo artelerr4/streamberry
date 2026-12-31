@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { createHash } from 'crypto';
 import {
   lookupFor,
+  runtimeForLookup,
   msToTicks,
   segmentsEnabled,
   segmentsFor,
@@ -56,8 +57,12 @@ async function mediaSegments(req: Request, res: Response) {
     return;
   }
 
-  // The memo is the only place a real runtime is on hand.
-  const lookup = lookupFor(loc.descriptor, loc.memo?.runtimeMs);
+  // SkipDB matches the file length. The source duration is that length when
+  // it is known; the memo runtime is the catalog fallback.
+  const lookup = lookupFor(
+    loc.descriptor,
+    runtimeForLookup(loc.memo, loc.requestedMsid)
+  );
   if (!lookup) {
     res.json(EMPTY);
     return;
