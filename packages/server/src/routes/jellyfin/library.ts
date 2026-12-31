@@ -1273,7 +1273,9 @@ router.get(
             items.push(...built);
             scanned += page.items.length;
             if (!kids) break;
-            allowed = (await filterKidsItems(ctx, items, language)).length;
+            allowed = (
+              await filterKidsItems(ctx, filterByType(items, types), language)
+            ).length;
             if (allowed >= limit) break;
             if (page.items.length < Math.max(fetchLimit, 48)) break;
           }

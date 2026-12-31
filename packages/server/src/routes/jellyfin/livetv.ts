@@ -342,13 +342,16 @@ async function programmeItems(
       }
     }
     builtThrough = channels.length;
-    items = await filterKidsItems(ctx, items, language);
-    if (!kids || named.length || items.length >= startIndex + limit) break;
+    // Sort happens after the guide is read. Stopping once enough programmes
+    // have passed the kids filter can drop a later channel that sorts onto
+    // this page.
+    if (!kids || named.length) break;
     if (channels.length >= 8000) break;
     const before = channels.length;
     await readChannels(UNNAMED_CHANNELS);
     if (channels.length === before) break;
   }
+  items = await filterKidsItems(ctx, items, language);
   const sortBy = list(req, 'SortBy').map((s) => s.toLowerCase());
   if (!sortBy.includes('sortname') && !sortBy.includes('name'))
     items.sort(
