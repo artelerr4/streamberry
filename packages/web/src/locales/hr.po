@@ -563,6 +563,7 @@ msgstr "Aktivnost"
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 #: src/features/community/browser.tsx
 msgid "Add"
@@ -1312,6 +1313,10 @@ msgstr "Kôd je kopiran"
 msgid "Code or invite link"
 msgstr "Kôd ili poveznica za poziv"
 
+#: src/app/settings/browsing.tsx
+msgid "Collection URL"
+msgstr ""
+
 #: src/app/discover/page.tsx
 #: src/app/item/_components/collection.tsx
 #: src/app/search/page.tsx
@@ -1499,6 +1504,10 @@ msgstr "Nije pronađena nijedna verzija tog naslova"
 msgid "Could not find versions: {message}"
 msgstr "Pretraživanje verzija nije uspjelo. {message}"
 
+#: src/app/settings/browsing.tsx
+msgid "Could not import this list"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Could not join"
 msgstr "Pridruživanje nije uspjelo"
@@ -1555,6 +1564,10 @@ msgstr ""
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "Učitavanje ovog kataloga nije uspjelo"
+
+#: src/app/home/imported-collections.tsx
+msgid "Could not load this collection."
+msgstr ""
 
 #: src/app/person/page.tsx
 msgid "Could not load this person"
@@ -2570,6 +2583,10 @@ msgstr "Prikaz kartica iznad stranice u obliku plutajućih zaobljenih gumba, na 
 msgid "How these work"
 msgstr "Kako to funkcionira"
 
+#: src/app/settings/browsing.tsx
+msgid "https://www.themoviedb.org/list/…"
+msgstr ""
+
 #: src/lib/subtitles/style.ts
 msgid "Huge"
 msgstr "Vrlo veliko"
@@ -2585,6 +2602,10 @@ msgstr "Slika"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Import"
 msgstr "Uvezi"
+
+#: src/app/settings/browsing.tsx
+msgid "Import a collection"
+msgstr ""
 
 #: src/app/settings/streaming.tsx
 msgid "Import a file"
@@ -3714,6 +3735,7 @@ msgid "Opacity: {backgroundOpacity}%"
 msgstr "Neprozirnost · {backgroundOpacity} %"
 
 #: src/app/history/page.tsx
+#: src/app/home/imported-collections.tsx
 #: src/app/settings/account.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/downloads.tsx
@@ -3922,6 +3944,10 @@ msgstr "Lozinka"
 #: src/app/settings/cache.tsx
 msgid "Past this, what was used longest ago goes first."
 msgstr "Nakon prelaska ograničenja prvo se briše sadržaj koji se najdulje nije upotrebljavao."
+
+#: src/app/settings/browsing.tsx
+msgid "Paste a public TMDB list or collection, Trakt list, or MDBList URL. It appears on Home with your other collections."
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Paste badges as JSON to add them to yours, or paste a pack's address to link it."
@@ -4635,6 +4661,7 @@ msgstr "Podsjetnik je postavljen"
 #: src/app/servers/page.tsx
 #: src/app/settings/_components/common.tsx
 #: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 msgid "Remove"
 msgstr "Ukloni"
@@ -6269,6 +6296,10 @@ msgstr ""
 msgid "This code has expired."
 msgstr "Kôd je istekao."
 
+#: src/app/home/imported-collections.tsx
+msgid "This collection is not on Home"
+msgstr ""
+
 #: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "Ova se kopija ne ažurira automatski."
@@ -7160,6 +7191,10 @@ msgstr "Ti"
 #: src/components/shell/usage-stats.tsx
 msgid "You can change this later in Settings, under About."
 msgstr "To možeš promijeniti poslije u postavkama, u odjeljku „O aplikaciji”."
+
+#: src/app/settings/browsing.tsx
+msgid "You can keep 20 imported collections."
+msgstr ""
 
 #: src/lib/party/party.ts
 msgid "You left the party."

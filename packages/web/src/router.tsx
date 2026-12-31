@@ -16,6 +16,7 @@ import { navigate, setNavigator, to } from './lib/paths';
 import { lastCatalog } from './lib/settings';
 import { openStartPage } from './lib/start-page';
 import { HomePage } from './app/home/page';
+import { ImportedCollectionPage } from './app/home/imported-collections';
 import { BasedOnYouPage } from './app/based-on-you/page';
 import { DiscoverIndex, DiscoverPage } from './app/discover/page';
 import { FavouritesPage } from './app/favourites/page';
@@ -57,6 +58,14 @@ const homeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/',
   staticData: { page: () => <HomePage /> },
+});
+
+const importedCollectionRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/collections/$collectionId',
+  staticData: {
+    page: ({ params }) => <ImportedCollectionPage id={params.collectionId} />,
+  },
 });
 
 const historyRoute = createRoute({
@@ -329,6 +338,7 @@ function PlayRouteView(): null {
 const routeTree = rootRoute.addChildren([
   shellRoute.addChildren([
     homeRoute,
+    importedCollectionRoute,
     historyRoute,
     downloadsRoute,
     favouritesRoute,

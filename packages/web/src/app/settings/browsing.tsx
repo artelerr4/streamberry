@@ -1,4 +1,6 @@
 import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
+import React from 'react';
 import { Select } from '@aiostreams/ui/select';
 import { Combobox } from '@aiostreams/ui/combobox';
 import { Switch } from '@/components/switch';
@@ -13,10 +15,14 @@ import {
   TRAILER_SPOTS,
   type EpisodeLayout,
   type HeroMode,
+  type ImportedCollection,
   type LiveTvPlace,
   type PosterLine,
   type PosterSize,
 } from '@/lib/settings';
+import { TextInput } from '@aiostreams/ui/text-input';
+import { Button } from '@aiostreams/ui/button';
+import { useSession } from '@/lib/jellyfin/session';
 import { SettingsCard } from './_components/settings-card';
 import { seconds, deviceOnly, DeviceOnly } from './_components/common';
 
@@ -141,7 +147,106 @@ function HomeCard() {
           onValueChange={setCleanChannelNames}
         />
       )}
+      <ImportedCollectionsSetting />
     </SettingsCard>
+  );
+}
+
+function ImportedCollectionsSetting() {
+  const { client } = useSession();
+  const [collections, setCollections] = useSetting(
+    settings.interface.importedCollections
+  );
+  const [draft, setDraft] = React.useState('');
+  const [error, setError] = React.useState('');
+  const [busy, setBusy] = React.useState(false);
+  const add = async () => {
+    const url = draft.trim();
+    if (!url || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const loaded = await client.get<{ Name?: string }>(
+        '/AIOStreams/ImportedCollection',
+        { Url: url }
+      );
+      const next: ImportedCollection = {
+        id: `${Date.now().toString(36)}`,
+        url,
+        name: loaded.Name || url,
+      };
+      if (collections.some((item) => item.url === url)) {
+        setDraft('');
+        return;
+      }
+      if (collections.length >= 20) {
+        setError(t`You can keep 20 imported collections.`);
+        return;
+      }
+      setCollections([...collections, next]);
+      setDraft('');
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : t`Could not import this list`
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-semibold">
+        <Trans>Import a collection</Trans>
+      </p>
+      <p className="text-sm text-[--muted]">
+        <Trans>
+          Paste a public TMDB list or collection, Trakt list, or MDBList URL. It
+          appears on Home with your other collections.
+        </Trans>
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <TextInput
+          value={draft}
+          onValueChange={setDraft}
+          placeholder={t`https://www.themoviedb.org/list/…`}
+          aria-label={t`Collection URL`}
+          className="min-w-[16rem] flex-1"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') void add();
+          }}
+        />
+        <Button
+          size="sm"
+          intent="white"
+          className="rounded-full"
+          disabled={busy}
+          onClick={() => void add()}
+        >
+          <Trans>Add</Trans>
+        </Button>
+      </div>
+      {error && <p className="text-sm text-red-300">{error}</p>}
+      {collections.map((collection) => (
+        <div
+          key={collection.id}
+          className="flex items-center justify-between gap-3"
+        >
+          <span className="truncate text-sm">{collection.name}</span>
+          <Button
+            size="sm"
+            intent="gray-subtle"
+            className="rounded-full"
+            onClick={() =>
+              setCollections(
+                collections.filter((item) => item.id !== collection.id)
+              )
+            }
+          >
+            <Trans>Remove</Trans>
+          </Button>
+        </div>
+      ))}
+    </div>
   );
 }
 

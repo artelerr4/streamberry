@@ -18,6 +18,8 @@ import {
   UserRepository,
   WatchSessionRepository,
   WatchStateRepository,
+  fetchImportedCollection,
+  IdMappingDataset,
   type Profile,
   type WatchHistoryCursor,
   type WatchScope,
@@ -32,7 +34,7 @@ import {
   qs,
   type JellyfinRequestContext,
 } from './context.js';
-import { summaryItem } from './items.js';
+import { itemsFromPreviews, summaryItem } from './items.js';
 import { mapLimited, ROW_CONCURRENCY } from './library.js';
 import {
   authenticationResult,
@@ -492,6 +494,61 @@ router.post(
         { provedPassword: provedPassword(ctx) }
       )
     );
+  })
+);
+
+router.get(
+  '/AIOStreams/ImportedCollection',
+  web(async (req, res, ctx) => {
+    const url = qs(req, 'Url') ?? qs(req, 'url');
+    if (!url) {
+      res
+        .status(400)
+        .json({ Message: 'Paste a public TMDB, Trakt, or MDBList URL' });
+      return;
+    }
+    try {
+      const loaded = await fetchImportedCollection(url, ctx.userData);
+      const engine = await ctx.engine();
+      const previews = loaded.titles.flatMap((title) => {
+        const tmdbId = title.tmdbId ? `tmdb:${title.tmdbId}` : undefined;
+        const mapped =
+          !title.imdbId && title.tmdbId
+            ? IdMappingDataset.getInstance().imdbIdFor(
+                title.type,
+                'tmdb',
+                title.tmdbId
+              )
+            : undefined;
+        const candidates = [title.imdbId, mapped, tmdbId].filter(
+          (id): id is string => !!id
+        );
+        const id = candidates.find((candidate) =>
+          engine.canGetMeta(title.type, candidate)
+        );
+        if (!id) return [];
+        return [
+          {
+            id,
+            type: title.type,
+            name: title.name,
+            poster: title.poster,
+            releaseInfo: title.year,
+          },
+        ];
+      });
+      const items = await itemsFromPreviews(ctx, previews);
+      res.json({
+        Name: loaded.name,
+        Kind: loaded.kind,
+        Items: items,
+      });
+    } catch (error) {
+      res.status(400).json({
+        Message:
+          error instanceof Error ? error.message : 'Could not import this list',
+      });
+    }
   })
 );
 

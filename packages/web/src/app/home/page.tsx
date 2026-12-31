@@ -13,6 +13,7 @@ import {
   homeCatalogRows,
 } from './phone-home';
 import { BasedOnYouRow } from './based-on-you';
+import { ImportedCollectionRows } from './imported-collections';
 import { useSession } from '@/lib/jellyfin/session';
 import {
   libraryTypes,
@@ -201,6 +202,7 @@ export function HomePage() {
           <LibraryRow key={view.Id} view={view} first={i === 0} />
         ))
       )}
+      <ImportedCollectionRows />
     </>
   );
 

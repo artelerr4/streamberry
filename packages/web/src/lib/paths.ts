@@ -23,6 +23,7 @@ export const to = {
     return `/live${query ? `?${query}` : ''}`;
   },
   organize: () => '/live/organize',
+  importedCollection: (id: string) => `/collections/${id}`,
   /** `who` is a user id, or everyone's, whose settings to show instead of this device's. */
   settings: (tab?: string, who?: string) => {
     const params = new URLSearchParams();
