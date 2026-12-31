@@ -40,6 +40,13 @@ export {
 /** A source the home page features from: `resume`, `next-up` or `view:<library id>`. */
 export type FeaturedSource = string;
 
+/** A Home collection imported from a public TMDB, Trakt, or MDBList URL. */
+export interface ImportedCollection {
+  id: string;
+  url: string;
+  name: string;
+}
+
 /** An empty list features nothing. */
 export type Featured = 'auto' | FeaturedSource[];
 
@@ -495,6 +502,36 @@ export const settings = {
     /** Clean IPTV channel names for display; search still uses the source name. */
     cleanChannelNames: syncedFlag('cleanChannelNames', true),
     hideSportsScores: syncedFlag('hideSportsScores'),
+    importedCollections: synced<ImportedCollection[]>(
+      'importedCollections',
+      (raw) => {
+        try {
+          const list: unknown = raw && JSON.parse(raw);
+          if (!Array.isArray(list)) return [];
+          return list
+            .flatMap((item) => {
+              const row = item as Partial<ImportedCollection> | null;
+              if (
+                !row ||
+                typeof row.id !== 'string' ||
+                typeof row.url !== 'string'
+              )
+                return [];
+              return [
+                {
+                  id: row.id,
+                  url: row.url,
+                  name: typeof row.name === 'string' ? row.name : row.url,
+                },
+              ];
+            })
+            .slice(0, 20);
+        } catch {
+          return [];
+        }
+      },
+      (value) => (value.length ? JSON.stringify(value) : undefined)
+    ),
     sportsTeams: synced<string[]>(
       'sportsTeams',
       (raw) => {

@@ -563,6 +563,7 @@ msgstr "Δραστηριότητα"
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 #: src/features/community/browser.tsx
 msgid "Add"
@@ -1314,6 +1315,10 @@ msgstr "Ο κωδικός αντιγράφηκε"
 msgid "Code or invite link"
 msgstr "Κωδικός ή σύνδεσμος πρόσκλησης"
 
+#: src/app/settings/browsing.tsx
+msgid "Collection URL"
+msgstr ""
+
 #: src/app/discover/page.tsx
 #: src/app/item/_components/collection.tsx
 #: src/app/search/page.tsx
@@ -1501,6 +1506,10 @@ msgstr "Δεν βρέθηκαν εκδόσεις για αυτόν τον τίτ
 msgid "Could not find versions: {message}"
 msgstr "Δεν ήταν δυνατή η εύρεση εκδόσεων: {message}"
 
+#: src/app/settings/browsing.tsx
+msgid "Could not import this list"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Could not join"
 msgstr "Δεν ήταν δυνατή η συμμετοχή"
@@ -1557,6 +1566,10 @@ msgstr ""
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "Δεν ήταν δυνατή η φόρτωση αυτού του καταλόγου"
+
+#: src/app/home/imported-collections.tsx
+msgid "Could not load this collection."
+msgstr ""
 
 #: src/app/person/page.tsx
 msgid "Could not load this person"
@@ -2573,6 +2586,10 @@ msgstr "Πώς εμφανίζονται οι καρτέλες πάνω από τ
 msgid "How these work"
 msgstr "Πώς λειτουργούν"
 
+#: src/app/settings/browsing.tsx
+msgid "https://www.themoviedb.org/list/…"
+msgstr ""
+
 #: src/lib/subtitles/style.ts
 msgid "Huge"
 msgstr "Τεράστιο"
@@ -2588,6 +2605,10 @@ msgstr "Εικόνα"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Import"
 msgstr "Εισαγωγή"
+
+#: src/app/settings/browsing.tsx
+msgid "Import a collection"
+msgstr ""
 
 #: src/app/settings/streaming.tsx
 msgid "Import a file"
@@ -3718,6 +3739,7 @@ msgid "Opacity: {backgroundOpacity}%"
 msgstr "Αδιαφάνεια: {backgroundOpacity}%"
 
 #: src/app/history/page.tsx
+#: src/app/home/imported-collections.tsx
 #: src/app/settings/account.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/downloads.tsx
@@ -3926,6 +3948,10 @@ msgstr "Κωδικός πρόσβασης"
 #: src/app/settings/cache.tsx
 msgid "Past this, what was used longest ago goes first."
 msgstr "Όταν ξεπεραστεί αυτό το όριο, αφαιρούνται πρώτα όσα έχουν να χρησιμοποιηθούν περισσότερο καιρό."
+
+#: src/app/settings/browsing.tsx
+msgid "Paste a public TMDB list or collection, Trakt list, or MDBList URL. It appears on Home with your other collections."
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Paste badges as JSON to add them to yours, or paste a pack's address to link it."
@@ -4639,6 +4665,7 @@ msgstr "Η υπενθύμιση ορίστηκε"
 #: src/app/servers/page.tsx
 #: src/app/settings/_components/common.tsx
 #: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 msgid "Remove"
 msgstr "Αφαίρεση"
@@ -6273,6 +6300,10 @@ msgstr ""
 #: src/app/sign-in/page.tsx
 msgid "This code has expired."
 msgstr "Αυτός ο κωδικός έχει λήξει."
+
+#: src/app/home/imported-collections.tsx
+msgid "This collection is not on Home"
+msgstr ""
 
 #: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."

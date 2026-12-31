@@ -555,6 +555,7 @@ msgstr "Activity"
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 #: src/features/community/browser.tsx
 msgid "Add"
@@ -1302,6 +1303,10 @@ msgstr "Code copied"
 msgid "Code or invite link"
 msgstr "Code or invite link"
 
+#: src/app/settings/browsing.tsx
+msgid "Collection URL"
+msgstr "Collection URL"
+
 #: src/app/discover/page.tsx
 #: src/app/item/_components/collection.tsx
 #: src/app/search/page.tsx
@@ -1488,6 +1493,10 @@ msgstr "Could not find versions of that title"
 msgid "Could not find versions: {message}"
 msgstr "Could not find versions: {message}"
 
+#: src/app/settings/browsing.tsx
+msgid "Could not import this list"
+msgstr "Could not import this list"
+
 #: src/features/party/not-in-party.tsx
 msgid "Could not join"
 msgstr "Could not join"
@@ -1544,6 +1553,10 @@ msgstr "Could not load these titles."
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "Could not load this catalog"
+
+#: src/app/home/imported-collections.tsx
+msgid "Could not load this collection."
+msgstr "Could not load this collection."
 
 #: src/app/person/page.tsx
 msgid "Could not load this person"
@@ -2558,6 +2571,10 @@ msgstr "How the tabs sit over the page: as floating pills, on a bar across the t
 msgid "How these work"
 msgstr "How these work"
 
+#: src/app/settings/browsing.tsx
+msgid "https://www.themoviedb.org/list/…"
+msgstr "https://www.themoviedb.org/list/…"
+
 #: src/lib/subtitles/style.ts
 msgid "Huge"
 msgstr "Huge"
@@ -2573,6 +2590,10 @@ msgstr "Image"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Import"
 msgstr "Import"
+
+#: src/app/settings/browsing.tsx
+msgid "Import a collection"
+msgstr "Import a collection"
 
 #: src/app/settings/streaming.tsx
 msgid "Import a file"
@@ -3700,6 +3721,7 @@ msgid "Opacity: {backgroundOpacity}%"
 msgstr "Opacity: {backgroundOpacity}%"
 
 #: src/app/history/page.tsx
+#: src/app/home/imported-collections.tsx
 #: src/app/settings/account.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/downloads.tsx
@@ -3907,6 +3929,10 @@ msgstr "Password"
 #: src/app/settings/cache.tsx
 msgid "Past this, what was used longest ago goes first."
 msgstr "Past this, what was used longest ago goes first."
+
+#: src/app/settings/browsing.tsx
+msgid "Paste a public TMDB list or collection, Trakt list, or MDBList URL. It appears on Home with your other collections."
+msgstr "Paste a public TMDB list or collection, Trakt list, or MDBList URL. It appears on Home with your other collections."
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Paste badges as JSON to add them to yours, or paste a pack's address to link it."
@@ -4616,6 +4642,7 @@ msgstr "Reminder set"
 #: src/app/servers/page.tsx
 #: src/app/settings/_components/common.tsx
 #: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 msgid "Remove"
 msgstr "Remove"
@@ -6245,6 +6272,10 @@ msgstr "This code has expired"
 #: src/app/sign-in/page.tsx
 msgid "This code has expired."
 msgstr "This code has expired."
+
+#: src/app/home/imported-collections.tsx
+msgid "This collection is not on Home"
+msgstr "This collection is not on Home"
 
 #: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."

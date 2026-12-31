@@ -571,6 +571,7 @@ msgstr "活动"
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 #: src/features/community/browser.tsx
 msgid "Add"
@@ -1333,6 +1334,10 @@ msgstr "已复制代码"
 msgid "Code or invite link"
 msgstr "代码或邀请链接"
 
+#: src/app/settings/browsing.tsx
+msgid "Collection URL"
+msgstr ""
+
 #: src/app/discover/page.tsx
 #: src/app/item/_components/collection.tsx
 #: src/app/search/page.tsx
@@ -1526,6 +1531,10 @@ msgstr "找不到该内容的可用版本"
 msgid "Could not find versions: {message}"
 msgstr "找不到可用版本：{message}"
 
+#: src/app/settings/browsing.tsx
+msgid "Could not import this list"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Could not join"
 msgstr "无法加入"
@@ -1583,6 +1592,10 @@ msgstr ""
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "无法加载此目录"
+
+#: src/app/home/imported-collections.tsx
+msgid "Could not load this collection."
+msgstr ""
 
 #: src/app/person/page.tsx
 msgid "Could not load this person"
@@ -2615,6 +2628,10 @@ msgstr "设置标签页在页面上的显示方式：浮动胶囊、顶部横栏
 msgid "How these work"
 msgstr "这些功能的工作方式"
 
+#: src/app/settings/browsing.tsx
+msgid "https://www.themoviedb.org/list/…"
+msgstr ""
+
 #: src/lib/subtitles/style.ts
 msgid "Huge"
 msgstr "特大"
@@ -2630,6 +2647,10 @@ msgstr "图像"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Import"
 msgstr "导入"
+
+#: src/app/settings/browsing.tsx
+msgid "Import a collection"
+msgstr ""
 
 #: src/app/settings/streaming.tsx
 #, fuzzy
@@ -3782,6 +3803,7 @@ msgid "Opacity: {backgroundOpacity}%"
 msgstr "不透明度：{backgroundOpacity}%"
 
 #: src/app/history/page.tsx
+#: src/app/home/imported-collections.tsx
 #: src/app/settings/account.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/downloads.tsx
@@ -3994,6 +4016,10 @@ msgstr "密码"
 #: src/app/settings/cache.tsx
 msgid "Past this, what was used longest ago goes first."
 msgstr "超过此限制后，最久未使用的项目会优先移除。"
+
+#: src/app/settings/browsing.tsx
+msgid "Paste a public TMDB list or collection, Trakt list, or MDBList URL. It appears on Home with your other collections."
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Paste badges as JSON to add them to yours, or paste a pack's address to link it."
@@ -4728,6 +4754,7 @@ msgstr ""
 #: src/app/servers/page.tsx
 #: src/app/settings/_components/common.tsx
 #: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 msgid "Remove"
 msgstr "移除"
@@ -6392,6 +6419,10 @@ msgstr ""
 #: src/app/sign-in/page.tsx
 msgid "This code has expired."
 msgstr "此代码已过期。"
+
+#: src/app/home/imported-collections.tsx
+msgid "This collection is not on Home"
+msgstr ""
 
 #: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."

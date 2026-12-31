@@ -563,6 +563,7 @@ msgstr "Atividade"
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 #: src/features/community/browser.tsx
 msgid "Add"
@@ -1312,6 +1313,10 @@ msgstr "Código copiado"
 msgid "Code or invite link"
 msgstr "Código ou ligação de convite"
 
+#: src/app/settings/browsing.tsx
+msgid "Collection URL"
+msgstr ""
+
 #: src/app/discover/page.tsx
 #: src/app/item/_components/collection.tsx
 #: src/app/search/page.tsx
@@ -1499,6 +1504,10 @@ msgstr "Não foram encontradas versões desse título"
 msgid "Could not find versions: {message}"
 msgstr "Não foi possível encontrar versões: {message}"
 
+#: src/app/settings/browsing.tsx
+msgid "Could not import this list"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Could not join"
 msgstr "Não foi possível entrar"
@@ -1555,6 +1564,10 @@ msgstr ""
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "Não foi possível carregar este catálogo"
+
+#: src/app/home/imported-collections.tsx
+msgid "Could not load this collection."
+msgstr ""
 
 #: src/app/person/page.tsx
 msgid "Could not load this person"
@@ -2570,6 +2583,10 @@ msgstr "Como os separadores ficam sobre a página: como pastilhas flutuantes, nu
 msgid "How these work"
 msgstr "Como funcionam"
 
+#: src/app/settings/browsing.tsx
+msgid "https://www.themoviedb.org/list/…"
+msgstr ""
+
 #: src/lib/subtitles/style.ts
 msgid "Huge"
 msgstr "Enorme"
@@ -2585,6 +2602,10 @@ msgstr "Imagem"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Import"
 msgstr "Importar"
+
+#: src/app/settings/browsing.tsx
+msgid "Import a collection"
+msgstr ""
 
 #: src/app/settings/streaming.tsx
 msgid "Import a file"
@@ -3713,6 +3734,7 @@ msgid "Opacity: {backgroundOpacity}%"
 msgstr "Opacidade: {backgroundOpacity}%"
 
 #: src/app/history/page.tsx
+#: src/app/home/imported-collections.tsx
 #: src/app/settings/account.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/downloads.tsx
@@ -3921,6 +3943,10 @@ msgstr "Palavra-passe"
 #: src/app/settings/cache.tsx
 msgid "Past this, what was used longest ago goes first."
 msgstr "Acima deste valor, sai primeiro o que foi usado há mais tempo."
+
+#: src/app/settings/browsing.tsx
+msgid "Paste a public TMDB list or collection, Trakt list, or MDBList URL. It appears on Home with your other collections."
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Paste badges as JSON to add them to yours, or paste a pack's address to link it."
@@ -4632,6 +4658,7 @@ msgstr "Lembrete criado"
 #: src/app/servers/page.tsx
 #: src/app/settings/_components/common.tsx
 #: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 msgid "Remove"
 msgstr "Remover"
@@ -6265,6 +6292,10 @@ msgstr ""
 #: src/app/sign-in/page.tsx
 msgid "This code has expired."
 msgstr "Este código expirou."
+
+#: src/app/home/imported-collections.tsx
+msgid "This collection is not on Home"
+msgstr ""
 
 #: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
