@@ -14,6 +14,7 @@ export function Backdrop({
   trailer,
   video,
   band,
+  fit = 'cover',
   onBare,
 }: {
   images: string[];
@@ -23,6 +24,8 @@ export function Backdrop({
   video?: string;
   /** As tall as Home's hero. */
   band?: boolean;
+  /** Title art stays whole; a photo backdrop fills the frame. */
+  fit?: 'cover' | 'contain';
   /** Everything it was given has failed to load. */
   onBare?: () => void;
 }) {
@@ -43,6 +46,7 @@ export function Backdrop({
   const src = sources[attempt];
   const loaded = !!src && arrived?.src === src;
   const wash = attempt >= images.length;
+  const contain = fit === 'contain' && !wash;
   // Shown before the first frame when another image already holds it in memory.
   const held = React.useCallback(
     (el: HTMLImageElement | null) => {
@@ -79,9 +83,10 @@ export function Backdrop({
         }))
       }
       className={cn(
-        'absolute inset-0 h-full w-full object-cover',
+        'absolute inset-0 h-full w-full',
+        contain ? 'object-contain' : 'object-cover',
         loaded && arrived.late && 'transition-opacity duration-700',
-        wash ? 'scale-125 blur-3xl saturate-150' : 'object-top',
+        wash ? 'scale-125 blur-3xl saturate-150' : contain ? '' : 'object-top',
         !loaded ? 'opacity-0' : wash ? 'opacity-50' : 'opacity-100'
       )}
     />
@@ -121,7 +126,16 @@ export function Backdrop({
         trailer && 'opacity-0'
       )}
     >
+      {contain && src && (
+        <img
+          src={src}
+          alt=""
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-2xl"
+        />
+      )}
       {wash && !moving ? (
+        image
+      ) : contain ? (
         image
       ) : (
         <BackdropFrame

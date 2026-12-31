@@ -13,7 +13,12 @@ import {
   usePrefetchCollection,
 } from '@/lib/jellyfin/queries';
 import { offersFavourite, useSetFavorite } from '@/lib/jellyfin/watch-state';
-import { cardImages, cardShape, backdropUrl } from '@/lib/artwork/urls';
+import {
+  backdropUrl,
+  cardImages,
+  cardShape,
+  collectionHeroImage,
+} from '@/lib/artwork/urls';
 import { duration, itemTitle, ticksToMs } from '@/lib/format';
 import { href, itemPath, navigate } from '@/lib/paths';
 import { Artwork } from '@/components/media/cards';
@@ -84,23 +89,45 @@ function HeroArt({
   item: BaseItemDto | undefined;
   client: JellyfinClient;
 }) {
-  const src = item
-    ? (backdropUrl(client, item, { maxWidth: tvLayout() ? 800 : 1280 }) ??
-      cardImages(client, item, 'poster', { maxWidth: 640 })[0])
+  const art = item
+    ? item.Type === 'BoxSet'
+      ? collectionHeroImage(client, item, {
+          maxWidth: tvLayout() ? 800 : 1280,
+        })
+      : {
+          src:
+            backdropUrl(client, item, { maxWidth: tvLayout() ? 800 : 1280 }) ??
+            cardImages(client, item, 'poster', { maxWidth: 640 })[0] ??
+            '',
+          fit: 'cover' as const,
+        }
     : null;
+  const src = art?.src || null;
+  const fit = art?.fit ?? 'cover';
   const [shown, setShown] = React.useState(src);
+  const [shownFit, setShownFit] = React.useState(fit);
   const [prev, setPrev] = React.useState<string | null>(null);
   React.useEffect(() => {
     if (!src || src === shown) return;
     setPrev(shown);
     setShown(src);
-  }, [src, shown]);
+    setShownFit(fit);
+  }, [src, shown, fit]);
+  const contain = shownFit === 'contain';
   return (
     <div
       data-ui="discover-hero-art"
-      className="absolute inset-0 overflow-hidden"
+      data-fit={shownFit}
+      className="absolute inset-0 overflow-hidden bg-[#09090b]"
     >
-      {prev && (
+      {shown && contain && (
+        <img
+          src={shown}
+          alt=""
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-2xl"
+        />
+      )}
+      {prev && !contain && (
         <img
           src={prev}
           alt=""
@@ -112,7 +139,11 @@ function HeroArt({
           key={shown}
           src={shown}
           alt=""
-          className="absolute inset-0 h-full w-full object-cover animate-[discover-fade_500ms_ease]"
+          className={
+            contain
+              ? 'absolute inset-x-0 top-0 h-[calc(100%-7.5rem)] w-full object-contain animate-[discover-fade_500ms_ease]'
+              : 'absolute inset-0 h-full w-full object-cover animate-[discover-fade_500ms_ease]'
+          }
         />
       )}
     </div>
@@ -369,7 +400,7 @@ function Pickers({
     <div
       data-ui="discover-pickers"
       data-nav-group
-      className="-m-1.5 flex min-w-0 flex-nowrap items-center gap-2 overflow-hidden p-1.5"
+      className="-m-1.5 flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto p-1.5"
     >
       {catalogSections.some((s) => s.options.length) && (
         <FilterChip
@@ -379,7 +410,7 @@ function Pickers({
           sections={catalogSections}
           value={viewId}
           onChange={onCatalog}
-          className="h-9 min-w-0 max-w-[min(100%,16rem)] shrink justify-between rounded-full px-3 text-sm"
+          className="h-9 shrink-0 justify-between rounded-full px-3 text-sm"
         />
       )}
       {kinds.length > 1 && (
