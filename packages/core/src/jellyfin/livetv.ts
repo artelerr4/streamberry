@@ -154,6 +154,8 @@ interface Lineup {
   done: boolean;
   /** How many of the channels have had their place recorded. */
   placed: number;
+  /** A page read failed. The lineup is not cached, and listing continues. */
+  failed?: boolean;
 }
 
 /** Where a channel was listed, so its programmes come from the same page on any day. */
@@ -194,11 +196,20 @@ async function readPage(
   ids?: string[]
 ): Promise<MetaPreview[]> {
   const extras = buildExtras(catalog, { genre, skip, date, ids });
-  // One playlist or guide host that is down must not stop the others.
   const res = await limitedCatalog(engine.getUserData().uuid ?? '', () =>
     engine.getCatalog(catalog.type, catalog.id, extras)
-  ).catch(() => undefined);
-  return res?.data ?? [];
+  );
+  return res.data ?? [];
+}
+
+/** A failed playlist read, kept apart from a playlist that simply has no more channels. */
+async function readPageOrFail(
+  engine: AIOStreams,
+  catalog: Catalog,
+  skip: number,
+  genre?: string
+): Promise<MetaPreview[] | undefined> {
+  return readPage(engine, catalog, skip, genre).catch(() => undefined);
 }
 
 async function lineupOf(
@@ -217,8 +228,13 @@ async function lineupOf(
   const seen = new Set(lineup.channels.map((c) => `${c.type}|${c.id}`));
   let pages = 0;
   while (!lineup.done && lineup.channels.length < want && pages < MAX_PAGES) {
-    const page = await readPage(engine, catalog, lineup.next, genre);
+    const page = await readPageOrFail(engine, catalog, lineup.next, genre);
     pages++;
+    // Do not cache a failed read as the end of this playlist.
+    if (!page) {
+      lineup.failed = true;
+      return lineup;
+    }
     let fresh = 0;
     for (const meta of page) {
       const id = `${meta?.type}|${meta?.id}`;
@@ -294,6 +310,8 @@ export async function listChannels(
     offset += lineup.channels.length;
     if (!lineup.done) {
       complete = false;
+      // A playlist that failed is retried next time. Later playlists still list.
+      if (lineup.failed) continue;
       break;
     }
   }

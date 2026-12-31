@@ -94,8 +94,20 @@ function sameKeys(left: string[], right: string[]) {
   );
 }
 
-async function readSessionIndex(): Promise<string[]> {
-  return (await storedSessionIndex.get('all').catch(() => undefined)) ?? [];
+async function readSessionIndex(): Promise<string[] | undefined> {
+  const value = await storedSessionIndex.get('all').catch(() => undefined);
+  if (Array.isArray(value)) return value;
+  // SQL cache reads return empty for both a missing row and a failed read.
+  if (storedSessionIndex.getType() !== 'sql') return [];
+  try {
+    const row = await getDb().maybeOne<{ key: string }>(
+      sql`SELECT key FROM cache WHERE key = ${'jellyfin-sports-session-index:all'} AND expires_at >= ${Date.now()}`
+    );
+    if (row) return undefined;
+    return [];
+  } catch {
+    return undefined;
+  }
 }
 
 /** Add or drop index keys without losing a concurrent writer's session. */
@@ -105,10 +117,17 @@ function updateSessionIndex(
   const run = indexWrite.then(async () => {
     for (let attempt = 0; attempt < 8; attempt++) {
       const keys = await readSessionIndex();
+      // A failed read is not an empty index. Writing it back would drop every
+      // other stored Sports session.
+      if (!keys) return;
       const next = mutate(keys);
-      if (sameKeys(keys, next)) return;
+      if (sameKeys(keys, next)) {
+        await storedSessionIndex.set('all', keys, sessionTtl());
+        return;
+      }
       await storedSessionIndex.set('all', next, sessionTtl());
       const verify = await readSessionIndex();
+      if (!verify) return;
       const kept = next.every((key) => verify.includes(key));
       const dropped = keys
         .filter((key) => !next.includes(key))
@@ -134,7 +153,7 @@ async function forgetSessionKey(key: string) {
 
 /** Per-session markers survive a replica that overwrites the shared index list. */
 async function listIndexedSessionKeys(): Promise<string[]> {
-  const keys = new Set(await readSessionIndex());
+  const keys = new Set((await readSessionIndex()) ?? []);
   const backend = storedSessionMarkers.getType();
   try {
     if (backend === 'sql') {
@@ -262,7 +281,13 @@ async function restoreSportsGuideSessions(now = Date.now()): Promise<void> {
       await forgetStoredSession(key);
       continue;
     }
-    if (sessions.has(stored.scope)) continue;
+    const live = [...sessions.values()].find(
+      (session) =>
+        session.uuid === stored.uuid &&
+        (session.scope === stored.scope ||
+          session.lastAccess >= stored.lastAccess)
+    );
+    if (live) continue;
     const variants = stored.variants ?? [];
     const resolved = await resolveSportsUserData(
       stored.uuid,
@@ -288,6 +313,8 @@ async function restoreSportsGuideSessions(now = Date.now()): Promise<void> {
       to: stored.to,
       lastAccess: stored.lastAccess,
     };
+    const existing = sessions.get(scope);
+    if (existing && existing.lastAccess >= session.lastAccess) continue;
     sessions.set(scope, session);
     if (scope !== stored.scope) {
       const nextKey = sessionKey(stored.uuid, scope);
@@ -423,6 +450,7 @@ async function rebuildSession(session: SportsGuideSession): Promise<void> {
 
 /** A saved playlist or configuration gets a new Sports day before the next visit. */
 export async function rebuildSportsGuidesForUser(uuid: string): Promise<void> {
+  await restoreSportsGuideSessions();
   const current = [...sessions.values()].filter(
     (session) => session.uuid === uuid
   );

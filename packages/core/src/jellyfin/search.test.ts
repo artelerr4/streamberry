@@ -231,6 +231,24 @@ describe('jellyfin search', { concurrency: 1 }, () => {
       listed.channels.map((channel) => channel.meta.id),
       ['good.one']
     );
+
+    const again = mockEngine({
+      uuid: 'playlist-skip',
+      catalogs: [bad, good],
+      getCatalog: async (_type, id) => {
+        if (id === 'bad.live')
+          return { data: [preview('tv', 'bad.one', 'Bad Channel')] };
+        return { data: [preview('tv', 'good.one', 'Good Channel')] };
+      },
+    });
+    const retried = await listChannels(again.engine, 'playlist-skip-scope', {
+      startIndex: 0,
+      limit: 20,
+    });
+    assert.deepEqual(
+      retried.channels.map((channel) => channel.meta.id),
+      ['bad.one', 'good.one']
+    );
   });
 
   it('still finds channels from a cached lineup', async () => {
