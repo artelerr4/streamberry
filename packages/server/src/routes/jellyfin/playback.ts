@@ -6,6 +6,7 @@ import {
   createLogger,
   encodeItemId,
   lookupFor,
+  runtimeForLookup,
   couldHaveSegments,
   programmeTarget,
   isMemoFresh,
@@ -288,7 +289,7 @@ function playSupportOf(req: Request): PlaySupport {
 function hasSegments(ctx: JellyfinRequestContext, memo: PlaybackMemo): boolean {
   if (!appConfig.jellyfin.segments.enabled) return false;
   if (ctx.userData.jellyfin?.segments === false) return false;
-  const lookup = lookupFor(memo.descriptor, memo.runtimeMs);
+  const lookup = lookupFor(memo.descriptor, runtimeForLookup(memo));
   const credentials = { pmdbApiKey: ctx.userData.pmdbApiKey };
   if (!lookup || !couldHaveSegments(lookup, credentials)) return false;
   void segmentsFor(lookup, credentials).catch(() => undefined);

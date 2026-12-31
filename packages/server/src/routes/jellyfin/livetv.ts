@@ -13,6 +13,10 @@ import {
   rememberSportsGuideWindow,
   sportsGuideNeedsRefresh,
   sportsGuideWindow,
+  sportsMatchedChannels,
+  sportsTimeZone,
+  sportsTimezoneOffset,
+  sportsTodayWindow,
   stripInternal,
   type JellyfinItem,
   type MetaPreview,
@@ -37,6 +41,7 @@ import {
   stripKidsCurrentPrograms,
 } from './kids.js';
 import { rememberSportsGuideSession } from './sports-guide.js';
+import { attachSportsPlayback } from './sports-play.js';
 
 /*
  * Live TV over the user's live catalogs. Recordings, timers, tuners and
@@ -45,6 +50,41 @@ import { rememberSportsGuideSession } from './sports-guide.js';
 const router: Router = Router({ mergeParams: true });
 
 const DAY_MS = 86_400_000;
+
+function sportsRequestOffset(req: Request): number | undefined {
+  return sportsTimezoneOffset(qi(req, 'TimezoneOffset', Number.NaN));
+}
+
+function sportsRequestZone(req: Request): string | undefined {
+  return sportsTimeZone(qs(req, 'TimeZone'));
+}
+
+/** Start today's Sports prepare without holding the request that noticed Live TV. */
+function warmSportsGuide(
+  req: Request,
+  engine: Awaited<ReturnType<JellyfinRequestContext['engine']>>,
+  scope: string,
+  ctx: JellyfinRequestContext
+): void {
+  const timezoneOffset = sportsRequestOffset(req);
+  const timeZone = sportsRequestZone(req);
+  const { from, to } = sportsTodayWindow(Date.now(), timezoneOffset, timeZone);
+  rememberSportsGuideSession(
+    ctx.uuid,
+    ctx.userData,
+    scope,
+    ctx.encryptedPassword,
+    {
+      variants: ctx.userData.activeVariants,
+      timezoneOffset,
+      timeZone,
+      from,
+      to,
+    }
+  );
+  rememberSportsGuideWindow(scope, from, to);
+  void loadSportsGuide(engine, scope, from, to).catch(() => undefined);
+}
 const GUIDE_DAYS = 7;
 const MAX_LIMIT = 500;
 /** Channels read for a request that names none, such as what is on now. */
@@ -142,7 +182,9 @@ function flag(req: Request, name: string): boolean | undefined {
 }
 
 function time(req: Request, name: string): number | undefined {
-  const at = Date.parse(field(req, name) ?? '');
+  // A query `+` in an offset arrives as a space, which Date.parse rejects.
+  const raw = (field(req, name) ?? '').replace(/ (\d{2}:\d{2})$/, '+$1');
+  const at = Date.parse(raw);
   return Number.isFinite(at) ? at : undefined;
 }
 
@@ -242,6 +284,8 @@ router.get(
     }
     if (isKidsProfile(ctx.profile)) {
       const engine = await ctx.engine();
+      const scope = ctx.scope();
+      if (startIndex === 0) warmSportsGuide(req, engine, scope, ctx);
       const genre = await groupOf(req, ctx);
       const visible = await kidsScanPage(
         req,
@@ -249,7 +293,7 @@ router.get(
         startIndex,
         limit,
         async (scanned, ask) => {
-          const page = await listChannels(engine, ctx.scope(), {
+          const page = await listChannels(engine, scope, {
             startIndex: scanned,
             limit: ask,
             genre,
@@ -279,11 +323,16 @@ router.get(
       );
       return;
     }
-    const { channels, total } = await listChannels(
-      await ctx.engine(),
-      ctx.scope(),
-      { startIndex, limit, genre: await groupOf(req, ctx) }
-    );
+    const engine = await ctx.engine();
+    const scope = ctx.scope();
+    // Prepare today's Sports list while the lineup is read, so opening Sports
+    // later serves the saved day instead of walking the guide.
+    if (startIndex === 0) warmSportsGuide(req, engine, scope, ctx);
+    const { channels, total } = await listChannels(engine, scope, {
+      startIndex,
+      limit,
+      genre: await groupOf(req, ctx),
+    });
     const items = await stripKidsCurrentPrograms(
       ctx,
       await channelListItems(
@@ -506,14 +555,15 @@ async function sportsGuideItems(
   ctx: JellyfinRequestContext,
   snapshot: SportsGuideSnapshot
 ): Promise<{ channels: JellyfinItem[]; programmes: JellyfinItem[] }> {
+  const matched = sportsMatchedChannels(snapshot);
   const channels = await attachUserData(
     ctx,
-    snapshot.channels.map(({ meta, number }) =>
+    matched.map(({ meta, number }) =>
       buildChannelItem(ctx.build, meta, { number })
     )
   );
   const byKey = new Map(
-    snapshot.channels.map((listed, i) => [
+    matched.map((listed, i) => [
       `${listed.meta.type}|${listed.meta.id}`,
       channels[i],
     ])
@@ -542,7 +592,19 @@ router.get(
     }
     const engine = await ctx.engine();
     const scope = ctx.scope();
-    rememberSportsGuideSession(ctx.uuid, ctx.userData, scope);
+    rememberSportsGuideSession(
+      ctx.uuid,
+      ctx.userData,
+      scope,
+      ctx.encryptedPassword,
+      {
+        variants: ctx.userData.activeVariants,
+        timezoneOffset: sportsRequestOffset(req),
+        timeZone: sportsRequestZone(req),
+        from: window.from,
+        to: window.to,
+      }
+    );
     rememberSportsGuideWindow(scope, window.from, window.to);
     const cached = await peekSportsGuide(scope, window.from, window.to);
     if (cached && sportsGuideNeedsRefresh(cached))
@@ -552,6 +614,7 @@ router.get(
     const snapshot =
       cached ?? (await loadSportsGuide(engine, scope, window.from, window.to));
     const { channels, programmes } = await sportsGuideItems(ctx, snapshot);
+    await attachSportsPlayback(req, ctx, channels);
     const kept = await filterKidsItems(ctx, channels, kidsLanguage(req, ctx));
     const ids = new Set(kept.map((c) => c.Id));
     const visibleProgrammes = await filterKidsItems(

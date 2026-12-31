@@ -3,7 +3,9 @@ import type { SegmentProvider } from '../types.js';
 import { aniSkipProvider } from './aniskip.js';
 import { animeSkipProvider } from './animeskip.js';
 import { introDbProvider } from './introdb.js';
+import { introHaterProvider } from './introhater.js';
 import { pmdbProvider } from './pmdb.js';
+import { skipDbProvider } from './skipdb.js';
 
 /**
  * Every provider, keyed on its id. The record is typed on the id union from
@@ -18,6 +20,15 @@ export const SEGMENT_PROVIDER_REGISTRY: Record<
   aniskip: aniSkipProvider,
   animeskip: animeSkipProvider,
   pmdb: pmdbProvider,
+  skipdb: skipDbProvider,
+  introhater: introHaterProvider,
 };
 
-export { aniSkipProvider, animeSkipProvider, introDbProvider, pmdbProvider };
+export {
+  aniSkipProvider,
+  animeSkipProvider,
+  introDbProvider,
+  introHaterProvider,
+  pmdbProvider,
+  skipDbProvider,
+};

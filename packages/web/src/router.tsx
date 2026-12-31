@@ -7,7 +7,6 @@ import {
   createRoute,
   createRouter,
   Outlet,
-  useRouterState,
 } from '@tanstack/react-router';
 import { PageMessage } from './components/shell/page';
 import { WebLayout } from './components/shell/layout';
@@ -23,10 +22,7 @@ import { FavouritesPage } from './app/favourites/page';
 import { CalendarPage } from './app/calendar/page';
 import { LiveTvPage } from './app/live-tv/page';
 import { OrganizeChannelsPage } from './app/live-tv/organize';
-import { rememberGroup, useChannelGroups } from './features/live-tv/live-tv';
-import { CUSTOM_GROUP, useLineupPrefs } from './features/live-tv/lineup';
-import { useGenres, useLiveTvView } from './lib/jellyfin/queries';
-import { usePageShown } from './lib/page-shown';
+import { SportsGamePage, SportsPage } from './app/sports/page';
 import { SearchPage } from './app/search/page';
 import { ItemPage } from './app/item/page';
 import { PersonPage } from './app/person/page';
@@ -114,45 +110,29 @@ const organizeRoute = createRoute({
 const sportsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/sports',
-  staticData: { page: () => <SportsRedirect /> },
+  validateSearch: (search: Record<string, unknown>) => ({
+    day: search.day == null ? undefined : String(search.day),
+    filter: search.filter == null ? undefined : String(search.filter),
+  }),
+  staticData: {
+    page: ({ search }) => (
+      <SportsPage day={search.day} filter={search.filter} />
+    ),
+  },
 });
 
 const sportsGameRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/sports/$programId',
-  staticData: { page: () => <SportsRedirect /> },
+  validateSearch: (search: Record<string, unknown>) => ({
+    channel: search.channel == null ? undefined : String(search.channel),
+  }),
+  staticData: {
+    page: ({ params, search }) => (
+      <SportsGamePage programId={params.programId} channelId={search.channel} />
+    ),
+  },
 });
-
-/** Old Sports hub links open Live TV, on the Sports group when the lineup has one. */
-function SportsRedirect(): null {
-  const shown = usePageShown();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const view = useLiveTvView();
-  const grouped =
-    (view.data as { aiostreams?: { groups?: boolean } } | null | undefined)
-      ?.aiostreams?.groups === true;
-  const genres = useGenres(grouped ? (view.data?.Id ?? '') : '');
-  const { groups } = useChannelGroups();
-  const { prefs, isLoading: prefsLoading } = useLineupPrefs();
-  // A newly enabled genres query can report isLoading false before its fetch starts.
-  const groupsReady =
-    !view.isPending && (!grouped || genres.isFetched || genres.isError);
-  React.useEffect(() => {
-    if (!shown || !pathname.startsWith('/sports')) return;
-    if (!groupsReady || prefsLoading) return;
-    const named = [
-      ...prefs.groups.map((g) => ({
-        id: `${CUSTOM_GROUP}${g.id}`,
-        name: g.name,
-      })),
-      ...groups,
-    ];
-    const sports = named.find((g) => /^sports?$/i.test(g.name.trim()));
-    if (sports) rememberGroup(sports.id);
-    navigate(to.live(sports ? { group: sports.id } : {}), { replace: true });
-  }, [groups, groupsReady, pathname, prefs.groups, prefsLoading, shown]);
-  return null;
-}
 
 const calendarRoute = createRoute({
   getParentRoute: () => shellRoute,

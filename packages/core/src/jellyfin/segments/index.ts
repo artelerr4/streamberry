@@ -10,7 +10,7 @@ import {
 import type { SegmentProviderId } from '../../utils/constants.js';
 import { IdParser, type IdType } from '../../utils/id-parser.js';
 import { createLogger } from '../../logging/logger.js';
-import type { ContentDescriptor } from '../types.js';
+import type { ContentDescriptor, PlaybackMemo } from '../types.js';
 import { SEGMENT_PROVIDER_REGISTRY } from './providers/index.js';
 import type {
   ProviderContext,
@@ -46,7 +46,7 @@ const cache = Cache.getInstance<string, Segment[]>('jellyfin-segments', 40_000);
 const MIN_SEGMENT_MS = 1000;
 
 /** Bumped when a provider changes what it returns, so old answers retire. */
-const KEY_VERSION = 'v2';
+const KEY_VERSION = 'v3';
 
 function contextFor(
   id: SegmentProviderId,
@@ -242,10 +242,31 @@ export function lookupFor(
   };
 }
 
+/** Prefer the playing file's length; catalog runtime is only a fallback. */
+export function runtimeForLookup(
+  memo: Pick<PlaybackMemo, 'runtimeMs' | 'sources'> | null | undefined,
+  requestedMsid?: string
+): number | undefined {
+  if (!memo) return undefined;
+  if (requestedMsid) {
+    const source = memo.sources.find((item) => item.msid === requestedMsid);
+    if (source?.durationMs && !source.live) return source.durationMs;
+    return memo.runtimeMs;
+  }
+  // Without a source id, use a file length only when every version agrees.
+  const lengths = new Set(
+    memo.sources
+      .filter((item) => !item.live && item.durationMs)
+      .map((item) => item.durationMs)
+  );
+  if (lengths.size === 1) return [...lengths][0];
+  return memo.runtimeMs;
+}
+
 /** Never on the item id, so one episode reached through two catalogs is one lookup. */
 function cacheKey(id: SegmentProviderId, lookup: SegmentLookup) {
   const ids = ID_TYPES.map(([key]) => lookup.ids[key] ?? '').join('|');
-  return `${KEY_VERSION}|${id}|${lookup.kind}|${ids}|${lookup.season ?? ''}|${lookup.episode ?? ''}`;
+  return `${KEY_VERSION}|${id}|${lookup.kind}|${ids}|${lookup.season ?? ''}|${lookup.episode ?? ''}|${lookup.runtimeMs ?? ''}`;
 }
 
 /**
