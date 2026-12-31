@@ -454,6 +454,7 @@ export function DiscoverStage({
   const restoreIndex = React.useRef<number | null>(saved?.index ?? null);
   const restoreItemId = React.useRef<string | null>(saved?.itemId ?? null);
   const seenList = React.useRef(false);
+  const seekingItem = React.useRef(false);
   const [page, setPage] = React.useState(() =>
     saved?.index != null ? tvPageOf(saved.index, pageSize) : (saved?.page ?? 0)
   );
@@ -490,6 +491,7 @@ export function DiscoverStage({
     restoreIndex.current = null;
     restoreItemId.current = null;
     seenList.current = false;
+    seekingItem.current = false;
     restoreCatalog.current = catalog;
   }, [catalog]);
   React.useEffect(() => {
@@ -516,13 +518,19 @@ export function DiscoverStage({
     const reloadSettled = restorePending.current;
     const queryReload = seenList.current && reloadSettled;
     if (items.length) seenList.current = true;
-    if (!pageSizeChanged && !reloadSettled) return;
+    if (!pageSizeChanged && !reloadSettled && !seekingItem.current) return;
     pageSizeReady.current = pageSize;
     restorePending.current = false;
-    if (queryReload) {
+    if (queryReload || seekingItem.current) {
       const found = restoreItemId.current
         ? items.findIndex((entry) => entry.Id === restoreItemId.current)
         : -1;
+      if (found < 0 && hasMore) {
+        seekingItem.current = true;
+        onNeedMore();
+        return;
+      }
+      seekingItem.current = false;
       if (found < 0) {
         restoreIndex.current = null;
         restoreItemId.current = null;
@@ -546,7 +554,7 @@ export function DiscoverStage({
     setPage(clampPage(tvPageOf(index, pageSize), pages));
     pendingSlot.current = tvSlotOnPage(index, pageSize);
     setFocusEpoch((epoch) => epoch + 1);
-  }, [items, items.length, loading, pageSize, pages]);
+  }, [hasMore, items, items.length, loading, onNeedMore, pageSize, pages]);
 
   React.useEffect(() => {
     if (!items.length && total == null) return;
@@ -573,7 +581,12 @@ export function DiscoverStage({
   }, [client, items, page, pageSize, stage]);
   React.useLayoutEffect(() => {
     if (loading) return;
-    if (restorePending.current || pageSizeReady.current !== pageSize) return;
+    if (
+      restorePending.current ||
+      seekingItem.current ||
+      pageSizeReady.current !== pageSize
+    )
+      return;
     const cards = stageCards(root.current);
     if (!cards.length) return;
     if (restoreCatalog.current === catalog) {
@@ -604,7 +617,12 @@ export function DiscoverStage({
   useStart(root, stage && !loading && pageItems.length > 0);
   React.useEffect(() => {
     if (!stage || loading || !pageItems.length) return;
-    if (restorePending.current || pageSizeReady.current !== pageSize) return;
+    if (
+      restorePending.current ||
+      seekingItem.current ||
+      pageSizeReady.current !== pageSize
+    )
+      return;
     const at = document.activeElement;
     if (at instanceof HTMLElement && at !== document.body) return;
     const start =
