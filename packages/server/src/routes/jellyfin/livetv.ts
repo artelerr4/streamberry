@@ -17,6 +17,7 @@ import {
   type JellyfinItem,
   type MetaPreview,
   type SportsGuideSnapshot,
+  isKidsProfile,
 } from '@aiostreams/core';
 import { jf, param, qb, qi, qlist, qs } from './context.js';
 import type { JellyfinRequestContext } from './context.js';
@@ -26,7 +27,7 @@ import {
   decodeForRequest,
   itemFromDescriptor,
 } from './items.js';
-import { send } from './library.js';
+import { kidsScanPage, send } from './library.js';
 import {
   filterKidsItems,
   kidsBlocksItem,
@@ -156,11 +157,53 @@ router.get(
     const limit = Math.min(Math.max(1, qi(req, 'Limit', 100)), MAX_LIMIT);
     if (qb(req, 'IsFavorite') === true) {
       const items = await favouriteChannels(ctx);
+      const visible = isKidsProfile(ctx.profile)
+        ? await filterKidsItems(ctx, items, kidsLanguage(req, ctx))
+        : items;
       await send(
         req,
         res,
-        items.slice(startIndex, startIndex + limit),
-        items.length,
+        visible.slice(startIndex, startIndex + limit),
+        visible.length,
+        startIndex
+      );
+      return;
+    }
+    if (isKidsProfile(ctx.profile)) {
+      const engine = await ctx.engine();
+      const genre = await groupOf(req, ctx);
+      const visible = await kidsScanPage(
+        req,
+        ctx,
+        startIndex,
+        limit,
+        async (scanned, ask) => {
+          const page = await listChannels(engine, ctx.scope(), {
+            startIndex: scanned,
+            limit: ask,
+            genre,
+          });
+          return {
+            items: await channelListItems(
+              ctx,
+              page.channels,
+              qb(req, 'AddCurrentProgram') !== false
+            ),
+            total: page.total,
+            raw: page.channels.length,
+          };
+        }
+      );
+      const items = await stripKidsCurrentPrograms(
+        ctx,
+        visible.items,
+        kidsLanguage(req, ctx)
+      );
+      await send(
+        req,
+        res,
+        qb(req, 'EnableFavoriteSorting') ? favouritesFirst(items) : items,
+        visible.total,
         startIndex
       );
       return;

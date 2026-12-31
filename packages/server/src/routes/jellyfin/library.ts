@@ -436,6 +436,79 @@ async function kidsSearchHits(
   }
 }
 
+const KIDS_PAGE_SCAN = 800;
+
+/**
+ * Walk a raw list until a kids profile has the requested filtered window.
+ * StartIndex counts titles already kept, matching the web client.
+ */
+export async function kidsScanPage(
+  req: Request,
+  ctx: JellyfinRequestContext,
+  startIndex: number,
+  limit: number,
+  read: (
+    scanned: number,
+    ask: number
+  ) => Promise<{ items: JellyfinItem[]; total: number; raw: number }>
+): Promise<{ items: JellyfinItem[]; total: number }> {
+  const kept: JellyfinItem[] = [];
+  let scanned = 0;
+  let rawTotal = Number.POSITIVE_INFINITY;
+  const scanCap = Math.max((startIndex + limit) * 8, 80);
+  const hardCap = Math.max(scanCap, KIDS_PAGE_SCAN);
+  while (
+    kept.length < startIndex + limit &&
+    scanned < rawTotal &&
+    scanned < hardCap
+  ) {
+    const page = await read(scanned, Math.max(limit, 24));
+    rawTotal = page.total;
+    if (!page.raw) {
+      rawTotal = scanned;
+      break;
+    }
+    kept.push(
+      ...(await filterKidsItems(ctx, page.items, kidsLanguage(req, ctx)))
+    );
+    scanned += page.raw;
+    if (scanned >= scanCap && kept.length > startIndex) break;
+  }
+  const items = kept.slice(startIndex, startIndex + limit);
+  const exhausted =
+    scanned >= rawTotal || (scanned >= hardCap && !items.length);
+  return {
+    items,
+    total: exhausted
+      ? kept.length
+      : Math.max(kept.length + 1, startIndex + limit + 1),
+  };
+}
+
+/** Read resume rows until a kids profile has enough allowed titles, or history ends. */
+async function kidsResumeRows(
+  ctx: JellyfinRequestContext,
+  provider: ReturnType<typeof getWatchStateProvider>,
+  want: number,
+  kinds: WatchKind[],
+  language = 'en-US'
+) {
+  if (!isKidsProfile(ctx.profile)) {
+    return provider.listResume(ctx.watch, want, kinds);
+  }
+  let ask = Math.max(want * 4, 48);
+  for (;;) {
+    const rows = await provider.listResume(ctx.watch, ask, kinds);
+    const items = await filterKidsItems(
+      ctx,
+      await itemsFromRows(ctx, await latestSpellings(ctx.watch, rows)),
+      language
+    );
+    if (items.length >= want || rows.length < ask || ask >= 1000) return rows;
+    ask = Math.min(ask * 2, 1000);
+  }
+}
+
 /** Filter first for a kids profile, then take the requested page. */
 async function visiblePage(
   req: Request,
@@ -628,6 +701,28 @@ async function handleItems(
   const pd = parent?.kind === 'descriptor' ? parent.descriptor : null;
 
   if (pd?.k === 'livetv') {
+    if (isKidsProfile(ctx.profile)) {
+      const visible = await kidsScanPage(
+        req,
+        ctx,
+        startIndex,
+        limit,
+        async (scanned, ask) => {
+          const page = await listChannels(engine, ctx.scope(), {
+            startIndex: scanned,
+            limit: ask,
+            genre,
+          });
+          return {
+            items: await channelListItems(ctx, page.channels),
+            total: page.total,
+            raw: page.channels.length,
+          };
+        }
+      );
+      await send(req, res, visible.items, visible.total, startIndex);
+      return;
+    }
     const { channels, total } = await listChannels(engine, ctx.scope(), {
       startIndex,
       limit,
@@ -705,19 +800,40 @@ async function handleItems(
           )
         : meta?.collection;
     if (collection) {
+      const memberOpts = {
+        exactTotal: isKodi(ctx) && wantsTotal(req),
+        cursorKey: `${ctx.scope()}|${filterShape(req, types)}|${canonicalDescriptor(pd)}`,
+        select: pageFilter(req, ctx, types, { parentId }),
+        kinds: searchKindsFor(types),
+        collectionsOnly: isBoxsetOnly(types),
+        signal: untilClosed(res),
+      };
+      if (isKidsProfile(ctx.profile)) {
+        const visible = await kidsScanPage(
+          req,
+          ctx,
+          startIndex,
+          limit,
+          async (scanned, ask) => {
+            const page = await collectionMembers(
+              engine,
+              { collection },
+              { ...memberOpts, startIndex: scanned, limit: ask }
+            );
+            return {
+              items: await itemsFromPreviews(ctx, page.items, { parentId }),
+              total: page.total ?? scanned + page.items.length,
+              raw: page.items.length,
+            };
+          }
+        );
+        await send(req, res, visible.items, visible.total, startIndex);
+        return;
+      }
       const page = await collectionMembers(
         engine,
         { collection },
-        {
-          startIndex,
-          limit,
-          exactTotal: isKodi(ctx) && wantsTotal(req),
-          cursorKey: `${ctx.scope()}|${filterShape(req, types)}|${canonicalDescriptor(pd)}`,
-          select: pageFilter(req, ctx, types, { parentId }),
-          kinds: searchKindsFor(types),
-          collectionsOnly: isBoxsetOnly(types),
-          signal: untilClosed(res),
-        }
+        { ...memberOpts, startIndex, limit }
       );
       const items = await itemsFromPreviews(ctx, page.items, { parentId });
       await send(req, res, applySort(req, items), page.total, startIndex);
@@ -818,12 +934,12 @@ async function handleItems(
       : wantsResumable
         ? await latestSpellings(
             ctx.watch,
-            await provider.listResume(
-              ctx.watch,
-              isKidsProfile(ctx.profile)
-                ? (startIndex + limit) * 4
-                : startIndex + limit,
-              kinds ?? ['movie', 'episode']
+            await kidsResumeRows(
+              ctx,
+              provider,
+              startIndex + limit,
+              kinds ?? ['movie', 'episode'],
+              kidsLanguage(req, ctx)
             )
           )
         : await provider.listPlayed(ctx.watch, kinds);
@@ -1203,12 +1319,12 @@ router.get(
     ];
     const rows = await latestSpellings(
       ctx.watch,
-      await getWatchStateProvider().listResume(
-        ctx.watch,
-        isKidsProfile(ctx.profile)
-          ? (startIndex + limit) * 4
-          : startIndex + limit,
-        kinds.length ? kinds : ['movie', 'episode']
+      await kidsResumeRows(
+        ctx,
+        getWatchStateProvider(),
+        startIndex + limit,
+        kinds.length ? kinds : ['movie', 'episode'],
+        kidsLanguage(req, ctx)
       )
     );
     const items = await itemsFromRows(ctx, rows);

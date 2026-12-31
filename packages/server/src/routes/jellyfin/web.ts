@@ -180,11 +180,13 @@ async function secretOpens(
       return userUnlocks(ctx.uuid, user.profile, rest);
     }
     if (needs === 'parent-password') return passwordOpens(ctx, rest);
-    const pinAt = rest.lastIndexOf('/');
+    // The client sends `<parent>/<pin>/<password>`. The password may contain
+    // slashes, so the PIN is only the segment right after the parent PIN.
+    const pinAt = rest.indexOf('/');
     if (pinAt <= 0) return false;
     return (
-      (await passwordOpens(ctx, rest.slice(0, pinAt))) &&
-      userUnlocks(ctx.uuid, user.profile, rest.slice(pinAt + 1))
+      (await userUnlocks(ctx.uuid, user.profile, rest.slice(0, pinAt))) &&
+      (await passwordOpens(ctx, rest.slice(pinAt + 1)))
     );
   }
   if (needs === 'password') return passwordOpens(ctx, secret);
