@@ -35,6 +35,7 @@ import {
   sportsProgrammesOf,
   sportsRefreshChannels,
   keptSportsProgrammes,
+  mergeSportsProgrammes,
   clearSportsGuideSqlForTest,
   storeSportsGuideForTest,
   SPORTS_GUIDE_MAX_SPAN_MS,
@@ -249,6 +250,27 @@ describe('prepared sports guide', () => {
     );
     assert.equal(kept.length, 1);
     assert.equal(kept[0]?.programme.id, 'match');
+  });
+
+  it('keeps a programme a partial read fetched and one only the stored day had', () => {
+    const news = channel('bbc', 'BBC One', ['News']);
+    const fetched = {
+      channel: news,
+      channelMeta: news,
+      programme: programme('evening', 'Evening Football', ['Sports']),
+      catchup: false,
+    };
+    const stored = {
+      channel: news,
+      channelMeta: news,
+      programme: programme('match', 'Premier League Football', ['Sports']),
+      catchup: false,
+    };
+    const merged = mergeSportsProgrammes([fetched], [stored, fetched]);
+    assert.deepEqual(
+      merged.map((entry) => entry.programme.id),
+      ['evening', 'match']
+    );
   });
 
   it('starts an end-only Sports request at the current time', () => {

@@ -650,6 +650,22 @@ async function readProgrammes(
   return { guide, partial: failed > 0, incomplete };
 }
 
+/** Fresh programmes first, then stored ones the fresh read did not already include. */
+export function mergeSportsProgrammes(
+  fresh: SportsGuideProgramme[],
+  kept: SportsGuideProgramme[]
+): SportsGuideProgramme[] {
+  const seen = new Set<string>();
+  const out: SportsGuideProgramme[] = [];
+  for (const entry of [...fresh, ...kept]) {
+    const key = `${entry.channel.type}|${entry.channel.id}|${entry.programme.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(entry);
+  }
+  return out;
+}
+
 /** Stored programmes a refresh must keep: channels not re-read, and channels whose read did not finish. */
 export function keptSportsProgrammes(
   previous: SportsGuideProgramme[] | undefined,
@@ -714,8 +730,11 @@ export async function buildSportsGuide(
     readingKeys,
     incomplete
   );
-  const fresh = reading.filter(
-    (listed) => !incomplete.has(`${listed.meta.type}|${listed.meta.id}`)
+  // Keep programmes a partial read did fetch. A cold build has nothing stored
+  // to put back, and a refresh still restores anything the failed part missed.
+  const programmes = mergeSportsProgrammes(
+    sportsProgrammesOf(reading, guide),
+    kept
   );
   const snapshot = slimSportsGuide({
     from,
@@ -726,7 +745,7 @@ export async function buildSportsGuide(
       incomplete.size > 0 ||
       (!!previous?.partial && reading.length < channels.length),
     channels,
-    programmes: [...kept, ...sportsProgrammesOf(fresh, guide)],
+    programmes,
   });
   logger.info(
     {

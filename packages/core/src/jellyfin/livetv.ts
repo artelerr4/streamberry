@@ -201,6 +201,7 @@ async function readPage(
   const res = await limitedCatalog(engine.getUserData().uuid ?? '', () =>
     engine.getCatalog(catalog.type, catalog.id, extras)
   );
+  if (res.success === false) throw new Error('catalog');
   return res.data ?? [];
 }
 
@@ -650,7 +651,14 @@ export async function programmesFor(
         ids
       ).catch(() => {
         opts.onFailure?.();
-        for (const key of read.wanted) opts.incomplete?.add(key);
+        // Only the channels in this request. `read.wanted` is shared by every
+        // id chunk of the same catalog day.
+        const failed = ids
+          ? [...read.wanted].filter((key) =>
+              ids.includes(key.slice(key.indexOf('|') + 1))
+            )
+          : [...read.wanted];
+        for (const key of failed) opts.incomplete?.add(key);
         return [];
       });
       for (const meta of metas) {
