@@ -33,4 +33,13 @@ describe('title page colour', () => {
       expect(contrastWithWhite(page)).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it('keeps a dark tint as a visible wash rather than near-black', () => {
+    const warm = parseHex(pageColorFromTint('#3a2208', '#09090b'))!;
+    const cold = parseHex(pageColorFromTint('#081828', '#09090b'))!;
+    expect(Math.max(warm.r, warm.g, warm.b)).toBeGreaterThan(70);
+    expect(Math.max(cold.r, cold.g, cold.b)).toBeGreaterThan(70);
+    expect(warm.r).toBeGreaterThan(warm.b);
+    expect(cold.b).toBeGreaterThan(cold.r);
+  });
 });

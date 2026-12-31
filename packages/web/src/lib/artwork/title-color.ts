@@ -7,9 +7,10 @@ const WHITE = 1;
 /** WCAG AA for body text. */
 const MIN_CONTRAST = 4.5;
 /** How light the page may be, as HSL lightness, before contrast pulls it down. */
-const TARGET_LIGHTNESS = 0.3;
-const MIN_LIGHTNESS = 0.16;
-const MAX_SATURATION = 0.52;
+const TARGET_LIGHTNESS = 0.34;
+const MIN_LIGHTNESS = 0.2;
+const MIN_SATURATION = 0.4;
+const MAX_SATURATION = 0.64;
 const GREY_SATURATION = 0.08;
 
 export interface Rgb {
@@ -80,12 +81,19 @@ export function pageColorFromTint(tint: string, fallback: string): string {
   const safe = parseHex(fallback) ?? { r: 9, g: 9, b: 11 };
   if (!rgb) return hex(safe);
   const { h, s } = rgbToHsl(rgb);
-  const sat = s < GREY_SATURATION ? 0 : Math.min(s, MAX_SATURATION);
+  const sat =
+    s < GREY_SATURATION
+      ? 0
+      : Math.min(MAX_SATURATION, Math.max(s, MIN_SATURATION));
   let l = TARGET_LIGHTNESS;
   let next = hslToRgb(h, sat, l);
   while (contrastWithWhite(next) < MIN_CONTRAST && l > MIN_LIGHTNESS) {
     l -= 0.01;
     next = hslToRgb(h, sat, l);
+  }
+  // Stay on the artwork's hue even if the last step is still a little bright.
+  if (contrastWithWhite(next) < MIN_CONTRAST) {
+    next = hslToRgb(h, sat, MIN_LIGHTNESS);
   }
   if (contrastWithWhite(next) < MIN_CONTRAST) return hex(safe);
   return hex(next);

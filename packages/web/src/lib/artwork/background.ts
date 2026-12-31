@@ -301,8 +301,16 @@ export function useTitleTint(item: BaseItemDto | null | undefined) {
   React.useEffect(() => {
     const owner = ++titleTintOwner;
     if (!src) {
-      paintTitlePage(null);
-      return;
+      // A title kept behind the next one must not wipe the colour the
+      // incoming page is about to paint.
+      queueMicrotask(() => {
+        if (titleTintOwner === owner) paintTitlePage(null);
+      });
+      return () => {
+        queueMicrotask(() => {
+          if (titleTintOwner === owner) paintTitlePage(null);
+        });
+      };
     }
     const cached = titlePages.get(src);
     if (cached) paintTitlePage(cached);
@@ -313,7 +321,7 @@ export function useTitleTint(item: BaseItemDto | null | undefined) {
         return;
       }
       if (!made) {
-        paintTitlePage(null);
+        if (!cached) paintTitlePage(null);
         return;
       }
       paintTitlePage(rememberTitlePage(src, made.tint));
