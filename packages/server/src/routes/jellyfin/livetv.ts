@@ -9,7 +9,9 @@ import {
   listChannels,
   liveCatalogs,
   loadLiveGuide,
+  loadSportsBadge,
   loadSportsGuide,
+  matchSportsEvents,
   peekCoveringLiveGuide,
   peekLiveGuide,
   peekSportsGuide,
@@ -95,10 +97,13 @@ function warmSportsGuide(
     }
   );
   rememberSportsGuideWindow(scope, from, to);
-  const day = Math.floor(Date.now() / DAY_MS) * DAY_MS;
-  // Finish the shared Live TV day first. Sports can then read the same lineup
+  const window = sharedLiveGuideWindow(
+    Date.now() - 30 * 60_000,
+    Date.now() + 6 * 60 * 60_000
+  );
+  // Finish the shared Live TV window first. Sports can then read the same lineup
   // instead of listing 8,000 channels beside the guide the kid is waiting on.
-  void loadLiveGuide(engine, scope, day, day + 2 * DAY_MS)
+  void loadLiveGuide(engine, scope, window.from, window.to)
     .catch(() => undefined)
     .then(() => loadSportsGuide(engine, scope, from, to))
     .catch(() => undefined)
@@ -107,6 +112,18 @@ function warmSportsGuide(
         return warmKidsSportsGuide(req, ctx, engine, scope, from, to);
     })
     .catch(() => undefined);
+}
+
+/** Hour-aligned window a listing schedule can cover, reused across nearby requests. */
+function sharedLiveGuideWindow(
+  from: number,
+  to: number
+): { from: number; to: number } {
+  const hour = 3_600_000;
+  return {
+    from: Math.floor(from / hour) * hour,
+    to: Math.ceil(to / hour) * hour,
+  };
 }
 const GUIDE_DAYS = 7;
 const MAX_LIMIT = 500;
@@ -518,43 +535,30 @@ async function kidsProgrammesFromGuide(
       ChannelGenres: entry.channelMeta.genres ?? entry.channel.genres ?? [],
       ChannelOfficialRating: entry.channelMeta.certification,
     });
-  const need = opts.startIndex + pageLimit;
+  const needsId = Boolean(
+    policy && (policy.approvals.size || sessionHasUnlocks(ctx))
+  );
+  const unverified: LiveGuideSnapshot['programmes'] = [];
   for (const entry of candidates) {
-    const id = encodeItemId({
-      k: 'program',
-      t: entry.channel.type,
-      i: entry.channel.id,
-      at: entry.programme.start,
-    });
-    let rating = entry.programme.certification;
-    // Look up only far enough to fill this page. Later pages look up the
-    // unrated programmes they reach, and the certification cache keeps that cheap.
-    if (
-      policy &&
-      kept.length < need &&
-      strictestKnownAge(rating, region) == null &&
-      entry.programme.imdbId
-    ) {
-      const filled = await fillTitleRating(
-        ctx.userData,
-        {
-          Id: id,
-          Type: 'Program',
-          Name: entry.programme.title,
-          OfficialRating: rating,
-          ProviderIds: { Imdb: entry.programme.imdbId },
-        },
-        language
-      );
-      rating = filled.OfficialRating ?? rating;
+    const id = needsId
+      ? encodeItemId({
+          k: 'program',
+          t: entry.channel.type,
+          i: entry.channel.id,
+          at: entry.programme.start,
+        })
+      : '';
+    const rating = entry.programme.certification;
+    // First paint uses a certification already on the guide. An unverified
+    // programme stays hidden until a later request can read a cached rating.
+    if (policy && strictestKnownAge(rating, region) == null) {
+      if (entry.programme.imdbId) unverified.push(entry);
+      if (!isUnlocked(ctx, id) && !(id && policy.approvals.has(id))) continue;
     }
     if (!allows(entry, rating, id)) continue;
-    kept.push(
-      rating === entry.programme.certification
-        ? entry
-        : { ...entry, programme: { ...entry.programme, certification: rating } }
-    );
+    kept.push(entry);
   }
+  if (unverified.length) void fillKidsGuideRatings(ctx, unverified, language);
   const page = kept.slice(opts.startIndex, opts.startIndex + pageLimit);
   const items = page.map((entry) => {
     const listed = channels.get(`${entry.channel.type}|${entry.channel.id}`);
@@ -577,6 +581,34 @@ async function kidsProgrammesFromGuide(
     return item;
   });
   return { items, total: kept.length, startIndex: opts.startIndex };
+}
+
+async function fillKidsGuideRatings(
+  ctx: JellyfinRequestContext,
+  entries: LiveGuideSnapshot['programmes'],
+  language: string
+): Promise<void> {
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(4, entries.length) }, async () => {
+      for (let i = next++; i < entries.length; i = next++) {
+        const entry = entries[i]!;
+        if (!entry.programme.imdbId) continue;
+        const filled = await fillTitleRating(
+          ctx.userData,
+          {
+            Type: 'Program',
+            Name: entry.programme.title,
+            OfficialRating: entry.programme.certification,
+            ProviderIds: { Imdb: entry.programme.imdbId },
+          },
+          language
+        ).catch(() => undefined);
+        if (filled?.OfficialRating)
+          entry.programme.certification = filled.OfficialRating;
+      }
+    })
+  );
 }
 
 async function warmKidsSportsGuide(
@@ -660,11 +692,7 @@ async function programmeItems(
   const genre = named.length ? undefined : await groupOf(req, ctx);
   if (kids && !named.length) {
     if (genre === '') return { items: [], total: 0, startIndex };
-    const day = Math.floor(from / DAY_MS) * DAY_MS;
-    const window = {
-      from: day,
-      to: Math.max(Math.ceil(to / DAY_MS) * DAY_MS, day + 2 * DAY_MS),
-    };
+    const window = sharedLiveGuideWindow(from, to);
     if (startIndex === 0) warmSportsGuide(req, engine, ctx.scope(), ctx);
     const snapshot =
       (await peekCoveringLiveGuide(ctx.scope(), from, to)) ??
@@ -861,6 +889,53 @@ async function sportsGuideItems(
   }
   return { channels, programmes };
 }
+
+router.post(
+  '/LiveTv/SportsMatchups',
+  jf(async (req, res) => {
+    const events = Array.isArray(req.body?.Events) ? req.body.Events : [];
+    const slim = events
+      .slice(0, 80)
+      .flatMap((event: Record<string, unknown>) => {
+        if (typeof event.Key !== 'string' || typeof event.Title !== 'string')
+          return [];
+        const start = Date.parse(String(event.Start ?? ''));
+        if (!Number.isFinite(start)) return [];
+        return [
+          {
+            key: event.Key,
+            title: event.Title,
+            start,
+            channelName:
+              typeof event.ChannelName === 'string' ? event.ChannelName : '',
+            genres: Array.isArray(event.Genres)
+              ? event.Genres.filter((g: unknown) => typeof g === 'string')
+              : [],
+          },
+        ];
+      });
+    // The Sports list has already rendered. A fixture miss stays a text card.
+    const result = await matchSportsEvents(slim).catch(() => ({
+      matchups: [],
+      incomplete: true,
+    }));
+    res.json({ Matchups: result.matchups, Incomplete: result.incomplete });
+  })
+);
+
+router.get('/LiveTv/SportsBadge', async (req, res) => {
+  const url = qs(req, 'Url') ?? '';
+  const badge = await loadSportsBadge(url);
+  if (!badge) {
+    res.status(404).end();
+    return;
+  }
+  res.setHeader('Content-Type', badge.contentType);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.send(Buffer.from(badge.body, 'base64'));
+});
 
 router.get(
   '/LiveTv/SportsGuide',

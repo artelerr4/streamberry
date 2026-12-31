@@ -2327,7 +2327,7 @@ msgstr ""
 msgid "Follow teams"
 msgstr ""
 
-#: src/app/sports/page.tsx
+#: src/app/sports/match-card.tsx
 msgid "Following"
 msgstr ""
 
@@ -3020,10 +3020,13 @@ msgstr "Εμφανίζει εκδόσεις που παίζουν απευθεί
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
 msgstr "Εμφανίζει εκδόσεις που κατεβάζει η ίδια η συσκευή από τους διακομιστές Usenet της διαμόρφωσής σου. Οι συνδέσεις της προσμετρώνται στο όριο κάθε διακομιστή."
 
-#: src/app/sports/page.tsx
 #: src/features/player/live.tsx
 msgid "Live"
 msgstr "Ζωντανά"
+
+#: src/app/sports/match-card.tsx
+msgid "LIVE"
+msgstr ""
 
 #: src/app/sports/page.tsx
 msgid "Live now"

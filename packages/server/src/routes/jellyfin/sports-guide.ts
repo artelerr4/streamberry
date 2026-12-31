@@ -352,12 +352,13 @@ async function buildToday(
     lastAccess: session.lastAccess,
   }).catch(() => null);
   if (!ready) return false;
-  const day = Math.floor(Date.now() / 86_400_000) * 86_400_000;
+  const hour = 3_600_000;
+  const guideFrom = Math.floor(Date.now() / hour) * hour - hour;
   void loadLiveGuide(
     ready.engine,
     ready.scope,
-    day,
-    day + 2 * 86_400_000
+    guideFrom,
+    guideFrom + 26 * hour
   ).catch(() => undefined);
   if (cached && !opts.force && !sportsGuideNeedsRefresh(cached)) return true;
   await rebuildSportsGuide(ready.engine, ready.scope, from, to);

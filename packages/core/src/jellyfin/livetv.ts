@@ -170,7 +170,9 @@ interface Placement {
 }
 
 const LINEUP_TTL = 60 * 60;
-const MAX_PAGES = 120;
+const MAX_PAGES = 40;
+/** Catalog pages read together once the first page shows a stable skip size. */
+const LINEUP_PAGE_PARALLEL = 8;
 // Shared, not copied on every read: a lineup is replaced as it grows and a
 // placement is never changed.
 const lineups = Cache.getInstance<string, Lineup>(
@@ -235,14 +237,8 @@ async function lineupOf(
     : { channels: [], skips: [], next: 0, done: false, placed: 0 };
   const seen = new Set(lineup.channels.map((c) => `${c.type}|${c.id}`));
   let pages = 0;
-  while (!lineup.done && lineup.channels.length < want && pages < MAX_PAGES) {
-    const page = await readPageOrFail(engine, catalog, lineup.next, genre);
-    pages++;
-    // Do not cache a failed read as the end of this playlist.
-    if (!page) {
-      lineup.failed = true;
-      return lineup;
-    }
+  let stride = 0;
+  const take = (page: MetaPreview[], skip: number) => {
     let fresh = 0;
     for (const meta of page) {
       const id = `${meta?.type}|${meta?.id}`;
@@ -251,11 +247,53 @@ async function lineupOf(
       // Keep a schedule the catalog already returned, so the guide is not
       // fetched a second time for the same channels.
       lineup.channels.push({ ...meta });
-      lineup.skips.push(lineup.next);
+      lineup.skips.push(skip);
       fresh++;
     }
-    lineup.next += page.length;
-    if (!fresh || !supportsExtra(catalog, 'skip')) lineup.done = true;
+    return fresh;
+  };
+  while (!lineup.done && lineup.channels.length < want && pages < MAX_PAGES) {
+    const canPrefetch =
+      stride > 0 &&
+      supportsExtra(catalog, 'skip') &&
+      lineup.channels.length > 0;
+    const batch = canPrefetch
+      ? Math.min(LINEUP_PAGE_PARALLEL, MAX_PAGES - pages)
+      : 1;
+    const skips = Array.from(
+      { length: batch },
+      (_, i) => lineup.next + i * (stride || 0)
+    );
+    const read = await Promise.all(
+      skips.map((skip) => readPageOrFail(engine, catalog, skip, genre))
+    );
+    pages += read.length;
+    let stop = false;
+    for (let i = 0; i < read.length; i++) {
+      const page = read[i];
+      // Do not cache a failed read as the end of this playlist.
+      if (!page) {
+        lineup.failed = true;
+        return lineup;
+      }
+      const fresh = take(page, skips[i] ?? lineup.next);
+      lineup.next = (skips[i] ?? lineup.next) + page.length;
+      if (!stride && page.length) stride = page.length;
+      // A short page is not the end. Only an empty or repeated page is.
+      if (!fresh || !supportsExtra(catalog, 'skip')) {
+        lineup.done = true;
+        stop = true;
+        break;
+      }
+      // The next skip depends on this page's length. A different length
+      // means the prefetched skips are wrong, so continue one page at a time.
+      if (stride > 0 && page.length !== stride) {
+        stride = page.length;
+        stop = true;
+        break;
+      }
+    }
+    if (stop) break;
   }
   if (pages) await lineups.set(key, lineup, LINEUP_TTL);
   return lineup;
@@ -289,46 +327,50 @@ export async function listChannels(
       opts.genre,
       end - offset
     );
-    const place = async (i: number) => {
-      const meta = lineup.channels[i];
-      const key = channelKey(scope, meta);
-      const placed = await placements.get(key).catch(() => undefined);
-      const number =
-        text(String(meta.channelNumber ?? '')) ??
-        (opts.genre ? placed?.number : String(offset + i + 1));
-      if (!placed || (!opts.genre && placed.genre !== undefined))
-        await placements.set(
-          key,
-          {
-            catalog: catalogKey(catalog),
-            genre: opts.genre,
-            skip: lineup.skips[i],
-            number,
-          },
-          LINEUP_TTL
-        );
-      return number;
+    const placeAll = async (indexes: number[]) => {
+      const keys = indexes.map((i) => channelKey(scope, lineup.channels[i]));
+      const found = await placements
+        .getMany(keys)
+        .catch(() => keys.map(() => undefined));
+      const numbers: (string | undefined)[] = [];
+      for (let n = 0; n < indexes.length; n++) {
+        const i = indexes[n];
+        const meta = lineup.channels[i];
+        const placed = found[n];
+        const number =
+          text(String(meta.channelNumber ?? '')) ??
+          (opts.genre ? placed?.number : String(offset + i + 1));
+        if (!placed || (!opts.genre && placed.genre !== undefined))
+          await placements.set(
+            keys[n],
+            {
+              catalog: catalogKey(catalog),
+              genre: opts.genre,
+              skip: lineup.skips[i],
+              number,
+            },
+            LINEUP_TTL
+          );
+        numbers.push(number);
+      }
+      return numbers;
     };
     // New channels are placed once; the page's own are checked again, as a
     // place can expire before its lineup.
-    for (let i = lineup.placed; i < lineup.channels.length; i += 200)
-      await Promise.all(
-        lineup.channels
-          .slice(i, Math.min(i + 200, lineup.channels.length))
-          .map((_, j) => place(i + j))
-      );
+    const pending = [];
+    for (let i = lineup.placed; i < lineup.channels.length; i++)
+      pending.push(i);
+    if (pending.length) await placeAll(pending);
     lineup.placed = lineup.channels.length;
     const last = Math.min(lineup.channels.length, end - offset);
-    const pageNumbers = await Promise.all(
-      Array.from(
-        { length: Math.max(0, last - Math.max(0, opts.startIndex - offset)) },
-        (_, j) => place(Math.max(0, opts.startIndex - offset) + j)
-      )
-    );
+    const pageIndexes = [];
     for (let i = Math.max(0, opts.startIndex - offset); i < last; i++)
+      pageIndexes.push(i);
+    const numbers = pageIndexes.length ? await placeAll(pageIndexes) : [];
+    for (let n = 0; n < pageIndexes.length; n++)
       channels.push({
-        meta: lineup.channels[i],
-        number: pageNumbers[i - Math.max(0, opts.startIndex - offset)],
+        meta: lineup.channels[pageIndexes[n]],
+        number: numbers[n],
       });
     offset += lineup.channels.length;
     if (!lineup.done) {

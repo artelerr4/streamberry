@@ -2317,7 +2317,7 @@ msgstr ""
 msgid "Follow teams"
 msgstr ""
 
-#: src/app/sports/page.tsx
+#: src/app/sports/match-card.tsx
 msgid "Following"
 msgstr ""
 
@@ -3008,10 +3008,13 @@ msgstr "Mostra les versions que es reprodueixen directament des dels parells del
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
 msgstr "Indica les versions que aquest dispositiu descarrega d'usenet, dels servidors anomenats a la teva configuració. Les seves connexions comptaran per als límits de cada servidor."
 
-#: src/app/sports/page.tsx
 #: src/features/player/live.tsx
 msgid "Live"
 msgstr "En directe"
+
+#: src/app/sports/match-card.tsx
+msgid "LIVE"
+msgstr ""
 
 #: src/app/sports/page.tsx
 msgid "Live now"

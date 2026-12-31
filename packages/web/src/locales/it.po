@@ -2326,7 +2326,7 @@ msgstr ""
 msgid "Follow teams"
 msgstr ""
 
-#: src/app/sports/page.tsx
+#: src/app/sports/match-card.tsx
 msgid "Following"
 msgstr ""
 
@@ -3018,10 +3018,13 @@ msgstr "Elenca le versioni che vengono riprodotte direttamente dai peer di un to
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
 msgstr "Elenca le versioni che questo dispositivo scarica autonomamente da usenet, utilizzando i server indicati nella tua configurazione. Le relative connessioni vengono conteggiate nel limite di ciascun server."
 
-#: src/app/sports/page.tsx
 #: src/features/player/live.tsx
 msgid "Live"
 msgstr "In diretta"
+
+#: src/app/sports/match-card.tsx
+msgid "LIVE"
+msgstr ""
 
 #: src/app/sports/page.tsx
 msgid "Live now"

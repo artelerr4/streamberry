@@ -432,7 +432,8 @@ export async function loadLiveGuide(
     pending = buildLiveGuide(engine, scope, from, to)
       .then(async (snapshot) => {
         memory.set(liveGuideKey(scope, snapshot.from, snapshot.to), snapshot);
-        void writeLiveGuide(scope, snapshot);
+        // Chunking the day is CPU work. Let the request that built it answer first.
+        setImmediate(() => void writeLiveGuide(scope, snapshot));
         return snapshot;
       })
       .finally(() => building.delete(key));
