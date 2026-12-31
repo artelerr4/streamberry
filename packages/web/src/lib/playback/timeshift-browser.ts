@@ -201,13 +201,17 @@ export class BrowserTimeshift {
   ): Promise<void> {
     let current = reader;
     let head = first;
+    let reconnect = false;
     while (!this.stopped) {
       const segmenter = new TsSegmenter();
+      let gap = reconnect;
       const take = async (
         parts: { bytes: Uint8Array; durationMs: number }[]
       ) => {
-        for (const part of parts)
-          await this.addSegment(part.bytes, part.durationMs, false);
+        for (const part of parts) {
+          await this.addSegment(part.bytes, part.durationMs, gap);
+          gap = false;
+        }
       };
       await take(segmenter.push(head));
       try {
@@ -220,7 +224,8 @@ export class BrowserTimeshift {
         /* aborted or the live link dropped */
       }
       const last = segmenter.flush();
-      if (last) await this.addSegment(last.bytes, last.durationMs, false);
+      if (last) await this.addSegment(last.bytes, last.durationMs, gap);
+      reconnect = true;
       if (this.stopped) return;
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
       if (this.stopped) return;

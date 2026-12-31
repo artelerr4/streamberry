@@ -29,28 +29,32 @@ static class Timeshift
     static readonly HashSet<int> seen = new HashSet<int>();
     static string token = "";
     static int session;
+    static readonly object starting = new object();
     static string mapFile;
     static int targetDuration = 6;
     static int nextSeq;
 
     public static bool Holds(string url)
     {
-        lock (held) return origin == url && playUrl != null;
+        lock (held) return running && origin == url && playUrl != null;
     }
 
     public static string Start(string url, Dictionary<string, string> headers)
     {
-        if (Holds(url)) return playUrl;
-        Stop();
-        try
+        lock (starting)
         {
-            return StartCore(url, headers);
-        }
-        catch (Exception error)
-        {
-            Log.Write("timeshift: " + error.Message);
+            if (Holds(url)) return playUrl;
             Stop();
-            return null;
+            try
+            {
+                return StartCore(url, headers);
+            }
+            catch (Exception error)
+            {
+                Log.Write("timeshift: " + error.Message);
+                Stop();
+                return null;
+            }
         }
     }
 
@@ -78,6 +82,11 @@ static class Timeshift
     }
 
     public static void Stop()
+    {
+        lock (starting) StopCore();
+    }
+
+    static void StopCore()
     {
         running = false;
         session++;
@@ -115,12 +124,24 @@ static class Timeshift
 
     static bool Alive(int mine) => running && session == mine;
 
+    static void Fail(int mine)
+    {
+        if (!Alive(mine)) return;
+        running = false;
+        lock (held)
+        {
+            playUrl = null;
+            origin = null;
+            Monitor.PulseAll(held);
+        }
+    }
+
     static void Record(string url, Dictionary<string, string> headers, int mine)
     {
         try
         {
             HttpWebResponse response = Open(url, headers);
-            if (response == null) { if (Alive(mine)) running = false; return; }
+            if (response == null) { Fail(mine); return; }
             Stream stream = response.GetResponseStream();
             byte[] peek = ReadAtMost(stream, 2048);
             string text = Encoding.UTF8.GetString(peek);
@@ -138,8 +159,7 @@ static class Timeshift
         {
             if (!Alive(mine)) return;
             Log.Write("timeshift: " + error.Message);
-            running = false;
-            lock (held) Monitor.PulseAll(held);
+            Fail(mine);
         }
     }
 
@@ -148,18 +168,18 @@ static class Timeshift
         string text = first;
         if (first.Contains("#EXT-X-STREAM-INF:"))
         {
-            if (first.Contains("TYPE=AUDIO")) { running = false; return; }
+            if (first.Contains("TYPE=AUDIO")) { Fail(mine); return; }
             string variant = BestVariant(first, mediaUrl);
-            if (variant == null) { if (Alive(mine)) running = false; return; }
+            if (variant == null) { Fail(mine); return; }
             HttpWebResponse response = Open(variant, headers);
-            if (response == null) { if (Alive(mine)) running = false; return; }
+            if (response == null) { Fail(mine); return; }
             text = new StreamReader(response.GetResponseStream()).ReadToEnd();
             mediaUrl = response.ResponseUri.ToString();
             response.Close();
         }
         if (text.Contains("#EXT-X-KEY:") && !text.Contains("METHOD=NONE"))
         {
-            if (Alive(mine)) running = false;
+            Fail(mine);
             return;
         }
         while (Alive(mine))
@@ -174,7 +194,7 @@ static class Timeshift
             response.Close();
             if (text.Contains("#EXT-X-KEY:") && !text.Contains("METHOD=NONE"))
             {
-                if (Alive(mine)) running = false;
+                Fail(mine);
                 return;
             }
         }
@@ -208,10 +228,16 @@ static class Timeshift
 
     static void RecordTs(string url, Dictionary<string, string> headers, Stream stream, HttpWebResponse response, byte[] first, int mine)
     {
+        bool reconnect = false;
         while (Alive(mine))
         {
             var segmenter = new TsSegmenter();
-            foreach (var cut in segmenter.Push(first)) AddSegment(cut.Bytes, cut.DurationMs, false);
+            bool gap = reconnect;
+            foreach (var cut in segmenter.Push(first))
+            {
+                AddSegment(cut.Bytes, cut.DurationMs, gap);
+                gap = false;
+            }
             byte[] buf = new byte[64 * 1024];
             try
             {
@@ -221,15 +247,20 @@ static class Timeshift
                     if (n <= 0) break;
                     byte[] chunk = new byte[n];
                     Buffer.BlockCopy(buf, 0, chunk, 0, n);
-                    foreach (var cut in segmenter.Push(chunk)) AddSegment(cut.Bytes, cut.DurationMs, false);
+                    foreach (var cut in segmenter.Push(chunk))
+                    {
+                        AddSegment(cut.Bytes, cut.DurationMs, gap);
+                        gap = false;
+                    }
                 }
             }
             finally
             {
                 response.Close();
                 var last = segmenter.Flush();
-                if (last != null) AddSegment(last.Bytes, last.DurationMs, false);
+                if (last != null) AddSegment(last.Bytes, last.DurationMs, gap);
             }
+            reconnect = true;
             if (!Alive(mine)) return;
             Thread.Sleep(PollMs);
             response = Open(url, headers);

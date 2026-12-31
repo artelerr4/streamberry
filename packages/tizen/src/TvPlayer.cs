@@ -86,11 +86,8 @@ sealed class TvPlayer
                     return null;
                 }
             });
-            if (load != loads)
-            {
-                try { Timeshift.Stop(); } catch { }
-                return;
-            }
+            // A newer load already owns the recorder. Stopping here would delete its buffer.
+            if (load != loads) return;
             if (shifted != null) url = shifted;
         }
         else

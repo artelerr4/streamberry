@@ -41,7 +41,7 @@ class LiveTimeshift(private val root: File) {
     }
 
     val activeUrl: String? get() = synchronized(lock) { playUrl }
-    fun holds(url: String) = synchronized(lock) { origin == url && playUrl != null }
+    fun holds(url: String) = synchronized(lock) { running.get() && origin == url && playUrl != null }
 
     fun start(url: String, headers: Map<String, String>): String? {
         if (holds(url)) return activeUrl
@@ -172,6 +172,7 @@ class LiveTimeshift(private val root: File) {
     ) {
         var opened: Opened? = first
         var head = peek
+        var reconnect = false
         while (alive(mine)) {
             val current = opened ?: open(url, headers)
             if (current == null) {
@@ -180,20 +181,26 @@ class LiveTimeshift(private val root: File) {
             }
             opened = null
             val segmenter = TsSegmenter()
-            segmenter.push(head).forEach { addSegment(it.bytes, it.durationMs, false, mine) }
+            var gap = reconnect
+            fun take(bytes: ByteArray, durationMs: Int) {
+                addSegment(bytes, durationMs, gap, mine)
+                gap = false
+            }
+            segmenter.push(head).forEach { take(it.bytes, it.durationMs) }
             val buf = ByteArray(64 * 1024)
             try {
                 while (alive(mine)) {
                     val n = current.stream.read(buf)
                     if (n < 0) break
                     if (n > 0) segmenter.push(buf.copyOf(n)).forEach {
-                        addSegment(it.bytes, it.durationMs, false, mine)
+                        take(it.bytes, it.durationMs)
                     }
                 }
             } finally {
                 current.close()
-                segmenter.flush()?.let { addSegment(it.bytes, it.durationMs, false, mine) }
+                segmenter.flush()?.let { take(it.bytes, it.durationMs) }
             }
+            reconnect = true
             head = ByteArray(0)
             if (alive(mine)) Thread.sleep(POLL_MS)
         }
@@ -294,8 +301,7 @@ class LiveTimeshift(private val root: File) {
 
     private fun fail(mine: Int) {
         if (session != mine) return
-        running.set(false)
-        synchronized(lock) { lock.notifyAll() }
+        stop()
     }
 
     private fun download(url: String, headers: Map<String, String>) =

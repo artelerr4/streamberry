@@ -117,9 +117,14 @@ class PlayerChannel(
             val from = if (load.live) null else at?.takeIf { it > 0 }
             val request = load.copy(startMs = from ?: load.startMs, append = false)
             if (request.live && timeshift != null) {
-                val ticket = playTicket
+                val ticket = ++playTicket
                 reader.execute {
+                    if (playTicket != ticket) return@execute
                     val play = timeshifted(request)
+                    if (playTicket != ticket) {
+                        timeshift?.stop()
+                        return@execute
+                    }
                     main.post { if (playTicket == ticket && loaded === load) engine.load(play) }
                 }
             } else next.load(timeshifted(request))
