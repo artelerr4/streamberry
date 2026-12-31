@@ -37,4 +37,10 @@ describe('live playback banner', () => {
       visiblePlaybackError('the live stream stopped', true, true, false)
     ).toBe('the live stream stopped');
   });
+
+  it('keeps a live failure while playback is paused or waiting', () => {
+    expect(
+      visiblePlaybackError('the live stream stopped', true, true, false)
+    ).toBe('the live stream stopped');
+  });
 });

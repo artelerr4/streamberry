@@ -229,8 +229,10 @@ export function usePlayer(
   };
   const liveStopped = React.useRef(false);
   const stoppedAt = React.useRef(0);
+  const resumeChecks = React.useRef(0);
   const restart = () => {
     liveStopped.current = false;
+    resumeChecks.current = 0;
     setRetry(undefined);
     patch({ error: null, started: false, loaded: false, waiting: true });
   };
@@ -238,6 +240,7 @@ export function usePlayer(
   // Reopening keeps the last picture and the controls up, unlike a restart.
   const reopen = () => {
     liveStopped.current = false;
+    resumeChecks.current = 0;
     setRetry(undefined);
     patch({ error: null, waiting: true });
     engine.load({ ...latestFile.current(0), paused: false });
@@ -249,6 +252,8 @@ export function usePlayer(
       if (await latest.current.onLiveFailed?.()) return;
       liveStopped.current = true;
       stoppedAt.current = playhead.positionMs;
+      resumeChecks.current = 0;
+      engine.setPaused(true);
       patch({
         waiting: false,
         error:
@@ -328,7 +333,9 @@ export function usePlayer(
     switch (event.type) {
       case 'state': {
         const started = event.state.started ?? live.current.started;
-        const playing = started && !liveStopped.current;
+        const waiting = event.state.waiting ?? live.current.waiting;
+        const paused = event.state.paused ?? live.current.paused;
+        const playing = started && !waiting && !paused && !liveStopped.current;
         const error = visiblePlaybackError(
           live.current.error,
           started,
@@ -340,16 +347,22 @@ export function usePlayer(
         );
       }
       case 'position': {
-        // The failure patch sets waiting false. Only a moving playhead means
-        // the channel started playing again.
-        if (
-          liveStopped.current &&
-          event.positionMs !== undefined &&
-          event.positionMs > stoppedAt.current
-        ) {
-          liveStopped.current = false;
-          setRetry(undefined);
-          patch({ error: null });
+        // The failure patch sets waiting false, and one later timestamp can
+        // come from loading or a clock tick. Two advances while playing mean
+        // the channel started again.
+        if (liveStopped.current) {
+          const moved =
+            event.positionMs !== undefined &&
+            event.positionMs > stoppedAt.current &&
+            !live.current.paused &&
+            !live.current.waiting;
+          resumeChecks.current = moved ? resumeChecks.current + 1 : 0;
+          if (resumeChecks.current >= 2) {
+            liveStopped.current = false;
+            resumeChecks.current = 0;
+            setRetry(undefined);
+            patch({ error: null });
+          }
         }
         return playhead.set(event);
       }
