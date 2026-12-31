@@ -33,7 +33,7 @@ import { airTime, dayLabel } from '@/lib/format';
 import { navigate, to } from '@/lib/paths';
 import { PAGE_TOP, PageHeader, PageMessage } from '@/components/shell/page';
 import { useVersionPicker } from '@/features/versions/version-picker';
-import type { BaseItemDto } from '@/lib/jellyfin/types';
+import type { BaseItemDto, BaseItemDtoQueryResult } from '@/lib/jellyfin/types';
 
 const PAGE = cn(
   'relative z-[1] flex flex-col gap-4 overflow-y-auto px-4 pb-16 lg:ps-[var(--page-start,0px)] lg:pe-10',
@@ -76,6 +76,39 @@ interface SportsGuideResult {
   Partial?: boolean;
 }
 
+function useFallbackProgrammes(channelIds: string[], from: number, to: number) {
+  const { client, user } = useSession();
+  const key = useKey();
+  const query = useQuery({
+    queryKey: [...key, 'sports-programmes', channelIds.join(), from, to],
+    enabled: channelIds.length > 0,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const items: BaseItemDto[] = [];
+      for (let i = 0; i < channelIds.length; i += 40) {
+        const page = await client.post<BaseItemDtoQueryResult>(
+          '/LiveTv/Programs',
+          {
+            UserId: user.Id,
+            ChannelIds: channelIds.slice(i, i + 40),
+            MinEndDate: new Date(from).toISOString(),
+            MaxStartDate: new Date(to).toISOString(),
+            SortBy: ['StartDate'],
+            Fields: ['Overview', 'Genres'],
+          }
+        );
+        items.push(...(page.Items ?? []));
+      }
+      return items;
+    },
+  });
+  return {
+    items: query.data ?? [],
+    loading: channelIds.length > 0 && query.isPending,
+    failed: query.isError && !query.data,
+  };
+}
+
 function usePreparedSportsGuide(from: number, to: number, enabled: boolean) {
   const { client, user } = useSession();
   const key = useKey();
@@ -93,7 +126,9 @@ function usePreparedSportsGuide(from: number, to: number, enabled: boolean) {
 }
 
 function eventText(event: SportsEvent): string {
-  const programme = event.programmes[0];
+  const programme =
+    event.programmes.find((item) => item.channelId === event.channelIds[0]) ??
+    event.programmes[0];
   return [
     event.title,
     programme?.overview,
@@ -103,6 +138,13 @@ function eventText(event: SportsEvent): string {
     .filter(Boolean)
     .join(' ');
 }
+
+const nextMidnight = (dayStart: number) => {
+  const next = new Date(dayStart);
+  next.setDate(next.getDate() + 1);
+  next.setHours(0, 0, 0, 0);
+  return next.getTime();
+};
 
 function EventCard({
   event,
@@ -218,22 +260,28 @@ export function SportsPage({
   const dayOffset = Number(requestedDay);
   const offset = Number.isFinite(dayOffset) ? dayOffset : 0;
   const dayStart = new Date(today).setDate(new Date(today).getDate() + offset);
-  const prepared = usePreparedSportsGuide(
-    dayStart,
-    dayStart + DAY_MS,
-    !!view.data
-  );
+  const dayEnd = nextMidnight(dayStart);
+  const prepared = usePreparedSportsGuide(dayStart, dayEnd, !!view.data);
   const fallback = prepared.isError;
   const all = useAllChannels(!!view.data && fallback);
   const sourceChannels = fallback
     ? all.channels
     : (prepared.data?.Channels ?? []);
-  const channelsLoading = fallback ? all.isLoading : prepared.isPending;
   const channels = React.useMemo(
     () => organizeChannels(sourceChannels, prefs, { clean }),
     [sourceChannels, prefs, clean]
   );
-  const programmes = prepared.data?.Programmes ?? [];
+  const fallbackProgrammes = useFallbackProgrammes(
+    fallback ? channels.map((channel) => channel.Id!).filter(Boolean) : [],
+    dayStart,
+    dayEnd
+  );
+  const channelsLoading = fallback
+    ? all.isLoading || fallbackProgrammes.loading
+    : prepared.isPending;
+  const programmes = fallback
+    ? fallbackProgrammes.items
+    : (prepared.data?.Programmes ?? []);
   const favouriteIds = new Set(
     channels
       .filter((channel) => channel.UserData?.IsFavorite)
@@ -267,11 +315,18 @@ export function SportsPage({
       })),
       now
     );
-    const open = grouped.filter((event) => event.phase !== 'finished');
+    const shown =
+      offset < 0
+        ? grouped
+        : grouped.filter((event) => event.phase !== 'finished');
     return filter === 'mine'
-      ? open.filter((event) => eventFollowsTeams(event, teams))
-      : open;
-  }, [programmes, channels, favouriteIds, now, filter, teams]);
+      ? shown.filter(
+          (event) =>
+            eventFollowsTeams(event, teams) ||
+            event.channelIds.some((id) => favouriteIds.has(id))
+        )
+      : shown;
+  }, [programmes, channels, favouriteIds, now, filter, teams, offset]);
 
   const days = [-1, 0, 1, 2, 3];
   const choose = (next: { day?: number; filter?: SportsFilter }) => {
@@ -436,14 +491,14 @@ export function SportsPage({
           channels={channels}
         />
       ))}
-      {!channelsLoading && !prepared.isPending && prepared.isError && (
-        <p className="text-[--muted]">
-          <Trans>Could not load the guide for this day.</Trans>
-        </p>
-      )}
       {!channelsLoading &&
-        !prepared.isPending &&
-        !prepared.isError &&
+        (fallback ? fallbackProgrammes.failed : prepared.isError) && (
+          <p className="text-[--muted]">
+            <Trans>Could not load the guide for this day.</Trans>
+          </p>
+        )}
+      {!channelsLoading &&
+        !(fallback ? fallbackProgrammes.failed : prepared.isError) &&
         !events.length && (
           <p className="text-[--muted]">
             <Trans>No sports programmes in the guide for this day.</Trans>
