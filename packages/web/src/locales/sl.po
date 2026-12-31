@@ -562,6 +562,7 @@ msgstr ""
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 #: src/features/community/browser.tsx
 msgid "Add"
@@ -1322,6 +1323,10 @@ msgstr ""
 msgid "Code or invite link"
 msgstr ""
 
+#: src/app/settings/browsing.tsx
+msgid "Collection URL"
+msgstr ""
+
 #: src/app/discover/page.tsx
 #: src/app/item/_components/collection.tsx
 #: src/app/search/page.tsx
@@ -1508,6 +1513,10 @@ msgstr ""
 msgid "Could not find versions: {message}"
 msgstr ""
 
+#: src/app/settings/browsing.tsx
+msgid "Could not import this list"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Could not join"
 msgstr ""
@@ -1563,6 +1572,10 @@ msgstr ""
 
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
+msgstr ""
+
+#: src/app/home/imported-collections.tsx
+msgid "Could not load this collection."
 msgstr ""
 
 #: src/app/person/page.tsx
@@ -2578,6 +2591,10 @@ msgstr ""
 msgid "How these work"
 msgstr ""
 
+#: src/app/settings/browsing.tsx
+msgid "https://www.themoviedb.org/list/…"
+msgstr ""
+
 #: src/lib/subtitles/style.ts
 msgid "Huge"
 msgstr ""
@@ -2592,6 +2609,10 @@ msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Import"
+msgstr ""
+
+#: src/app/settings/browsing.tsx
+msgid "Import a collection"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
@@ -3729,6 +3750,7 @@ msgid "Opacity: {backgroundOpacity}%"
 msgstr ""
 
 #: src/app/history/page.tsx
+#: src/app/home/imported-collections.tsx
 #: src/app/settings/account.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/downloads.tsx
@@ -3945,6 +3967,10 @@ msgstr ""
 
 #: src/app/settings/cache.tsx
 msgid "Past this, what was used longest ago goes first."
+msgstr ""
+
+#: src/app/settings/browsing.tsx
+msgid "Paste a public TMDB list or collection, Trakt list, or MDBList URL. It appears on Home with your other collections."
 msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
@@ -4659,6 +4685,7 @@ msgstr ""
 #: src/app/servers/page.tsx
 #: src/app/settings/_components/common.tsx
 #: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 msgid "Remove"
 msgstr ""
@@ -6298,6 +6325,10 @@ msgstr ""
 msgid "This code has expired."
 msgstr ""
 
+#: src/app/home/imported-collections.tsx
+msgid "This collection is not on Home"
+msgstr ""
+
 #: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr ""
@@ -7190,6 +7221,10 @@ msgstr ""
 
 #: src/components/shell/usage-stats.tsx
 msgid "You can change this later in Settings, under About."
+msgstr ""
+
+#: src/app/settings/browsing.tsx
+msgid "You can keep 20 imported collections."
 msgstr ""
 
 #: src/lib/party/party.ts

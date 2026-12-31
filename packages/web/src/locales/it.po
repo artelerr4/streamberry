@@ -567,6 +567,7 @@ msgstr "Attività"
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 #: src/features/community/browser.tsx
 msgid "Add"
@@ -1330,6 +1331,10 @@ msgstr "Codice copiato"
 msgid "Code or invite link"
 msgstr "Codice o link di invito"
 
+#: src/app/settings/browsing.tsx
+msgid "Collection URL"
+msgstr ""
+
 #: src/app/discover/page.tsx
 #: src/app/item/_components/collection.tsx
 #: src/app/search/page.tsx
@@ -1517,6 +1522,10 @@ msgstr "Impossibile trovare una versione di questo titolo"
 msgid "Could not find versions: {message}"
 msgstr "Impossibile trovare versioni: {message}"
 
+#: src/app/settings/browsing.tsx
+msgid "Could not import this list"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Could not join"
 msgstr "Impossibile unirsi"
@@ -1573,6 +1582,10 @@ msgstr ""
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "Impossibile caricare questo catalogo"
+
+#: src/app/home/imported-collections.tsx
+msgid "Could not load this collection."
+msgstr ""
 
 #: src/app/person/page.tsx
 msgid "Could not load this person"
@@ -2588,6 +2601,10 @@ msgstr "Come si dispongono le schede sopra la pagina: come pillole fluttuanti, s
 msgid "How these work"
 msgstr "Come funzionano"
 
+#: src/app/settings/browsing.tsx
+msgid "https://www.themoviedb.org/list/…"
+msgstr ""
+
 #: src/lib/subtitles/style.ts
 msgid "Huge"
 msgstr "Molto grande"
@@ -2603,6 +2620,10 @@ msgstr "Immagine"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Import"
 msgstr "Importa"
+
+#: src/app/settings/browsing.tsx
+msgid "Import a collection"
+msgstr ""
 
 #: src/app/settings/streaming.tsx
 msgid "Import a file"
@@ -3741,6 +3762,7 @@ msgid "Opacity: {backgroundOpacity}%"
 msgstr "Opacità: {backgroundOpacity}%"
 
 #: src/app/history/page.tsx
+#: src/app/home/imported-collections.tsx
 #: src/app/settings/account.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/downloads.tsx
@@ -3959,6 +3981,10 @@ msgstr "Password"
 #: src/app/settings/cache.tsx
 msgid "Past this, what was used longest ago goes first."
 msgstr "Oltre questo limite, l'elemento utilizzato meno di recente viene eliminato per primo."
+
+#: src/app/settings/browsing.tsx
+msgid "Paste a public TMDB list or collection, Trakt list, or MDBList URL. It appears on Home with your other collections."
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Paste badges as JSON to add them to yours, or paste a pack's address to link it."
@@ -4675,6 +4701,7 @@ msgstr "Promemoria impostato"
 #: src/app/servers/page.tsx
 #: src/app/settings/_components/common.tsx
 #: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 msgid "Remove"
 msgstr "Rimuovi"
@@ -6318,6 +6345,10 @@ msgstr ""
 msgid "This code has expired."
 msgstr "Questo codice è scaduto."
 
+#: src/app/home/imported-collections.tsx
+msgid "This collection is not on Home"
+msgstr ""
+
 #: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "Questa versione non si aggiorna automaticamente."
@@ -7213,6 +7244,10 @@ msgstr "Tu"
 #: src/components/shell/usage-stats.tsx
 msgid "You can change this later in Settings, under About."
 msgstr "Puoi modificarlo in seguito in Impostazioni, sotto Informazioni."
+
+#: src/app/settings/browsing.tsx
+msgid "You can keep 20 imported collections."
+msgstr ""
 
 #: src/lib/party/party.ts
 msgid "You left the party."
