@@ -461,12 +461,14 @@ export function DiscoverStage({
   const seekTargetId = React.useRef<string | null>(null);
   const seekAnchorId = React.useRef<string | null>(null);
   const seekFetches = React.useRef(0);
+  const seekSeenLength = React.useRef(0);
   const seekTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const stopSeek = React.useCallback(() => {
     seekingItem.current = false;
     seekTargetId.current = null;
     seekAnchorId.current = null;
     seekFetches.current = 0;
+    seekSeenLength.current = 0;
     if (seekTimer.current != null) {
       clearTimeout(seekTimer.current);
       seekTimer.current = null;
@@ -563,37 +565,33 @@ export function DiscoverStage({
         setFocusEpoch((epoch) => epoch + 1);
         return;
       }
-      const canSeek =
-        !!targetId &&
-        !!hasMore &&
-        seekFetches.current < SEEK_EXTRA_PAGES &&
-        (seekTimer.current == null || seekingItem.current);
       if (queryReload) {
         setPage(0);
         pendingSlot.current = 0;
         seekAnchorId.current = items[0]?.Id ?? null;
         setFocusEpoch((epoch) => epoch + 1);
       }
+      if (seekingItem.current && items.length > seekSeenLength.current) {
+        seekFetches.current += 1;
+        seekSeenLength.current = items.length;
+      }
+      const canSeek =
+        !!targetId && !!hasMore && seekFetches.current < SEEK_EXTRA_PAGES;
       if (!canSeek) {
         stopSeek();
-        restoreIndex.current = null;
-        restoreItemId.current = null;
-        setPage(0);
-        pendingSlot.current = 0;
-        setFocusEpoch((epoch) => epoch + 1);
         return;
       }
       if (!seekingItem.current) {
         seekingItem.current = true;
         seekTargetId.current = targetId;
         seekFetches.current = 0;
+        seekSeenLength.current = items.length;
         seekTimer.current = setTimeout(() => {
           seekTimer.current = null;
           if (!seekingItem.current) return;
           stopSeek();
         }, SEEK_MS);
       }
-      seekFetches.current += 1;
       onNeedMore();
       return;
     }
