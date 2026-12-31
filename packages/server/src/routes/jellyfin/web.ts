@@ -499,7 +499,7 @@ router.post(
 
 router.get(
   '/AIOStreams/ImportedCollection',
-  jf(async (req, res, ctx) => {
+  web(async (req, res, ctx) => {
     const url = qs(req, 'Url') ?? qs(req, 'url');
     if (!url) {
       res

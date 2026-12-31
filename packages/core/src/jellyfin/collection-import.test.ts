@@ -37,4 +37,15 @@ describe('collection import URLs', () => {
     assert.equal(parseCollectionUrl('https://example.com/list/1'), null);
     assert.equal(parseCollectionUrl('not a url'), null);
   });
+
+  it('rejects list addresses with a broken percent encoding', () => {
+    assert.equal(
+      parseCollectionUrl('https://trakt.tv/users/%FF/lists/weekend'),
+      null
+    );
+    assert.equal(
+      parseCollectionUrl('https://mdblist.com/lists/jane/%C3%28'),
+      null
+    );
+  });
 });

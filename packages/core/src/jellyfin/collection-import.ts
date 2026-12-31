@@ -34,6 +34,14 @@ const TRAKT_USER_LIST = /trakt\.tv\/users\/([^/]+)\/lists\/([^/?#]+)/i;
 const TRAKT_LIST = /trakt\.tv\/lists\/(\d+)/i;
 const MDBLIST = /mdblist\.com\/lists\/([^/]+)\/([^/?#]+)/i;
 
+function decodedPart(value: string): string | null {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+}
+
 export function parseCollectionUrl(raw: string): ParsedCollectionUrl | null {
   const text = raw.trim();
   if (!text) return null;
@@ -51,8 +59,9 @@ export function parseCollectionUrl(raw: string): ParsedCollectionUrl | null {
     return { kind: 'tmdb-collection', url: href, id: collection[1]! };
   const traktUser = href.match(TRAKT_USER_LIST);
   if (traktUser) {
-    const user = decodeURIComponent(traktUser[1]!);
-    const slug = decodeURIComponent(traktUser[2]!);
+    const user = decodedPart(traktUser[1]!);
+    const slug = decodedPart(traktUser[2]!);
+    if (!user || !slug) return null;
     return {
       kind: 'trakt-list',
       url: href,
@@ -65,8 +74,9 @@ export function parseCollectionUrl(raw: string): ParsedCollectionUrl | null {
   if (trakt) return { kind: 'trakt-list', url: href, id: trakt[1]! };
   const mdb = href.match(MDBLIST);
   if (mdb) {
-    const user = decodeURIComponent(mdb[1]!);
-    const slug = decodeURIComponent(mdb[2]!);
+    const user = decodedPart(mdb[1]!);
+    const slug = decodedPart(mdb[2]!);
+    if (!user || !slug) return null;
     return {
       kind: 'mdblist',
       url: href,
@@ -147,30 +157,33 @@ async function fetchTmdb(
         .filter((title): title is ImportedTitle => !!title),
     };
   }
+  // v3 lists are movies only. Current public lists, including mixed movie and
+  // TV lists, are served by the v4 API.
   try {
-    const titles: ImportedTitle[] = [];
-    let name = 'List';
-    for (let page = 1; page <= 5; page++) {
-      const body = (await tmdbGet(
-        `/list/${parsed.id}?page=${page}`,
-        userData
-      )) as {
-        name?: string;
-        items?: Parameters<typeof tmdbTitle>[0][];
-        total_pages?: number;
-      };
-      if (body.name) name = body.name;
-      for (const item of body.items ?? []) {
-        const title = tmdbTitle(item);
-        if (title) titles.push(title);
-      }
-      if (!body.total_pages || page >= body.total_pages) break;
-    }
-    if (titles.length) return { name, titles };
+    const current = await fetchTmdbV4List(parsed.id, userData);
+    if (current.titles.length) return current;
   } catch {
-    // Current public lists are served by the v4 API.
+    // Legacy movie lists still answer on the v3 endpoint.
   }
-  return fetchTmdbV4List(parsed.id, userData);
+  const titles: ImportedTitle[] = [];
+  let name = 'List';
+  for (let page = 1; page <= 5; page++) {
+    const body = (await tmdbGet(
+      `/list/${parsed.id}?page=${page}`,
+      userData
+    )) as {
+      name?: string;
+      items?: Parameters<typeof tmdbTitle>[0][];
+      total_pages?: number;
+    };
+    if (body.name) name = body.name;
+    for (const item of body.items ?? []) {
+      const title = tmdbTitle(item);
+      if (title) titles.push(title);
+    }
+    if (!body.total_pages || page >= body.total_pages) break;
+  }
+  return { name, titles };
 }
 
 async function fetchTmdbV4List(
