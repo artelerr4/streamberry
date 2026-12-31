@@ -488,40 +488,9 @@ export function DiscoverStage({
     ).length >
       items.length / 2;
   const cols = wide ? TV_LANDSCAPE_COLS : TV_COLS;
-  const rowAspect = items.reduce((aspect, item) => {
-    const shape = item.Type === 'BoxSet' ? cardShape(item) : 'poster';
-    const next = shape === 'landscape' ? 16 / 9 : shape === 'square' ? 1 : 2 / 3;
-    return Math.min(aspect, next);
-  }, 16 / 9);
   const root = React.useRef<HTMLDivElement>(null);
   const gridRef = React.useRef<HTMLDivElement>(null);
   const [landscapeRows, setLandscapeRows] = React.useState(2);
-  React.useLayoutEffect(() => {
-    if (!stage || !wide) return;
-    const grid = gridRef.current;
-    if (!grid) return;
-    const measure = () => {
-      const style = getComputedStyle(grid);
-      const padY =
-        parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-      const padX =
-        parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-      const gap = parseFloat(style.rowGap) || TV_ROW_GAP;
-      setLandscapeRows(
-        landscapeRowsThatFit(
-          grid.clientHeight - padY,
-          grid.clientWidth - padX,
-          TV_LANDSCAPE_COLS,
-          gap,
-          rowAspect
-        )
-      );
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(grid);
-    return () => observer.disconnect();
-  }, [stage, wide, rowAspect]);
   const rows = wide ? landscapeRows : 2;
   const pageSize = wide ? cols * rows : TV_PAGE;
   const [railInset, setRailInset] = React.useState(0);
@@ -644,6 +613,37 @@ export function DiscoverStage({
   const pages = tvPageCount(total ?? items.length, pageSize);
   const pageLabel = total == null ? `${page + 1}` : `${page + 1} / ${pages}`;
   const pageItems = tvPageSlice(items, page, pageSize);
+  const rowAspect = pageItems.reduce((aspect, item) => {
+    const shape = item.Type === 'BoxSet' ? cardShape(item) : 'poster';
+    const next = shape === 'landscape' ? 16 / 9 : shape === 'square' ? 1 : 2 / 3;
+    return Math.min(aspect, next);
+  }, 16 / 9);
+  React.useLayoutEffect(() => {
+    if (!stage || !wide) return;
+    const grid = gridRef.current;
+    if (!grid) return;
+    const measure = () => {
+      const style = getComputedStyle(grid);
+      const padY =
+        parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const padX =
+        parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const gap = parseFloat(style.rowGap) || TV_ROW_GAP;
+      setLandscapeRows(
+        landscapeRowsThatFit(
+          grid.clientHeight - padY,
+          grid.clientWidth - padX,
+          TV_LANDSCAPE_COLS,
+          gap,
+          rowAspect
+        )
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, [stage, wide, rowAspect]);
   const pageSizeReady = React.useRef(pageSize);
   const restorePending = React.useRef(loading);
   React.useEffect(() => {
@@ -955,11 +955,12 @@ export function DiscoverStage({
           focusOn(below);
           return true;
         }
-        const loadedThrough = page * pageSize + pageItems.length;
-        const pageIncomplete =
-          pageItems.length < pageSize &&
-          (hasMore || (total != null && loadedThrough < total));
-        if (pageIncomplete) {
+        const nextRow = (Math.floor(at / cols) + 1) * cols;
+        if (nextRow < cards.length) {
+          focusOn(cards[cards.length - 1]!);
+          return true;
+        }
+        if (hasMore && pageItems.length < pageSize) {
           onNeedMore();
           return true;
         }
@@ -982,7 +983,6 @@ export function DiscoverStage({
       pages,
       rows,
       stage,
-      total,
       turnPage,
     ]
   );
@@ -1051,11 +1051,13 @@ export function DiscoverStage({
         focusOn(below);
         return;
       }
-      const loadedThrough = page * pageSize + pageItems.length;
-      if (
-        pageItems.length < pageSize &&
-        (hasMore || (total != null && loadedThrough < total))
-      ) {
+      const nextRow = (Math.floor(at / cols) + 1) * cols;
+      if (nextRow < cards.length) {
+        e.preventDefault();
+        focusOn(cards[cards.length - 1]!);
+        return;
+      }
+      if (hasMore && pageItems.length < pageSize) {
         e.preventDefault();
         onNeedMore();
         return;
