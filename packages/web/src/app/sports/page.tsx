@@ -34,6 +34,10 @@ import { navigate, to } from '@/lib/paths';
 import { PAGE_TOP, PageHeader, PageMessage } from '@/components/shell/page';
 import { useVersionPicker } from '@/features/versions/version-picker';
 import type { BaseItemDto, BaseItemDtoQueryResult } from '@/lib/jellyfin/types';
+import {
+  sportsFallbackChannelsReady,
+  sportsUsesChannelFallback,
+} from './fallback';
 
 const PAGE = cn(
   'relative z-[1] flex flex-col gap-4 overflow-y-auto px-4 pb-16 lg:ps-[var(--page-start,0px)] lg:pe-10',
@@ -262,7 +266,8 @@ export function SportsPage({
   const dayStart = new Date(today).setDate(new Date(today).getDate() + offset);
   const dayEnd = nextMidnight(dayStart);
   const prepared = usePreparedSportsGuide(dayStart, dayEnd, !!view.data);
-  const fallback = prepared.isError;
+  // A later refetch can fail while the earlier guide is still cached.
+  const fallback = sportsUsesChannelFallback(prepared);
   const all = useAllChannels(!!view.data && fallback);
   const sourceChannels = fallback
     ? all.channels
@@ -271,13 +276,17 @@ export function SportsPage({
     () => organizeChannels(sourceChannels, prefs, { clean }),
     [sourceChannels, prefs, clean]
   );
+  const channelsReady = !fallback || sportsFallbackChannelsReady(all);
   const fallbackProgrammes = useFallbackProgrammes(
-    fallback ? channels.map((channel) => channel.Id!).filter(Boolean) : [],
+    fallback && channelsReady && !all.isError
+      ? channels.map((channel) => channel.Id!).filter(Boolean)
+      : [],
     dayStart,
     dayEnd
   );
   const channelsLoading = fallback
-    ? all.isLoading || fallbackProgrammes.loading
+    ? (!all.isError && (all.isPending || all.isLoading || !channelsReady)) ||
+      fallbackProgrammes.loading
     : prepared.isPending;
   const programmes = fallback
     ? fallbackProgrammes.items
@@ -492,13 +501,17 @@ export function SportsPage({
         />
       ))}
       {!channelsLoading &&
-        (fallback ? fallbackProgrammes.failed : prepared.isError) && (
+        (fallback
+          ? all.isError || fallbackProgrammes.failed
+          : prepared.isError && !prepared.data) && (
           <p className="text-[--muted]">
             <Trans>Could not load the guide for this day.</Trans>
           </p>
         )}
       {!channelsLoading &&
-        !(fallback ? fallbackProgrammes.failed : prepared.isError) &&
+        !(fallback
+          ? all.isError || fallbackProgrammes.failed
+          : prepared.isError && !prepared.data) &&
         !events.length && (
           <p className="text-[--muted]">
             <Trans>No sports programmes in the guide for this day.</Trans>

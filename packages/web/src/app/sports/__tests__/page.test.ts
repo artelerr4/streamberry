@@ -6,6 +6,10 @@ import {
   leagueOf,
   sportKindOf,
 } from '@aiostreams/core/src/jellyfin/sports';
+import {
+  sportsFallbackChannelsReady,
+  sportsUsesChannelFallback,
+} from '../fallback';
 
 const now = Date.parse('2026-12-31T18:00:00Z');
 
@@ -43,5 +47,40 @@ describe('Sports page grouping', () => {
       followedFirst(events, ['Lakers']).map((event) => event.title)
     ).toEqual(['Lakers vs Celtics', 'Premier League: Arsenal vs Chelsea']);
     expect(events[0]!.channelIds[0]).toBe('sky');
+  });
+
+  it('keeps a cached guide and waits for the full channel list on fallback', () => {
+    expect(
+      sportsUsesChannelFallback({ isError: true, data: { Programmes: [] } })
+    ).toBe(false);
+    expect(sportsUsesChannelFallback({ isError: true })).toBe(true);
+    expect(
+      sportsFallbackChannelsReady({
+        isError: false,
+        isPending: true,
+        isLoading: false,
+      })
+    ).toBe(false);
+    expect(
+      sportsFallbackChannelsReady({
+        isError: false,
+        isPending: false,
+        isLoading: true,
+      })
+    ).toBe(false);
+    expect(
+      sportsFallbackChannelsReady({
+        isError: false,
+        isPending: false,
+        isLoading: false,
+      })
+    ).toBe(true);
+    expect(
+      sportsFallbackChannelsReady({
+        isError: true,
+        isPending: false,
+        isLoading: false,
+      })
+    ).toBe(true);
   });
 });
