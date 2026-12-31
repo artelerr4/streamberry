@@ -19,7 +19,7 @@ import {
   programmesFor,
   rememberSportsGuideWindow,
   sportsGuideNeedsRefresh,
-  sportsGuideWindow,
+  sportsGuideRequestWindow,
   sportsMatchedChannels,
   sportsTimeZone,
   sportsTimezoneOffset,
@@ -1029,14 +1029,17 @@ router.get(
   '/LiveTv/SportsGuide',
   jf(async (req, res, ctx) => {
     const now = Date.now();
-    const from = time(req, 'MinEndDate') ?? time(req, 'From') ?? now;
-    const to = time(req, 'MaxStartDate') ?? time(req, 'To') ?? from + DAY_MS;
-    const window = sportsGuideWindow(from, to);
+    const window = sportsGuideRequestWindow(
+      time(req, 'MinEndDate') ?? time(req, 'From'),
+      time(req, 'MaxStartDate') ?? time(req, 'To'),
+      now,
+      sportsRequestOffset(req),
+      sportsRequestZone(req)
+    );
     if (!window) {
       res.status(400).json({ Message: 'Sports guide window is too large' });
       return;
     }
-    const engine = await ctx.engine();
     const scope = ctx.scope();
     rememberSportsGuideSession(
       ctx.uuid,
@@ -1053,12 +1056,24 @@ router.get(
     );
     rememberSportsGuideWindow(scope, window.from, window.to);
     const cached = await peekSportsGuide(scope, window.from, window.to);
-    if (cached && sportsGuideNeedsRefresh(cached))
-      void loadSportsGuide(engine, scope, window.from, window.to, {
-        refresh: true,
-      });
+    if (cached && sportsGuideNeedsRefresh(cached)) {
+      void ctx
+        .engine()
+        .then((engine) =>
+          loadSportsGuide(engine, scope, window.from, window.to, {
+            refresh: true,
+          })
+        )
+        .catch(() => undefined);
+    }
     const snapshot =
-      cached ?? (await loadSportsGuide(engine, scope, window.from, window.to));
+      cached ??
+      (await loadSportsGuide(
+        await ctx.engine(),
+        scope,
+        window.from,
+        window.to
+      ));
     const { channels: kept, programmes: visibleProgrammes } = isKidsProfile(
       ctx.profile
     )

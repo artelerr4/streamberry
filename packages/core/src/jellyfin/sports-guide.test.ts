@@ -16,6 +16,7 @@ import {
   sportsGuideFresh,
   sportsGuideKey,
   sportsGuideNeedsRefresh,
+  sportsGuideRequestWindow,
   sportsGuideWindow,
   sportsTimeZone,
   sportsTimezoneOffset,
@@ -32,6 +33,9 @@ import {
   sportsGuideStoredBytes,
   sportsMatchedChannels,
   sportsProgrammesOf,
+  sportsRefreshChannels,
+  keptSportsProgrammes,
+  mergeSportsProgrammes,
   clearSportsGuideSqlForTest,
   storeSportsGuideForTest,
   SPORTS_GUIDE_MAX_SPAN_MS,
@@ -203,6 +207,98 @@ describe('prepared sports guide', () => {
     assert.equal(window.to - window.from, 23 * 60 * 60_000);
     assert.equal(sportsTimeZone('America/New_York'), 'America/New_York');
     assert.equal(sportsTimeZone('Not/AZone'), undefined);
+  });
+
+  it('refreshes sports channels and channels that already had a sports programme', () => {
+    const news = channel('bbc', 'BBC One', ['News']);
+    const espn = channel('espn', 'ESPN', ['Sports']);
+    const shop = channel('shop', 'Shopping', ['Entertainment']);
+    const previous = {
+      from: now,
+      to: now + 1,
+      builtAt: now,
+      partial: false,
+      channels: [{ meta: news }, { meta: espn }, { meta: shop }],
+      programmes: [
+        {
+          channel: news,
+          channelMeta: news,
+          programme: programme('match', 'Premier League Football', ['Sports']),
+          catchup: false,
+        },
+      ],
+    } satisfies SportsGuideSnapshot;
+    const refresh = sportsRefreshChannels(previous.channels, previous);
+    assert.deepEqual(
+      refresh.map((listed) => listed.meta.id),
+      ['bbc', 'espn']
+    );
+  });
+
+  it('keeps stored programmes for a channel whose guide read did not finish', () => {
+    const news = channel('bbc', 'BBC One', ['News']);
+    const stored = {
+      channel: news,
+      channelMeta: news,
+      programme: programme('match', 'Premier League Football', ['Sports']),
+      catchup: false,
+    };
+    const kept = keptSportsProgrammes(
+      [stored],
+      new Set(['tv|bbc']),
+      new Set(['tv|bbc'])
+    );
+    assert.equal(kept.length, 1);
+    assert.equal(kept[0]?.programme.id, 'match');
+  });
+
+  it('keeps a programme a partial read fetched and one only the stored day had', () => {
+    const news = channel('bbc', 'BBC One', ['News']);
+    const fetched = {
+      channel: news,
+      channelMeta: news,
+      programme: programme('evening', 'Evening Football', ['Sports']),
+      catchup: false,
+    };
+    const stored = {
+      channel: news,
+      channelMeta: news,
+      programme: programme('match', 'Premier League Football', ['Sports']),
+      catchup: false,
+    };
+    const merged = mergeSportsProgrammes([fetched], [stored, fetched]);
+    assert.deepEqual(
+      merged.map((entry) => entry.programme.id),
+      ['evening', 'match']
+    );
+  });
+
+  it('starts an end-only Sports request at the current time', () => {
+    const now = Date.parse('2026-12-31T15:04:05.000Z');
+    const end = Date.parse('2026-12-31T18:00:00.000Z');
+    const window = sportsGuideRequestWindow(undefined, end, now, 0, 'UTC');
+    assert.equal(window?.from, now);
+    assert.equal(window?.to, end);
+  });
+
+  it('uses the same day bounds when a Sports request names no window', () => {
+    const first = sportsGuideRequestWindow(
+      undefined,
+      undefined,
+      Date.parse('2026-12-31T23:12:08.408Z'),
+      0,
+      'UTC'
+    );
+    const second = sportsGuideRequestWindow(
+      undefined,
+      undefined,
+      Date.parse('2026-12-31T23:12:12.392Z'),
+      0,
+      'UTC'
+    );
+    assert.deepEqual(first, second);
+    assert.equal(first?.from, Date.parse('2026-12-31T00:00:00.000Z'));
+    assert.equal(first?.to, Date.parse('2027-01-01T00:00:00.000Z'));
   });
 
   it('accepts one Sports day and rejects an unbounded guide window', () => {
