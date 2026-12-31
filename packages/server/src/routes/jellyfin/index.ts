@@ -5,6 +5,7 @@ import {
   APIError,
   config as appConfig,
   constants,
+  decodeItemId,
   isEncrypted,
 } from '@aiostreams/core';
 import {
@@ -68,6 +69,16 @@ const LOGIN_LIKE =
 const IMAGE_LIKE =
   /^\/(items\/[^/]+\/images|persons\/[^/]+\/images|userimage|users\/[^/]+\/images|images\/general)(\/|$)/i;
 const STREAM_LIKE = /^\/items\/[^/]+\/(playbackinfo|mediasources)$/i;
+
+async function liveChannelPlayback(req: express.Request): Promise<boolean> {
+  const itemId = req.path.split('/')[2];
+  if (!itemId) return false;
+  const decoded = await decodeItemId(itemId).catch(() => null);
+  if (!decoded || decoded.kind !== 'descriptor') return false;
+  const descriptor = decoded.descriptor;
+  if (descriptor.k === 'program') return true;
+  return descriptor.k === 'movie' && descriptor.t === 'tv';
+}
 /* Routes whose bodies are worth revalidating rather than re-sending. */
 const CACHEABLE =
   /^\/(items\/[^/]+\/images|persons\/[^/]+\/images|userimage|users\/[^/]+\/images|images\/general|videos\/)/i;
@@ -179,7 +190,14 @@ export function createJellyfinRouter(): Router {
     } else if (IMAGE_LIKE.test(req.path)) {
       jellyfinImageRateLimiter(req, res, next);
     } else if (STREAM_LIKE.test(req.path)) {
-      stremioStreamRateLimiter(req, res, next);
+      // Live channels play their own stream. The 10/15s stream limiter is for
+      // title resolves, and a few Sports or Live TV presses would hit it.
+      void liveChannelPlayback(req)
+        .then((live) => {
+          if (live) jellyfinApiRateLimiter(req, res, next);
+          else stremioStreamRateLimiter(req, res, next);
+        })
+        .catch(next);
     } else {
       jellyfinApiRateLimiter(req, res, next);
     }
