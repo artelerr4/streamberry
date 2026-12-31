@@ -1,6 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import '../index.js';
 import type { MetaPreview } from '../db/schemas.js';
+import type { AIOStreams } from '../main/index.js';
+import { initDb } from '../db/index.js';
+import { initialiseConfig, config as appConfig } from '../config/index.js';
 import type { ChannelGuide, Programme } from './livetv.js';
 import {
   rememberSportsGuideWindow,
@@ -19,6 +23,13 @@ import {
   peekSportsGuide,
   refreshSportsGuides,
   slimSportsGuide,
+  compactSportsGuide,
+  expandSportsGuide,
+  buildSportsGuide,
+  listAllChannels,
+  dropSportsGuideMemoryForTest,
+  sportsGuideStoredTotal,
+  sportsGuideStoredBytes,
   sportsMatchedChannels,
   sportsProgrammesOf,
   clearSportsGuideSqlForTest,
@@ -394,6 +405,169 @@ describe('prepared sports guide', () => {
       sportsGuideKey('user-a', 10, 20),
       sportsGuideKey('user-a', 20, 30)
     );
+  });
+
+  it('keeps a production-sized day in cache values under 2 MB', async () => {
+    await initDb(
+      appConfig.bootstrap.databaseUri ?? 'sqlite://./data/db.sqlite'
+    );
+    await initialiseConfig();
+    await resetSportsGuideState();
+    const poster =
+      'https://cdn.example.test/channels/' + 'p'.repeat(80) + '.png';
+    const image =
+      'https://cdn.example.test/programmes/' + 'i'.repeat(90) + '.jpg';
+    const overview =
+      'Live coverage of the match with team news, form, and the starting lineups. '.repeat(
+        6
+      );
+    const listed = (i: number) =>
+      ({
+        id: `ch${i}`,
+        type: 'tv',
+        name: `Channel ${i}`,
+        poster,
+        logo: poster,
+        background: poster,
+        genres: ['Sports'],
+        originalTitle: `Channel ${i}`,
+      }) as MetaPreview;
+    const channels = Array.from({ length: 7926 }, (_, i) => ({
+      meta: listed(i),
+      number: String(i + 1),
+    }));
+    const programmes = Array.from({ length: 4344 }, (_, i) => {
+      const meta = listed(i % 1800);
+      return {
+        channel: meta,
+        channelMeta: { ...meta },
+        catchup: false,
+        programme: {
+          id: `prog-${i}`,
+          title: `Team ${i} vs Team ${i + 1}`,
+          start: now + i * 1000,
+          end: now + i * 1000 + 7_200_000,
+          overview,
+          image,
+          genres: ['Sports', 'Football'],
+          cast: [],
+          directors: [],
+        },
+      };
+    });
+    const fat = {
+      from: now,
+      to: now + 86_400_000,
+      builtAt: now,
+      partial: false,
+      channels,
+      programmes,
+    } satisfies SportsGuideSnapshot;
+    const slim = slimSportsGuide(fat);
+    const slimBytes = Buffer.byteLength(JSON.stringify(slim), 'utf8');
+    assert.equal(slim.channels.length, 1800);
+    assert.equal(slim.programmes.length, 4344);
+    assert.equal(slimBytes > 7_000_000, true);
+    await storeSportsGuideForTest('scale', slim);
+    const largest = sportsGuideStoredBytes('scale', slim.from, slim.to) ?? 0;
+    const total = sportsGuideStoredTotal('scale', slim.from, slim.to) ?? 0;
+    assert.equal(largest < 1_500_000, true);
+    assert.equal(largest < 2_000_000, true);
+    dropSportsGuideMemoryForTest();
+    const restored = await peekSportsGuide('scale', slim.from, slim.to, now);
+    assert.equal(
+      restored?.programmes.length,
+      4344,
+      `restored ${restored?.programmes.length ?? 'missing'} largest ${largest}`
+    );
+    assert.equal(restored?.channels.length, 1800);
+    assert.equal(
+      expandSportsGuide(compactSportsGuide(slim)).programmes[0]?.channel.id,
+      slim.programmes[0]?.channel.id
+    );
+    assert.equal(total > largest, true);
+    await resetSportsGuideState();
+  });
+
+  it('builds a cold production-sized guide in under 15 seconds', async () => {
+    await initDb(
+      appConfig.bootstrap.databaseUri ?? 'sqlite://./data/db.sqlite'
+    );
+    await initialiseConfig();
+    await resetSportsGuideState();
+    const channelCount = 7926;
+    const pageSize = 100;
+    const delayMs = 25;
+    const catalog = {
+      type: 'tv',
+      id: 'live',
+      name: 'Live',
+      extra: [{ name: 'skip' }, { name: 'date' }, { name: 'ids' }],
+    };
+    const metas = Array.from({ length: channelCount }, (_, i) => ({
+      id: `ch${i}`,
+      type: 'tv',
+      name: i < 4344 ? `Sports ${i}` : `Channel ${i}`,
+      genres: i < 4344 ? ['Sports'] : ['Entertainment'],
+    }));
+    let catalogCalls = 0;
+    const engine = {
+      getUserData: () => ({ uuid: 'scale-user' }),
+      getCatalogs: () => [catalog],
+      getCatalog: async (_type: string, _id: string, extras?: string) => {
+        catalogCalls += 1;
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        const params = new URLSearchParams(extras ?? '');
+        const skip = Number(params.get('skip') ?? 0);
+        const date = params.get('date');
+        const ids = params.get('ids')?.split(',').filter(Boolean);
+        const source = ids?.length
+          ? metas.filter((meta) => ids.includes(meta.id))
+          : metas.slice(skip, skip + pageSize);
+        return {
+          data: source.map((meta) => ({
+            ...meta,
+            ...(date
+              ? {
+                  videos: [
+                    {
+                      id: `${meta.id}-${date}`,
+                      title:
+                        meta.genres?.[0] === 'Sports'
+                          ? `Team ${meta.id} vs United`
+                          : 'Evening News',
+                      startTime: new Date(now + 3_600_000).toISOString(),
+                      endTime: new Date(now + 7_200_000).toISOString(),
+                      genres: meta.genres,
+                    },
+                  ],
+                }
+              : {}),
+          })),
+        };
+      },
+      getMeta: async () => ({ data: null }),
+    } as unknown as AIOStreams;
+    assert.equal(engine.getCatalogs().length, 1);
+    const listed = await listAllChannels(engine, 'scale-build');
+    assert.equal(listed.length, channelCount, `listed ${listed.length}`);
+    const started = Date.now();
+    const snapshot = await buildSportsGuide(
+      engine,
+      'scale-build',
+      now,
+      now + 86_400_000
+    );
+    const ms = Date.now() - started;
+    assert.equal(
+      snapshot.channels.length > 0,
+      true,
+      `channels ${snapshot.channels.length} programmes ${snapshot.programmes.length} calls ${catalogCalls} ms ${ms}`
+    );
+    assert.equal(snapshot.programmes.length, 4344);
+    assert.equal(ms < 15_000, true);
+    assert.equal(catalogCalls > 0, true);
+    await resetSportsGuideState();
   });
 
   it('remembers a requested window and forgets one nobody has opened', async () => {

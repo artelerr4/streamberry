@@ -172,7 +172,9 @@ export function sportsGuideWindow(
 }
 const PROGRAMME_BATCH = 80;
 /** Background prepare: a few guide batches at a time, still below a burst of Live TV pages. */
-const PROGRAMME_CONCURRENCY = 4;
+const PROGRAMME_CONCURRENCY = 8;
+/** Stay well under the default 2 MB cache value limit. */
+const SPORTS_GUIDE_CHUNK_BYTES = 1_200_000;
 const MAX_REFRESH_PER_RUN = 2;
 
 export interface SportsGuideProgramme {
@@ -198,19 +200,18 @@ export interface SportsGuideWindow {
   lastAccess: number;
 }
 
-const snapshots = Cache.getInstance<string, SportsGuideSnapshot>(
-  'jellyfin-sports-guide',
-  2_000,
-  'sql',
-  { clone: false }
-);
+const snapshots = Cache.getInstance<
+  string,
+  SportsGuideSnapshot | CompactSportsGuide | CompactSportsProgramme[]
+>('jellyfin-sports-guide', 2_000, 'sql', { clone: false });
 
 /** Same-process copy. The SQL cache refuses a value over `cache.maxValueBytes`. */
 const memory = new Map<string, SportsGuideSnapshot>();
 const building = new Map<string, Promise<SportsGuideSnapshot>>();
 
-/** Bytes of the last snapshot written for a key, for tests and logs. */
+/** Largest cache value written for a key, for tests and logs. */
 const storedBytes = new Map<string, number>();
+const storedTotals = new Map<string, number>();
 const windows = new Map<string, SportsGuideWindow>();
 
 export const sportsGuideKey = (scope: string, from: number, to: number) =>
@@ -267,6 +268,7 @@ function pruneSportsGuideMemory(now = Date.now()): void {
     if (now - snapshot.builtAt <= ttlMs) continue;
     memory.delete(key);
     storedBytes.delete(key);
+    storedTotals.delete(key);
   }
 }
 
@@ -281,8 +283,12 @@ export async function peekSportsGuide(
   const local = memory.get(key);
   if (local) return local;
   const cached = await snapshots.get(key).catch(() => undefined);
-  if (cached) memory.set(key, cached);
-  return cached;
+  const snapshot =
+    cached && !Array.isArray(cached)
+      ? await expandStoredSportsGuide(key, cached)
+      : undefined;
+  if (snapshot) memory.set(key, snapshot);
+  return snapshot;
 }
 
 export function sportsGuideStoredBytes(
@@ -291,6 +297,14 @@ export function sportsGuideStoredBytes(
   to: number
 ): number | undefined {
   return storedBytes.get(sportsGuideKey(scope, from, to));
+}
+
+export function sportsGuideStoredTotal(
+  scope: string,
+  from: number,
+  to: number
+): number | undefined {
+  return storedTotals.get(sportsGuideKey(scope, from, to));
 }
 
 /** Keep only the channels and programme fields the Sports page reads. */
@@ -330,6 +344,113 @@ export function slimSportsGuide(
       },
     })),
   };
+}
+
+interface CompactSportsProgramme {
+  channel: string;
+  catchup: boolean;
+  programme: Programme;
+}
+
+interface CompactSportsGuide {
+  v: 2;
+  from: number;
+  to: number;
+  builtAt: number;
+  partial: boolean;
+  channels: ListedChannel[];
+  programmes: CompactSportsProgramme[];
+  chunks?: number;
+}
+
+const channelKeyOf = (meta: { type: string; id: string }) =>
+  `${meta.type}|${meta.id}`;
+
+/** Store each channel once. Repeating its artwork on every programme made a production day about 8 MB. */
+export function compactSportsGuide(
+  snapshot: SportsGuideSnapshot
+): CompactSportsGuide {
+  const slim = slimSportsGuide(snapshot);
+  return {
+    v: 2,
+    from: slim.from,
+    to: slim.to,
+    builtAt: slim.builtAt,
+    partial: slim.partial,
+    channels: slim.channels,
+    programmes: slim.programmes.map((entry) => ({
+      channel: channelKeyOf(entry.channel),
+      catchup: entry.catchup,
+      programme: entry.programme,
+    })),
+  };
+}
+
+export function expandSportsGuide(
+  stored: CompactSportsGuide
+): SportsGuideSnapshot {
+  const byKey = new Map(
+    stored.channels.map((listed) => [channelKeyOf(listed.meta), listed.meta])
+  );
+  return {
+    from: stored.from,
+    to: stored.to,
+    builtAt: stored.builtAt,
+    partial: stored.partial,
+    channels: stored.channels,
+    programmes: stored.programmes.flatMap((entry) => {
+      const meta = byKey.get(entry.channel);
+      if (!meta) return [];
+      return [
+        {
+          channel: meta,
+          channelMeta: meta,
+          catchup: entry.catchup,
+          programme: entry.programme,
+        },
+      ];
+    }),
+  };
+}
+
+function chunkProgrammes(
+  programmes: CompactSportsProgramme[]
+): CompactSportsProgramme[][] {
+  const chunks: CompactSportsProgramme[][] = [];
+  let current: CompactSportsProgramme[] = [];
+  let bytes = 2;
+  for (const programme of programmes) {
+    const size = Buffer.byteLength(JSON.stringify(programme), 'utf8') + 1;
+    if (current.length && bytes + size > SPORTS_GUIDE_CHUNK_BYTES) {
+      chunks.push(current);
+      current = [];
+      bytes = 2;
+    }
+    current.push(programme);
+    bytes += size;
+  }
+  if (current.length || chunks.length === 0) chunks.push(current);
+  return chunks;
+}
+
+const chunkKey = (key: string, index: number) => `${key}|p|${index}`;
+
+async function expandStoredSportsGuide(
+  key: string,
+  cached: SportsGuideSnapshot | CompactSportsGuide
+): Promise<SportsGuideSnapshot | undefined> {
+  if (!('v' in cached) || cached.v !== 2) return cached as SportsGuideSnapshot;
+  const compact = cached as CompactSportsGuide;
+  if (!compact.chunks || compact.chunks <= 1) return expandSportsGuide(compact);
+  const parts = await snapshots
+    .getMany(Array.from({ length: compact.chunks }, (_, i) => chunkKey(key, i)))
+    .catch(() => []);
+  if (parts.length !== compact.chunks || parts.some((part) => !part))
+    return undefined;
+  const programmes = parts.flatMap(
+    (part) => (part as unknown as CompactSportsProgramme[]) ?? []
+  );
+  return expandSportsGuide({ ...compact, programmes });
 }
 
 function slimMeta(meta: MetaPreview): MetaPreview {
@@ -533,15 +654,54 @@ async function writeSportsGuide(
 ): Promise<void> {
   const slim = slimSportsGuide(snapshot);
   const key = sportsGuideKey(scope, slim.from, slim.to);
-  const bytes = Buffer.byteLength(JSON.stringify(slim), 'utf8');
+  const compact = compactSportsGuide(slim);
+  const chunks = chunkProgrammes(compact.programmes);
+  const header: CompactSportsGuide = {
+    ...compact,
+    programmes: chunks.length === 1 ? chunks[0] : [],
+    ...(chunks.length > 1 ? { chunks: chunks.length } : {}),
+  };
+  const headerBytes = Buffer.byteLength(JSON.stringify(header), 'utf8');
+  const chunkBytes = chunks.map((chunk) =>
+    Buffer.byteLength(JSON.stringify(chunk), 'utf8')
+  );
+  const largest = Math.max(headerBytes, ...chunkBytes);
+  const total =
+    headerBytes +
+    (chunks.length > 1 ? chunkBytes.reduce((sum, n) => sum + n, 0) : 0);
   pruneSportsGuideMemory();
-  storedBytes.set(key, bytes);
+  storedBytes.set(key, largest);
+  storedTotals.set(key, total);
   memory.set(key, slim);
   logger.info(
-    { scope, bytes, programmes: slim.programmes.length },
+    {
+      scope,
+      bytes: largest,
+      total,
+      chunks: chunks.length,
+      programmes: slim.programmes.length,
+    },
     'stored sports guide'
   );
-  await snapshots.set(key, slim, SPORTS_GUIDE_TTL).catch(() => undefined);
+  await snapshots
+    .set(key, header as unknown as SportsGuideSnapshot, SPORTS_GUIDE_TTL)
+    .catch(() => undefined);
+  if (chunks.length > 1) {
+    await Promise.all(
+      chunks.map((chunk, index) =>
+        snapshots
+          .set(
+            chunkKey(key, index),
+            chunk as unknown as SportsGuideSnapshot,
+            SPORTS_GUIDE_TTL
+          )
+          .catch(() => undefined)
+      )
+    );
+  }
+  // SQL writes sit in a buffer for up to 2 seconds. Flush so a restart
+  // right after a build can read the prepared day.
+  await snapshots.flush().catch(() => undefined);
 }
 
 async function storeSportsGuide(
@@ -698,6 +858,11 @@ export async function storeSportsGuideForTest(
   await writeSportsGuide(scope, snapshot);
 }
 
+/** Test helper: drop the in-process copy and read the SQL chunks again. */
+export function dropSportsGuideMemoryForTest(): void {
+  memory.clear();
+}
+
 /** Test helper: drop the SQL copy and leave the in-process copy. */
 export async function clearSportsGuideSqlForTest(): Promise<void> {
   await snapshots.clear().catch(() => undefined);
@@ -709,5 +874,6 @@ export async function resetSportsGuideState(): Promise<void> {
   building.clear();
   memory.clear();
   storedBytes.clear();
+  storedTotals.clear();
   await snapshots.clear().catch(() => undefined);
 }
