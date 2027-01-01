@@ -1,5 +1,6 @@
 import { pageRtl } from '@/lib/direction';
 import type { Direction } from './focus';
+import { openedFromPage } from './origin';
 
 /** A side a `data-nav-*` mark names; `start` and `end` follow the page's direction. */
 export function navSide(value: string | undefined): Direction | undefined {
@@ -10,12 +11,14 @@ export function navSide(value: string | undefined): Direction | undefined {
 
 /**
  * From a page the navigation leads to, its entry there, which Back moves onto
- * first; `data-nav-back` marks the way it lies from the page.
+ * first; `data-nav-back` marks the way it lies from the page. A page another
+ * page opened goes straight back to it.
  */
 export function navigationBack(): {
   entry: HTMLElement;
   dir: Direction;
 } | null {
+  if (openedFromPage()) return null;
   // Narrow windows hide some navigations, and a TV with the TV layout off
   // keeps both a sidebar and a bottom bar in the tree. Take the first that
   // is actually shown and still holds a visible current entry.

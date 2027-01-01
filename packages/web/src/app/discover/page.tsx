@@ -13,6 +13,7 @@ import {
 } from '@/lib/jellyfin/queries';
 import { useInView } from '@/hooks/use-in-view';
 import { navigate, to } from '@/lib/paths';
+import { genreName } from '@/lib/format';
 import { lastCatalog, rememberCatalog } from '@/lib/settings';
 import { displayCatalogName, isCollectionCatalog } from '@/lib/catalog-browse';
 import { useFeature, useServerInfo } from '@/lib/jellyfin/server-info';
@@ -142,7 +143,7 @@ function GenreFilter({
             ...(withAll ? [{ value: ALL, label: t`All` }] : []),
             ...genres.map((g) => ({
               value: g.Name ?? '',
-              label: g.Name ?? '',
+              label: genreName(g.Name ?? ''),
             })),
           ],
         },

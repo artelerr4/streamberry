@@ -17,7 +17,6 @@ msgstr "(tu)"
 
 #. placeholder {0}: badges.length
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "{0, plural, one {# badge of your own} other {# badges of your own}}"
 msgstr "{badgeCount, plural, one {# insignă proprie} other {# insigne proprii}}"
 
@@ -42,7 +41,6 @@ msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# minut} other {# minute}}"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "{count, plural, one {# pack} other {# packs}}"
 msgstr "{packCount, plural, one {# pachet} other {# pachete}}"
 
@@ -51,7 +49,6 @@ msgid "{count, plural, one {# second} other {# seconds}}"
 msgstr "{count, plural, one {# secundă} other {# secunde}}"
 
 #: src/features/player/options.tsx
-#, fuzzy
 msgid "{count, plural, one {# subtitle} other {# subtitles}}"
 msgstr "{count, plural, one {# titlu} other {# titluri}}"
 
@@ -80,7 +77,6 @@ msgid "{count, plural, one {Trailer} other {Trailers}}"
 msgstr "{count, plural, one {Trailer} other {Trailere}}"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "{down} ({downloaded} in all)"
 msgstr "{downloaded} descărcat"
 
@@ -166,7 +162,6 @@ msgid "{key} is taken by {taken}"
 msgstr "{key} e luat de {taken}"
 
 #: src/components/filter-bar.tsx
-#, fuzzy
 msgid "{label}: {shown}"
 msgstr "Acum: {shown}"
 
@@ -200,12 +195,10 @@ msgid "{movies} and {episodes} watched"
 msgstr "{movies} și {episodes} văzute"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "{n, plural, one {# badge} other {# badges}}"
 msgstr "{count, plural, one {# insignă} other {# insigne}}"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "{n, plural, one {# quick filter} other {# quick filters}}"
 msgstr "{count, plural, one {S-a adăugat # filtru rapid} other {S-au adăugat # filtre rapide}}"
 
@@ -214,7 +207,6 @@ msgid "{n, plural, one {After # episode} other {After # episodes}}"
 msgstr "{n, plural, one {După # episod} other {După # episoade}}"
 
 #: src/features/community/browser.tsx
-#, fuzzy
 msgid "{name} added"
 msgstr "Data adăugării"
 
@@ -244,7 +236,6 @@ msgid "{network} (not connected)"
 msgstr ""
 
 #: src/components/media/episodes.tsx
-#, fuzzy
 msgid "{number}. {name}"
 msgstr "{name} al tău"
 
@@ -289,7 +280,6 @@ msgid "{s}%"
 msgstr "{s}%"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "{seconds} s ({bytes})"
 msgstr "{seconds}s în urmă"
 
@@ -353,7 +343,6 @@ msgstr ""
 
 #. Each {name} is written in the player link as it is here.
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "{url} is the stream address, {encodedUrl} the same address URL-encoded, {scheme} its scheme, {filename} the file's name, {subtitles} each external subtitle (its parameter repeats per file), {srt} the one your settings start with, as SRT, {title} the title with the episode, {position} the second to start at ({positionMs} in milliseconds), and {returnUrl} a link back here for a player that reports where it stopped. Values other than {url} are URL-encoded. After intent://, {url} goes without its scheme."
 msgstr "{url} este adresa fluxului, {encodedUrl} este aceeași adresă codificată pentru URL, {scheme} este protocolul acesteia, {filename} este numele fișierului, {subtitles} reprezintă fiecare subtitrare externă (parametrul se repetă pentru fiecare fișier), {title} este titlul împreună cu episodul, {position} este secunda de la care începe redarea ({positionMs} în milisecunde), iar {returnUrl} este un link înapoi către această pagină, folosit de un player care transmite poziția la care s-a oprit redarea. Toate valorile, cu excepția lui {url}, sunt codificate pentru URL. După intent://, {url} este inclus fără protocol."
 
@@ -506,6 +495,10 @@ msgstr "Un server de retransmisie administrat de altcineva, destinat utilizatori
 msgid "A remote's or gamepad's buttons work too."
 msgstr "Butoanele telecomenzii sau ale gamepad-ului funcționează și ele."
 
+#: src/app/settings/browsing.tsx
+msgid "A row with more ends with a card that opens the whole library in Discover."
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "A set time before the end."
 msgstr "Un interval de timp stabilit înainte de final."
@@ -554,6 +547,16 @@ msgstr "Cont"
 msgid "Account and server"
 msgstr "Cont și server"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Action"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Action & Adventure"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Actions"
 msgstr "Acțiuni"
@@ -593,7 +596,6 @@ msgid "Add a filter"
 msgstr "Adaugă un filtru"
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Add a font"
 msgstr "Adaugă un filtru"
 
@@ -661,7 +663,6 @@ msgid "Added to {name}"
 msgstr "Adăugat în {name}"
 
 #: src/app/settings/account.tsx
-#, fuzzy
 msgid "Addons, catalogs and profiles are set up on the configuration page."
 msgstr "Addon-urile, cataloagele și utilizatorii se configurează din pagina de configurare."
 
@@ -670,7 +671,6 @@ msgid "Address"
 msgstr "Adresă"
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Address of a CSS file"
 msgstr "Adaugă un filtru"
 
@@ -686,6 +686,11 @@ msgstr "Reclame"
 msgid "Advanced"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Adventure"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Ahead"
 msgstr ""
@@ -698,10 +703,15 @@ msgstr "Difuzare"
 msgid "Airs {day} · {until}"
 msgstr "Difuzare {day} · {until}"
 
+#: src/app/item/_components/header.tsx
+msgid "airs {until}"
+msgstr "Difuzare {day} · {until}"
+
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/home/based-on-you.tsx
+#: src/app/settings/browsing.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
@@ -759,7 +769,6 @@ msgid "Always shows subtitles, in your language when the version has them."
 msgstr "Afișează întotdeauna subtitrări, în limba ta când versiunea le are."
 
 #: src/app/settings/audio.tsx
-#, fuzzy
 msgid "An audio track you pick plays again the next time you watch that title, and in a show's other episodes. Picking what the settings above would play forgets it."
 msgstr "O pistă audio aleasă în timp ce urmărești un serial stabilește limba pentru celelalte episoade ale acestuia. Dacă schimbi setările de mai sus, această alegere se pierde."
 
@@ -771,6 +780,16 @@ msgstr "Aplicația Android"
 #: src/app/settings/player.tsx
 msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
 msgstr "Playerul propriu de la Android, care consumă mai puțină baterie: ecranul afișează videoclipul așa cum îl decodează dispozitivul, la rata de cadre a videoclipului. Redă videoclipuri pe care dispozitivul le poate decoda. Subtitrările formatate arată ca în fișierul mpv."
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Animation"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Anime"
+msgstr ""
 
 #: src/app/settings/player.tsx
 #: src/lib/input/actions.ts
@@ -1018,6 +1037,11 @@ msgstr "La valori negative, sunetul este redat mai devreme pentru a compensa în
 msgid "Bigger subtitles"
 msgstr "Subtitrări mai mari"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Biography"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Bitrate"
 msgstr ""
@@ -1083,7 +1107,6 @@ msgid "Brightness {percent}%"
 msgstr "Luminozitate {percent}%"
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Brightness over HDR video"
 msgstr "Luminozitate {percent}%"
 
@@ -1271,12 +1294,10 @@ msgid "Choose"
 msgstr "Alege"
 
 #: src/app/link/page.tsx
-#, fuzzy
 msgid "Choose a file"
 msgstr "Alege un server"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Choose a network"
 msgstr "Alege un server"
 
@@ -1290,7 +1311,6 @@ msgstr "Alege o versiune"
 
 #: src/features/downloads/choose-episodes.tsx
 #: src/features/downloads/download-button.tsx
-#, fuzzy
 msgid "Choose episodes"
 msgstr "Arată episoadele"
 
@@ -1359,18 +1379,21 @@ msgid "Colour"
 msgstr "Culoare"
 
 #: src/app/settings/theme.tsx
-#, fuzzy
 msgid "Colours"
 msgstr "Culoare"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Colours, glass and custom CSS"
 msgstr "Culori și CSS personalizat"
 
 #: src/app/settings/browsing.tsx
 msgid "Combine movie and show results"
 msgstr "Combină rezultatele pentru filme și seriale"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Comedy"
+msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Coming Soon"
@@ -1382,7 +1405,6 @@ msgid "Commentary"
 msgstr "Comentariu"
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Community, version {version}"
 msgstr "Se descarcă versiunea {version}…"
 
@@ -1424,12 +1446,10 @@ msgid "Connected to Discord."
 msgstr "Conectat la Discord."
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Connecting to peers…"
 msgstr "Se reconectează la sesiunea Watch party…"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Connecting to the usenet servers…"
 msgstr "Se reconectează la sesiunea Watch party…"
 
@@ -1438,7 +1458,6 @@ msgid "Connection lost"
 msgstr "Conexiune pierdută"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Connections"
 msgstr "Conexiune pierdută"
 
@@ -1455,7 +1474,6 @@ msgid "Continue watching"
 msgstr "Continuă vizionarea"
 
 #: src/lib/format.ts
-#, fuzzy
 msgid "Continuing"
 msgstr "Continuă"
 
@@ -1693,7 +1711,7 @@ msgstr "Distribuție"
 #: src/app/settings/about.tsx
 msgctxt "Projects the app is built on"
 msgid "Credits"
-msgstr "Distribuție"
+msgstr ""
 
 #: src/app/settings/playback.tsx
 msgid "Credits that end an episode are left to the next episode prompt when it shows."
@@ -1702,6 +1720,11 @@ msgstr "Creditele de la finalul episodului sunt incluse în timpul de așteptare
 #: src/components/media/people.tsx
 msgid "Crew"
 msgstr "Echipă"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Crime"
+msgstr ""
 
 #: src/app/settings/theme.tsx
 msgid "Crimson"
@@ -1760,7 +1783,6 @@ msgid "Day"
 msgstr "Zi"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Decodes nearly any video, in software where the device has no decoder for it. Takes your mpv.conf, under mpv below."
 msgstr "Decodează aproape orice videoclip, în software, atunci când dispozitivul nu are un decodor pentru el. Preia fișierul tău mpv.conf din Aplicația Android."
 
@@ -1921,6 +1943,11 @@ msgstr "Ancorat"
 msgid "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
 msgstr "Andocat îl păstrează într-o coloană separată. Plutitor îl afișează deasupra paginii, puțin retras de la margine. Butonul din colț îl restrânge la un buton în colțul de sus al paginii curente, care deschide întregul meniu."
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Documentary"
+msgstr ""
+
 #: src/features/player/options.tsx
 msgid "Doesn't match the video's own subtitles"
 msgstr "Nu corespunde subtitrărilor proprii ale videoclipului"
@@ -1994,7 +2021,6 @@ msgid "Downloading"
 msgstr "Se descarcă"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Downloading the start…"
 msgstr "Te alături sesiunii Watch party…"
 
@@ -2021,6 +2047,11 @@ msgstr "Descărcări simultane"
 #: src/app/settings/downloads.tsx
 msgid "Downloads wait for Wi-Fi or another unmetered network rather than use mobile data."
 msgstr "Descărcările așteaptă Wi-Fi sau o altă rețea fără limită de date, în loc să folosească datele mobile."
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Drama"
+msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "Draw subtitles on the graphics card"
@@ -2061,7 +2092,6 @@ msgid "Edit"
 msgstr "Editează"
 
 #: src/features/player/options.tsx
-#, fuzzy
 msgid "Embedded"
 msgstr "Data adăugării"
 
@@ -2205,6 +2235,16 @@ msgstr "Estompare"
 msgid "Failed"
 msgstr "Eșuat"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Family"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Fantasy"
+msgstr ""
+
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/input/keys.ts
 msgid "Fast forward"
@@ -2271,7 +2311,6 @@ msgid "Finding a version…"
 msgstr "Se caută o versiune…"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Finding peers…"
 msgstr "Se caută o versiune…"
 
@@ -2320,7 +2359,6 @@ msgid "Font"
 msgstr "Font"
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Font file"
 msgstr "Importă"
 
@@ -2353,7 +2391,6 @@ msgid "Frame timings"
 msgstr "Sincronizarea cadrelor"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "From the cache"
 msgstr "De la început"
 
@@ -2376,6 +2413,11 @@ msgstr "Complet"
 #: src/lib/input/actions.ts
 msgid "Full screen"
 msgstr "Ecran complet"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Game Show"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "General"
@@ -2544,13 +2586,17 @@ msgstr "Ascunde codul QR"
 msgid "Hide, reorder, rename and group channels for this profile only. Other people on this server keep their own lineup."
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "History"
+msgstr ""
+
 #. Holding the next key down, as in Hold + Enter
 #: src/lib/input/keys.ts
 msgid "Hold"
 msgstr "Ține apăsat"
 
 #: src/app/settings/_components/gesture-settings.tsx
-#, fuzzy
 msgid "Hold to speed up"
 msgstr "Viteza menținută"
 
@@ -2567,12 +2613,20 @@ msgid "Home and libraries"
 msgstr "Pagina principală și biblioteci"
 
 #: src/app/settings/page.tsx
-#, fuzzy
+msgid "Home, posters and episodes"
+msgstr "Limba, pagina principală, grilele și episoadele"
+
+#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr "Limba, pagina principală, grilele și episoadele"
 
 #: src/app/settings/theme.tsx
 msgid "Home, search and catalogs"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Horror"
 msgstr ""
 
 #: src/features/party/in-party.tsx
@@ -2652,7 +2706,6 @@ msgid "Import a collection"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Import a file"
 msgstr "Importă"
 
@@ -2727,7 +2780,6 @@ msgid "Invite link copied"
 msgstr "Link de invitație copiat"
 
 #: src/lib/hosts/shell/ios.ts
-#, fuzzy
 msgid "iOS app"
 msgstr "Altă aplicație"
 
@@ -2842,6 +2894,11 @@ msgstr "Taste, telecomenzi și gamepad-uri"
 msgid "Kids"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Kids"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Label"
 msgstr "Etichetă"
@@ -2858,7 +2915,6 @@ msgid "Language and how subtitles look"
 msgstr "Limba și cum arată subtitrările"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Language and navigation"
 msgstr "Limba și ieșirea"
 
@@ -2946,7 +3002,6 @@ msgid "Link a pack someone shares, in this app's format or the one Fusion and Nu
 msgstr "Adaugă un link către un pachet partajat de altcineva, în formatul acestei aplicații sau în formatul folosit de Fusion și Nuvio. Pachetul se actualizează automat odată cu modificările făcute de autor."
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "Link quick filters someone shares. They stay up to date with their author's changes."
 msgstr "Adaugă un link către un pachet partajat de altcineva, în formatul acestei aplicații sau în formatul folosit de Fusion și Nuvio. Pachetul se actualizează automat odată cu modificările făcute de autor."
 
@@ -3047,7 +3102,6 @@ msgid "Main"
 msgstr "Principal"
 
 #: src/app.tsx
-#, fuzzy
 msgid "Manage servers"
 msgstr "Schimbă serverul"
 
@@ -3139,7 +3193,6 @@ msgid "Missing"
 msgstr "Lipsă"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Missing data"
 msgstr "Lipsă"
 
@@ -3219,7 +3272,6 @@ msgid "Movies"
 msgstr "Filme"
 
 #: src/app/search/page.tsx
-#, fuzzy
 msgid "Movies, shows, people or a link"
 msgstr "Filme, seriale și persoane"
 
@@ -3236,13 +3288,22 @@ msgid "mpv draws the video, with your mpv.conf and shaders."
 msgstr "mpv afișează videoclipul, cu mpv.conf și shaderele tale."
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "mpv inside this window, with this app's controls and playback settings. Your own mpv.conf, scripts and shaders work here too: put them in its mpv folder, under mpv below."
 msgstr "mpv în această fereastră, cu comenzile și setările de redare ale aplicației. Funcționează și propriul tău mpv.conf, scripturile și shaderele: pune-le în folderul mpv din Aplicația desktop."
 
 #: src/app/settings/player.tsx
 msgid "mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv."
 msgstr "mpv.conf, input.conf, scripturile și shaderele din acest folder se aplică la mpv integrat."
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Music"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Musical"
+msgstr ""
 
 #: src/features/player/picture-in-picture.tsx
 #: src/features/player/volume.tsx
@@ -3253,6 +3314,11 @@ msgstr "Fără sunet"
 #: src/lib/input/keys.ts
 msgid "Mute key"
 msgstr "Tasta de dezactivare a sunetului"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Mystery"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 #: src/components/media/sort-picker.tsx
@@ -3265,7 +3331,6 @@ msgid "Navigation"
 msgstr "Navigare"
 
 #: src/app/sign-in/page.tsx
-#, fuzzy
 msgid "Needed to switch to this profile."
 msgstr "Necesar pentru a trece la acest utilizator."
 
@@ -3278,7 +3343,6 @@ msgid "Netflix"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Network"
 msgstr "Grafică"
 
@@ -3304,6 +3368,11 @@ msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "New Release Series"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "News"
 msgstr ""
 
 #: src/features/player/controls.tsx
@@ -3443,7 +3512,6 @@ msgid "No party has that code on {relay}."
 msgstr "Nicio sesiune Watch party nu are acel cod pe {relay}."
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "No peer has the part being played"
 msgstr "Nicio sesiune Watch party nu are acel cod pe {relay}."
 
@@ -3452,7 +3520,6 @@ msgid "No peer sent the torrent's details"
 msgstr ""
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "No peers found"
 msgstr "Nu s-a găsit nicio versiune redabilă"
 
@@ -3469,7 +3536,6 @@ msgid "No server answered at that address."
 msgstr "Niciun server nu a răspuns la acea adresă."
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "No setting matches."
 msgstr "Nimic nu corespunde."
 
@@ -3478,7 +3544,6 @@ msgid "No subtitles were found in that file"
 msgstr "Nu s-au găsit subtitrări în acel fișier"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "No usenet server could be reached"
 msgstr "Celălalt dispozitiv nu a putut fi contactat"
 
@@ -3651,7 +3716,6 @@ msgid "Nowhere"
 msgstr "Nicăieri"
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "NZB links can't play in the app yet."
 msgstr "Acest trailer nu poate fi redat în aplicație."
 
@@ -3704,7 +3768,6 @@ msgid "Older ones wait for the server instead. Without a connection, everything 
 msgstr "Versiunile mai vechi așteaptă răspunsul serverului. Fără conexiune la internet, sunt afișate toate elementele salvate."
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "On"
 msgstr "Deschide"
 
@@ -3721,7 +3784,6 @@ msgid "On home and in the navigation"
 msgstr ""
 
 #: src/app/settings/browsing.tsx
-#, fuzzy
 msgid "On home while the hero rotates, in search and in grids. Under a mouse a card pops out; with a keyboard or remote it opens out to its details."
 msgstr "Pe pagina principală, în timpul schimbării automate a imaginii principale și în grile. În grilă, cardul indicat de cursor se mărește în afara rândului, astfel încât cardurile alăturate să rămână pe loc."
 
@@ -3740,6 +3802,10 @@ msgstr "Pe acest server"
 #: src/app/settings/interface.tsx
 msgid "On wide screens"
 msgstr "Pe ecrane late"
+
+#: src/app/servers/page.tsx
+msgid "On your network"
+msgstr ""
 
 #: src/components/shell/usage-stats.tsx
 msgid "Once a day, the app sends an anonymous count with your type of device, system, app version, language, and country and region. Nothing that identifies you or what you watch is kept."
@@ -3762,7 +3828,6 @@ msgid "One network only"
 msgstr ""
 
 #: src/lib/subtitles/font-file.ts
-#, fuzzy
 msgid "Only .ttf and .otf fonts can be added"
 msgstr "Se pot adăuga doar fișiere {names}"
 
@@ -3843,7 +3908,6 @@ msgid "Open playlist"
 msgstr "Deschide lista de redare"
 
 #: src/app/link/page.tsx
-#, fuzzy
 msgid "Open settings"
 msgstr "Setările aplicației"
 
@@ -3852,7 +3916,6 @@ msgid "Open the app's downloads"
 msgstr "Deschide descărcările aplicației"
 
 #: src/components/shell/link-code.tsx
-#, fuzzy
 msgid "Open this on another device"
 msgstr "Redă pe alt dispozitiv"
 
@@ -3941,7 +4004,6 @@ msgid "Other pages, such as settings"
 msgstr ""
 
 #: src/app/sign-in/page.tsx
-#, fuzzy
 msgid "Other profile"
 msgstr "Altă aplicație"
 
@@ -4042,7 +4104,6 @@ msgid "Paste badges as JSON to add them to yours, or paste a pack's address to l
 msgstr "Lipește insigne ca JSON pentru a le adăuga la ale tale sau lipește adresa unui pachet pentru a-l lega."
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "Paste quick filters as JSON to add them to yours, or paste a pack's address to link it."
 msgstr "Lipește insigne ca JSON pentru a le adăuga la ale tale sau lipește adresa unui pachet pentru a-l lega."
 
@@ -4159,7 +4220,6 @@ msgid "Picture: {label}"
 msgstr "Imagine: {label}"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Piece size"
 msgstr "Dimensiunea cache-ului"
 
@@ -4180,7 +4240,6 @@ msgid "PIN or password"
 msgstr "PIN sau parolă"
 
 #: src/app/settings/_components/gesture-settings.tsx
-#, fuzzy
 msgid "Pinch to fill the screen"
 msgstr "Ieși din ecran complet"
 
@@ -4217,7 +4276,6 @@ msgid "Play by themselves"
 msgstr "Se redă singure"
 
 #: src/app/search/page.tsx
-#, fuzzy
 msgid "Play file"
 msgstr "Redarea a eșuat"
 
@@ -4244,7 +4302,6 @@ msgid "Play it automatically"
 msgstr "Redă-l automat"
 
 #: src/app/search/page.tsx
-#, fuzzy
 msgid "Play link"
 msgstr "Link către player"
 
@@ -4303,17 +4360,14 @@ msgid "Play the version's default track first"
 msgstr "Redă mai întâi pista implicită a versiunii"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Play torrent versions"
 msgstr "Redă prima versiune"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Play torrent versions?"
 msgstr "Redă prima versiune"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Play usenet versions"
 msgstr "Redă versiunile în"
 
@@ -4458,7 +4512,6 @@ msgid "Poster size"
 msgstr "Dimensiunea posterului"
 
 #: src/app/settings/browsing.tsx
-#, fuzzy
 msgid "Posters and grids"
 msgstr "Pagina principală și grile"
 
@@ -4488,14 +4541,13 @@ msgid "Preview"
 msgstr "Previzualizare"
 
 #: src/app/settings/browsing.tsx
-#, fuzzy
 msgid "Preview the card you rest on"
 msgstr "Cardul pe care staționezi"
 
 #: src/app/settings/playback.tsx
 msgctxt "Episode segments showing the next episode"
 msgid "Previews"
-msgstr "Previzualizări"
+msgstr ""
 
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
@@ -4565,12 +4617,10 @@ msgid "QR code"
 msgstr "Cod QR"
 
 #: src/components/shell/link-code.tsx
-#, fuzzy
 msgid "QR code of the address"
 msgstr "Partajează invitația"
 
 #: src/features/party/in-party.tsx
-#, fuzzy
 msgid "QR code of the invite"
 msgstr "Partajează invitația"
 
@@ -4676,6 +4726,11 @@ msgid "Reads and decodes the file itself and draws it on the graphics card, so i
 msgstr "Citește și decodează singur fișierul și îl afișează pe placa grafică, astfel încât redă și formate pe care acest browser nu le poate reda, cum ar fi HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD și DTS. O versiune pe care nu o poate reda ajunge la playerul propriu al browserului."
 
 #: src/lib/format.ts
+msgctxt "genre"
+msgid "Reality"
+msgstr ""
+
+#: src/lib/format.ts
 msgid "Recap"
 msgstr "Recapitulare"
 
@@ -4737,7 +4792,6 @@ msgstr "Lansat"
 
 #: src/app/settings/audio.tsx
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Remember picks"
 msgstr "Reține alegerile pe serial"
 
@@ -4943,6 +4997,11 @@ msgstr "Derulare înapoi"
 msgid "Right"
 msgstr "Dreapta"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Romance"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 msgid "Rotates through featured titles"
 msgstr "Se rotește între titlurile recomandate"
@@ -5033,7 +5092,6 @@ msgid "Saved"
 msgstr "Salvat"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Saved on this device"
 msgstr "Păstrat pe acest dispozitiv."
 
@@ -5070,12 +5128,26 @@ msgid "Saw its subtitle"
 msgstr "A văzut subtitrarea"
 
 #: src/components/shell/link-code.tsx
-#, fuzzy
 msgid "Scan the code with your phone, or open this address in a browser."
 msgstr "Schimbă-le de pe un telefon, un computer sau un browser."
 
 #: src/app/discover/_components/phone.tsx
 msgid "Sci-Fi"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sci-Fi"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sci-Fi & Fantasy"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Science Fiction"
 msgstr ""
 
 #: src/app/item/_components/trailer.tsx
@@ -5122,7 +5194,6 @@ msgid "Search names, summaries and authors"
 msgstr ""
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Search settings"
 msgstr "Se caută"
 
@@ -5144,9 +5215,12 @@ msgid "Season {season}"
 msgstr "Sezonul {season}"
 
 #: src/app/item/_components/seasons.tsx
-#, fuzzy
 msgid "Seasons"
 msgstr "Sezonul {season}"
+
+#: src/components/media/cards.tsx
+msgid "See all"
+msgstr "Selectează tot"
 
 #: src/app/discover/_components/phone.tsx
 msgid "See All"
@@ -5267,7 +5341,6 @@ msgid "Settings"
 msgstr "Setări"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Settings for"
 msgstr "Setări"
 
@@ -5333,7 +5406,6 @@ msgid "Show messages over the video"
 msgstr "Afișează mesajele peste videoclip"
 
 #: src/app/servers/page.tsx
-#, fuzzy
 msgid "Show on the profile picker"
 msgstr "Afișează mesajul"
 
@@ -5608,6 +5680,11 @@ msgstr "Etichete mici pe fiecare versiune pentru ce conține, din pachetele pe c
 msgid "Smaller subtitles"
 msgstr "Subtitrări mai mici"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Soap"
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "Solid"
 msgstr "Solid"
@@ -5664,6 +5741,11 @@ msgstr "Viteză {shown}×"
 msgid "Speed up while held"
 msgstr "Accelerează cât timp este ținut apăsat"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sport"
+msgstr ""
+
 #: src/app/settings/apps.tsx
 msgid "Stable"
 msgstr "Stabil"
@@ -5677,17 +5759,14 @@ msgid "Start on"
 msgstr "Pornește pe"
 
 #: src/app/settings/starting.tsx
-#, fuzzy
 msgid "Start the next after"
 msgstr "Partajează invitația"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Starting"
 msgstr "Se pornește…"
 
 #: src/app/settings/starting.tsx
-#, fuzzy
 msgid "Starting playback"
 msgstr "Pornește o sesiune Watch party"
 
@@ -5708,7 +5787,6 @@ msgid "Startup animation"
 msgstr ""
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "State"
 msgstr "Stare"
 
@@ -5733,7 +5811,6 @@ msgid "Stop"
 msgstr "Oprește"
 
 #: src/features/downloads/choose-episodes.tsx
-#, fuzzy
 msgid "Stop choosing"
 msgstr "Oprește ascultarea"
 
@@ -5747,7 +5824,6 @@ msgstr "Oprește redarea"
 
 #: src/app/settings/about.tsx
 #: src/lib/playback/use-player.ts
-#, fuzzy
 msgid "Stream engine"
 msgstr "Linkul fluxului a fost copiat"
 
@@ -5761,7 +5837,6 @@ msgid "Streaming"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Streaming on this device"
 msgstr "Păstrat pe acest dispozitiv."
 
@@ -5779,7 +5854,6 @@ msgid "Style"
 msgstr "Stil"
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Styled subtitles, common in anime, keep their own fonts and colours unless this is on. Blu-ray and DVD subtitles always keep their look and never grow past their own size. Only in the desktop app."
 msgstr "Subtitrările formatate, frecvente la anime, își păstrează fonturile și culorile dacă această opțiune este oprită. Subtitrările Blu-ray și DVD își păstrează mereu aspectul și dimensiunea. Doar în aplicația desktop."
 
@@ -5859,7 +5933,6 @@ msgid "Subtitles the version marks as default or forced, in your language when i
 msgstr "Subtitrările pe care versiunea le marchează ca implicite sau forțate, în limba ta când le are."
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Subtitles you pick or turn off stay that way the next time you watch that title, and in a show's other episodes. Picking what the settings above would show forgets it."
 msgstr "Subtitrările pe care le alegi sau le oprești în timp ce urmărești un serial rămân așa pentru celelalte episoade ale acestuia. Dacă alegi ce ar afișa setările de mai sus, această alegere se uită."
 
@@ -5879,8 +5952,12 @@ msgstr ""
 msgid "Support Thiatro"
 msgstr "Susține Thiatro"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Suspense"
+msgstr ""
+
 #: src/app/settings/_components/gesture-settings.tsx
-#, fuzzy
 msgid "Swipe across to seek"
 msgstr "Spațiu de folosit"
 
@@ -5899,7 +5976,6 @@ msgstr "Schimbă"
 #: src/app/settings/account.tsx
 #: src/components/media/no-catalogs.tsx
 #: src/components/shell/layout.tsx
-#, fuzzy
 msgid "Switch profile"
 msgstr "Schimbă serverul"
 
@@ -5968,6 +6044,16 @@ msgstr "Tabel"
 msgid "Taken down from the community site"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Talk"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Talk Show"
+msgstr ""
+
 #: src/features/player/lock.tsx
 msgid "Tap to unlock"
 msgstr "Atinge pentru a debloca"
@@ -6007,7 +6093,6 @@ msgid "That did not match. Try again."
 msgstr "Nu s-a potrivit. Încearcă din nou."
 
 #: src/lib/subtitles/font-file.ts
-#, fuzzy
 msgid "That file is not a font"
 msgstr "Fișierul este prea mare"
 
@@ -6122,7 +6207,6 @@ msgid "The app's player and its options, such as starting videos in landscape."
 msgstr "Playerul aplicației și opțiunile lui, cum ar fi pornirea videoclipurilor pe orizontală."
 
 #: src/app/settings/theme.tsx
-#, fuzzy
 msgid "The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages."
 msgstr "Grafica titlului pe care te afli, estompată și întunecată, în spatele paginilor și al listei de versiuni."
 
@@ -6279,7 +6363,6 @@ msgstr "fluxul s-a încheiat prematur"
 
 #. Follows "Playback failed:"
 #: src/lib/playback/failover.ts
-#, fuzzy
 msgid "the stream stalled"
 msgstr "fluxul în direct s-a oprit"
 
@@ -6289,7 +6372,6 @@ msgid "the stream stopped loading"
 msgstr "fluxul s-a oprit din încărcare"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "The stream was closed"
 msgstr "fluxul s-a oprit din încărcare"
 
@@ -6351,7 +6433,6 @@ msgid "There are no badges this app can read at that address."
 msgstr "Nu există insigne pe care le poate citi această aplicație la acea adresă."
 
 #: src/features/versions/quick-filters.ts
-#, fuzzy
 msgid "There are no quick filters this app can read at that address."
 msgstr "Nu există insigne pe care le poate citi această aplicație la acea adresă."
 
@@ -6364,7 +6445,6 @@ msgid "These come before the packs' badges. Badges that share a group are altern
 msgstr "Acestea vin înaintea insignelor din pachete. Insignele care împart un grup sunt alternative: se afișează doar prima care corespunde."
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "These come before the packs' filters."
 msgstr "Un interval de timp stabilit înainte de final."
 
@@ -6442,17 +6522,14 @@ msgid "This Device"
 msgstr ""
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "This device can't play files by their path."
 msgstr "Acest trailer nu poate fi redat în aplicație."
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "This device can't play torrents."
 msgstr "Acest trailer nu poate fi redat în aplicație."
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "This device can't play YouTube links."
 msgstr "Acest trailer nu poate fi redat în aplicație."
 
@@ -6477,7 +6554,6 @@ msgid "This isn't a .wgsl pass file."
 msgstr "Acesta nu este un fișier pass .wgsl."
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "This isn't a link the app can play."
 msgstr "Acest trailer nu poate fi redat în aplicație."
 
@@ -6486,12 +6562,10 @@ msgid "This item was not found"
 msgstr "Acest element nu a fost găsit"
 
 #: src/app/link/page.tsx
-#, fuzzy
 msgid "This link didn't start: {error}"
 msgstr "Acest trailer nu a fost redat: {failure}"
 
 #: src/app/sign-in/page.tsx
-#, fuzzy
 msgid "This profile has a PIN."
 msgstr "Acest utilizator are un PIN."
 
@@ -6548,7 +6622,6 @@ msgid "This trailer is gone."
 msgstr "Acest trailer nu mai există."
 
 #: src/app/player/page.tsx
-#, fuzzy
 msgid "This version didn't start."
 msgstr "Acest videoclip nu s-a încărcat."
 
@@ -6568,6 +6641,11 @@ msgstr "Acestea au fost prea departe ca să fie aceeași replică. Încearcă al
 #: src/app/settings/cache.tsx
 msgid "Three days"
 msgstr "Trei zile"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Thriller"
+msgstr ""
 
 #: src/app/settings/interface.tsx
 msgid "Time format"
@@ -6596,6 +6674,10 @@ msgstr "Titlu"
 #: src/app/settings/theme.tsx
 msgid "Title pages"
 msgstr "Pagini de titluri"
+
+#: src/app/settings/browsing.tsx
+msgid "Titles in each library row"
+msgstr ""
 
 #: src/app/settings/interface.tsx
 msgid "Titles, synopses and version names stay in the language the server sends."
@@ -6690,7 +6772,6 @@ msgid "Try starting the party again."
 msgstr "Încearcă să pornești din nou sesiunea Watch party."
 
 #: src/app/settings/starting.tsx
-#, fuzzy
 msgid "Try the next version when one doesn't start"
 msgstr "Redă prima versiune când niciuna nu corespunde"
 
@@ -6707,7 +6788,6 @@ msgid "Turn off"
 msgstr "Dezactivează"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Turn on"
 msgstr "Dezactivează"
 
@@ -6728,9 +6808,13 @@ msgid "Turns it on or off for what is playing."
 msgstr "O activează sau o dezactivează pentru ce se redă."
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "TV layout"
 msgstr "Aspectul episoadelor"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "TV Movie"
+msgstr ""
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
@@ -6820,7 +6904,6 @@ msgid "Upcoming"
 msgstr "În curând"
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Update"
 msgstr "Actualizări"
 
@@ -6837,12 +6920,10 @@ msgid "Updates"
 msgstr "Actualizări"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Updates and troubleshooting"
 msgstr "Actualizări, mpv și depanare"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Updates, Discord and troubleshooting"
 msgstr "Actualizări, Discord, mpv și depanare"
 
@@ -6851,7 +6932,6 @@ msgid "Upload"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Upload while playing"
 msgstr "Se redă acum"
 
@@ -6861,7 +6941,6 @@ msgid "Usage statistics"
 msgstr "Statistici de utilizare"
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Use {name}"
 msgstr "Nume de utilizator"
 
@@ -6878,7 +6957,6 @@ msgid "Use Quick Connect, or the configuration’s password."
 msgstr "Folosește Conectarea rapidă sau parola configurației."
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Use the changed {name}?"
 msgstr "Se vizionează {name}"
 
@@ -6973,7 +7051,6 @@ msgid "Versions play in this browser. Choose another player to open them in it i
 msgstr "Versiunile se redă în acest browser. Alege alt player pentru a le deschide în el."
 
 #: src/app/settings/starting.tsx
-#, fuzzy
 msgid "Versions starting at once"
 msgstr "Căutări de versiuni simultane"
 
@@ -7036,7 +7113,6 @@ msgid "Volume up key"
 msgstr "Tasta de volum mai mare"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "VPN"
 msgstr "PIN"
 
@@ -7061,12 +7137,20 @@ msgid "Waiting for approval…"
 msgstr "Se așteaptă aprobarea…"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Waiting for peers to send…"
 msgstr "Se așteaptă aprobarea…"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "War"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "War & Politics"
+msgstr ""
+
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Wasted"
 msgstr "Mai rapid"
 
@@ -7080,7 +7164,6 @@ msgid "Watch along"
 msgstr "Vizionează împreună"
 
 #: src/app/settings/account.tsx
-#, fuzzy
 msgid "Watch as someone else on this configuration. A profile with a PIN needs it again after switching away."
 msgstr "Vizionează ca altcineva pe această configurație. Un utilizator cu PIN are nevoie din nou de el după ce schimbi."
 
@@ -7138,6 +7221,11 @@ msgstr "Se vizionează {name}, la {at}"
 msgid "Web app"
 msgstr "Aplicația web"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Western"
+msgstr ""
+
 #: src/components/send-report.tsx
 msgid "What happened"
 msgstr "Ce s-a întâmplat"
@@ -7179,7 +7267,6 @@ msgid "What you can send from a party's chat."
 msgstr "Ce poți trimite din chatul unei sesiuni Watch party."
 
 #: src/app/settings/apps.tsx
-#, fuzzy
 msgid "What your Discord profile shows."
 msgstr "Ce afișează profilul tău Discord. Păstrat pe acest dispozitiv."
 
@@ -7252,7 +7339,6 @@ msgid "Whether the bar at the bottom, and tabs along the top, name each page."
 msgstr "Dacă bara de jos și filele de sus denumesc fiecare pagină."
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "Whether the rail names each page only while you're in it, all the time, or never."
 msgstr "Dacă bara laterală denumește fiecare pagină doar cât timp ești în ea sau tot timpul."
 
@@ -7391,7 +7477,6 @@ msgid "Your player plays in another app, which can't follow a party. Choose the 
 msgstr "Playerul tău rulează într-o altă aplicație, care nu poate urmări o sesiune Watch party. Alege playerul propriu al aplicației din setări pentru a viziona împreună."
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "Your quick filters"
 msgstr "Filtre rapide"
 

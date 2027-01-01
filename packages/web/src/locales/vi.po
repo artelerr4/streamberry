@@ -21,7 +21,6 @@ msgid "{0, plural, one {# badge of your own} other {# badges of your own}}"
 msgstr "{0, plural, one {# nhãn phim mà bạn có} other {# nhãn phim mà bạn có}}"
 
 #: src/app/sign-in/page.tsx
-#, fuzzy
 msgid "{address} did not answer. Check that it is running, then try again."
 msgstr "{address} đã không phản hồi. Kiểm tra lại xem {address} có đang vận hành không, sau đó thử lại lần nữa."
 
@@ -50,7 +49,6 @@ msgid "{count, plural, one {# second} other {# seconds}}"
 msgstr ""
 
 #: src/features/player/options.tsx
-#, fuzzy
 msgid "{count, plural, one {# subtitle} other {# subtitles}}"
 msgstr "{count, plural, one {# tựa phim} other {# tựa phim}}"
 
@@ -102,7 +100,6 @@ msgid "{episodeCount, plural, one {# episode} other {# episodes}}"
 msgstr ""
 
 #: src/app/history/page.tsx
-#, fuzzy
 msgid "{favorites, plural, one {# favourite} other {# favourites}}"
 msgstr "{favorites, plural, one {# tựa ưa thích} other {# tựa ưa thích}}"
 
@@ -111,7 +108,6 @@ msgid "{firstByteMs} ms"
 msgstr "{firstByteMs} mili giây"
 
 #: src/app/settings/downloads.tsx
-#, fuzzy
 msgid "{folder}. New downloads go here; ones already saved stay where they are."
 msgstr "{folder}. Các tập tin tải mới sẽ vào đây; các tập tin đã được lưu trước đó sẽ giữ nguyên vị trí."
 
@@ -124,22 +120,18 @@ msgid "{found, plural, one {Filter # version} other {Filter # versions}}"
 msgstr "{found, plural, one {Lọc # phiên bản} other {Lọc # phiên bản}}"
 
 #: src/app/downloads/page.tsx
-#, fuzzy
 msgid "{got} of {size}"
 msgstr "{got} / {size}"
 
 #: src/lib/playback/quality.ts
-#, fuzzy
 msgid "{height}, {mbps} Mbps"
 msgstr "{height}, {mbps} Mbps"
 
 #: src/features/player/options.tsx
-#, fuzzy
 msgid "{height}%"
 msgstr "{height}%"
 
 #: src/app/settings/cache.tsx
-#, fuzzy
 msgid "{help} {bytes}."
 msgstr "{help} {bytes}."
 
@@ -227,12 +219,10 @@ msgid "{name} airs {day} ({until}). Play it anyway?"
 msgstr ""
 
 #: src/features/party/party-host.tsx
-#, fuzzy
 msgid "{name} joined the party"
 msgstr "{name} đã tham gia party cùng xem phim"
 
 #: src/features/party/party-host.tsx
-#, fuzzy
 msgid "{name} left the party"
 msgstr "{name} đã rời khỏi party cùng xem phim"
 
@@ -250,7 +240,6 @@ msgid "{number}. {name}"
 msgstr ""
 
 #: src/app/settings/_components/gesture-settings.tsx
-#, fuzzy
 msgid "{off} off"
 msgstr "{off} đang tắt"
 
@@ -267,12 +256,10 @@ msgid "{packs} and {own}"
 msgstr "{packs} và {own}"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "{r}×"
 msgstr "{r}×"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "{ready}/{allowed} connected, {articles} articles, {missing} missing, first byte {firstByte}"
 msgstr "{ready}/{allowed} đã liên kết, {articles} article, {missing} còn thiếu, byte đầu {firstByte}"
 
@@ -285,12 +272,10 @@ msgid "{removed, plural, one {Removed # from the history} other {Removed # from 
 msgstr "{removed, plural, one {Đã xoá # mục khỏi lịch sử xem} other {Đã xoá # mục khỏi lịch sử xem}}"
 
 #: src/features/party/not-in-party.tsx
-#, fuzzy
 msgid "{rest, plural, one {# more} other {# more}}"
 msgstr "{rest, plural, one {Còn # mục nữa} other {Còn # mục nữa}}"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "{s}%"
 msgstr "{s}%"
 
@@ -315,7 +300,6 @@ msgid "{sending} working, {connected} open, {known} allowed"
 msgstr "{sending} đang hoạt động, {connected} đang mở, {known} được cho phép"
 
 #: src/features/player/keys.ts
-#, fuzzy
 msgid "{shown}×"
 msgstr "{shown}×"
 
@@ -346,7 +330,6 @@ msgid "{title} isn't on your server."
 msgstr "{title} không có trên máy chủ của bạn."
 
 #: src/app/item/_components/seasons.tsx
-#, fuzzy
 msgid "{unairedCount, plural, one {# unaired} other {# unaired}}"
 msgstr "{unairedCount, plural, one {Còn # tập chưa phát sóng} other {Còn # tập chưa phát sóng}}"
 
@@ -360,7 +343,6 @@ msgstr ""
 
 #. Each {name} is written in the player link as it is here.
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "{url} is the stream address, {encodedUrl} the same address URL-encoded, {scheme} its scheme, {filename} the file's name, {subtitles} each external subtitle (its parameter repeats per file), {srt} the one your settings start with, as SRT, {title} the title with the episode, {position} the second to start at ({positionMs} in milliseconds), and {returnUrl} a link back here for a player that reports where it stopped. Values other than {url} are URL-encoded. After intent://, {url} goes without its scheme."
 msgstr "{url} là địa chỉ luồng phát, {encodedUrl} là địa chỉ đó sau khi được mã hóa URL, {scheme} là giao thức/lược đồ (scheme) của liên kết, {filename} là tên tập tin, {subtitles} là từng phụ đề rời (tham số sẽ lặp lại theo từng tập tin), {title} là tựa phim kèm theo tập phim, {position} là mốc giây bắt đầu phát ({positionMs} tính theo mili giây), và {returnUrl} là đường dẫn quay về đây cho trình phát hỗ trợ lưu lại vị trí đã dừng. Mọi biến ngoài {url} đều được mã hóa URL. Riêng sau intent://, {url} sẽ bỏ phần scheme đi."
 
@@ -373,7 +355,6 @@ msgid "{used} used. Past this, what was used longest ago goes first."
 msgstr ""
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "{value}%"
 msgstr "{value}%"
 
@@ -439,17 +420,14 @@ msgid "0 to 9"
 msgstr "0 tới 9"
 
 #: src/lib/input/actions.ts
-#, fuzzy
 msgid "1 jumps a tenth of the way in, 5 halfway and 0 back to the start."
 msgstr "Chọn 1 để tua nhanh đến 1 phần 10 phim, chọn 5 để tua đến giữa phim, chọn 0 để quay đến lúc đầu."
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "12-hour ({twelve})"
 msgstr "Chế độ 12 giờ ({twelve})"
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "24-hour ({twentyFour})"
 msgstr "Chế độ 24 giờ ({twentyFour})"
 
@@ -510,17 +488,18 @@ msgid "A regular expression. Case never matters."
 msgstr "Biểu thức chính quy (regular expression), bất kể chữ hoa hay thường."
 
 #: src/features/party/not-in-party.tsx
-#, fuzzy
 msgid "A relay someone else runs, for people on other servers."
 msgstr "Máy chủ trung gian (relay) mà một người khác đang vận hành, cho người sử dụng ở các máy chủ khác."
 
 #: src/components/shell/input-setup.tsx
-#, fuzzy
 msgid "A remote's or gamepad's buttons work too."
 msgstr "Các nút bấm trên máy điều khiển tivi hoặc thiết bị tay cầm chơi game cũng có thể sử dụng."
 
+#: src/app/settings/browsing.tsx
+msgid "A row with more ends with a card that opens the whole library in Discover."
+msgstr ""
+
 #: src/app/settings/playback.tsx
-#, fuzzy
 msgid "A set time before the end."
 msgstr "Thời gian được thiết lập trước khi kết thúc."
 
@@ -568,6 +547,16 @@ msgstr "Tài khoản"
 msgid "Account and server"
 msgstr "Tài khoản và máy chủ"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Action"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Action & Adventure"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Actions"
 msgstr ""
@@ -591,7 +580,6 @@ msgstr "Hoạt động"
 #: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 #: src/features/community/browser.tsx
-#, fuzzy
 msgid "Add"
 msgstr "Thêm vào"
 
@@ -604,12 +592,10 @@ msgid "Add a file…"
 msgstr "Thêm tập tin…"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "Add a filter"
 msgstr "Thêm bộ lọc"
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Add a font"
 msgstr "Thêm bộ lọc"
 
@@ -645,7 +631,6 @@ msgid "Add favourite"
 msgstr "Thêm yêu thích"
 
 #: src/features/playlists/playlists.tsx
-#, fuzzy
 msgid "Add from Continue watching"
 msgstr "Thêm từ phần Tiếp tục xem"
 
@@ -674,7 +659,6 @@ msgstr "Đã thêm {name}"
 
 #: src/app/player/page.tsx
 #: src/features/playlists/playlists.tsx
-#, fuzzy
 msgid "Added to {name}"
 msgstr "Đã thêm vào {name}"
 
@@ -687,7 +671,6 @@ msgid "Address"
 msgstr "Địa chỉ"
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Address of a CSS file"
 msgstr "Địa chỉ của tập tin CSS"
 
@@ -696,14 +679,17 @@ msgid "Adds a .ttf or .otf font of your own to the fonts above."
 msgstr ""
 
 #: src/app/settings/playback.tsx
-#, fuzzy
 msgid "Ads"
 msgstr "Quảng cáo"
 
 #: src/app/settings/_components/advanced.tsx
-#, fuzzy
 msgid "Advanced"
 msgstr "Nâng cao"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Adventure"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Ahead"
@@ -717,10 +703,15 @@ msgstr ""
 msgid "Airs {day} · {until}"
 msgstr ""
 
+#: src/app/item/_components/header.tsx
+msgid "airs {until}"
+msgstr ""
+
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/home/based-on-you.tsx
+#: src/app/settings/browsing.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
@@ -732,12 +723,10 @@ msgid "All channels"
 msgstr "Tất cả kênh"
 
 #: src/app/item/_components/seasons.tsx
-#, fuzzy
 msgid "All episodes"
 msgstr "Tất cả tập phim"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "All fields"
 msgstr "Tất cả các miền"
 
@@ -750,7 +739,6 @@ msgid "All playlists"
 msgstr ""
 
 #: src/lib/downloads/index.ts
-#, fuzzy
 msgid "Already downloaded or on the way"
 msgstr "Đã tải về hoặc trong quá trình tải"
 
@@ -791,6 +779,16 @@ msgstr ""
 
 #: src/app/settings/player.tsx
 msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Animation"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Anime"
 msgstr ""
 
 #: src/app/settings/player.tsx
@@ -1037,6 +1035,11 @@ msgstr ""
 #: src/features/player/options.tsx
 #: src/lib/input/actions.ts
 msgid "Bigger subtitles"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Biography"
 msgstr ""
 
 #: src/lib/streams/index.ts
@@ -1308,7 +1311,6 @@ msgstr ""
 
 #: src/features/downloads/choose-episodes.tsx
 #: src/features/downloads/download-button.tsx
-#, fuzzy
 msgid "Choose episodes"
 msgstr "Tất cả tập phim"
 
@@ -1386,6 +1388,11 @@ msgstr ""
 
 #: src/app/settings/browsing.tsx
 msgid "Combine movie and show results"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Comedy"
 msgstr ""
 
 #: src/app/discover/_components/phone.tsx
@@ -1714,6 +1721,11 @@ msgstr ""
 msgid "Crew"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Crime"
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "Crimson"
 msgstr ""
@@ -1931,6 +1943,11 @@ msgstr ""
 msgid "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Documentary"
+msgstr ""
+
 #: src/features/player/options.tsx
 msgid "Doesn't match the video's own subtitles"
 msgstr ""
@@ -2031,6 +2048,11 @@ msgstr ""
 msgid "Downloads wait for Wi-Fi or another unmetered network rather than use mobile data."
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Drama"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "Draw subtitles on the graphics card"
 msgstr ""
@@ -2070,7 +2092,6 @@ msgid "Edit"
 msgstr ""
 
 #: src/features/player/options.tsx
-#, fuzzy
 msgid "Embedded"
 msgstr "Đã thêm"
 
@@ -2212,6 +2233,16 @@ msgstr ""
 #: src/app/downloads/page.tsx
 #: src/lib/streams/index.ts
 msgid "Failed"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Family"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Fantasy"
 msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
@@ -2383,6 +2414,11 @@ msgstr ""
 msgid "Full screen"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Game Show"
+msgstr ""
+
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr ""
@@ -2550,6 +2586,11 @@ msgstr ""
 msgid "Hide, reorder, rename and group channels for this profile only. Other people on this server keep their own lineup."
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "History"
+msgstr ""
+
 #. Holding the next key down, as in Hold + Enter
 #: src/lib/input/keys.ts
 msgid "Hold"
@@ -2572,11 +2613,20 @@ msgid "Home and libraries"
 msgstr ""
 
 #: src/app/settings/page.tsx
+msgid "Home, posters and episodes"
+msgstr "Tất cả tập phim"
+
+#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr ""
 
 #: src/app/settings/theme.tsx
 msgid "Home, search and catalogs"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Horror"
 msgstr ""
 
 #: src/features/party/in-party.tsx
@@ -2841,6 +2891,11 @@ msgid "Keys, remotes and gamepads"
 msgstr ""
 
 #: src/app/sign-in/page.tsx
+msgid "Kids"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
 msgid "Kids"
 msgstr ""
 
@@ -3240,6 +3295,16 @@ msgstr ""
 msgid "mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv."
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Music"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Musical"
+msgstr ""
+
 #: src/features/player/picture-in-picture.tsx
 #: src/features/player/volume.tsx
 #: src/lib/input/actions.ts
@@ -3248,6 +3313,11 @@ msgstr ""
 
 #: src/lib/input/keys.ts
 msgid "Mute key"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Mystery"
 msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
@@ -3298,6 +3368,11 @@ msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "New Release Series"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "News"
 msgstr ""
 
 #: src/features/player/controls.tsx
@@ -3726,6 +3801,10 @@ msgstr ""
 
 #: src/app/settings/interface.tsx
 msgid "On wide screens"
+msgstr ""
+
+#: src/app/servers/page.tsx
+msgid "On your network"
 msgstr ""
 
 #: src/components/shell/usage-stats.tsx
@@ -4647,6 +4726,11 @@ msgid "Reads and decodes the file itself and draws it on the graphics card, so i
 msgstr ""
 
 #: src/lib/format.ts
+msgctxt "genre"
+msgid "Reality"
+msgstr ""
+
+#: src/lib/format.ts
 msgid "Recap"
 msgstr ""
 
@@ -4913,6 +4997,11 @@ msgstr ""
 msgid "Right"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Romance"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 msgid "Rotates through featured titles"
 msgstr ""
@@ -5046,6 +5135,21 @@ msgstr ""
 msgid "Sci-Fi"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sci-Fi"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sci-Fi & Fantasy"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Science Fiction"
+msgstr ""
+
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr ""
@@ -5112,6 +5216,10 @@ msgstr ""
 
 #: src/app/item/_components/seasons.tsx
 msgid "Seasons"
+msgstr ""
+
+#: src/components/media/cards.tsx
+msgid "See all"
 msgstr ""
 
 #: src/app/discover/_components/phone.tsx
@@ -5572,6 +5680,11 @@ msgstr ""
 msgid "Smaller subtitles"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Soap"
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "Solid"
 msgstr ""
@@ -5626,6 +5739,11 @@ msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "Speed up while held"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sport"
 msgstr ""
 
 #: src/app/settings/apps.tsx
@@ -5834,6 +5952,11 @@ msgstr ""
 msgid "Support Thiatro"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Suspense"
+msgstr ""
+
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Swipe across to seek"
 msgstr ""
@@ -5919,6 +6042,16 @@ msgstr ""
 
 #: src/app/settings/_components/css-items.tsx
 msgid "Taken down from the community site"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Talk"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Talk Show"
 msgstr ""
 
 #: src/features/player/lock.tsx
@@ -6509,6 +6642,11 @@ msgstr ""
 msgid "Three days"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Thriller"
+msgstr ""
+
 #: src/app/settings/interface.tsx
 msgid "Time format"
 msgstr ""
@@ -6535,6 +6673,10 @@ msgstr ""
 #: src/app/settings/cache.tsx
 #: src/app/settings/theme.tsx
 msgid "Title pages"
+msgstr ""
+
+#: src/app/settings/browsing.tsx
+msgid "Titles in each library row"
 msgstr ""
 
 #: src/app/settings/interface.tsx
@@ -6667,6 +6809,11 @@ msgstr ""
 
 #: src/app/settings/interface.tsx
 msgid "TV layout"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "TV Movie"
 msgstr ""
 
 #: src/app/settings/cache.tsx
@@ -6993,6 +7140,16 @@ msgstr ""
 msgid "Waiting for peers to send…"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "War"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "War & Politics"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Wasted"
 msgstr ""
@@ -7062,6 +7219,11 @@ msgstr ""
 
 #: src/app/settings/about.tsx
 msgid "Web app"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Western"
 msgstr ""
 
 #: src/components/send-report.tsx

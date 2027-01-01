@@ -17,7 +17,6 @@ msgstr "(siz)"
 
 #. placeholder {0}: badges.length
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "{0, plural, one {# badge of your own} other {# badges of your own}}"
 msgstr "{badgeCount, plural, one {# size ait rozet} other {# size ait rozet}}"
 
@@ -42,7 +41,6 @@ msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# dakika} other {# dakika}}"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "{count, plural, one {# pack} other {# packs}}"
 msgstr "{packCount, plural, one {# paket} other {# paket}}"
 
@@ -51,7 +49,6 @@ msgid "{count, plural, one {# second} other {# seconds}}"
 msgstr "{count, plural, one {# saniye} other {# saniye}}"
 
 #: src/features/player/options.tsx
-#, fuzzy
 msgid "{count, plural, one {# subtitle} other {# subtitles}}"
 msgstr "{count, plural, one {# başlık} other {# başlık}}"
 
@@ -80,7 +77,6 @@ msgid "{count, plural, one {Trailer} other {Trailers}}"
 msgstr "{count, plural, one {Fragman} other {Fragmanlar}}"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "{down} ({downloaded} in all)"
 msgstr "{downloaded} indirildi"
 
@@ -166,7 +162,6 @@ msgid "{key} is taken by {taken}"
 msgstr "{key}, {taken} tarafından kullanılıyor"
 
 #: src/components/filter-bar.tsx
-#, fuzzy
 msgid "{label}: {shown}"
 msgstr "Şimdi: {shown}"
 
@@ -200,12 +195,10 @@ msgid "{movies} and {episodes} watched"
 msgstr "{movies} ve {episodes} izlendi"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "{n, plural, one {# badge} other {# badges}}"
 msgstr "{count, plural, one {# rozet} other {# rozet}}"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "{n, plural, one {# quick filter} other {# quick filters}}"
 msgstr "{count, plural, one {# hızlı filtre eklendi} other {# hızlı filtre eklendi}}"
 
@@ -214,7 +207,6 @@ msgid "{n, plural, one {After # episode} other {After # episodes}}"
 msgstr "{n, plural, one {# bölümden sonra} other {# bölümden sonra}}"
 
 #: src/features/community/browser.tsx
-#, fuzzy
 msgid "{name} added"
 msgstr "{time} izlendi"
 
@@ -244,7 +236,6 @@ msgid "{network} (not connected)"
 msgstr ""
 
 #: src/components/media/episodes.tsx
-#, fuzzy
 msgid "{number}. {name}"
 msgstr "Kendi {name} uygulaman"
 
@@ -289,7 +280,6 @@ msgid "{s}%"
 msgstr "%{s}"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "{seconds} s ({bytes})"
 msgstr "{seconds}s geride"
 
@@ -340,7 +330,6 @@ msgid "{title} isn't on your server."
 msgstr "{title} sunucunuzda bulunmuyor."
 
 #: src/app/item/_components/seasons.tsx
-#, fuzzy
 msgid "{unairedCount, plural, one {# unaired} other {# unaired}}"
 msgstr "{movieCount, plural, one {# film} other {# film}}"
 
@@ -354,7 +343,6 @@ msgstr ""
 
 #. Each {name} is written in the player link as it is here.
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "{url} is the stream address, {encodedUrl} the same address URL-encoded, {scheme} its scheme, {filename} the file's name, {subtitles} each external subtitle (its parameter repeats per file), {srt} the one your settings start with, as SRT, {title} the title with the episode, {position} the second to start at ({positionMs} in milliseconds), and {returnUrl} a link back here for a player that reports where it stopped. Values other than {url} are URL-encoded. After intent://, {url} goes without its scheme."
 msgstr "{url} yayın adresi; {encodedUrl} aynı adresin URL kodlu hâli; {scheme} adresin protokolü; {filename} dosya adı; {subtitles} her bir harici altyazı (parametre her dosya için tekrarlanır); {title} bölüm bilgisiyle birlikte içerik adı; {position} başlangıç saniyesi ({positionMs} milisaniye cinsinden); {returnUrl} ise durduğu konumu bildiren oynatıcılar için buraya dönüş bağlantısıdır. {url} dışındaki değerler URL kodludur. intent:// sonrasında {url}, protokolü olmadan kullanılır."
 
@@ -507,6 +495,10 @@ msgstr "Başka sunuculardaki insanlar için, bir başkasının yönettiği ara s
 msgid "A remote's or gamepad's buttons work too."
 msgstr "Bir kumandanın ya da oyun kolunun tuşları da işe yarar."
 
+#: src/app/settings/browsing.tsx
+msgid "A row with more ends with a card that opens the whole library in Discover."
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "A set time before the end."
 msgstr "Bitmeden önce ayarlanmış bir süre."
@@ -555,6 +547,16 @@ msgstr "Hesap"
 msgid "Account and server"
 msgstr "Hesap ve sunucu"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Action"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Action & Adventure"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Actions"
 msgstr "Eylemler"
@@ -594,7 +596,6 @@ msgid "Add a filter"
 msgstr "Bir filtre ekle"
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Add a font"
 msgstr "Bir filtre ekle"
 
@@ -612,7 +613,6 @@ msgid "Add a server"
 msgstr "Bir sunucu ekle"
 
 #: src/app/settings/_components/common.tsx
-#, fuzzy
 msgid "Add a shader"
 msgstr "Bir rozet ekle"
 
@@ -663,7 +663,6 @@ msgid "Added to {name}"
 msgstr "{name} öğesine eklendi"
 
 #: src/app/settings/account.tsx
-#, fuzzy
 msgid "Addons, catalogs and profiles are set up on the configuration page."
 msgstr "Eklentiler, kataloglar ve kullanıcılar yapılandırma sayfasında ayarlanır."
 
@@ -672,7 +671,6 @@ msgid "Address"
 msgstr "Adres"
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Address of a CSS file"
 msgstr "Bir filtre ekle"
 
@@ -688,6 +686,11 @@ msgstr "Reklamlar"
 msgid "Advanced"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Adventure"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Ahead"
 msgstr ""
@@ -700,10 +703,15 @@ msgstr "Yayınlanıyor"
 msgid "Airs {day} · {until}"
 msgstr "Yayınlanma: {day} · {until}"
 
+#: src/app/item/_components/header.tsx
+msgid "airs {until}"
+msgstr "Yayınlanma: {day} · {until}"
+
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/home/based-on-you.tsx
+#: src/app/settings/browsing.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
@@ -711,7 +719,6 @@ msgstr "Hepsi"
 
 #: src/app/home/page.tsx
 #: src/features/live-tv/live-tv.ts
-#, fuzzy
 msgid "All channels"
 msgstr "Kanallar"
 
@@ -762,7 +769,6 @@ msgid "Always shows subtitles, in your language when the version has them."
 msgstr "Sürümde mevcut olduğunda, altyazıları her zaman kendi dilinizde gösterir."
 
 #: src/app/settings/audio.tsx
-#, fuzzy
 msgid "An audio track you pick plays again the next time you watch that title, and in a show's other episodes. Picking what the settings above would play forgets it."
 msgstr "Bir diziyi izlerken seçtiğin ses parçasının dili, diğer bölümlerde de kullanılır. Yukarıdaki ayarların seçeceği parçayı seçersen bu tercih sıfırlanır."
 
@@ -774,6 +780,16 @@ msgstr "Android uygulaması"
 #: src/app/settings/player.tsx
 msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
 msgstr "Daha az pil tüketen Android oynatıcısı. Video, cihazın çözdüğü biçimde ve kendi kare hızında gösterilir. Cihazın çözebildiği videoları oynatır. Biçimlendirilmiş altyazılar mpv ile aynı görünür."
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Animation"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Anime"
+msgstr ""
 
 #: src/app/settings/player.tsx
 #: src/lib/input/actions.ts
@@ -887,7 +903,6 @@ msgid "As the host"
 msgstr "Sunucu olarak"
 
 #: src/components/media/sort-picker.tsx
-#, fuzzy
 msgid "Ascending"
 msgstr "Gönderiliyor…"
 
@@ -966,7 +981,6 @@ msgid "Back button"
 msgstr "Geri tuşu"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Back in the player"
 msgstr "Yerleşik oynatıcı"
 
@@ -981,7 +995,6 @@ msgid "Background"
 msgstr "Arkaplan"
 
 #: src/app/settings/theme.tsx
-#, fuzzy
 msgid "Background from artwork"
 msgstr "Arkaplan"
 
@@ -1023,6 +1036,11 @@ msgstr "Sıfırın altı, görüntüye göre geciken kablosuz kulaklıklar için
 #: src/lib/input/actions.ts
 msgid "Bigger subtitles"
 msgstr "Daha büyük altyazılar"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Biography"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Bitrate"
@@ -1089,7 +1107,6 @@ msgid "Brightness {percent}%"
 msgstr "Parlaklık %{percent}"
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Brightness over HDR video"
 msgstr "Parlaklık %{percent}"
 
@@ -1224,7 +1241,6 @@ msgid "Channel"
 msgstr "Kanal"
 
 #: src/lib/input/keys.ts
-#, fuzzy
 msgid "Channel down"
 msgstr "Kanal"
 
@@ -1233,7 +1249,6 @@ msgid "Channel name"
 msgstr ""
 
 #: src/lib/input/keys.ts
-#, fuzzy
 msgid "Channel up"
 msgstr "Kanal"
 
@@ -1279,12 +1294,10 @@ msgid "Choose"
 msgstr "Seç"
 
 #: src/app/link/page.tsx
-#, fuzzy
 msgid "Choose a file"
 msgstr "Sunucu seç"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Choose a network"
 msgstr "Sunucu seç"
 
@@ -1298,7 +1311,6 @@ msgstr "Sürüm seç"
 
 #: src/features/downloads/choose-episodes.tsx
 #: src/features/downloads/download-button.tsx
-#, fuzzy
 msgid "Choose episodes"
 msgstr "Bölümleri göster"
 
@@ -1367,18 +1379,21 @@ msgid "Colour"
 msgstr "Renk"
 
 #: src/app/settings/theme.tsx
-#, fuzzy
 msgid "Colours"
 msgstr "Renk"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Colours, glass and custom CSS"
 msgstr "Renkler ve özel CSS"
 
 #: src/app/settings/browsing.tsx
 msgid "Combine movie and show results"
 msgstr "Film ve dizi sonuçlarını birleştir"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Comedy"
+msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Coming Soon"
@@ -1390,7 +1405,6 @@ msgid "Commentary"
 msgstr "Yorum parçası"
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Community, version {version}"
 msgstr "{version} sürümü indiriliyor…"
 
@@ -1432,12 +1446,10 @@ msgid "Connected to Discord."
 msgstr "Discord bağlantısı kuruldu."
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Connecting to peers…"
 msgstr "Birlikte izlemeye yeniden bağlanılıyor…"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Connecting to the usenet servers…"
 msgstr "Birlikte izlemeye yeniden bağlanılıyor…"
 
@@ -1446,7 +1458,6 @@ msgid "Connection lost"
 msgstr "Bağlantı kesildi"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Connections"
 msgstr "Bağlantı kesildi"
 
@@ -1463,7 +1474,6 @@ msgid "Continue watching"
 msgstr "İzlemeye devam et"
 
 #: src/lib/format.ts
-#, fuzzy
 msgid "Continuing"
 msgstr "Devam et"
 
@@ -1566,7 +1576,6 @@ msgid "Could not load channels"
 msgstr ""
 
 #: src/app/live-tv/page.tsx
-#, fuzzy
 msgid "Could not load Live TV"
 msgstr "Yer aldığı yapımlar yüklenemedi"
 
@@ -1697,12 +1706,12 @@ msgstr "Oluşturan"
 
 #: src/app/settings/playback.tsx
 msgid "Credits"
-msgstr "Jenerik"
+msgstr "Emeği geçenler"
 
 #: src/app/settings/about.tsx
 msgctxt "Projects the app is built on"
 msgid "Credits"
-msgstr "Emeği geçenler"
+msgstr ""
 
 #: src/app/settings/playback.tsx
 msgid "Credits that end an episode are left to the next episode prompt when it shows."
@@ -1711,6 +1720,11 @@ msgstr "Sonraki bölüm bildirimi gösteriliyorsa bölüm sonundaki jenerik bu b
 #: src/components/media/people.tsx
 msgid "Crew"
 msgstr "Yapım ekibi"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Crime"
+msgstr ""
 
 #: src/app/settings/theme.tsx
 msgid "Crimson"
@@ -1765,12 +1779,10 @@ msgid "Date not known"
 msgstr "Tarih bilinmiyor"
 
 #: src/app/live-tv/page.tsx
-#, fuzzy
 msgid "Day"
 msgstr "Gecikme"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Decodes nearly any video, in software where the device has no decoder for it. Takes your mpv.conf, under mpv below."
 msgstr "Neredeyse her videoyu çözer; cihazda uygun çözücü yoksa yazılım kullanır. Android uygulaması bölümündeki mpv.conf ayarlarını kullanır."
 
@@ -1824,7 +1836,6 @@ msgid "Delete playlist"
 msgstr "Oynatma listesini sil"
 
 #: src/components/media/sort-picker.tsx
-#, fuzzy
 msgid "Descending"
 msgstr "Gönderiliyor…"
 
@@ -1932,6 +1943,11 @@ msgstr "Sabitlenmiş"
 msgid "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
 msgstr "Sabit seçenek, menüyü kendi sütununda tutar. Yüzen seçenek, menüyü sayfanın üzerine, kenardan biraz içeriye yerleştirir. Köşe düğmesi, menüyü üst köşedeki geçerli sayfanın düğmesine küçültür; seçildiğinde tüm menü açılır."
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Documentary"
+msgstr ""
+
 #: src/features/player/options.tsx
 msgid "Doesn't match the video's own subtitles"
 msgstr "Videonun kendi altyazısıyla eşleşmiyor"
@@ -1979,7 +1995,6 @@ msgid "Download"
 msgstr "İndir"
 
 #: src/features/versions/unaired-question.tsx
-#, fuzzy
 msgid "Download anyway"
 msgstr "İndir"
 
@@ -2006,7 +2021,6 @@ msgid "Downloading"
 msgstr "İndiriliyor"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Downloading the start…"
 msgstr "Birlikte izlemeye katılınıyor…"
 
@@ -2034,6 +2048,11 @@ msgstr "Eş zamanlı indirme sayısı"
 msgid "Downloads wait for Wi-Fi or another unmetered network rather than use mobile data."
 msgstr "İndirmeler mobil veri yerine Wi-Fi veya başka bir tarifesiz ağ bağlantısını bekler."
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Drama"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "Draw subtitles on the graphics card"
 msgstr ""
@@ -2047,7 +2066,6 @@ msgid "Draws the app with its own renderer instead of the system's web view, whi
 msgstr ""
 
 #: src/app/item/_components/actions.tsx
-#, fuzzy
 msgid "Drop"
 msgstr "Diziyi takipten çıkar"
 
@@ -2074,7 +2092,6 @@ msgid "Edit"
 msgstr "Düzenle"
 
 #: src/features/player/options.tsx
-#, fuzzy
 msgid "Embedded"
 msgstr "{time} izlendi"
 
@@ -2095,7 +2112,6 @@ msgid "Enter"
 msgstr "Enter"
 
 #: src/app/settings/account.tsx
-#, fuzzy
 msgid "Enter a code"
 msgstr "Arayüz"
 
@@ -2191,7 +2207,6 @@ msgid "Exit full screen"
 msgstr "Tam ekrandan çık"
 
 #: src/features/player/picture-in-picture.tsx
-#, fuzzy
 msgid "Exit picture-in-picture"
 msgstr "Küçük pencere (PiP)"
 
@@ -2220,6 +2235,16 @@ msgstr "Solma"
 msgid "Failed"
 msgstr "Başarısız"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Family"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Fantasy"
+msgstr ""
+
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/input/keys.ts
 msgid "Fast forward"
@@ -2231,7 +2256,6 @@ msgstr "Hızlandır"
 
 #: src/app/item/_components/actions.tsx
 #: src/features/live-tv/channel-list.tsx
-#, fuzzy
 msgid "Favourite"
 msgstr "Favoriler"
 
@@ -2287,7 +2311,6 @@ msgid "Finding a version…"
 msgstr "Sürüm aranıyor…"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Finding peers…"
 msgstr "Sürüm aranıyor…"
 
@@ -2336,7 +2359,6 @@ msgid "Font"
 msgstr "Yazı tipi"
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Font file"
 msgstr "İçe aktar"
 
@@ -2369,7 +2391,6 @@ msgid "Frame timings"
 msgstr "Kare zamanlamaları"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "From the cache"
 msgstr "Baştan"
 
@@ -2392,6 +2413,11 @@ msgstr "Tam"
 #: src/lib/input/actions.ts
 msgid "Full screen"
 msgstr "Tam ekran"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Game Show"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "General"
@@ -2467,7 +2493,6 @@ msgid "Group by day"
 msgstr "Güne göre grupla"
 
 #: src/app/live-tv/page.tsx
-#, fuzzy
 msgid "Groups"
 msgstr "Grup"
 
@@ -2497,7 +2522,6 @@ msgid "HBO Max"
 msgstr ""
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "HDR output"
 msgstr "Video çıkışı"
 
@@ -2562,13 +2586,17 @@ msgstr "QR kodunu gizle"
 msgid "Hide, reorder, rename and group channels for this profile only. Other people on this server keep their own lineup."
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "History"
+msgstr ""
+
 #. Holding the next key down, as in Hold + Enter
 #: src/lib/input/keys.ts
 msgid "Hold"
 msgstr "Basılı tut"
 
 #: src/app/settings/_components/gesture-settings.tsx
-#, fuzzy
 msgid "Hold to speed up"
 msgstr "Basılı tutma hızı"
 
@@ -2585,12 +2613,20 @@ msgid "Home and libraries"
 msgstr "Ana sayfa ve kitaplıklar"
 
 #: src/app/settings/page.tsx
-#, fuzzy
+msgid "Home, posters and episodes"
+msgstr "Dil, ana sayfa, ızgaralar ve bölümler"
+
+#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr "Dil, ana sayfa, ızgaralar ve bölümler"
 
 #: src/app/settings/theme.tsx
 msgid "Home, search and catalogs"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Horror"
 msgstr ""
 
 #: src/features/party/in-party.tsx
@@ -2670,7 +2706,6 @@ msgid "Import a collection"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Import a file"
 msgstr "İçe aktar"
 
@@ -2717,7 +2752,6 @@ msgid "Install"
 msgstr "Yükle"
 
 #: src/app/item/_components/no-details.tsx
-#, fuzzy
 msgid "Install a metadata addon from Addons → Marketplace. For one that isn't listed, use the Custom addon there."
 msgstr "Eklentiler → Mağaza bölümünden katalog eklentileri yükle. Listede olmayanlar için oradaki Özel eklenti seçeneğini kullan."
 
@@ -2746,7 +2780,6 @@ msgid "Invite link copied"
 msgstr "Davet bağlantısı kopyalandı"
 
 #: src/lib/hosts/shell/ios.ts
-#, fuzzy
 msgid "iOS app"
 msgstr "Başka uygulama"
 
@@ -2861,6 +2894,11 @@ msgstr "Tuşlar, kumandalar ve oyun kolları"
 msgid "Kids"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Kids"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Label"
 msgstr "Etiket"
@@ -2877,7 +2915,6 @@ msgid "Language and how subtitles look"
 msgstr "Dil ve altyazı görünümü"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Language and navigation"
 msgstr "Dil ve çıkış"
 
@@ -2965,7 +3002,6 @@ msgid "Link a pack someone shares, in this app's format or the one Fusion and Nu
 msgstr "Bu uygulamanın ya da Fusion ve Nuvio uygulamalarının biçiminde paylaşılan bir paket bağlantısı ekle. Paket, hazırlayan kişinin değişiklikleriyle güncel kalır."
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "Link quick filters someone shares. They stay up to date with their author's changes."
 msgstr "Bu uygulamanın ya da Fusion ve Nuvio uygulamalarının biçiminde paylaşılan bir paket bağlantısı ekle. Paket, hazırlayan kişinin değişiklikleriyle güncel kalır."
 
@@ -3066,7 +3102,6 @@ msgid "Main"
 msgstr "Ana"
 
 #: src/app.tsx
-#, fuzzy
 msgid "Manage servers"
 msgstr "Sunucuyu değiştir"
 
@@ -3079,7 +3114,6 @@ msgid "Mark as watched"
 msgstr "İzlendi olarak işaretle"
 
 #: src/app/settings/browsing.tsx
-#, fuzzy
 msgid "Mark unaired episodes"
 msgstr "Özet bölümleri atla"
 
@@ -3143,7 +3177,6 @@ msgid "Midnight"
 msgstr "Gece yarısı"
 
 #: src/features/player/controls.tsx
-#, fuzzy
 msgid "Mini player"
 msgstr "Yerleşik oynatıcı"
 
@@ -3160,7 +3193,6 @@ msgid "Missing"
 msgstr "Eksik"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Missing data"
 msgstr "Eksik"
 
@@ -3240,7 +3272,6 @@ msgid "Movies"
 msgstr "Filmler"
 
 #: src/app/search/page.tsx
-#, fuzzy
 msgid "Movies, shows, people or a link"
 msgstr "Filmler, diziler ve kişiler"
 
@@ -3257,13 +3288,22 @@ msgid "mpv draws the video, with your mpv.conf and shaders."
 msgstr "Videoyu mpv, mpv.conf ayarların ve shader'larınla çizer."
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "mpv inside this window, with this app's controls and playback settings. Your own mpv.conf, scripts and shaders work here too: put them in its mpv folder, under mpv below."
 msgstr "Bu pencerede, uygulamanın kontrolleri ve oynatma ayarlarıyla çalışan mpv. Kendi mpv.conf dosyanı, betiklerini ve shader'larını da kullanabilirsin: Masaüstü uygulaması bölümündeki mpv klasörüne yerleştir."
 
 #: src/app/settings/player.tsx
 msgid "mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv."
 msgstr "Bu klasördeki mpv.conf, input.conf, betikler ve shader'lar yerleşik mpv'ye uygulanır."
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Music"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Musical"
+msgstr ""
 
 #: src/features/player/picture-in-picture.tsx
 #: src/features/player/volume.tsx
@@ -3274,6 +3314,11 @@ msgstr "Sesi kapat"
 #: src/lib/input/keys.ts
 msgid "Mute key"
 msgstr "Sessize alma tuşu"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Mystery"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 #: src/components/media/sort-picker.tsx
@@ -3286,7 +3331,6 @@ msgid "Navigation"
 msgstr "Navigasyon"
 
 #: src/app/sign-in/page.tsx
-#, fuzzy
 msgid "Needed to switch to this profile."
 msgstr "Bu kullanıcıya geçmek için gerekir."
 
@@ -3299,7 +3343,6 @@ msgid "Netflix"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Network"
 msgstr "Görsel"
 
@@ -3327,6 +3370,11 @@ msgstr ""
 msgid "New Release Series"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "News"
+msgstr ""
+
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/i18n.ts
@@ -3344,7 +3392,6 @@ msgstr ""
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
 #: src/lib/input/actions.ts
-#, fuzzy
 msgid "Next channel"
 msgstr "Sonraki sahne"
 
@@ -3420,7 +3467,6 @@ msgid "No channels match “{query}”."
 msgstr ""
 
 #: src/app/item/_components/no-details.tsx
-#, fuzzy
 msgid "No details for this title"
 msgstr "Bu içerik yüklenemedi"
 
@@ -3466,7 +3512,6 @@ msgid "No party has that code on {relay}."
 msgstr "{relay} üzerinde bu koda sahip bir birlikte izleme oturumu yok."
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "No peer has the part being played"
 msgstr "{relay} üzerinde bu koda sahip bir birlikte izleme oturumu yok."
 
@@ -3475,7 +3520,6 @@ msgid "No peer sent the torrent's details"
 msgstr ""
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "No peers found"
 msgstr "Oynatılabilir sürüm bulunamadı"
 
@@ -3492,7 +3536,6 @@ msgid "No server answered at that address."
 msgstr "Bu adreste yanıt veren sunucu bulunamadı."
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "No setting matches."
 msgstr "Eşleşme yok."
 
@@ -3501,7 +3544,6 @@ msgid "No subtitles were found in that file"
 msgstr "Bu dosyada altyazı bulunamadı"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "No usenet server could be reached"
 msgstr "Diğer cihaza ulaşılamadı"
 
@@ -3527,7 +3569,6 @@ msgid "None"
 msgstr "Yok"
 
 #: src/app/item/_components/no-details.tsx
-#, fuzzy
 msgid "None of your addons has details for {id}. Add a metadata addon to your configuration, then refresh."
 msgstr "Katalogları yapılandırmanıza ekleyin, sonra yenileyin."
 
@@ -3547,7 +3588,6 @@ msgid "Normal speed"
 msgstr "Normal hız"
 
 #: src/features/versions/unaired-question.tsx
-#, fuzzy
 msgid "Not aired yet"
 msgstr "Henüz kontrol edilmedi."
 
@@ -3672,12 +3712,10 @@ msgstr "Şimdi: {shown}"
 
 #: src/app/settings/browsing.tsx
 #: src/app/settings/theme.tsx
-#, fuzzy
 msgid "Nowhere"
 msgstr "Burada içerik yok."
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "NZB links can't play in the app yet."
 msgstr "Bu fragman uygulamada oynatılamıyor."
 
@@ -3730,7 +3768,6 @@ msgid "Older ones wait for the server instead. Without a connection, everything 
 msgstr "Daha eski içerikler için sunucunun yanıtı beklenir. Bağlantı yoksa kayıtlı her şey gösterilir."
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "On"
 msgstr "Aç"
 
@@ -3766,6 +3803,10 @@ msgstr "Bu sunucuda"
 msgid "On wide screens"
 msgstr "Geniş ekranlarda"
 
+#: src/app/servers/page.tsx
+msgid "On your network"
+msgstr ""
+
 #: src/components/shell/usage-stats.tsx
 msgid "Once a day, the app sends an anonymous count with your type of device, system, app version, language, and country and region. Nothing that identifies you or what you watch is kept."
 msgstr ""
@@ -3787,7 +3828,6 @@ msgid "One network only"
 msgstr ""
 
 #: src/lib/subtitles/font-file.ts
-#, fuzzy
 msgid "Only .ttf and .otf fonts can be added"
 msgstr "Yalnızca {names} dosyaları eklenebilir"
 
@@ -3868,7 +3908,6 @@ msgid "Open playlist"
 msgstr "Oynatma listesini aç"
 
 #: src/app/link/page.tsx
-#, fuzzy
 msgid "Open settings"
 msgstr "Uygulama ayarları"
 
@@ -3877,7 +3916,6 @@ msgid "Open the app's downloads"
 msgstr "Uygulamanın indirmelerini aç"
 
 #: src/components/shell/link-code.tsx
-#, fuzzy
 msgid "Open this on another device"
 msgstr "Başka cihazda oynat"
 
@@ -3890,7 +3928,6 @@ msgid "Opens the menu of what is selected, as a right click does."
 msgstr "Sağ tıklama gibi, seçili öğenin menüsünü açar."
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Opens the mini player"
 msgstr "Ana sayfada"
 
@@ -3947,7 +3984,6 @@ msgid "Organize channels"
 msgstr ""
 
 #: src/lib/playback/quality.ts
-#, fuzzy
 msgid "Original"
 msgstr "Özgün dil"
 
@@ -3968,7 +4004,6 @@ msgid "Other pages, such as settings"
 msgstr ""
 
 #: src/app/sign-in/page.tsx
-#, fuzzy
 msgid "Other profile"
 msgstr "Başka uygulama"
 
@@ -4069,7 +4104,6 @@ msgid "Paste badges as JSON to add them to yours, or paste a pack's address to l
 msgstr "Rozetleri kendi rozetlerine eklemek için JSON olarak yapıştır veya bir paketi bağlamak için adresini yapıştır."
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "Paste quick filters as JSON to add them to yours, or paste a pack's address to link it."
 msgstr "Rozetleri kendi rozetlerine eklemek için JSON olarak yapıştır veya bir paketi bağlamak için adresini yapıştır."
 
@@ -4186,7 +4220,6 @@ msgid "Picture: {label}"
 msgstr "Görüntü: {label}"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Piece size"
 msgstr "Önbellek boyutu"
 
@@ -4207,7 +4240,6 @@ msgid "PIN or password"
 msgstr "PIN veya parola"
 
 #: src/app/settings/_components/gesture-settings.tsx
-#, fuzzy
 msgid "Pinch to fill the screen"
 msgstr "Tam ekrandan çık"
 
@@ -4236,17 +4268,14 @@ msgid "Play {code}"
 msgstr "{code} oynat"
 
 #: src/features/versions/unaired-question.tsx
-#, fuzzy
 msgid "Play anyway"
 msgstr "Şimdi oynat"
 
 #: src/app/settings/browsing.tsx
-#, fuzzy
 msgid "Play by themselves"
 msgstr "İlk sürümü oynat"
 
 #: src/app/search/page.tsx
-#, fuzzy
 msgid "Play file"
 msgstr "Oynatılamadı: {failure}"
 
@@ -4273,7 +4302,6 @@ msgid "Play it automatically"
 msgstr "Otomatik oynat"
 
 #: src/app/search/page.tsx
-#, fuzzy
 msgid "Play link"
 msgstr "Oynatıcı bağlantısı"
 
@@ -4286,7 +4314,6 @@ msgid "Play now"
 msgstr "Şimdi oynat"
 
 #: src/app/item/_components/actions.tsx
-#, fuzzy
 msgid "Play on"
 msgstr "Şimdi oynat"
 
@@ -4333,17 +4360,14 @@ msgid "Play the version's default track first"
 msgstr "Önce sürümün varsayılan parçasını oynat"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Play torrent versions"
 msgstr "İlk sürümü oynat"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Play torrent versions?"
 msgstr "İlk sürümü oynat"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Play usenet versions"
 msgstr "Sürümleri şu uygulamada oynat"
 
@@ -4371,12 +4395,10 @@ msgid "Playback"
 msgstr "Oynatma"
 
 #: src/app/item/_components/trailer.tsx
-#, fuzzy
 msgid "Playback controls"
 msgstr "Oynatma"
 
 #: src/features/player/mini-player.tsx
-#, fuzzy
 msgid "Playback failed"
 msgstr "Oynatılamadı: {failure}"
 
@@ -4401,7 +4423,6 @@ msgid "Player link"
 msgstr "Oynatıcı bağlantısı"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Player window"
 msgstr "Şimdi oynat"
 
@@ -4424,7 +4445,6 @@ msgid "Playing in {launchedName}"
 msgstr "{launchedName} ile oynatılıyor"
 
 #: src/app/player/page.tsx
-#, fuzzy
 msgid "Playing in picture-in-picture"
 msgstr "Küçük pencere (PiP)"
 
@@ -4492,7 +4512,6 @@ msgid "Poster size"
 msgstr "Afiş boyutu"
 
 #: src/app/settings/browsing.tsx
-#, fuzzy
 msgid "Posters and grids"
 msgstr "Ana sayfa ve ızgaralar"
 
@@ -4528,7 +4547,7 @@ msgstr ""
 #: src/app/settings/playback.tsx
 msgctxt "Episode segments showing the next episode"
 msgid "Previews"
-msgstr "Önizlemeler"
+msgstr ""
 
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
@@ -4544,7 +4563,6 @@ msgstr ""
 #: src/features/player/controls.tsx
 #: src/features/player/live.tsx
 #: src/lib/input/actions.ts
-#, fuzzy
 msgid "Previous channel"
 msgstr "Önceki sahne"
 
@@ -4599,12 +4617,10 @@ msgid "QR code"
 msgstr "QR kodu"
 
 #: src/components/shell/link-code.tsx
-#, fuzzy
 msgid "QR code of the address"
 msgstr "Daveti paylaş"
 
 #: src/features/party/in-party.tsx
-#, fuzzy
 msgid "QR code of the invite"
 msgstr "Daveti paylaş"
 
@@ -4657,7 +4673,6 @@ msgid "Raises the centre channel, where surround sound puts dialogue. Not for so
 msgstr "Çevresel seste diyalogların bulunduğu merkez kanalın sesini yükseltir. Doğrudan aktarılan sese uygulanmaz."
 
 #: src/app/item/_components/actions.tsx
-#, fuzzy
 msgid "Random"
 msgstr "Rastgele seç"
 
@@ -4711,6 +4726,11 @@ msgid "Reads and decodes the file itself and draws it on the graphics card, so i
 msgstr ""
 
 #: src/lib/format.ts
+msgctxt "genre"
+msgid "Reality"
+msgstr ""
+
+#: src/lib/format.ts
 msgid "Recap"
 msgstr "Özet"
 
@@ -4719,7 +4739,6 @@ msgid "Recaps"
 msgstr "Özetler"
 
 #: src/features/live-tv/live-tv.ts
-#, fuzzy
 msgid "Recent"
 msgstr "Vurgu"
 
@@ -4764,7 +4783,6 @@ msgid "Relay address"
 msgstr "Aracı sunucu adresi"
 
 #: src/components/media/sort-picker.tsx
-#, fuzzy
 msgid "Release date"
 msgstr "Yayın tarihi"
 
@@ -4774,7 +4792,6 @@ msgstr "Yayın tarihi"
 
 #: src/app/settings/audio.tsx
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Remember picks"
 msgstr "Dil seçimini diziye göre hatırla"
 
@@ -4980,6 +4997,11 @@ msgstr "Geri sar"
 msgid "Right"
 msgstr "Sağ"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Romance"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 msgid "Rotates through featured titles"
 msgstr "Öne çıkan içerikleri sırayla gösterir"
@@ -5070,7 +5092,6 @@ msgid "Saved"
 msgstr "Kaydedildi"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Saved on this device"
 msgstr "Bu cihazda saklanır."
 
@@ -5107,12 +5128,26 @@ msgid "Saw its subtitle"
 msgstr "Altyazısını gördüm"
 
 #: src/components/shell/link-code.tsx
-#, fuzzy
 msgid "Scan the code with your phone, or open this address in a browser."
 msgstr "Bunları bir telefonda, bilgisayarda veya tarayıcıda değiştir."
 
 #: src/app/discover/_components/phone.tsx
 msgid "Sci-Fi"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sci-Fi"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sci-Fi & Fantasy"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Science Fiction"
 msgstr ""
 
 #: src/app/item/_components/trailer.tsx
@@ -5159,7 +5194,6 @@ msgid "Search names, summaries and authors"
 msgstr ""
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Search settings"
 msgstr "Aranıyor"
 
@@ -5181,9 +5215,12 @@ msgid "Season {season}"
 msgstr "{season}. sezon"
 
 #: src/app/item/_components/seasons.tsx
-#, fuzzy
 msgid "Seasons"
 msgstr "{season}. sezon"
+
+#: src/components/media/cards.tsx
+msgid "See all"
+msgstr "Tümünü seç"
 
 #: src/app/discover/_components/phone.tsx
 msgid "See All"
@@ -5234,7 +5271,6 @@ msgid "Send report"
 msgstr "Raporu gönder"
 
 #: src/app/settings/about.tsx
-#, fuzzy
 msgid "Send usage statistics"
 msgstr "İstatistikler"
 
@@ -5305,7 +5341,6 @@ msgid "Settings"
 msgstr "Ayarlar"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Settings for"
 msgstr "Ayarlar"
 
@@ -5318,7 +5353,6 @@ msgid "Shader files (.wgsl) for the WebGPU engine, applied in name order to what
 msgstr ""
 
 #: src/app/settings/_components/common.tsx
-#, fuzzy
 msgid "Shaders"
 msgstr "Gölge"
 
@@ -5372,7 +5406,6 @@ msgid "Show messages over the video"
 msgstr "Mesajları videonun üzerinde göster"
 
 #: src/app/servers/page.tsx
-#, fuzzy
 msgid "Show on the profile picker"
 msgstr "Bildirimi göster"
 
@@ -5397,7 +5430,6 @@ msgid "Show the prompt"
 msgstr "Bildirimi göster"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Show the time"
 msgstr "Bildirimi göster"
 
@@ -5427,7 +5459,6 @@ msgid "Shows"
 msgstr "Diziler"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Shows a picture of the video where you point, drag or skip to on the seek bar. Each one loads a little data, so turn them off to save it."
 msgstr "İlerleme çubuğunda işaret ettiğin, sürüklediğin veya atladığın konumun görüntüsünü gösterir. Her görüntü için dosyanın bir kısmı okunur; veri tasarrufu için kapatabilirsin."
 
@@ -5649,6 +5680,11 @@ msgstr "Her sürümün özelliklerini gösteren küçük etiketler. Eklediğin p
 msgid "Smaller subtitles"
 msgstr "Altyazıları küçült"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Soap"
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "Solid"
 msgstr "Düz"
@@ -5705,6 +5741,11 @@ msgstr "Hız {shown}×"
 msgid "Speed up while held"
 msgstr "Basılı tutarken hızlandır"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sport"
+msgstr ""
+
 #: src/app/settings/apps.tsx
 msgid "Stable"
 msgstr "Kararlı"
@@ -5714,22 +5755,18 @@ msgid "Start a party"
 msgstr "Birlikte izlemeyi başlat"
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "Start on"
 msgstr "Şimdi yeniden başlat"
 
 #: src/app/settings/starting.tsx
-#, fuzzy
 msgid "Start the next after"
 msgstr "Daveti paylaş"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Starting"
 msgstr "Başlatılıyor…"
 
 #: src/app/settings/starting.tsx
-#, fuzzy
 msgid "Starting playback"
 msgstr "Birlikte izlemeyi başlat"
 
@@ -5750,7 +5787,6 @@ msgid "Startup animation"
 msgstr ""
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "State"
 msgstr "Durum"
 
@@ -5775,7 +5811,6 @@ msgid "Stop"
 msgstr "Dur"
 
 #: src/features/downloads/choose-episodes.tsx
-#, fuzzy
 msgid "Stop choosing"
 msgstr "Dinlemeyi durdur"
 
@@ -5784,13 +5819,11 @@ msgid "Stop listening"
 msgstr "Dinlemeyi durdur"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Stops playing"
 msgstr "Şimdi oynatılıyor"
 
 #: src/app/settings/about.tsx
 #: src/lib/playback/use-player.ts
-#, fuzzy
 msgid "Stream engine"
 msgstr "Yayın bağlantısı kopyalandı"
 
@@ -5804,7 +5837,6 @@ msgid "Streaming"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Streaming on this device"
 msgstr "Bu cihazda saklanır."
 
@@ -5822,7 +5854,6 @@ msgid "Style"
 msgstr "Stil"
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Styled subtitles, common in anime, keep their own fonts and colours unless this is on. Blu-ray and DVD subtitles always keep their look and never grow past their own size. Only in the desktop app."
 msgstr "Animelerde sık kullanılan biçimlendirilmiş altyazılar, bu ayar kapalıyken kendi yazı tiplerini ve renklerini korur. Blu-ray ve DVD altyazıları görünüm ve boyutlarını her zaman korur. Yalnızca masaüstü uygulamasında."
 
@@ -5902,7 +5933,6 @@ msgid "Subtitles the version marks as default or forced, in your language when i
 msgstr "Sürümün varsayılan veya zorunlu olarak işaretlediği altyazılar; varsa tercih ettiğin dilde gösterilir."
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Subtitles you pick or turn off stay that way the next time you watch that title, and in a show's other episodes. Picking what the settings above would show forgets it."
 msgstr "Bir diziyi izlerken seçtiğin veya kapattığın altyazı ayarı, diğer bölümlerde de korunur. Yukarıdaki ayarların göstereceği altyazıyı seçersen bu tercih sıfırlanır."
 
@@ -5922,8 +5952,12 @@ msgstr ""
 msgid "Support Thiatro"
 msgstr "Thiatro'i destekle"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Suspense"
+msgstr ""
+
 #: src/app/settings/_components/gesture-settings.tsx
-#, fuzzy
 msgid "Swipe across to seek"
 msgstr "Kullanılacak alan"
 
@@ -5942,7 +5976,6 @@ msgstr "Geçiş yap"
 #: src/app/settings/account.tsx
 #: src/components/media/no-catalogs.tsx
 #: src/components/shell/layout.tsx
-#, fuzzy
 msgid "Switch profile"
 msgstr "Sunucuyu değiştir"
 
@@ -6011,6 +6044,16 @@ msgstr "Tablo"
 msgid "Taken down from the community site"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Talk"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Talk Show"
+msgstr ""
+
 #: src/features/player/lock.tsx
 msgid "Tap to unlock"
 msgstr "Kilidi açmak için dokun"
@@ -6050,7 +6093,6 @@ msgid "That did not match. Try again."
 msgstr "Eşleşmedi. Yeniden dene."
 
 #: src/lib/subtitles/font-file.ts
-#, fuzzy
 msgid "That file is not a font"
 msgstr "Bu dosya çok büyük"
 
@@ -6311,7 +6353,6 @@ msgstr "Özet olarak işaretlenen bölümler de aynı şekilde atlanır."
 
 #. Follows "Playback failed:"
 #: src/lib/playback/transcoding.ts
-#, fuzzy
 msgid "the server could not convert this version"
 msgstr "oynatıcı bu sürümü oynatamadı"
 
@@ -6322,18 +6363,15 @@ msgstr "yayın erken sona erdi"
 
 #. Follows "Playback failed:"
 #: src/lib/playback/failover.ts
-#, fuzzy
 msgid "the stream stalled"
 msgstr "yayın erken sona erdi"
 
 #. Follows "Playback failed:"
 #: src/lib/playback/video.ts
-#, fuzzy
 msgid "the stream stopped loading"
 msgstr "yayın erken sona erdi"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "The stream was closed"
 msgstr "yayın erken sona erdi"
 
@@ -6395,7 +6433,6 @@ msgid "There are no badges this app can read at that address."
 msgstr "Bu adreste uygulamanın okuyabildiği rozet yok."
 
 #: src/features/versions/quick-filters.ts
-#, fuzzy
 msgid "There are no quick filters this app can read at that address."
 msgstr "Bu adreste uygulamanın okuyabildiği rozet yok."
 
@@ -6408,7 +6445,6 @@ msgid "These come before the packs' badges. Badges that share a group are altern
 msgstr "Bunlar paketlerdeki rozetlerden önce gelir. Aynı gruptaki rozetler birbirinin alternatifidir; yalnızca ilk eşleşen gösterilir."
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "These come before the packs' filters."
 msgstr "Bitmeden önce ayarlanmış bir süre."
 
@@ -6445,7 +6481,6 @@ msgid "This app decodes Dolby and DTS audio itself, which loses Atmos."
 msgstr "Dolby ve DTS sesini uygulama çözer; Atmos kaybolur."
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "This browser"
 msgstr "Bu sunucu"
 
@@ -6487,17 +6522,14 @@ msgid "This Device"
 msgstr ""
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "This device can't play files by their path."
 msgstr "Bu fragman uygulamada oynatılamıyor."
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "This device can't play torrents."
 msgstr "Bu fragman uygulamada oynatılamıyor."
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "This device can't play YouTube links."
 msgstr "Bu fragman uygulamada oynatılamıyor."
 
@@ -6522,7 +6554,6 @@ msgid "This isn't a .wgsl pass file."
 msgstr ""
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "This isn't a link the app can play."
 msgstr "Bu fragman uygulamada oynatılamıyor."
 
@@ -6531,12 +6562,10 @@ msgid "This item was not found"
 msgstr "Bu öğe bulunamadı"
 
 #: src/app/link/page.tsx
-#, fuzzy
 msgid "This link didn't start: {error}"
 msgstr "Bu fragman oynatılamadı: {failure}"
 
 #: src/app/sign-in/page.tsx
-#, fuzzy
 msgid "This profile has a PIN."
 msgstr "Bu kullanıcının PIN'i var."
 
@@ -6553,7 +6582,6 @@ msgid "This server can't list what you've watched."
 msgstr "Bu sunucu izlediklerini listeleyemiyor."
 
 #: src/app/settings/_components/settings-card.tsx
-#, fuzzy
 msgid "This server doesn't let your account change these."
 msgstr "Bu sunucu izlediklerini listeleyemiyor."
 
@@ -6594,7 +6622,6 @@ msgid "This trailer is gone."
 msgstr "Bu fragman artık mevcut değil."
 
 #: src/app/player/page.tsx
-#, fuzzy
 msgid "This version didn't start."
 msgstr "Bu video yüklenemedi."
 
@@ -6614,6 +6641,11 @@ msgstr "Bu işaretler tek bir repliğe ait olamayacak kadar uzaktı. Başka bir 
 #: src/app/settings/cache.tsx
 msgid "Three days"
 msgstr "Üç gün"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Thriller"
+msgstr ""
 
 #: src/app/settings/interface.tsx
 msgid "Time format"
@@ -6643,8 +6675,11 @@ msgstr "Başlık"
 msgid "Title pages"
 msgstr "İçerik sayfaları"
 
+#: src/app/settings/browsing.tsx
+msgid "Titles in each library row"
+msgstr ""
+
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "Titles, synopses and version names stay in the language the server sends."
 msgstr "İçerik adları, özetler ve yayın adları, eklentilerinin gönderdiği dilde kalır."
 
@@ -6737,7 +6772,6 @@ msgid "Try starting the party again."
 msgstr "Birlikte izlemeyi yeniden başlatmayı dene."
 
 #: src/app/settings/starting.tsx
-#, fuzzy
 msgid "Try the next version when one doesn't start"
 msgstr "Eşleşme yoksa ilk sürümü oynat"
 
@@ -6774,9 +6808,13 @@ msgid "Turns it on or off for what is playing."
 msgstr ""
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "TV layout"
 msgstr "Bölüm görünümü"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "TV Movie"
+msgstr ""
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
@@ -6813,7 +6851,6 @@ msgstr "Yarım kalanlar"
 
 #: src/features/player/options.tsx
 #: src/lib/playback/controller.ts
-#, fuzzy
 msgid "Unknown language"
 msgstr "Ses dilleri"
 
@@ -6855,7 +6892,6 @@ msgid "Up next: {upNext}"
 msgstr "Sıradaki: {upNext}"
 
 #: src/app/settings/browsing.tsx
-#, fuzzy
 msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 msgstr "En fazla {MAX_FEATURED} kaynak birleştirilir. Boş bırakırsan ilk film ve dizi katalogların öne çıkarılır."
 
@@ -6868,7 +6904,6 @@ msgid "Upcoming"
 msgstr "Yakında"
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Update"
 msgstr "Güncellemeler"
 
@@ -6885,12 +6920,10 @@ msgid "Updates"
 msgstr "Güncellemeler"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Updates and troubleshooting"
 msgstr "Güncellemeler, mpv ve sorun giderme"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Updates, Discord and troubleshooting"
 msgstr "Güncellemeler, Discord, mpv ve sorun giderme"
 
@@ -6899,18 +6932,15 @@ msgid "Upload"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Upload while playing"
 msgstr "Şimdi oynatılıyor"
 
 #: src/app/settings/about.tsx
 #: src/components/shell/usage-stats.tsx
-#, fuzzy
 msgid "Usage statistics"
 msgstr "İstatistikler"
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Use {name}"
 msgstr "Kullanıcı adı"
 
@@ -6927,7 +6957,6 @@ msgid "Use Quick Connect, or the configuration’s password."
 msgstr "Hızlı bağlantıyı veya yapılandırma parolasını kullan."
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Use the changed {name}?"
 msgstr "{name} izleniyor"
 
@@ -7022,7 +7051,6 @@ msgid "Versions play in this browser. Choose another player to open them in it i
 msgstr "Sürümler bu tarayıcıda oynatılır. Başka bir oynatıcıda açmak için onu seç."
 
 #: src/app/settings/starting.tsx
-#, fuzzy
 msgid "Versions starting at once"
 msgstr "Eş zamanlı sürüm araması"
 
@@ -7035,7 +7063,6 @@ msgid "Video"
 msgstr "Video"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Video only"
 msgstr "Video"
 
@@ -7086,7 +7113,6 @@ msgid "Volume up key"
 msgstr "Ses artırma tuşu"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "VPN"
 msgstr "PIN"
 
@@ -7111,18 +7137,25 @@ msgid "Waiting for approval…"
 msgstr "Onay bekleniyor…"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Waiting for peers to send…"
 msgstr "Onay bekleniyor…"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "War"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "War & Politics"
+msgstr ""
+
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Wasted"
 msgstr "Hızlandır"
 
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/features/live-tv/live-reminders.tsx
-#, fuzzy
 msgid "Watch"
 msgstr "İzlendi"
 
@@ -7131,7 +7164,6 @@ msgid "Watch along"
 msgstr "Birlikte izle"
 
 #: src/app/settings/account.tsx
-#, fuzzy
 msgid "Watch as someone else on this configuration. A profile with a PIN needs it again after switching away."
 msgstr "Bu yapılandırmadaki başka bir kullanıcı olarak izle. PIN'i olan kullanıcıdan, başka kullanıcıya geçildikten sonra yeniden PIN istenir."
 
@@ -7189,6 +7221,11 @@ msgstr "{name}, {at} konumunda izleniyor"
 msgid "Web app"
 msgstr "Web uygulaması"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Western"
+msgstr ""
+
 #: src/components/send-report.tsx
 msgid "What happened"
 msgstr "Ne oldu?"
@@ -7206,7 +7243,6 @@ msgid "What the app did each day, kept for a week."
 msgstr "Uygulamanın günlük kayıtları bir hafta saklanır."
 
 #: src/app/settings/theme.tsx
-#, fuzzy
 msgid "What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device."
 msgstr "Gezinme menüsünün arka planı: uygulamanın kendi rengi veya sayfayı arkada gösteren cam. Sıvı cam, kenarlarının arkasındaki görüntüyü de büker; yavaş cihazlarda daha fazla kaynak tüketir."
 
@@ -7231,7 +7267,6 @@ msgid "What you can send from a party's chat."
 msgstr "Birlikte izleme sohbetinden gönderebileceğin tepkiler."
 
 #: src/app/settings/apps.tsx
-#, fuzzy
 msgid "What your Discord profile shows."
 msgstr "Discord profilinde gösterilen bilgiler. Bu cihazda saklanır."
 
@@ -7304,7 +7339,6 @@ msgid "Whether the bar at the bottom, and tabs along the top, name each page."
 msgstr "Alttaki çubuğun ve üstteki sekmelerin sayfa adlarını gösterip göstermeyeceği."
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "Whether the rail names each page only while you're in it, all the time, or never."
 msgstr "Yan menüde sayfa adlarının yalnızca o sayfadayken mi, her zaman mı gösterileceği."
 
@@ -7443,7 +7477,6 @@ msgid "Your player plays in another app, which can't follow a party. Choose the 
 msgstr "Oynatıcın ayrı bir uygulamada çalışıyor ve birlikte izlemeyi takip edemiyor. Katılmak için ayarlardan uygulamanın kendi oynatıcısını seç."
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "Your quick filters"
 msgstr "Hızlı filtreler"
 

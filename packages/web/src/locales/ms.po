@@ -49,7 +49,6 @@ msgid "{count, plural, one {# second} other {# seconds}}"
 msgstr "{count, plural, other {# saat}}"
 
 #: src/features/player/options.tsx
-#, fuzzy
 msgid "{count, plural, one {# subtitle} other {# subtitles}}"
 msgstr "{count, plural, other {# tajuk}}"
 
@@ -163,7 +162,6 @@ msgid "{key} is taken by {taken}"
 msgstr "{key} telah digunakan oleh {taken}"
 
 #: src/components/filter-bar.tsx
-#, fuzzy
 msgid "{label}: {shown}"
 msgstr "Kini: {shown}"
 
@@ -238,7 +236,6 @@ msgid "{network} (not connected)"
 msgstr "{network} (tidak bersambung)"
 
 #: src/components/media/episodes.tsx
-#, fuzzy
 msgid "{number}. {name}"
 msgstr "{name} anda"
 
@@ -346,7 +343,6 @@ msgstr "{up} ({uploaded} keseluruhan)"
 
 #. Each {name} is written in the player link as it is here.
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "{url} is the stream address, {encodedUrl} the same address URL-encoded, {scheme} its scheme, {filename} the file's name, {subtitles} each external subtitle (its parameter repeats per file), {srt} the one your settings start with, as SRT, {title} the title with the episode, {position} the second to start at ({positionMs} in milliseconds), and {returnUrl} a link back here for a player that reports where it stopped. Values other than {url} are URL-encoded. After intent://, {url} goes without its scheme."
 msgstr "{url} ialah alamat penstriman, {encodedUrl} ialah alamat yang sama yang dienkodkan URL, {scheme} skemanya, {filename} nama fail, {subtitles} setiap sarikata luaran (parameternya berulang mengikut fail), {title} tajuk berserta episod, {position} saat untuk bermula ({positionMs} dalam milisaat), dan {returnUrl} pautan kembali ke sini untuk pemain yang melaporkan lokasi berhenti. Nilai selain {url} dienkodkan URL. Selepas intent://, {url} berjalan tanpa skemanya."
 
@@ -499,6 +495,10 @@ msgstr "Geganti yang dikendalikan oleh orang lain, untuk pengguna di pelayan lai
 msgid "A remote's or gamepad's buttons work too."
 msgstr "Butang kawalan jauh atau pad permainan juga berfungsi."
 
+#: src/app/settings/browsing.tsx
+msgid "A row with more ends with a card that opens the whole library in Discover."
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "A set time before the end."
 msgstr "Masa tetapan sebelum penamat."
@@ -546,6 +546,16 @@ msgstr "Akaun"
 #: src/app/settings/cache.tsx
 msgid "Account and server"
 msgstr "Akaun dan pelayan"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Action"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Action & Adventure"
+msgstr ""
 
 #: src/app/history/page.tsx
 msgid "Actions"
@@ -676,6 +686,11 @@ msgstr "Iklan"
 msgid "Advanced"
 msgstr "Lanjutan"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Adventure"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Ahead"
 msgstr "Di hadapan"
@@ -688,10 +703,15 @@ msgstr "Bersiaran"
 msgid "Airs {day} · {until}"
 msgstr "Bersiaran {day} · {until}"
 
+#: src/app/item/_components/header.tsx
+msgid "airs {until}"
+msgstr "Bersiaran {day} · {until}"
+
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/home/based-on-you.tsx
+#: src/app/settings/browsing.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
@@ -749,7 +769,6 @@ msgid "Always shows subtitles, in your language when the version has them."
 msgstr "Sentiasa memaparkan sarikata, dalam bahasa anda apabila versi memilikinya."
 
 #: src/app/settings/audio.tsx
-#, fuzzy
 msgid "An audio track you pick plays again the next time you watch that title, and in a show's other episodes. Picking what the settings above would play forgets it."
 msgstr "Trek audio yang anda pilih semasa menonton rancangan menetapkan bahasa untuk episod yang lain. Pemilihan tetapan di atas akan melupakannya."
 
@@ -761,6 +780,16 @@ msgstr "Aplikasi Android"
 #: src/app/settings/player.tsx
 msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
 msgstr "Pemain asal Android, yang menggunakan kurang bateri: skrin memaparkan video semasa peranti menyahkodnya, pada kadar bingkai video. Memainkan video yang boleh dinyahkod oleh peranti. Sarikata bergaya kelihatan sama seperti dalam mpv."
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Animation"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Anime"
+msgstr ""
 
 #: src/app/settings/player.tsx
 #: src/lib/input/actions.ts
@@ -1007,6 +1036,11 @@ msgstr "Nilai bawah kosong memainkan bunyi lebih awal, sesuai untuk fon kepala t
 #: src/lib/input/actions.ts
 msgid "Bigger subtitles"
 msgstr "Sarikata lebih besar"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Biography"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Bitrate"
@@ -1277,7 +1311,6 @@ msgstr "Pilih versi"
 
 #: src/features/downloads/choose-episodes.tsx
 #: src/features/downloads/download-button.tsx
-#, fuzzy
 msgid "Choose episodes"
 msgstr "Paparkan episod"
 
@@ -1356,6 +1389,11 @@ msgstr "Warna, kaca dan CSS tersuai"
 #: src/app/settings/browsing.tsx
 msgid "Combine movie and show results"
 msgstr "Gabungkan hasil filem dan rancangan"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Comedy"
+msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Coming Soon"
@@ -1436,7 +1474,6 @@ msgid "Continue watching"
 msgstr "Teruskan menonton"
 
 #: src/lib/format.ts
-#, fuzzy
 msgid "Continuing"
 msgstr "Teruskan"
 
@@ -1669,12 +1706,12 @@ msgstr "Pencipta"
 
 #: src/app/settings/playback.tsx
 msgid "Credits"
-msgstr "Kredit Penamat"
+msgstr "Penghargaan"
 
 #: src/app/settings/about.tsx
 msgctxt "Projects the app is built on"
 msgid "Credits"
-msgstr "Penghargaan"
+msgstr ""
 
 #: src/app/settings/playback.tsx
 msgid "Credits that end an episode are left to the next episode prompt when it shows."
@@ -1683,6 +1720,11 @@ msgstr "Kredit yang menamatkan episod diserahkan kepada gesaan episod seterusnya
 #: src/components/media/people.tsx
 msgid "Crew"
 msgstr "Krew"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Crime"
+msgstr ""
 
 #: src/app/settings/theme.tsx
 msgid "Crimson"
@@ -1901,6 +1943,11 @@ msgstr "Disambungkan"
 msgid "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
 msgstr "\"Disambungkan\" mengekalkannya dalam kolumnya yang tersendiri. \"Terapung\" meletakkannya terapung di atas halaman, berganjak sedikit dari tepi. Butang sudut mengecilkannya menjadi butang halaman semasa di sudut atas, yang akan dibuka menjadi keseluruhan menu."
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Documentary"
+msgstr ""
+
 #: src/features/player/options.tsx
 msgid "Doesn't match the video's own subtitles"
 msgstr "Tidak sepadan dengan sarikata asal video"
@@ -2001,6 +2048,11 @@ msgstr "Muat turun serentak"
 msgid "Downloads wait for Wi-Fi or another unmetered network rather than use mobile data."
 msgstr "Muat turun menunggu Wi-Fi atau rangkaian tanpa had bukannya menggunakan data mudah alih."
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Drama"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "Draw subtitles on the graphics card"
 msgstr "Lukis sari kata pada kad grafik"
@@ -2040,7 +2092,6 @@ msgid "Edit"
 msgstr "Sunting"
 
 #: src/features/player/options.tsx
-#, fuzzy
 msgid "Embedded"
 msgstr "Ditambah"
 
@@ -2183,6 +2234,16 @@ msgstr "Pudar"
 #: src/lib/streams/index.ts
 msgid "Failed"
 msgstr "Gagal"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Family"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Fantasy"
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/input/keys.ts
@@ -2353,6 +2414,11 @@ msgstr "Penuh"
 msgid "Full screen"
 msgstr "Skrin penuh"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Game Show"
+msgstr ""
+
 #: src/lib/input/actions.ts
 msgid "General"
 msgstr "Umum"
@@ -2520,6 +2586,11 @@ msgstr "Sembunyikan kod QR"
 msgid "Hide, reorder, rename and group channels for this profile only. Other people on this server keep their own lineup."
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "History"
+msgstr ""
+
 #. Holding the next key down, as in Hold + Enter
 #: src/lib/input/keys.ts
 msgid "Hold"
@@ -2542,12 +2613,21 @@ msgid "Home and libraries"
 msgstr "Laman utama dan pustaka"
 
 #: src/app/settings/page.tsx
+msgid "Home, posters and episodes"
+msgstr "Laman utama, poster, treler dan episod"
+
+#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr "Laman utama, poster, treler dan episod"
 
 #: src/app/settings/theme.tsx
 msgid "Home, search and catalogs"
 msgstr "Laman utama, carian dan katalog"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Horror"
+msgstr ""
 
 #: src/features/party/in-party.tsx
 msgid "Host"
@@ -2811,6 +2891,11 @@ msgid "Keys, remotes and gamepads"
 msgstr "Kekunci, kawalan jauh dan pad permainan"
 
 #: src/app/sign-in/page.tsx
+msgid "Kids"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
 msgid "Kids"
 msgstr ""
 
@@ -3210,6 +3295,16 @@ msgstr "mpv di dalam tetingkap ini, dengan kawalan dan tetapan main balik apl in
 msgid "mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv."
 msgstr "mpv.conf, input.conf, skrip dan shader dalam folder ini terpakai untuk mpv terbina dalam."
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Music"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Musical"
+msgstr ""
+
 #: src/features/player/picture-in-picture.tsx
 #: src/features/player/volume.tsx
 #: src/lib/input/actions.ts
@@ -3219,6 +3314,11 @@ msgstr "Senyap"
 #: src/lib/input/keys.ts
 msgid "Mute key"
 msgstr "Kekunci senyap"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Mystery"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 #: src/components/media/sort-picker.tsx
@@ -3268,6 +3368,11 @@ msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "New Release Series"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "News"
 msgstr ""
 
 #: src/features/player/controls.tsx
@@ -3697,6 +3802,10 @@ msgstr "Pada pelayan ini"
 #: src/app/settings/interface.tsx
 msgid "On wide screens"
 msgstr "Pada skrin lebar"
+
+#: src/app/servers/page.tsx
+msgid "On your network"
+msgstr "Satu rangkaian sahaja"
 
 #: src/components/shell/usage-stats.tsx
 msgid "Once a day, the app sends an anonymous count with your type of device, system, app version, language, and country and region. Nothing that identifies you or what you watch is kept."
@@ -4438,7 +4547,7 @@ msgstr "Pratonton kad yang anda berhenti padanya"
 #: src/app/settings/playback.tsx
 msgctxt "Episode segments showing the next episode"
 msgid "Previews"
-msgstr "Pratonton"
+msgstr ""
 
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
@@ -4617,6 +4726,11 @@ msgid "Reads and decodes the file itself and draws it on the graphics card, so i
 msgstr "Membaca dan menyahkod fail itu sendiri serta memaparkannya pada kad grafik, jadi ia juga boleh memainkan format yang tidak boleh dimainkan oleh pelayar ini, seperti HEVC, Dolby Vision, AC-3, E-AC-3, TrueHD dan DTS. Versi yang tidak boleh dimainkan akan dihantar ke pemain pelayar ini sendiri."
 
 #: src/lib/format.ts
+msgctxt "genre"
+msgid "Reality"
+msgstr ""
+
+#: src/lib/format.ts
 msgid "Recap"
 msgstr "Imbas Kembali"
 
@@ -4678,7 +4792,6 @@ msgstr "Dikeluarkan"
 
 #: src/app/settings/audio.tsx
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Remember picks"
 msgstr "Ingat pilihan mengikut rancangan"
 
@@ -4884,6 +4997,11 @@ msgstr "Putar balik"
 msgid "Right"
 msgstr "Kanan"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Romance"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 msgid "Rotates through featured titles"
 msgstr "Bertukar melalui tajuk pilihan"
@@ -5017,6 +5135,21 @@ msgstr "Imbas kod dengan telefon anda, atau buka alamat ini dalam pelayar."
 msgid "Sci-Fi"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sci-Fi"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sci-Fi & Fantasy"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Science Fiction"
+msgstr ""
+
 #: src/app/item/_components/trailer.tsx
 msgid "Scroll up for playback controls"
 msgstr "Tatal ke atas untuk kawalan main balik"
@@ -5082,9 +5215,12 @@ msgid "Season {season}"
 msgstr "Musim {season}"
 
 #: src/app/item/_components/seasons.tsx
-#, fuzzy
 msgid "Seasons"
 msgstr "Musim {season}"
+
+#: src/components/media/cards.tsx
+msgid "See all"
+msgstr "Pilih semua"
 
 #: src/app/discover/_components/phone.tsx
 msgid "See All"
@@ -5544,6 +5680,11 @@ msgstr "Label kecil pada setiap versi untuk kandungannya, daripada pek yang anda
 msgid "Smaller subtitles"
 msgstr "Sarikata lebih kecil"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Soap"
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "Solid"
 msgstr "Padu"
@@ -5599,6 +5740,11 @@ msgstr "Kelajuan {shown}×"
 #: src/lib/input/actions.ts
 msgid "Speed up while held"
 msgstr "Lajukan semasa ditekan"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sport"
+msgstr ""
 
 #: src/app/settings/apps.tsx
 msgid "Stable"
@@ -5665,7 +5811,6 @@ msgid "Stop"
 msgstr "Henti"
 
 #: src/features/downloads/choose-episodes.tsx
-#, fuzzy
 msgid "Stop choosing"
 msgstr "Berhenti mendengar"
 
@@ -5788,7 +5933,6 @@ msgid "Subtitles the version marks as default or forced, in your language when i
 msgstr "Sarikata yang ditandakan sebagai lalai atau paksaan oleh versi."
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Subtitles you pick or turn off stay that way the next time you watch that title, and in a show's other episodes. Picking what the settings above would show forgets it."
 msgstr "Sari kata yang anda pilih atau matikan semasa menonton rancangan akan kekal sedemikian untuk episod yang lain. Pemilihan tetapan di atas akan melupakannya."
 
@@ -5807,6 +5951,11 @@ msgstr "Resolusi super"
 #: src/lib/i18n.ts
 msgid "Support Thiatro"
 msgstr "Sokong Thiatro"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Suspense"
+msgstr ""
 
 #: src/app/settings/_components/gesture-settings.tsx
 msgid "Swipe across to seek"
@@ -5894,6 +6043,16 @@ msgstr "Jadual"
 #: src/app/settings/_components/css-items.tsx
 msgid "Taken down from the community site"
 msgstr "Telah dialih keluar daripada laman komuniti"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Talk"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Talk Show"
+msgstr ""
 
 #: src/features/player/lock.tsx
 msgid "Tap to unlock"
@@ -6483,6 +6642,11 @@ msgstr "Kedua-duanya terlalu jauh untuk menjadi satu baris. Cuba baris lain."
 msgid "Three days"
 msgstr "Tiga hari"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Thriller"
+msgstr ""
+
 #: src/app/settings/interface.tsx
 msgid "Time format"
 msgstr "Format masa"
@@ -6510,6 +6674,10 @@ msgstr "Tajuk"
 #: src/app/settings/theme.tsx
 msgid "Title pages"
 msgstr "Halaman tajuk"
+
+#: src/app/settings/browsing.tsx
+msgid "Titles in each library row"
+msgstr ""
 
 #: src/app/settings/interface.tsx
 msgid "Titles, synopses and version names stay in the language the server sends."
@@ -6642,6 +6810,11 @@ msgstr "Hidupkan atau matikannya untuk kandungan yang sedang dimainkan."
 #: src/app/settings/interface.tsx
 msgid "TV layout"
 msgstr "Susun atur TV"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "TV Movie"
+msgstr ""
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
@@ -6967,6 +7140,16 @@ msgstr "Menunggu kelulusan…"
 msgid "Waiting for peers to send…"
 msgstr "Menunggu rakan setara menghantar…"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "War"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "War & Politics"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Wasted"
 msgstr "Terbuang"
@@ -7037,6 +7220,11 @@ msgstr "Menonton {name}, pada masa {at}"
 #: src/app/settings/about.tsx
 msgid "Web app"
 msgstr "Aplikasi web"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Western"
+msgstr ""
 
 #: src/components/send-report.tsx
 msgid "What happened"
@@ -7151,7 +7339,6 @@ msgid "Whether the bar at the bottom, and tabs along the top, name each page."
 msgstr "Sama ada bar di bahagian bawah dan tab di bahagian atas memaparkan nama halaman."
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "Whether the rail names each page only while you're in it, all the time, or never."
 msgstr "Sama ada rel memaparkan nama setiap halaman hanya semasa anda berada di dalamnya, atau sepanjang masa."
 

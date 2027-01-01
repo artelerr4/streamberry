@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest package="party.davetrd.thiatro" version="0.18.0" api-version="4.0" xmlns="http://tizen.org/ns/packages">
+<manifest package="party.davetrd.thiatro" version="0.19.0" api-version="4.0" xmlns="http://tizen.org/ns/packages">
   <profile name="tv"/>
   <ui-application appid="party.davetrd.thiatro" exec="Thiatro.dll" type="dotnet" multiple="false" taskmanage="true" launch_mode="single">
     <label>Thiatro</label>
     <icon>icon.png</icon>
+    <metadata key="http://tizen.org/metadata/app_ui_type/base_screen_resolution" value="extensive"/>
   </ui-application>
   <privileges>
     <privilege>http://tizen.org/privilege/internet</privilege>

@@ -17,7 +17,6 @@ msgstr "(你)"
 
 #. placeholder {0}: badges.length
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "{0, plural, one {# badge of your own} other {# badges of your own}}"
 msgstr "{badgeCount, plural, one {你拥有 # 个标签} other {你拥有 # 个标签}}"
 
@@ -42,7 +41,6 @@ msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# 分钟} other {# 分钟}}"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "{count, plural, one {# pack} other {# packs}}"
 msgstr "{packCount, plural, one {# 个合集} other {# 个合集}}"
 
@@ -51,7 +49,6 @@ msgid "{count, plural, one {# second} other {# seconds}}"
 msgstr "{count, plural, one {# 秒} other {# 秒}}"
 
 #: src/features/player/options.tsx
-#, fuzzy
 msgid "{count, plural, one {# subtitle} other {# subtitles}}"
 msgstr "{count, plural, one {# 个内容} other {# 个内容}}"
 
@@ -80,7 +77,6 @@ msgid "{count, plural, one {Trailer} other {Trailers}}"
 msgstr "{count, plural, one {预告片} other {预告片}}"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "{down} ({downloaded} in all)"
 msgstr "{downloaded} 已下载"
 
@@ -166,7 +162,6 @@ msgid "{key} is taken by {taken}"
 msgstr "{key} 已被 {taken} 占用"
 
 #: src/components/filter-bar.tsx
-#, fuzzy
 msgid "{label}: {shown}"
 msgstr "当前：{shown}"
 
@@ -200,12 +195,10 @@ msgid "{movies} and {episodes} watched"
 msgstr "已观看 {movies} 部电影和 {episodes} 集剧集"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "{n, plural, one {# badge} other {# badges}}"
 msgstr "{count, plural, one {# 个标签} other {# 个标签}}"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "{n, plural, one {# quick filter} other {# quick filters}}"
 msgstr "{count, plural, one {已添加 # 个快捷筛选条件} other {已添加 # 个快捷筛选条件}}"
 
@@ -214,7 +207,6 @@ msgid "{n, plural, one {After # episode} other {After # episodes}}"
 msgstr "{n, plural, one {第 # 集后} other {第 # 集后}}"
 
 #: src/features/community/browser.tsx
-#, fuzzy
 msgid "{name} added"
 msgstr "已观看 {time}"
 
@@ -244,7 +236,6 @@ msgid "{network} (not connected)"
 msgstr ""
 
 #: src/components/media/episodes.tsx
-#, fuzzy
 msgid "{number}. {name}"
 msgstr "你的 {name}"
 
@@ -289,7 +280,6 @@ msgid "{s}%"
 msgstr "{s}%"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "{seconds} s ({bytes})"
 msgstr "后退 {seconds} 秒"
 
@@ -340,7 +330,6 @@ msgid "{title} isn't on your server."
 msgstr "你的服务器上没有《{title}》。"
 
 #: src/app/item/_components/seasons.tsx
-#, fuzzy
 msgid "{unairedCount, plural, one {# unaired} other {# unaired}}"
 msgstr "{movieCount, plural, one {# 部电影} other {# 部电影}}"
 
@@ -354,7 +343,6 @@ msgstr ""
 
 #. Each {name} is written in the player link as it is here.
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "{url} is the stream address, {encodedUrl} the same address URL-encoded, {scheme} its scheme, {filename} the file's name, {subtitles} each external subtitle (its parameter repeats per file), {srt} the one your settings start with, as SRT, {title} the title with the episode, {position} the second to start at ({positionMs} in milliseconds), and {returnUrl} a link back here for a player that reports where it stopped. Values other than {url} are URL-encoded. After intent://, {url} goes without its scheme."
 msgstr "{url} 是串流地址，{encodedUrl} 是该地址经过 URL 编码后的形式，{scheme} 是协议，{filename} 是文件名，{subtitles} 是每个外部字幕（每个文件都会重复此参数），{title} 是包含集数的标题，{position} 是开始播放的秒数（{positionMs} 为毫秒），{returnUrl} 是返回此处的链接，供能够报告停止位置的播放器使用。除 {url} 外，所有值都会进行 URL 编码。在 intent:// 后，{url} 不包含协议部分。"
 
@@ -507,6 +495,10 @@ msgstr "由其他人运行的中继服务器，供其他服务器上的用户使
 msgid "A remote's or gamepad's buttons work too."
 msgstr "遥控器或游戏手柄上的按键也可使用。"
 
+#: src/app/settings/browsing.tsx
+msgid "A row with more ends with a card that opens the whole library in Discover."
+msgstr ""
+
 #: src/app/settings/playback.tsx
 msgid "A set time before the end."
 msgstr "在结束前指定的时间。"
@@ -555,6 +547,16 @@ msgstr "账户"
 msgid "Account and server"
 msgstr "账户与服务器"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Action"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Action & Adventure"
+msgstr ""
+
 #: src/app/history/page.tsx
 msgid "Actions"
 msgstr "操作"
@@ -594,7 +596,6 @@ msgid "Add a filter"
 msgstr "添加筛选条件"
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Add a font"
 msgstr "添加筛选条件"
 
@@ -612,7 +613,6 @@ msgid "Add a server"
 msgstr "添加服务器"
 
 #: src/app/settings/_components/common.tsx
-#, fuzzy
 msgid "Add a shader"
 msgstr "添加标签"
 
@@ -663,7 +663,6 @@ msgid "Added to {name}"
 msgstr "已添加到 {name}"
 
 #: src/app/settings/account.tsx
-#, fuzzy
 msgid "Addons, catalogs and profiles are set up on the configuration page."
 msgstr "请在配置页面设置插件、目录和用户。"
 
@@ -672,7 +671,6 @@ msgid "Address"
 msgstr "地址"
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Address of a CSS file"
 msgstr "添加筛选条件"
 
@@ -688,6 +686,11 @@ msgstr "广告"
 msgid "Advanced"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Adventure"
+msgstr ""
+
 #: src/lib/streams/index.ts
 msgid "Ahead"
 msgstr ""
@@ -700,10 +703,15 @@ msgstr "播出时间"
 msgid "Airs {day} · {until}"
 msgstr "{day} 播出 · 至 {until}"
 
+#: src/app/item/_components/header.tsx
+msgid "airs {until}"
+msgstr "{day} 播出 · 至 {until}"
+
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
 #: src/app/favourites/page.tsx
 #: src/app/home/based-on-you.tsx
+#: src/app/settings/browsing.tsx
 #: src/components/media/kind-tabs.tsx
 #: src/features/versions/version-list.tsx
 msgid "All"
@@ -711,7 +719,6 @@ msgstr "全部"
 
 #: src/app/home/page.tsx
 #: src/features/live-tv/live-tv.ts
-#, fuzzy
 msgid "All channels"
 msgstr "频道"
 
@@ -762,7 +769,6 @@ msgid "Always shows subtitles, in your language when the version has them."
 msgstr "始终显示字幕；如果该版本提供你所用语言的字幕，则优先显示该语言。"
 
 #: src/app/settings/audio.tsx
-#, fuzzy
 msgid "An audio track you pick plays again the next time you watch that title, and in a show's other episodes. Picking what the settings above would play forgets it."
 msgstr "观看剧集时手动选择的音轨语言会应用于该剧的其他集数。若选择与上述设置自动选择的音轨相同，则会清除这项手动选择。"
 
@@ -774,6 +780,16 @@ msgstr "Android 应用"
 #: src/app/settings/player.tsx
 msgid "Android's own player, which uses less battery: the screen shows the video as the device decodes it, at the video's frame rate. Plays video the device can decode. Styled subtitles look as they do in mpv."
 msgstr "Android 系统播放器，耗电更少：设备会按视频帧率解码并在屏幕上显示画面。只能播放设备能够解码的视频。样式化字幕的显示效果与 mpv 中相同。"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Animation"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Anime"
+msgstr ""
 
 #: src/app/settings/player.tsx
 #: src/lib/input/actions.ts
@@ -887,7 +903,6 @@ msgid "As the host"
 msgstr "作为主持人"
 
 #: src/components/media/sort-picker.tsx
-#, fuzzy
 msgid "Ascending"
 msgstr "正在发送…"
 
@@ -966,7 +981,6 @@ msgid "Back button"
 msgstr "返回按钮"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Back in the player"
 msgstr "内置播放器"
 
@@ -981,7 +995,6 @@ msgid "Background"
 msgstr "背景"
 
 #: src/app/settings/theme.tsx
-#, fuzzy
 msgid "Background from artwork"
 msgstr "背景"
 
@@ -1023,6 +1036,11 @@ msgstr "设为负值会让声音提前播放，适用于声音比画面延迟的
 #: src/lib/input/actions.ts
 msgid "Bigger subtitles"
 msgstr "更大的字幕"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Biography"
+msgstr ""
 
 #: src/lib/streams/index.ts
 msgid "Bitrate"
@@ -1089,7 +1107,6 @@ msgid "Brightness {percent}%"
 msgstr "亮度 {percent}%"
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Brightness over HDR video"
 msgstr "亮度 {percent}%"
 
@@ -1224,7 +1241,6 @@ msgid "Channel"
 msgstr "频道"
 
 #: src/lib/input/keys.ts
-#, fuzzy
 msgid "Channel down"
 msgstr "频道"
 
@@ -1233,7 +1249,6 @@ msgid "Channel name"
 msgstr ""
 
 #: src/lib/input/keys.ts
-#, fuzzy
 msgid "Channel up"
 msgstr "频道"
 
@@ -1279,12 +1294,10 @@ msgid "Choose"
 msgstr "选择"
 
 #: src/app/link/page.tsx
-#, fuzzy
 msgid "Choose a file"
 msgstr "选择服务器"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Choose a network"
 msgstr "选择服务器"
 
@@ -1298,7 +1311,6 @@ msgstr "选择版本"
 
 #: src/features/downloads/choose-episodes.tsx
 #: src/features/downloads/download-button.tsx
-#, fuzzy
 msgid "Choose episodes"
 msgstr "显示剧集"
 
@@ -1367,18 +1379,21 @@ msgid "Colour"
 msgstr "颜色"
 
 #: src/app/settings/theme.tsx
-#, fuzzy
 msgid "Colours"
 msgstr "颜色"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Colours, glass and custom CSS"
 msgstr "颜色和自定义 CSS"
 
 #: src/app/settings/browsing.tsx
 msgid "Combine movie and show results"
 msgstr "合并电影和剧集的搜索结果"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Comedy"
+msgstr ""
 
 #: src/app/discover/_components/phone.tsx
 msgid "Coming Soon"
@@ -1390,7 +1405,6 @@ msgid "Commentary"
 msgstr "评论音轨"
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Community, version {version}"
 msgstr "正在下载版本 {version}…"
 
@@ -1432,12 +1446,10 @@ msgid "Connected to Discord."
 msgstr "已连接到 Discord。"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Connecting to peers…"
 msgstr "正在重新连接一起观看…"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Connecting to the usenet servers…"
 msgstr "正在重新连接一起观看…"
 
@@ -1446,7 +1458,6 @@ msgid "Connection lost"
 msgstr "连接已断开"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Connections"
 msgstr "连接已断开"
 
@@ -1463,7 +1474,6 @@ msgid "Continue watching"
 msgstr "继续观看"
 
 #: src/lib/format.ts
-#, fuzzy
 msgid "Continuing"
 msgstr "继续"
 
@@ -1566,7 +1576,6 @@ msgid "Could not load channels"
 msgstr ""
 
 #: src/app/live-tv/page.tsx
-#, fuzzy
 msgid "Could not load Live TV"
 msgstr "无法加载其作品"
 
@@ -1702,7 +1711,7 @@ msgstr "演职员表"
 #: src/app/settings/about.tsx
 msgctxt "Projects the app is built on"
 msgid "Credits"
-msgstr "演职员表"
+msgstr ""
 
 #: src/app/settings/playback.tsx
 msgid "Credits that end an episode are left to the next episode prompt when it shows."
@@ -1711,6 +1720,11 @@ msgstr "片尾字幕结束时，会将剩余时间留给下一集播放提示。
 #: src/components/media/people.tsx
 msgid "Crew"
 msgstr "制作人员"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Crime"
+msgstr ""
 
 #: src/app/settings/theme.tsx
 msgid "Crimson"
@@ -1765,12 +1779,10 @@ msgid "Date not known"
 msgstr "日期未知"
 
 #: src/app/live-tv/page.tsx
-#, fuzzy
 msgid "Day"
 msgstr "延迟"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Decodes nearly any video, in software where the device has no decoder for it. Takes your mpv.conf, under mpv below."
 msgstr "当设备无法解码视频时，通过软件解码几乎所有格式的视频。Android 应用会读取你的 mpv.conf。"
 
@@ -1824,7 +1836,6 @@ msgid "Delete playlist"
 msgstr "删除播放列表"
 
 #: src/components/media/sort-picker.tsx
-#, fuzzy
 msgid "Descending"
 msgstr "正在发送…"
 
@@ -1932,6 +1943,11 @@ msgstr "停靠"
 msgid "Docked keeps it in a column of its own. Floating hovers it over the page, a little in from the edge. Corner button shrinks it to the current page's button in the top corner, which opens into the whole menu."
 msgstr "「停靠」会将其固定在独立栏中；「浮动」会让其悬浮在页面上，并与边缘保持少许距离；「角落按钮」会将其缩为页面顶部角落的按钮，点击后可展开完整菜单。"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Documentary"
+msgstr ""
+
 #: src/features/player/options.tsx
 msgid "Doesn't match the video's own subtitles"
 msgstr "与视频自带的字幕不匹配"
@@ -1979,7 +1995,6 @@ msgid "Download"
 msgstr "下载"
 
 #: src/features/versions/unaired-question.tsx
-#, fuzzy
 msgid "Download anyway"
 msgstr "下载"
 
@@ -2006,7 +2021,6 @@ msgid "Downloading"
 msgstr "正在下载"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Downloading the start…"
 msgstr "正在加入一起观看…"
 
@@ -2034,6 +2048,11 @@ msgstr "同时下载数"
 msgid "Downloads wait for Wi-Fi or another unmetered network rather than use mobile data."
 msgstr "下载任务会等待 Wi-Fi 或其他不按流量计费的网络，不会使用移动数据。"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Drama"
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "Draw subtitles on the graphics card"
 msgstr ""
@@ -2047,7 +2066,6 @@ msgid "Draws the app with its own renderer instead of the system's web view, whi
 msgstr ""
 
 #: src/app/item/_components/actions.tsx
-#, fuzzy
 msgid "Drop"
 msgstr "移除剧集"
 
@@ -2074,7 +2092,6 @@ msgid "Edit"
 msgstr "编辑"
 
 #: src/features/player/options.tsx
-#, fuzzy
 msgid "Embedded"
 msgstr "已观看 {time}"
 
@@ -2095,7 +2112,6 @@ msgid "Enter"
 msgstr "回车"
 
 #: src/app/settings/account.tsx
-#, fuzzy
 msgid "Enter a code"
 msgstr "界面"
 
@@ -2191,7 +2207,6 @@ msgid "Exit full screen"
 msgstr "退出全屏"
 
 #: src/features/player/picture-in-picture.tsx
-#, fuzzy
 msgid "Exit picture-in-picture"
 msgstr "画中画"
 
@@ -2220,6 +2235,16 @@ msgstr "渐隐"
 msgid "Failed"
 msgstr "失败"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Family"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Fantasy"
+msgstr ""
+
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/input/keys.ts
 msgid "Fast forward"
@@ -2231,7 +2256,6 @@ msgstr "更快"
 
 #: src/app/item/_components/actions.tsx
 #: src/features/live-tv/channel-list.tsx
-#, fuzzy
 msgid "Favourite"
 msgstr "收藏"
 
@@ -2273,7 +2297,6 @@ msgid "Filter versions"
 msgstr "筛选版本"
 
 #: src/app/settings/playback.tsx
-#, fuzzy
 msgid "Find versions when a title opens"
 msgstr "找不到该内容的可用版本"
 
@@ -2288,7 +2311,6 @@ msgid "Finding a version…"
 msgstr "正在查找版本…"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Finding peers…"
 msgstr "正在查找版本…"
 
@@ -2337,7 +2359,6 @@ msgid "Font"
 msgstr "字体"
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Font file"
 msgstr "导入"
 
@@ -2370,7 +2391,6 @@ msgid "Frame timings"
 msgstr "帧时间"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "From the cache"
 msgstr "从头开始"
 
@@ -2393,6 +2413,11 @@ msgstr "完整"
 #: src/lib/input/actions.ts
 msgid "Full screen"
 msgstr "全屏"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Game Show"
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "General"
@@ -2468,7 +2493,6 @@ msgid "Group by day"
 msgstr "按日期分组"
 
 #: src/app/live-tv/page.tsx
-#, fuzzy
 msgid "Groups"
 msgstr "分组"
 
@@ -2498,7 +2522,6 @@ msgid "HBO Max"
 msgstr ""
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "HDR output"
 msgstr "视频输出"
 
@@ -2563,13 +2586,17 @@ msgstr "隐藏二维码"
 msgid "Hide, reorder, rename and group channels for this profile only. Other people on this server keep their own lineup."
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "History"
+msgstr ""
+
 #. Holding the next key down, as in Hold + Enter
 #: src/lib/input/keys.ts
 msgid "Hold"
 msgstr "按住"
 
 #: src/app/settings/_components/gesture-settings.tsx
-#, fuzzy
 msgid "Hold to speed up"
 msgstr "按住时的播放速度"
 
@@ -2586,12 +2613,20 @@ msgid "Home and libraries"
 msgstr "首页与媒体库"
 
 #: src/app/settings/page.tsx
-#, fuzzy
+msgid "Home, posters and episodes"
+msgstr "语言、首页、网格和剧集"
+
+#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr "语言、首页、网格和剧集"
 
 #: src/app/settings/theme.tsx
 msgid "Home, search and catalogs"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Horror"
 msgstr ""
 
 #: src/features/party/in-party.tsx
@@ -2671,7 +2706,6 @@ msgid "Import a collection"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Import a file"
 msgstr "导入"
 
@@ -2718,7 +2752,6 @@ msgid "Install"
 msgstr "安装"
 
 #: src/app/item/_components/no-details.tsx
-#, fuzzy
 msgid "Install a metadata addon from Addons → Marketplace. For one that isn't listed, use the Custom addon there."
 msgstr "前往「插件 → 市场」安装目录插件。若列表中没有所需插件，请使用其中的自定义插件。"
 
@@ -2747,7 +2780,6 @@ msgid "Invite link copied"
 msgstr "已复制邀请链接"
 
 #: src/lib/hosts/shell/ios.ts
-#, fuzzy
 msgid "iOS app"
 msgstr "其他应用"
 
@@ -2862,6 +2894,11 @@ msgstr "按键、遥控器和游戏手柄"
 msgid "Kids"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Kids"
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "Label"
 msgstr "标签"
@@ -2878,7 +2915,6 @@ msgid "Language and how subtitles look"
 msgstr "语言与字幕外观"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Language and navigation"
 msgstr "语言与输出"
 
@@ -2966,7 +3002,6 @@ msgid "Link a pack someone shares, in this app's format or the one Fusion and Nu
 msgstr "导入他人分享的配置包，支持本应用格式以及 Fusion 和 Nuvio 使用的格式。作者更新后，配置包也会保持同步。"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "Link quick filters someone shares. They stay up to date with their author's changes."
 msgstr "导入他人分享的配置包，支持本应用格式以及 Fusion 和 Nuvio 使用的格式。作者更新后，配置包也会保持同步。"
 
@@ -3067,7 +3102,6 @@ msgid "Main"
 msgstr "主要"
 
 #: src/app.tsx
-#, fuzzy
 msgid "Manage servers"
 msgstr "更改服务器"
 
@@ -3080,7 +3114,6 @@ msgid "Mark as watched"
 msgstr "标记为已观看"
 
 #: src/app/settings/browsing.tsx
-#, fuzzy
 msgid "Mark unaired episodes"
 msgstr "跳过剧情回顾集"
 
@@ -3144,7 +3177,6 @@ msgid "Midnight"
 msgstr "午夜"
 
 #: src/features/player/controls.tsx
-#, fuzzy
 msgid "Mini player"
 msgstr "内置播放器"
 
@@ -3161,7 +3193,6 @@ msgid "Missing"
 msgstr "缺失"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Missing data"
 msgstr "缺失"
 
@@ -3241,7 +3272,6 @@ msgid "Movies"
 msgstr "电影"
 
 #: src/app/search/page.tsx
-#, fuzzy
 msgid "Movies, shows, people or a link"
 msgstr "电影、剧集和人物"
 
@@ -3258,13 +3288,22 @@ msgid "mpv draws the video, with your mpv.conf and shaders."
 msgstr "由 mpv 渲染视频，并使用你的 mpv.conf 和着色器。"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "mpv inside this window, with this app's controls and playback settings. Your own mpv.conf, scripts and shaders work here too: put them in its mpv folder, under mpv below."
 msgstr "在此窗口中使用 mpv 播放视频，并使用本应用的控制项和播放设置。你自己的 mpv.conf、脚本和着色器也可使用：将它们放入桌面应用目录下的 mpv 文件夹。"
 
 #: src/app/settings/player.tsx
 msgid "mpv.conf, input.conf, scripts and shaders in this folder apply to the built-in mpv."
 msgstr "此文件夹中的 mpv.conf、input.conf、脚本和着色器会应用于内置 mpv。"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Music"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Musical"
+msgstr ""
 
 #: src/features/player/picture-in-picture.tsx
 #: src/features/player/volume.tsx
@@ -3275,6 +3314,11 @@ msgstr "静音"
 #: src/lib/input/keys.ts
 msgid "Mute key"
 msgstr "静音键"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Mystery"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 #: src/components/media/sort-picker.tsx
@@ -3287,7 +3331,6 @@ msgid "Navigation"
 msgstr "导航"
 
 #: src/app/sign-in/page.tsx
-#, fuzzy
 msgid "Needed to switch to this profile."
 msgstr "切换到此用户时需要。"
 
@@ -3300,7 +3343,6 @@ msgid "Netflix"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Network"
 msgstr "封面图"
 
@@ -3328,6 +3370,11 @@ msgstr ""
 msgid "New Release Series"
 msgstr ""
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "News"
+msgstr ""
+
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/i18n.ts
@@ -3345,7 +3392,6 @@ msgstr ""
 #: src/app/player/page.tsx
 #: src/features/player/controls.tsx
 #: src/lib/input/actions.ts
-#, fuzzy
 msgid "Next channel"
 msgstr "下一章"
 
@@ -3421,7 +3467,6 @@ msgid "No channels match “{query}”."
 msgstr ""
 
 #: src/app/item/_components/no-details.tsx
-#, fuzzy
 msgid "No details for this title"
 msgstr "无法加载此内容"
 
@@ -3467,7 +3512,6 @@ msgid "No party has that code on {relay}."
 msgstr "{relay} 上没有使用此代码的房间。"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "No peer has the part being played"
 msgstr "{relay} 上没有使用此代码的房间。"
 
@@ -3476,7 +3520,6 @@ msgid "No peer sent the torrent's details"
 msgstr ""
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "No peers found"
 msgstr "找不到可播放的版本"
 
@@ -3493,7 +3536,6 @@ msgid "No server answered at that address."
 msgstr "该地址上的服务器没有响应。"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "No setting matches."
 msgstr "没有符合条件的内容。"
 
@@ -3502,7 +3544,6 @@ msgid "No subtitles were found in that file"
 msgstr "该文件中未找到字幕"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "No usenet server could be reached"
 msgstr "无法连接到另一台设备"
 
@@ -3528,7 +3569,6 @@ msgid "None"
 msgstr "无"
 
 #: src/app/item/_components/no-details.tsx
-#, fuzzy
 msgid "None of your addons has details for {id}. Add a metadata addon to your configuration, then refresh."
 msgstr "在配置中添加目录，然后刷新。"
 
@@ -3548,7 +3588,6 @@ msgid "Normal speed"
 msgstr "正常速度"
 
 #: src/features/versions/unaired-question.tsx
-#, fuzzy
 msgid "Not aired yet"
 msgstr "尚未检查。"
 
@@ -3673,12 +3712,10 @@ msgstr "当前：{shown}"
 
 #: src/app/settings/browsing.tsx
 #: src/app/settings/theme.tsx
-#, fuzzy
 msgid "Nowhere"
 msgstr "这里没有内容。"
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "NZB links can't play in the app yet."
 msgstr "此预告片无法在应用中播放。"
 
@@ -3731,7 +3768,6 @@ msgid "Older ones wait for the server instead. Without a connection, everything 
 msgstr "较旧的内容会等待服务器响应。离线时则显示所有已保存的内容。"
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "On"
 msgstr "打开"
 
@@ -3767,6 +3803,10 @@ msgstr "在此服务器上"
 msgid "On wide screens"
 msgstr "在宽屏上"
 
+#: src/app/servers/page.tsx
+msgid "On your network"
+msgstr ""
+
 #: src/components/shell/usage-stats.tsx
 msgid "Once a day, the app sends an anonymous count with your type of device, system, app version, language, and country and region. Nothing that identifies you or what you watch is kept."
 msgstr ""
@@ -3788,7 +3828,6 @@ msgid "One network only"
 msgstr ""
 
 #: src/lib/subtitles/font-file.ts
-#, fuzzy
 msgid "Only .ttf and .otf fonts can be added"
 msgstr "只能添加 {names} 文件"
 
@@ -3869,7 +3908,6 @@ msgid "Open playlist"
 msgstr "打开播放列表"
 
 #: src/app/link/page.tsx
-#, fuzzy
 msgid "Open settings"
 msgstr "应用设置"
 
@@ -3878,7 +3916,6 @@ msgid "Open the app's downloads"
 msgstr "打开应用的下载"
 
 #: src/components/shell/link-code.tsx
-#, fuzzy
 msgid "Open this on another device"
 msgstr "在其他设备上播放"
 
@@ -3891,7 +3928,6 @@ msgid "Opens the menu of what is selected, as a right click does."
 msgstr "打开当前选中项目的菜单，效果与右键单击相同。"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Opens the mini player"
 msgstr "在首页"
 
@@ -3948,7 +3984,6 @@ msgid "Organize channels"
 msgstr ""
 
 #: src/lib/playback/quality.ts
-#, fuzzy
 msgid "Original"
 msgstr "原始语言"
 
@@ -3969,7 +4004,6 @@ msgid "Other pages, such as settings"
 msgstr ""
 
 #: src/app/sign-in/page.tsx
-#, fuzzy
 msgid "Other profile"
 msgstr "其他应用"
 
@@ -4070,7 +4104,6 @@ msgid "Paste badges as JSON to add them to yours, or paste a pack's address to l
 msgstr "粘贴标签的 JSON 以添加到你的标签中，或粘贴配置包地址以关联配置包。"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "Paste quick filters as JSON to add them to yours, or paste a pack's address to link it."
 msgstr "粘贴标签的 JSON 以添加到你的标签中，或粘贴配置包地址以关联配置包。"
 
@@ -4187,7 +4220,6 @@ msgid "Picture: {label}"
 msgstr "画面：{label}"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Piece size"
 msgstr "缓存大小"
 
@@ -4208,7 +4240,6 @@ msgid "PIN or password"
 msgstr "PIN 码或密码"
 
 #: src/app/settings/_components/gesture-settings.tsx
-#, fuzzy
 msgid "Pinch to fill the screen"
 msgstr "退出全屏"
 
@@ -4237,17 +4268,14 @@ msgid "Play {code}"
 msgstr "播放 {code}"
 
 #: src/features/versions/unaired-question.tsx
-#, fuzzy
 msgid "Play anyway"
 msgstr "立即播放"
 
 #: src/app/settings/browsing.tsx
-#, fuzzy
 msgid "Play by themselves"
 msgstr "播放第一个版本"
 
 #: src/app/search/page.tsx
-#, fuzzy
 msgid "Play file"
 msgstr "播放失败：{failure}"
 
@@ -4274,7 +4302,6 @@ msgid "Play it automatically"
 msgstr "自动播放"
 
 #: src/app/search/page.tsx
-#, fuzzy
 msgid "Play link"
 msgstr "播放器链接"
 
@@ -4287,7 +4314,6 @@ msgid "Play now"
 msgstr "立即播放"
 
 #: src/app/item/_components/actions.tsx
-#, fuzzy
 msgid "Play on"
 msgstr "立即播放"
 
@@ -4334,17 +4360,14 @@ msgid "Play the version's default track first"
 msgstr "优先播放该版本的默认音轨"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Play torrent versions"
 msgstr "播放第一个版本"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Play torrent versions?"
 msgstr "播放第一个版本"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Play usenet versions"
 msgstr "在以下位置播放版本"
 
@@ -4372,12 +4395,10 @@ msgid "Playback"
 msgstr "播放"
 
 #: src/app/item/_components/trailer.tsx
-#, fuzzy
 msgid "Playback controls"
 msgstr "播放"
 
 #: src/features/player/mini-player.tsx
-#, fuzzy
 msgid "Playback failed"
 msgstr "播放失败：{failure}"
 
@@ -4402,7 +4423,6 @@ msgid "Player link"
 msgstr "播放器链接"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Player window"
 msgstr "立即播放"
 
@@ -4425,7 +4445,6 @@ msgid "Playing in {launchedName}"
 msgstr "正在 {launchedName} 中播放"
 
 #: src/app/player/page.tsx
-#, fuzzy
 msgid "Playing in picture-in-picture"
 msgstr "画中画"
 
@@ -4493,7 +4512,6 @@ msgid "Poster size"
 msgstr "海报大小"
 
 #: src/app/settings/browsing.tsx
-#, fuzzy
 msgid "Posters and grids"
 msgstr "首页与网格"
 
@@ -4527,10 +4545,9 @@ msgid "Preview the card you rest on"
 msgstr ""
 
 #: src/app/settings/playback.tsx
-#, fuzzy
 msgctxt "Episode segments showing the next episode"
 msgid "Previews"
-msgstr "预览片段"
+msgstr ""
 
 #: src/features/player/controls.tsx
 #: src/features/remote/remote-sheet.tsx
@@ -4546,7 +4563,6 @@ msgstr ""
 #: src/features/player/controls.tsx
 #: src/features/player/live.tsx
 #: src/lib/input/actions.ts
-#, fuzzy
 msgid "Previous channel"
 msgstr "上一章"
 
@@ -4601,12 +4617,10 @@ msgid "QR code"
 msgstr "二维码"
 
 #: src/components/shell/link-code.tsx
-#, fuzzy
 msgid "QR code of the address"
 msgstr "分享邀请"
 
 #: src/features/party/in-party.tsx
-#, fuzzy
 msgid "QR code of the invite"
 msgstr "分享邀请"
 
@@ -4659,7 +4673,6 @@ msgid "Raises the centre channel, where surround sound puts dialogue. Not for so
 msgstr "提高中置声道音量；环绕声通常会将对白放在中置声道。不适用于直通音频。"
 
 #: src/app/item/_components/actions.tsx
-#, fuzzy
 msgid "Random"
 msgstr "随机选择"
 
@@ -4688,7 +4701,6 @@ msgstr "为整季评分"
 
 #: src/components/media/scores.tsx
 #: src/components/media/sort-picker.tsx
-#, fuzzy
 msgid "Rating"
 msgstr "等待中"
 
@@ -4714,6 +4726,11 @@ msgid "Reads and decodes the file itself and draws it on the graphics card, so i
 msgstr ""
 
 #: src/lib/format.ts
+msgctxt "genre"
+msgid "Reality"
+msgstr ""
+
+#: src/lib/format.ts
 msgid "Recap"
 msgstr "剧情回顾"
 
@@ -4722,7 +4739,6 @@ msgid "Recaps"
 msgstr "剧情回顾"
 
 #: src/features/live-tv/live-tv.ts
-#, fuzzy
 msgid "Recent"
 msgstr "强调色"
 
@@ -4767,7 +4783,6 @@ msgid "Relay address"
 msgstr "中继服务器地址"
 
 #: src/components/media/sort-picker.tsx
-#, fuzzy
 msgid "Release date"
 msgstr "上映日期"
 
@@ -4777,7 +4792,6 @@ msgstr "上映日期"
 
 #: src/app/settings/audio.tsx
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Remember picks"
 msgstr "为每部剧集记住选择"
 
@@ -4983,6 +4997,11 @@ msgstr "快退"
 msgid "Right"
 msgstr "向右"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Romance"
+msgstr ""
+
 #: src/app/settings/browsing.tsx
 msgid "Rotates through featured titles"
 msgstr "轮播精选内容"
@@ -5073,7 +5092,6 @@ msgid "Saved"
 msgstr "已保存"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Saved on this device"
 msgstr "已保存在此设备上。"
 
@@ -5110,12 +5128,26 @@ msgid "Saw its subtitle"
 msgstr "已看到对应字幕"
 
 #: src/components/shell/link-code.tsx
-#, fuzzy
 msgid "Scan the code with your phone, or open this address in a browser."
 msgstr "可在手机、电脑或浏览器中更改这些设置。"
 
 #: src/app/discover/_components/phone.tsx
 msgid "Sci-Fi"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sci-Fi"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sci-Fi & Fantasy"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Science Fiction"
 msgstr ""
 
 #: src/app/item/_components/trailer.tsx
@@ -5162,7 +5194,6 @@ msgid "Search names, summaries and authors"
 msgstr ""
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Search settings"
 msgstr "正在搜索"
 
@@ -5180,14 +5211,16 @@ msgstr "正在搜索"
 
 #: src/features/player/pause-screen.tsx
 #: src/lib/format.ts
-#, fuzzy
 msgid "Season {season}"
 msgstr "为整季评分"
 
 #: src/app/item/_components/seasons.tsx
-#, fuzzy
 msgid "Seasons"
 msgstr "为整季评分"
+
+#: src/components/media/cards.tsx
+msgid "See all"
+msgstr "全选"
 
 #: src/app/discover/_components/phone.tsx
 msgid "See All"
@@ -5238,7 +5271,6 @@ msgid "Send report"
 msgstr "发送报告"
 
 #: src/app/settings/about.tsx
-#, fuzzy
 msgid "Send usage statistics"
 msgstr "统计"
 
@@ -5309,7 +5341,6 @@ msgid "Settings"
 msgstr "设置"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Settings for"
 msgstr "设置"
 
@@ -5322,7 +5353,6 @@ msgid "Shader files (.wgsl) for the WebGPU engine, applied in name order to what
 msgstr ""
 
 #: src/app/settings/_components/common.tsx
-#, fuzzy
 msgid "Shaders"
 msgstr "阴影"
 
@@ -5376,7 +5406,6 @@ msgid "Show messages over the video"
 msgstr "在视频上显示消息"
 
 #: src/app/servers/page.tsx
-#, fuzzy
 msgid "Show on the profile picker"
 msgstr "显示提示"
 
@@ -5401,7 +5430,6 @@ msgid "Show the prompt"
 msgstr "显示提示"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Show the time"
 msgstr "显示提示"
 
@@ -5431,7 +5459,6 @@ msgid "Shows"
 msgstr "剧集"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Shows a picture of the video where you point, drag or skip to on the seek bar. Each one loads a little data, so turn them off to save it."
 msgstr "在进度条上显示鼠标指向、拖动到或跳转到位置的视频预览图。每张预览图都会读取少量文件数据，关闭此功能可节省流量。"
 
@@ -5476,7 +5503,6 @@ msgid "Side rail runs down the side of the screen; Top tabs sit along the top of
 msgstr "侧边栏沿屏幕侧边排列；顶部标签页则显示在每个页面的顶部。"
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "Sidebar"
 msgstr "侧边栏"
 
@@ -5654,6 +5680,11 @@ msgstr "在每个版本上显示其所包含内容的小标签，来源可以是
 msgid "Smaller subtitles"
 msgstr "更小的字幕"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Soap"
+msgstr ""
+
 #: src/app/settings/theme.tsx
 msgid "Solid"
 msgstr "纯色"
@@ -5710,6 +5741,11 @@ msgstr "速度 {shown}×"
 msgid "Speed up while held"
 msgstr "按住时加速播放"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Sport"
+msgstr ""
+
 #: src/app/settings/apps.tsx
 msgid "Stable"
 msgstr "稳定版"
@@ -5719,22 +5755,18 @@ msgid "Start a party"
 msgstr "开始一起观看"
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "Start on"
 msgstr "立即重新启动"
 
 #: src/app/settings/starting.tsx
-#, fuzzy
 msgid "Start the next after"
 msgstr "分享邀请"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Starting"
 msgstr "正在启动…"
 
 #: src/app/settings/starting.tsx
-#, fuzzy
 msgid "Starting playback"
 msgstr "开始一起观看"
 
@@ -5755,7 +5787,6 @@ msgid "Startup animation"
 msgstr ""
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "State"
 msgstr "状态"
 
@@ -5780,7 +5811,6 @@ msgid "Stop"
 msgstr "停止"
 
 #: src/features/downloads/choose-episodes.tsx
-#, fuzzy
 msgid "Stop choosing"
 msgstr "停止聆听"
 
@@ -5789,13 +5819,11 @@ msgid "Stop listening"
 msgstr "停止聆听"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Stops playing"
 msgstr "正在播放"
 
 #: src/app/settings/about.tsx
 #: src/lib/playback/use-player.ts
-#, fuzzy
 msgid "Stream engine"
 msgstr "已复制串流链接"
 
@@ -5809,7 +5837,6 @@ msgid "Streaming"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Streaming on this device"
 msgstr "已保存在此设备上。"
 
@@ -5827,7 +5854,6 @@ msgid "Style"
 msgstr "样式"
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Styled subtitles, common in anime, keep their own fonts and colours unless this is on. Blu-ray and DVD subtitles always keep their look and never grow past their own size. Only in the desktop app."
 msgstr "动漫中常见的样式化字幕默认保留自己的字体和颜色，启用此选项后才会应用设置。蓝光和 DVD 字幕始终保留原有外观和大小。仅适用于桌面应用。"
 
@@ -5907,7 +5933,6 @@ msgid "Subtitles the version marks as default or forced, in your language when i
 msgstr "显示版本标记为默认或强制的字幕；如果有你所用语言的字幕，则优先显示。"
 
 #: src/app/settings/subtitles.tsx
-#, fuzzy
 msgid "Subtitles you pick or turn off stay that way the next time you watch that title, and in a show's other episodes. Picking what the settings above would show forgets it."
 msgstr "观看剧集时手动选择或关闭的字幕设置会应用于该剧的其他集数。若选择与上述设置自动选择的字幕相同，则会清除这项手动选择。"
 
@@ -5927,8 +5952,12 @@ msgstr ""
 msgid "Support Thiatro"
 msgstr "支持 Thiatro"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Suspense"
+msgstr ""
+
 #: src/app/settings/_components/gesture-settings.tsx
-#, fuzzy
 msgid "Swipe across to seek"
 msgstr "可用空间"
 
@@ -5947,7 +5976,6 @@ msgstr "切换"
 #: src/app/settings/account.tsx
 #: src/components/media/no-catalogs.tsx
 #: src/components/shell/layout.tsx
-#, fuzzy
 msgid "Switch profile"
 msgstr "切换服务器"
 
@@ -6005,7 +6033,6 @@ msgid "Tab"
 msgstr "Tab 键"
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "Tab names"
 msgstr "页面名称"
 
@@ -6015,6 +6042,16 @@ msgstr "表格"
 
 #: src/app/settings/_components/css-items.tsx
 msgid "Taken down from the community site"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Talk"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Talk Show"
 msgstr ""
 
 #: src/features/player/lock.tsx
@@ -6056,7 +6093,6 @@ msgid "That did not match. Try again."
 msgstr "不匹配，请重试。"
 
 #: src/lib/subtitles/font-file.ts
-#, fuzzy
 msgid "That file is not a font"
 msgstr "文件过大"
 
@@ -6207,7 +6243,6 @@ msgid "The interface is built on its components."
 msgstr "界面基于这些组件构建。"
 
 #: src/app/settings/_components/licenses.tsx
-#, fuzzy
 msgid "The licences couldn't be loaded."
 msgstr "无法读取这些字幕的台词。"
 
@@ -6318,7 +6353,6 @@ msgstr "对标记为剧情回顾的剧集也执行相同操作。"
 
 #. Follows "Playback failed:"
 #: src/lib/playback/transcoding.ts
-#, fuzzy
 msgid "the server could not convert this version"
 msgstr "播放器无法播放此版本"
 
@@ -6329,18 +6363,15 @@ msgstr "串流提前结束"
 
 #. Follows "Playback failed:"
 #: src/lib/playback/failover.ts
-#, fuzzy
 msgid "the stream stalled"
 msgstr "串流提前结束"
 
 #. Follows "Playback failed:"
 #: src/lib/playback/video.ts
-#, fuzzy
 msgid "the stream stopped loading"
 msgstr "串流提前结束"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "The stream was closed"
 msgstr "串流提前结束"
 
@@ -6402,7 +6433,6 @@ msgid "There are no badges this app can read at that address."
 msgstr "该地址中没有本应用可识别的标签。"
 
 #: src/features/versions/quick-filters.ts
-#, fuzzy
 msgid "There are no quick filters this app can read at that address."
 msgstr "该地址中没有本应用可识别的标签。"
 
@@ -6415,7 +6445,6 @@ msgid "These come before the packs' badges. Badges that share a group are altern
 msgstr "这些标签会优先于配置包中的标签显示。同组标签互为替代项：只显示第一个匹配的标签。"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "These come before the packs' filters."
 msgstr "在结束前指定的时间。"
 
@@ -6452,7 +6481,6 @@ msgid "This app decodes Dolby and DTS audio itself, which loses Atmos."
 msgstr "本应用会自行解码 Dolby 和 DTS 音频，因此会失去 Atmos 效果。"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "This browser"
 msgstr "此服务器"
 
@@ -6494,17 +6522,14 @@ msgid "This Device"
 msgstr ""
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "This device can't play files by their path."
 msgstr "此预告片无法在应用中播放。"
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "This device can't play torrents."
 msgstr "此预告片无法在应用中播放。"
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "This device can't play YouTube links."
 msgstr "此预告片无法在应用中播放。"
 
@@ -6529,7 +6554,6 @@ msgid "This isn't a .wgsl pass file."
 msgstr ""
 
 #: src/lib/playback/links.ts
-#, fuzzy
 msgid "This isn't a link the app can play."
 msgstr "此预告片无法在应用中播放。"
 
@@ -6538,12 +6562,10 @@ msgid "This item was not found"
 msgstr "未找到此项目"
 
 #: src/app/link/page.tsx
-#, fuzzy
 msgid "This link didn't start: {error}"
 msgstr "此预告片播放失败：{failure}"
 
 #: src/app/sign-in/page.tsx
-#, fuzzy
 msgid "This profile has a PIN."
 msgstr "此用户已设置 PIN 码。"
 
@@ -6560,7 +6582,6 @@ msgid "This server can't list what you've watched."
 msgstr "此服务器无法列出你已观看的内容。"
 
 #: src/app/settings/_components/settings-card.tsx
-#, fuzzy
 msgid "This server doesn't let your account change these."
 msgstr "此服务器无法列出你已观看的内容。"
 
@@ -6601,7 +6622,6 @@ msgid "This trailer is gone."
 msgstr "此预告片已不可用。"
 
 #: src/app/player/page.tsx
-#, fuzzy
 msgid "This version didn't start."
 msgstr "此视频加载失败。"
 
@@ -6621,6 +6641,11 @@ msgstr "这两句间隔太远，无法视为同一句台词。请尝试其他台
 #: src/app/settings/cache.tsx
 msgid "Three days"
 msgstr "三天"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Thriller"
+msgstr ""
 
 #: src/app/settings/interface.tsx
 msgid "Time format"
@@ -6650,8 +6675,11 @@ msgstr "标题"
 msgid "Title pages"
 msgstr "内容详情页"
 
+#: src/app/settings/browsing.tsx
+msgid "Titles in each library row"
+msgstr ""
+
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "Titles, synopses and version names stay in the language the server sends."
 msgstr "内容标题、简介和串流名称会保留插件提供的语言。"
 
@@ -6744,7 +6772,6 @@ msgid "Try starting the party again."
 msgstr "请尝试重新开始一起观看。"
 
 #: src/app/settings/starting.tsx
-#, fuzzy
 msgid "Try the next version when one doesn't start"
 msgstr "没有匹配项时播放第一个版本"
 
@@ -6781,9 +6808,13 @@ msgid "Turns it on or off for what is playing."
 msgstr ""
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "TV layout"
 msgstr "剧集布局"
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "TV Movie"
+msgstr ""
 
 #: src/app/settings/cache.tsx
 msgid "Two weeks"
@@ -6820,7 +6851,6 @@ msgstr "未完成"
 
 #: src/features/player/options.tsx
 #: src/lib/playback/controller.ts
-#, fuzzy
 msgid "Unknown language"
 msgstr "音频语言"
 
@@ -6862,7 +6892,6 @@ msgid "Up next: {upNext}"
 msgstr "接下来播放：{upNext}"
 
 #: src/app/settings/browsing.tsx
-#, fuzzy
 msgid "Up to {MAX_FEATURED}, mixed together. Left empty, your first movie and show libraries are featured."
 msgstr "最多显示 {MAX_FEATURED} 项，并混合排列。留空时，会精选你的第一个电影目录和剧集目录。"
 
@@ -6875,7 +6904,6 @@ msgid "Upcoming"
 msgstr "即将播出"
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Update"
 msgstr "更新"
 
@@ -6892,12 +6920,10 @@ msgid "Updates"
 msgstr "更新"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Updates and troubleshooting"
 msgstr "更新、mpv 和故障排查"
 
 #: src/app/settings/page.tsx
-#, fuzzy
 msgid "Updates, Discord and troubleshooting"
 msgstr "更新、Discord、mpv 和故障排查"
 
@@ -6906,18 +6932,15 @@ msgid "Upload"
 msgstr ""
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "Upload while playing"
 msgstr "正在播放"
 
 #: src/app/settings/about.tsx
 #: src/components/shell/usage-stats.tsx
-#, fuzzy
 msgid "Usage statistics"
 msgstr "统计"
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Use {name}"
 msgstr "用户名"
 
@@ -6934,7 +6957,6 @@ msgid "Use Quick Connect, or the configuration’s password."
 msgstr "使用「快速连接」，或输入配置密码。"
 
 #: src/app/settings/_components/css-items.tsx
-#, fuzzy
 msgid "Use the changed {name}?"
 msgstr "正在观看 {name}"
 
@@ -7029,7 +7051,6 @@ msgid "Versions play in this browser. Choose another player to open them in it i
 msgstr "版本会在此浏览器中播放。选择其他播放器即可改用该播放器打开。"
 
 #: src/app/settings/starting.tsx
-#, fuzzy
 msgid "Versions starting at once"
 msgstr "同时搜索的版本数"
 
@@ -7042,7 +7063,6 @@ msgid "Video"
 msgstr "视频"
 
 #: src/app/settings/player.tsx
-#, fuzzy
 msgid "Video only"
 msgstr "视频"
 
@@ -7093,7 +7113,6 @@ msgid "Volume up key"
 msgstr "音量增大键"
 
 #: src/app/settings/streaming.tsx
-#, fuzzy
 msgid "VPN"
 msgstr "PIN 码"
 
@@ -7118,18 +7137,25 @@ msgid "Waiting for approval…"
 msgstr "正在等待批准…"
 
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Waiting for peers to send…"
 msgstr "正在等待批准…"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "War"
+msgstr ""
+
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "War & Politics"
+msgstr ""
+
 #: src/lib/streams/index.ts
-#, fuzzy
 msgid "Wasted"
 msgstr "更快"
 
 #: src/app/live-tv/_components/channel-details.tsx
 #: src/features/live-tv/live-reminders.tsx
-#, fuzzy
 msgid "Watch"
 msgstr "已观看"
 
@@ -7138,7 +7164,6 @@ msgid "Watch along"
 msgstr "同步观看"
 
 #: src/app/settings/account.tsx
-#, fuzzy
 msgid "Watch as someone else on this configuration. A profile with a PIN needs it again after switching away."
 msgstr "以此配置中的其他用户身份观看。设置了 PIN 码的用户切换离开后，再次切换回来时需要重新输入。"
 
@@ -7196,6 +7221,11 @@ msgstr "正在观看 {name}，已播放 {at}"
 msgid "Web app"
 msgstr "网页应用"
 
+#: src/lib/format.ts
+msgctxt "genre"
+msgid "Western"
+msgstr ""
+
 #: src/components/send-report.tsx
 msgid "What happened"
 msgstr "发生了什么"
@@ -7213,7 +7243,6 @@ msgid "What the app did each day, kept for a week."
 msgstr "应用每天的活动记录，保留一周。"
 
 #: src/app/settings/theme.tsx
-#, fuzzy
 msgid "What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device."
 msgstr "设置导航栏覆盖在页面上时的外观：使用应用本身的颜色，或使用可透出页面内容的玻璃效果。液态玻璃还会扭曲边缘后方的画面，在性能较弱的设备上开销更大。"
 
@@ -7238,7 +7267,6 @@ msgid "What you can send from a party's chat."
 msgstr "你可以从一起观看的聊天中发送的内容。"
 
 #: src/app/settings/apps.tsx
-#, fuzzy
 msgid "What your Discord profile shows."
 msgstr "Discord 个人资料中显示的内容。保存在此设备上。"
 
@@ -7299,7 +7327,6 @@ msgid "Where the navigation goes when the screen is wide enough for a sidebar, s
 msgstr "当屏幕足够宽、可以显示侧边栏时（例如横屏平板），设置导航栏的位置。"
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "Where the navigation goes when the window is wide enough for a sidebar."
 msgstr "当屏幕足够宽、可以显示侧边栏时（例如横屏平板），设置导航栏的位置。"
 
@@ -7312,7 +7339,6 @@ msgid "Whether the bar at the bottom, and tabs along the top, name each page."
 msgstr ""
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "Whether the rail names each page only while you're in it, all the time, or never."
 msgstr "设置侧栏是否仅在当前页面显示页面名称，还是始终显示。"
 
@@ -7321,7 +7347,6 @@ msgid "Whether the rail names each page under its icon."
 msgstr "设置是否在侧栏图标下方显示页面名称。"
 
 #: src/app/settings/interface.tsx
-#, fuzzy
 msgid "Whether the tabs name each page beside its icon."
 msgstr "设置是否在侧栏图标下方显示页面名称。"
 
@@ -7452,7 +7477,6 @@ msgid "Your player plays in another app, which can't follow a party. Choose the 
 msgstr "你正在使用其他应用中的播放器，该播放器无法与一起看房间同步。请在设置中选择应用自带的播放器，以便同步观看。"
 
 #: src/app/settings/_components/version-settings.tsx
-#, fuzzy
 msgid "Your quick filters"
 msgstr "快捷筛选"
 

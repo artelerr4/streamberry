@@ -50,6 +50,7 @@ import {
   enrichSourceSubtitles,
   maxVersionsFor,
   resolvePlayback,
+  type VideoFile,
 } from './resolve.js';
 import { stremioStreamRateLimiter } from '../../middlewares/ratelimit.js';
 import { livePressSkipsStreamLimiterFor } from './live-limit.js';
@@ -282,6 +283,14 @@ function playSupportOf(req: Request): PlaySupport {
   };
 }
 
+function videoFileOf(req: Request): VideoFile | undefined {
+  const { VideoHash: hash, VideoSize: size } = bodyOf(req);
+  if (typeof hash !== 'string' || !/^[0-9a-f]{16}$/i.test(hash)) return;
+  if (typeof size !== 'number' || !Number.isSafeInteger(size) || size <= 0)
+    return;
+  return { hash: hash.toLowerCase(), size };
+}
+
 /**
  * Answers "a provider covers this kind of item", not "we have some": a client
  * that gates its segments request on the flag needs it before anything has been
@@ -364,7 +373,7 @@ async function playbackInfo(req: Request, res: Response) {
     );
   const target = loc.requestedMsid ?? offered[0].msid;
   if (bodyOf(req).SkipSubtitles !== true)
-    await enrichSourceSubtitles(loc.ctx, memo, target);
+    await enrichSourceSubtitles(loc.ctx, memo, target, videoFileOf(req));
   await applyProbedMediaInfo(loc.ctx, memo, target, {
     playing: isPlaying(req, loc),
   });
