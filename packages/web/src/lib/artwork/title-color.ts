@@ -99,14 +99,112 @@ export function pageColorFromTint(tint: string, fallback: string): string {
   return hex(next);
 }
 
-/** Apply the title page colour, or clear it so the theme background returns. */
-export function paintTitlePage(color: string | null) {
+export interface TitlePaint {
+  /** Readable base taken from the artwork tint. */
+  page: string;
+  /** A brighter patch from the lit side of the art. */
+  glow: string;
+  /** A second patch from the quieter side of the art. */
+  wash: string;
+  /** The lower page, darker so text stays readable. */
+  deep: string;
+  /** Blurred artwork, as a CSS `url(...)`. Empty when there is no wash. */
+  image: string;
+}
+
+const TITLE_VARS = [
+  '--title-page',
+  '--title-glow',
+  '--title-wash',
+  '--title-deep',
+  '--title-art',
+] as const;
+
+function averageRegion(
+  data: ArrayLike<number>,
+  width: number,
+  height: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number
+): Rgb {
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let n = 0;
+  const left = Math.max(0, Math.floor(x0));
+  const top = Math.max(0, Math.floor(y0));
+  const right = Math.min(width, Math.ceil(x1));
+  const bottom = Math.min(height, Math.ceil(y1));
+  for (let y = top; y < bottom; y++) {
+    for (let x = left; x < right; x++) {
+      const i = (y * width + x) * 4;
+      r += data[i] ?? 0;
+      g += data[i + 1] ?? 0;
+      b += data[i + 2] ?? 0;
+      n++;
+    }
+  }
+  if (!n) return { r: 9, g: 9, b: 11 };
+  return { r: r / n, g: g / n, b: b / n };
+}
+
+function darkenForText(rgb: Rgb, fallback: string): string {
+  return pageColorFromTint(hex(rgb), fallback);
+}
+
+/**
+ * Two colour patches from the wash, plus a darker floor. The wash is already
+ * blurred, so these stay soft when they are painted back as a gradient.
+ */
+export function paletteFromRgba(
+  data: ArrayLike<number>,
+  width: number,
+  height: number,
+  tint: string,
+  fallback: string
+): Omit<TitlePaint, 'image'> {
+  const page = pageColorFromTint(tint, fallback);
+  const glow = darkenForText(
+    averageRegion(data, width, height, width * 0.45, 0, width, height * 0.62),
+    page
+  );
+  const wash = darkenForText(
+    averageRegion(data, width, height, 0, height * 0.15, width * 0.62, height),
+    page
+  );
+  const deepRgb = parseHex(page) ?? { r: 9, g: 9, b: 11 };
+  const deep = hex({
+    r: deepRgb.r * 0.62,
+    g: deepRgb.g * 0.62,
+    b: deepRgb.b * 0.62,
+  });
+  return { page, glow, wash, deep };
+}
+
+/** Apply the title page colours, or clear them so the theme background returns. */
+export function paintTitlePage(paint: TitlePaint | string | null) {
   const root = document.documentElement;
-  if (!color) {
+  if (!paint) {
     root.removeAttribute('data-title-tint');
-    root.style.removeProperty('--title-page');
+    for (const name of TITLE_VARS) root.style.removeProperty(name);
     return;
   }
-  root.style.setProperty('--title-page', color);
+  const next =
+    typeof paint === 'string'
+      ? {
+          page: paint,
+          glow: paint,
+          wash: paint,
+          deep: paint,
+          image: 'none',
+        }
+      : paint;
+  root.style.setProperty('--title-page', next.page);
+  root.style.setProperty('--title-glow', next.glow);
+  root.style.setProperty('--title-wash', next.wash);
+  root.style.setProperty('--title-deep', next.deep);
+  root.style.setProperty('--title-art', next.image || 'none');
   root.setAttribute('data-title-tint', '');
 }
