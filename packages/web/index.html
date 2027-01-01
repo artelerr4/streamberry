@@ -849,6 +849,8 @@
           splash.style.setProperty('--mobile-word-size', wordSize + 'px');
         }
         function buildWall(list) {
+          // Thiatro: phone startup wall. Tiles take the harvested data: posters.
+          // Keep this when merging upstream index.html.
           var tilt = splash.querySelector('.poster-wall-tilt');
           if (!tilt) return;
           tilt.replaceChildren();

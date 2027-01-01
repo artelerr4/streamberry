@@ -2613,10 +2613,6 @@ msgid "Home and libraries"
 msgstr "首页与媒体库"
 
 #: src/app/settings/page.tsx
-msgid "Home, posters and episodes"
-msgstr "语言、首页、网格和剧集"
-
-#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr "语言、首页、网格和剧集"
 

@@ -2613,10 +2613,6 @@ msgid "Home and libraries"
 msgstr "Početna stranica i biblioteke"
 
 #: src/app/settings/page.tsx
-msgid "Home, posters and episodes"
-msgstr "Početna stranica, plakati, najave i epizode"
-
-#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr "Početna stranica, plakati, najave i epizode"
 

@@ -2613,10 +2613,6 @@ msgid "Home and libraries"
 msgstr "Laman utama dan pustaka"
 
 #: src/app/settings/page.tsx
-msgid "Home, posters and episodes"
-msgstr "Laman utama, poster, treler dan episod"
-
-#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr "Laman utama, poster, treler dan episod"
 

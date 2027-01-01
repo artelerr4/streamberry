@@ -21,7 +21,11 @@ export type TrailerPlayback =
   | { kind: 'embed'; id: string }
   | { kind: 'external'; url: string };
 
-/** Where a trailer can play: a resolved stream, a YouTube embed, or only its page. */
+/**
+ * Where a trailer can play: a resolved stream, a YouTube embed, or only its page.
+ * Thiatro: Android phones resolve YouTube through the app, as 0.23.62 did.
+ * Keep this when merging upstream trailers.ts / trailer-playback.ts.
+ */
 export async function playbackOf(
   url: string,
   options: {

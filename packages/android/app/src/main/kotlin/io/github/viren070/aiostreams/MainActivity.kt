@@ -84,6 +84,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var passthrough: Passthrough
     private val youtube = YouTube { message -> runOnUiThread { page.send(message) } }
     private val ranges = RangeReads { message -> runOnUiThread { page.send(message) } }
+    private val files = FileFetch { message -> runOnUiThread { page.send(message) } }
     private lateinit var controller: ListenableFuture<MediaController>
     private val screen = PlayerWindow(this)
     private val renderer by lazy { RendererChoice(this, byDefault = onTv()) { webViewUsable(this) } }
@@ -349,6 +350,15 @@ class MainActivity : ComponentActivity() {
                 }?.toMap().orEmpty(),
                 message["start"]?.jsonPrimitive?.longOrNull ?: 0,
                 message["length"]?.jsonPrimitive?.longOrNull ?: 0,
+            )
+            "fetch-file" -> files.fetch(
+                message["request"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                message["url"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                message["method"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                (message["headers"] as? JsonObject)?.mapNotNull { (name, value) ->
+                    (value as? JsonPrimitive)?.contentOrNull?.let { name to it }
+                }?.toMap().orEmpty(),
+                message["body"]?.jsonPrimitive?.contentOrNull,
             )
             "keyboard-completions" -> page.showCompletions(
                 (message["items"] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty(),
@@ -755,6 +765,7 @@ class MainActivity : ComponentActivity() {
         passthrough.release()
         youtube.release()
         ranges.release()
+        files.release()
         playback.engine.release()
         page.destroy()
         super.onDestroy()

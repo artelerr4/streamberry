@@ -2620,11 +2620,6 @@ msgid "Home and libraries"
 msgstr "Domovská obrazovka a knižnice"
 
 #: src/app/settings/page.tsx
-#, fuzzy
-msgid "Home, posters and episodes"
-msgstr "Domov, plagáty, ukážky a epizódy"
-
-#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr "Domov, plagáty, ukážky a epizódy"
 

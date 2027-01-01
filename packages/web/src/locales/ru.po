@@ -2613,10 +2613,6 @@ msgid "Home and libraries"
 msgstr "Главная и библиотеки"
 
 #: src/app/settings/page.tsx
-msgid "Home, posters and episodes"
-msgstr "Главная, постеры, трейлеры и серии"
-
-#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr "Главная, постеры, трейлеры и серии"
 

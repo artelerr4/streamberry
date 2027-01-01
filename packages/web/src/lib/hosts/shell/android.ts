@@ -14,6 +14,7 @@ import {
 } from './mobile';
 import { shellStreams, ifEngine } from './streams';
 import { appEngine, keepSubtitleFont, setEngine } from './player';
+import { fetchFile } from './fetch-file';
 import { readRange } from './range';
 import { shellUpdates } from './updates';
 import { resolveYouTube } from './youtube';
@@ -108,7 +109,11 @@ export const androidHost = appHost({
       system: 'android',
     };
   },
+  // Thiatro: phone trailers resolve YouTube in the app, with an OkHttp
+  // fallback. Poster harvest uses the same fetch. Keep these when merging
+  // upstream android.ts.
   resolveYouTube,
+  fetchFile,
   readRange,
   get streams() {
     return ifEngine(shellStreams);

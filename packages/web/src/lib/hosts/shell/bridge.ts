@@ -48,6 +48,13 @@ export type ShellMessage =
       data: string | null;
     }
   | {
+      type: 'file-fetched';
+      request: string;
+      status: number;
+      data: string | null;
+      headers?: Record<string, string>;
+    }
+  | {
       type: 'player-state';
       positionMs?: number;
       durationMs?: number;
