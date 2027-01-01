@@ -467,7 +467,11 @@ function PlayedPreview({
                   }
             }
             className={cn(
-              'pointer-events-none fixed',
+              // Tailwind preflight caps video at max-width 100%. A 16:9 frame
+              // covering a portrait hero is wider than the window, so without
+              // this the trailer is squeezed and shifted off its spot (zoomed).
+              // Thiatro: keep max-w-none when merging upstream preview.tsx.
+              'pointer-events-none fixed max-w-none',
               full
                 ? ['inset-0 z-40 h-full w-full bg-black', OBJECT_FIT[fit]]
                 : [
@@ -609,7 +613,7 @@ function EmbeddedPreview({
           left: video.x - hole.x,
           top: video.y - hole.y,
         }}
-        className="absolute border-0"
+        className="absolute max-w-none border-0"
       />
     </div>,
     document.body
