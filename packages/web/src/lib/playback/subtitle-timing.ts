@@ -9,6 +9,7 @@ import {
 import {
   AUTO_SYNC_LIMIT_MS,
   clampDelay,
+  ownSubtitleDelay,
   restoredDelayMs,
   savedSubtitleDelay,
   saveSubtitleDelay,
@@ -150,10 +151,12 @@ export function useSubtitleTiming({
 
   React.useEffect(() => {
     if (!shown || !engine.setSubtitleDelay) return;
-    const saved = savedSubtitleDelay(sourceId, delayKey(tracks, shown));
+    const key = delayKey(tracks, shown);
+    const own = ownSubtitleDelay(sourceId, key);
+    const saved = savedSubtitleDelay(sourceId, key);
     const ms = restoredDelayMs(saved);
-    if (saved && ms !== saved.ms)
-      saveSubtitleDelay(sourceId, delayKey(tracks, shown), { ms });
+    // Only a delay stored for this subtitle is rewritten. A version fallback stays the fallback.
+    if (own && ms !== own.ms) saveSubtitleDelay(sourceId, key, { ms });
     if (ms === live.current.subtitleDelayMs) return;
     engine.setSubtitleDelay(ms);
     patch({ subtitleDelayMs: ms });

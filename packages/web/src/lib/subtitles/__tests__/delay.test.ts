@@ -27,5 +27,7 @@ describe('automatic subtitle alignment', () => {
     expect(restoredDelayMs({ ms: 51_800 })).toBe(0);
     expect(restoredDelayMs({ ms: 51_800, fixed: true })).toBe(51_800);
     expect(restoredDelayMs({ ms: 2_000 })).toBe(2_000);
+    // A legacy version delay is returned as fixed, so it is kept.
+    expect(restoredDelayMs({ ms: 40_000, fixed: true })).toBe(40_000);
   });
 });

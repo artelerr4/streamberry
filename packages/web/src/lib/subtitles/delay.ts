@@ -101,14 +101,23 @@ const delays = storedMap<SavedDelay>(
 /** One delay for all of a version's subtitles, which one without its own starts from. */
 const versionDelays = storedMap<number>('aiostreams-web-subtitle-delays', 200);
 
+export function ownSubtitleDelay(
+  sourceId: string | null | undefined,
+  track: string | null
+): SavedDelay | undefined {
+  if (!sourceId || !track) return undefined;
+  return delays.get(`${sourceId}|${track}`);
+}
+
 export function savedSubtitleDelay(
   sourceId: string | null | undefined,
   track: string | null
 ): SavedDelay | undefined {
   if (!sourceId) return undefined;
-  const own = track ? delays.get(`${sourceId}|${track}`) : undefined;
+  const own = ownSubtitleDelay(sourceId, track);
   const version = versionDelays.get(sourceId);
-  return own ?? (version ? { ms: version } : undefined);
+  // A version delay was set for the whole file, before delays were kept per subtitle.
+  return own ?? (version ? { ms: version, fixed: true } : undefined);
 }
 
 export function saveSubtitleDelay(
