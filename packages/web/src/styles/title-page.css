@@ -1,0 +1,459 @@
+/*
+ * Title pages take the artwork's colour, and the details layout follows the
+ * glass details reference: poster, genre chips, Play, round cast, crew,
+ * details, and more like this, on that tinted field.
+ *
+ * Loaded after a skin so these rules win on the item page only. Home,
+ * Discover, and collections keep the skin they already have.
+ */
+
+html[data-title-tint]:not(.playing) {
+  --background: var(--title-page) !important;
+}
+
+html[data-title-tint]:not(.playing):not(.see-through):not(
+    [data-video-hole]
+  ):not(:has([data-ui='item-trailer'])) {
+  background: var(--title-page) !important;
+  background-color: var(--title-page) !important;
+}
+
+html[data-title-tint]:not(.playing):not(.see-through):not(
+    [data-video-hole]
+  ):not(:has([data-ui='item-trailer']))
+  body,
+html[data-title-tint]:not(.playing):not(.see-through):not(
+    [data-video-hole]
+  ):not(:has([data-ui='item-trailer']))
+  #root,
+html[data-title-tint]:not(.playing):not(.see-through):not(
+    [data-video-hole]
+  ):not(:has([data-ui='item-trailer']))
+  [data-page='item'],
+html[data-title-tint]:not(.playing):not(.see-through):not(
+    [data-video-hole]
+  ):not(:has([data-ui='item-trailer']))
+  [data-ui='item-page'] {
+  background: var(--title-page) !important;
+  background-color: var(--title-page) !important;
+}
+
+/* Inline trailers sit behind the page. Native previews show through a hole in
+   the page background. See-through hosts already clear these layers. */
+html[data-title-tint]:not(.playing):has([data-ui='item-trailer']),
+html[data-title-tint]:not(.playing)[data-video-hole],
+html[data-title-tint]:not(.playing).see-through,
+html[data-title-tint]:not(.playing):has([data-ui='item-trailer']) body,
+html[data-title-tint]:not(.playing)[data-video-hole] body,
+html[data-title-tint]:not(.playing).see-through body,
+html[data-title-tint]:not(.playing):has([data-ui='item-trailer']) #root,
+html[data-title-tint]:not(.playing)[data-video-hole] #root,
+html[data-title-tint]:not(.playing).see-through #root,
+html[data-title-tint]:not(.playing):has([data-ui='item-trailer'])
+  [data-page='item'],
+html[data-title-tint]:not(.playing)[data-video-hole] [data-page='item'],
+html[data-title-tint]:not(.playing).see-through [data-page='item'],
+html[data-title-tint]:not(.playing):has([data-ui='item-trailer'])
+  [data-ui='item-page'],
+html[data-title-tint]:not(.playing)[data-video-hole] [data-ui='item-page'],
+html[data-title-tint]:not(.playing).see-through [data-ui='item-page'] {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html[data-title-tint]:not(.playing) [data-ui='page-background'] {
+  background-color: var(--title-page) !important;
+  transition: background-color 600ms ease;
+}
+
+/* Art-wash fades the backdrop to transparent. On a title page that hole
+   showed the theme black, so the art now stays and the shade carries it
+   into the page colour. */
+html[data-title-tint][data-art-wash]:not(.playing)
+  .over-art[data-ui='item-backdrop'],
+html[data-title-tint][data-art-wash]:not(.playing)
+  .over-art[data-ui='item-trailer'] {
+  --background: var(--title-page);
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+/* Large art, anchored top-right, running the full page behind Cast, Crew,
+   Details, and More like this, then blending into the title colour. */
+html[data-title-tint]:not(.playing) [data-page='item'] [data-ui='item-page'] {
+  min-height: 100vh;
+}
+
+html[data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='item-backdrop'] {
+  top: 0 !important;
+  right: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  /* The short hero used to lag behind the scroll. Full-page art stays with the details. */
+  animation: none !important;
+  transform: none !important;
+}
+
+/* Large art stays on the end edge, the way the reference anchors it top-right. */
+html[data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='item-backdrop']
+  [data-ui='backdrop-frame'] {
+  inset-inline-start: auto !important;
+  inset-inline-end: 0 !important;
+  width: min(100%, 72%) !important;
+  max-width: none !important;
+  height: 100% !important;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 28%
+  ) !important;
+  mask-image: linear-gradient(to right, transparent, black 28%) !important;
+}
+
+html[dir='rtl'][data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='item-backdrop']
+  [data-ui='backdrop-frame'] {
+  -webkit-mask-image: linear-gradient(
+    to left,
+    transparent,
+    black 28%
+  ) !important;
+  mask-image: linear-gradient(to left, transparent, black 28%) !important;
+}
+
+/* A tall cover crop keeps the top of the artwork, anchored to the end edge.
+   A little of the page colour shows through so the art blends instead of
+   sitting as a hard poster. */
+html[data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='item-backdrop']
+  :is(img, video) {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: 82% 0% !important;
+  opacity: 0.86 !important;
+}
+
+/* Soft wash of the title colour over the large art, stronger toward the
+   details column so Cast, Crew, and Details stay readable. */
+html[data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='item-backdrop']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--title-page) 72%, transparent) 0%,
+    color-mix(in srgb, var(--title-page) 34%, transparent) 38%,
+    color-mix(in srgb, var(--title-page) 12%, transparent) 100%
+  );
+}
+
+html[dir='rtl'][data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='item-backdrop']::after {
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--title-page) 72%, transparent) 0%,
+    color-mix(in srgb, var(--title-page) 34%, transparent) 38%,
+    color-mix(in srgb, var(--title-page) 12%, transparent) 100%
+  );
+}
+
+html[dir='rtl'][data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='item-backdrop']
+  :is(img, video) {
+  object-position: 22% 0% !important;
+}
+
+@media (max-width: 767px) {
+  html[data-title-tint]:not(.playing)
+    [data-page='item']
+    [data-ui='item-backdrop']
+    [data-ui='backdrop-frame'] {
+    inset-inline: 0 !important;
+    width: 100% !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  html[data-title-tint]:not(.playing)
+    [data-page='item']
+    [data-ui='item-backdrop']
+    :is(img, video) {
+    object-position: 68% 0% !important;
+    opacity: 0.78 !important;
+  }
+
+  /* Phone art stays full-bleed, with the title colour washed over it so the
+     screen still reads as the extracted tint and the art stays visible. */
+  html[data-title-tint]:not(.playing)
+    [data-page='item']
+    [data-ui='item-backdrop']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--title-page) 42%, transparent) 0%,
+      color-mix(in srgb, var(--title-page) 36%, transparent) 42%,
+      color-mix(in srgb, var(--title-page) 40%, transparent) 100%
+    );
+  }
+}
+
+html[data-title-tint]:not(.playing) [data-ui='art-wash'] {
+  background: transparent !important;
+}
+
+/* The wash stays a browsing backdrop. Title pages use the solid tint. */
+html[data-title-tint]:not(.playing):has([data-page='item']:not([inert]))
+  [data-ui='art-wash']
+  canvas {
+  display: none !important;
+}
+
+html[data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='item-backdrop-shade'][data-name='side'] {
+  display: block !important;
+  background: linear-gradient(
+    to right,
+    var(--title-page) 0%,
+    var(--title-page) 20%,
+    color-mix(in srgb, var(--title-page) 84%, transparent) 38%,
+    color-mix(in srgb, var(--title-page) 28%, transparent) 62%,
+    transparent 84%
+  ) !important;
+}
+
+html[dir='rtl'][data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='item-backdrop-shade'][data-name='side'] {
+  background: linear-gradient(
+    to left,
+    var(--title-page) 0%,
+    var(--title-page) 20%,
+    color-mix(in srgb, var(--title-page) 84%, transparent) 38%,
+    color-mix(in srgb, var(--title-page) 28%, transparent) 62%,
+    transparent 84%
+  ) !important;
+}
+
+html[data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='item-backdrop-shade'][data-name='bottom'] {
+  background: var(--title-page) !important;
+  mask-image: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.72),
+    rgb(0 0 0 / 0.28),
+    transparent
+  ) !important;
+  -webkit-mask-image: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.72),
+    rgb(0 0 0 / 0.28),
+    transparent
+  ) !important;
+  height: 18% !important;
+}
+
+html[data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='item-body']
+  :is(h1, h2, h3, p, dt, dd, span, a, button) {
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.72),
+    0 2px 12px rgb(0 0 0 / 0.45);
+}
+
+/* Role and date labels use the muted token, which disappears on busy art. */
+html[data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='item-body']
+  .text-\[--muted\] {
+  color: rgb(255 255 255 / 0.9) !important;
+}
+
+html[data-title-tint]:not(.playing)
+  [data-page='item']
+  :is(
+    [data-ui='overview'],
+    [data-ui='overview-text'],
+    [data-ui='item-tagline']
+  ),
+html[data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='overview-text'],
+html[data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='overview-text']
+  *,
+html[data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='overview-more'] {
+  color: #fff !important;
+  text-shadow:
+    0 1px 3px rgb(0 0 0 / 0.85),
+    0 2px 12px rgb(0 0 0 / 0.55) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-title-tint]:not(.playing) [data-ui='page-background'] {
+    transition: none;
+  }
+}
+
+/* Compact hero: poster, chips, Play. Collections keep their own layout. */
+[data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  [data-ui='item-poster'] {
+  display: block !important;
+}
+
+[data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  [data-ui='item-header'] {
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  justify-content: flex-start !important;
+  min-height: 0 !important;
+}
+
+html:is([data-nav='top'], [data-nav='tv-top'])
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  [data-ui='item-header'] {
+  align-items: flex-end !important;
+  justify-content: flex-start !important;
+}
+
+[data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  [data-ui='item-body'] {
+  padding-top: 28vh;
+}
+
+@media (min-width: 1024px) {
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+    [data-ui='item-body'] {
+    padding-top: 22vh;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-title-tint]:not(.playing)
+    [data-page='item']
+    [data-ui='item-backdrop-shade'][data-name='side'] {
+    display: block !important;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--title-page) 28%, transparent) 0%,
+      color-mix(in srgb, var(--title-page) 22%, transparent) 38%,
+      color-mix(in srgb, var(--title-page) 34%, transparent) 100%
+    ) !important;
+  }
+
+  html[data-title-tint]:not(.playing)
+    [data-page='item']
+    [data-ui='item-backdrop-shade'][data-name='bottom'] {
+    height: 22% !important;
+  }
+
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+    [data-ui='item-header'] {
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 0.85rem !important;
+  }
+
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+    [data-ui='item-poster'] {
+    width: 5.5rem !important;
+    aspect-ratio: 2 / 3;
+  }
+
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+    [data-ui='item-body'] {
+    padding-top: 22vh;
+  }
+}
+
+[data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  [data-ui='item-genres'] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 0.4rem !important;
+}
+
+[data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  [data-ui='item-genres']
+  > * {
+  background: rgb(255 255 255 / 0.1) !important;
+  border: 1px solid rgb(255 255 255 / 0.16) !important;
+  border-radius: 9999px !important;
+  padding: 0.15rem 0.65rem !important;
+  color: #fff !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+}
+
+[data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  [data-ui='item-genres']
+  > *:not(:last-child)::after {
+  content: none !important;
+}
+
+[data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  [data-ui='item-action'][data-name='play'] {
+  border-radius: 9999px !important;
+}
+
+[data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  [data-ui='item-detail']
+  dt {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Rows keep room for a TV focus ring. */
+[data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  [data-nav-row] {
+  padding-block: 0.4rem;
+}
+
+html[data-tv]
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  [data-ui='item-body'] {
+  padding-top: 18vh;
+  padding-inline-start: 5.75rem;
+  overflow: visible;
+}
+
+html[data-tv]
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  [data-nav-row] {
+  padding-block: 0.65rem;
+  padding-inline: 0.45rem;
+}
+
+html[data-tv]
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  [data-ui='item-poster'] {
+  width: 9.5rem !important;
+}

@@ -113,6 +113,7 @@ export const Overview = React.memo(function Overview({
     <div data-ui="overview" className={cn('flex', className)}>
       <p
         ref={ref}
+        data-ui="overview-text"
         className={cn(
           'min-w-0 select-text overflow-hidden whitespace-pre-line before:float-right rtl:before:float-left before:h-[calc(100%-1lh)]',
           clampClass

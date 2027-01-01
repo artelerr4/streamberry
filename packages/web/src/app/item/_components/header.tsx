@@ -238,10 +238,10 @@ export function Header({
           src={poster}
           alt=""
           className={cn(
-            'hidden flex-none rounded-xl object-cover shadow-2xl ring-1 ring-white/10 md:block',
+            'flex-none rounded-xl object-cover shadow-2xl ring-1 ring-white/10',
             cardShape(item) === 'poster'
-              ? 'aspect-[2/3] w-48 lg:w-56'
-              : 'aspect-video w-80'
+              ? 'aspect-[2/3] w-24 sm:w-40 md:w-48 lg:w-56'
+              : 'aspect-video w-40 sm:w-64 md:w-80'
           )}
         />
       )}
