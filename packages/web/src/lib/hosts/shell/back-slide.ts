@@ -125,6 +125,14 @@ function release(page: HTMLElement) {
   document.documentElement.removeAttribute('data-title-slide');
 }
 
+/** Another title page needs the document wash as soon as it shows. Any other
+ *  page must keep the slide attribute until the leaving title clears its tint,
+ *  or that wash paints the page underneath. */
+function revealTitleWash(under: HTMLElement | null) {
+  if (under?.dataset.page === 'item')
+    document.documentElement.removeAttribute('data-title-slide');
+}
+
 function leave(gone: Slide) {
   const { page, under } = gone;
   // Its scroll-driven effects see the restored scroll only from the next frame.
@@ -134,10 +142,7 @@ function leave(gone: Slide) {
       if (under.inert) return;
       opened?.disconnect();
       if (leaving === gone) leaving = null;
-      // The destination is showing. Drop the slide wash now, including when
-      // Back opened another title page that already owns the tint.
-      if (latest === gone)
-        document.documentElement.removeAttribute('data-title-slide');
+      if (latest === gone) revealTitleWash(under);
       requestAnimationFrame(() => {
         if (latest === gone) unpeek(under, true);
       });
@@ -148,7 +153,7 @@ function leave(gone: Slide) {
       opened?.disconnect();
       if (leaving === gone) leaving = null;
       if (latest === gone) {
-        document.documentElement.removeAttribute('data-title-slide');
+        revealTitleWash(under);
         requestAnimationFrame(() => {
           if (latest === gone) unpeek(under, true);
         });
