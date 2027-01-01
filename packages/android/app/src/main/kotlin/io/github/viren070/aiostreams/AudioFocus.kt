@@ -34,6 +34,7 @@ class AudioFocus(
         .build()
     private val noisy = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (released) return
             if (expectedDrop()) return AppLog.i(TAG, "the audio output dropped after a display mode switch; playing on")
             AppLog.i(TAG, "the audio output went away; pausing")
             pause()
@@ -41,9 +42,11 @@ class AudioFocus(
     }
     private var playing = false
     private var resumeOnGain = false
+    private var registered = false
+    private var released = false
 
     fun update(playing: Boolean) {
-        if (playing == this.playing) return
+        if (released || playing == this.playing) return
         this.playing = playing
         if (playing) {
             resumeOnGain = false
@@ -52,26 +55,37 @@ class AudioFocus(
                 context, noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),
                 ContextCompat.RECEIVER_NOT_EXPORTED,
             )
+            registered = true
         } else {
             // A pause for a call keeps the focus, to hear when it ends.
             if (!resumeOnGain) AudioManagerCompat.abandonAudioFocusRequest(audio, request)
-            context.unregisterReceiver(noisy)
+            unregister()
         }
     }
 
     fun release() {
-        update(false)
+        released = true
+        playing = false
+        unregister()
         AudioManagerCompat.abandonAudioFocusRequest(audio, request)
+    }
+
+    private fun unregister() {
+        if (!registered) return
+        registered = false
+        runCatching { context.unregisterReceiver(noisy) }
     }
 
     private fun onChange(change: Int) {
         when (change) {
             AudioManager.AUDIOFOCUS_LOSS -> {
+                if (released) return
                 AppLog.i(TAG, "another app took the audio; pausing")
                 resumeOnGain = false
                 pause()
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                if (released) return
                 AppLog.i(TAG, "another app took the audio for a while; pausing")
                 resumeOnGain = playing
                 pause()

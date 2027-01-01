@@ -6,6 +6,8 @@ import { storedMap } from '@/lib/storage';
 import type { SubtitleLine } from './cues';
 
 export const SUBTITLE_DELAY_LIMIT_MS = 600_000;
+/** An automatic sync further off than this is treated as a mismatch, not a delay. */
+export const AUTO_SYNC_LIMIT_MS = 15_000;
 export const SUBTITLE_DELAY_STEP_MS = 100;
 /** Pressing on hearing a line comes this late, on average. */
 const REACTION_MS = 300;

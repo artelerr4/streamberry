@@ -159,7 +159,17 @@ class MpvEngine(private val context: Context) : Engine {
         }
     }
 
-    private fun command(vararg args: String) = calls.execute { mpv.command(*args) }
+    private fun command(vararg args: String) = submit { mpv.command(*args) }
+
+    /** A call after [release] must not crash the caller: the executor is already shut down. */
+    private fun submit(block: () -> Unit) {
+        if (calls.isShutdown) return
+        try {
+            calls.execute(block)
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            // release() shut the executor between the check and the call.
+        }
+    }
 
     private fun set(name: String, value: String) = mpv.setPropertyString(name, value)
 
@@ -238,7 +248,7 @@ class MpvEngine(private val context: Context) : Engine {
         }
     }
 
-    override fun load(request: LoadRequest) = calls.execute {
+    override fun load(request: LoadRequest) = submit {
         val options = buildList {
             if (request.startMs > 0) add("start=${seconds(request.startMs)}")
             // FFmpeg reconnects at the clean end of every chunked playlist a live stream fetches.
@@ -271,7 +281,7 @@ class MpvEngine(private val context: Context) : Engine {
 
     override fun stop() = command("stop")
 
-    override fun change(change: Change) = calls.execute {
+    override fun change(change: Change) = submit {
         change.paused?.let { set("pause", flag(it)) }
         change.volume?.let { set("volume", Math.round(it * 100).toString()) }
         change.muted?.let { set("mute", flag(it)) }
@@ -290,7 +300,7 @@ class MpvEngine(private val context: Context) : Engine {
     }
 
     // Sets only what changed, so the user's mpv.conf profiles keep what they set since.
-    override fun setStyle(style: Style) = calls.execute {
+    override fun setStyle(style: Style) = submit {
         val s = style.subtitles
         fun put(name: String, value: String) {
             if (styled.put(name, value) != value) set(name, value)
@@ -316,7 +326,7 @@ class MpvEngine(private val context: Context) : Engine {
     }
 
     // TVs copy MediaCodec's frames back: some draw direct ones wrong, and they have no battery to save.
-    override fun setSettings(settings: PlayerSettings) = calls.execute {
+    override fun setSettings(settings: PlayerSettings) = submit {
         val hwdec = when {
             !settings.hardwareDecoding -> "no"
             tv -> "mediacodec-copy"

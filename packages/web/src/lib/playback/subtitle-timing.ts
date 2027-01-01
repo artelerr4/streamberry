@@ -7,10 +7,10 @@ import {
   subtitleExtension,
 } from '@/lib/subtitles/cues';
 import {
+  AUTO_SYNC_LIMIT_MS,
   clampDelay,
   savedSubtitleDelay,
   saveSubtitleDelay,
-  SUBTITLE_DELAY_LIMIT_MS,
 } from '@/lib/subtitles/delay';
 import { useLatest } from '@/hooks/use-latest';
 import type {
@@ -219,6 +219,8 @@ export function useSubtitleTiming({
           });
         return;
       }
+      if (Math.abs(result.delayMs) > AUTO_SYNC_LIMIT_MS)
+        return report({ asked, failed: 'unmatched' });
       const ms = clampDelay(result.delayMs);
       const movedMs = ms - live.current.subtitleDelayMs;
       saveSubtitleDelay(sourceId, key, { ms });
@@ -236,7 +238,7 @@ export function useSubtitleTiming({
         if (!cues.length) return report({ asked, failed: 'unmatched' });
         const sync = new SubtitleSync(
           cues,
-          SUBTITLE_DELAY_LIMIT_MS,
+          AUTO_SYNC_LIMIT_MS,
           () => playhead.positionMs,
           asked
         );
