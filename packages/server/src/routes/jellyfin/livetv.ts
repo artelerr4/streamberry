@@ -10,20 +10,16 @@ import {
   liveCatalogs,
   loadLiveGuide,
   loadSportsBadge,
-  loadSportsGuide,
   matchSportsEvents,
   peekCoveringLiveGuide,
   peekLiveGuide,
   rememberLiveGuideCertification,
   peekSportsGuide,
   programmesFor,
-  rememberSportsGuideWindow,
-  sportsGuideNeedsRefresh,
   sportsGuideRequestWindow,
   sportsMatchedChannels,
   sportsTimeZone,
   sportsTimezoneOffset,
-  sportsTodayWindow,
   stripInternal,
   warmLiveGuide,
   type JellyfinItem,
@@ -58,8 +54,6 @@ import {
   sessionHasUnlocks,
   stripKidsCurrentPrograms,
 } from './kids.js';
-import { rememberSportsGuideSession } from './sports-guide.js';
-
 /*
  * Live TV over the user's live catalogs. Recordings, timers, tuners and
  * listing providers have no counterpart in an addon and stay empty (stubs.ts).
@@ -74,49 +68,6 @@ function sportsRequestOffset(req: Request): number | undefined {
 
 function sportsRequestZone(req: Request): string | undefined {
   return sportsTimeZone(qs(req, 'TimeZone'));
-}
-
-/** Start today's Sports prepare without holding the request that noticed Live TV. */
-function warmSportsGuide(
-  req: Request,
-  engine: Awaited<ReturnType<JellyfinRequestContext['engine']>>,
-  scope: string,
-  ctx: JellyfinRequestContext
-): void {
-  const timezoneOffset = sportsRequestOffset(req);
-  const timeZone = sportsRequestZone(req);
-  const { from, to } = sportsTodayWindow(Date.now(), timezoneOffset, timeZone);
-  rememberSportsGuideSession(
-    ctx.uuid,
-    ctx.userData,
-    scope,
-    ctx.encryptedPassword,
-    {
-      variants: ctx.userData.activeVariants,
-      timezoneOffset,
-      timeZone,
-      from,
-      to,
-    }
-  );
-  rememberSportsGuideWindow(scope, from, to);
-  // Cover a default day request and the Live TV page's six-hour schedule.
-  // A shorter warmup cannot be reused once the programme request asks for more.
-  const window = sharedLiveGuideWindow(
-    Date.now() - 30 * 60_000,
-    Date.now() + DAY_MS
-  );
-  // Finish the shared Live TV window first. Sports can then read the same lineup
-  // instead of listing 8,000 channels beside the guide the kid is waiting on.
-  void loadLiveGuide(engine, scope, window.from, window.to)
-    .catch(() => undefined)
-    .then(() => loadSportsGuide(engine, scope, from, to))
-    .catch(() => undefined)
-    .then(() => {
-      if (isKidsProfile(ctx.profile))
-        return warmKidsSportsGuide(req, ctx, engine, scope, from, to);
-    })
-    .catch(() => undefined);
 }
 
 /** Hour-aligned window a listing schedule can cover, reused across nearby requests. */
@@ -335,7 +286,6 @@ router.get(
     if (isKidsProfile(ctx.profile)) {
       const engine = await ctx.engine();
       const scope = ctx.scope();
-      if (startIndex === 0) warmSportsGuide(req, engine, scope, ctx);
       const genre = await groupOf(req, ctx);
       if (genre === '') {
         await send(req, res, [], 0, startIndex);
@@ -379,9 +329,6 @@ router.get(
     }
     const engine = await ctx.engine();
     const scope = ctx.scope();
-    // Prepare today's Sports list while the lineup is read, so opening Sports
-    // later serves the saved day instead of walking the guide.
-    if (startIndex === 0) warmSportsGuide(req, engine, scope, ctx);
     const { channels, total } = await listChannels(engine, scope, {
       startIndex,
       limit,
@@ -675,18 +622,6 @@ async function fillKidsGuideRatings(
   );
 }
 
-async function warmKidsSportsGuide(
-  req: Request,
-  ctx: JellyfinRequestContext,
-  engine: Awaited<ReturnType<JellyfinRequestContext['engine']>>,
-  scope: string,
-  from: number,
-  to: number
-): Promise<void> {
-  const snapshot = await loadSportsGuide(engine, scope, from, to);
-  await kidsSportsGuide(req, ctx, snapshot);
-}
-
 async function kidsSportsGuide(
   req: Request,
   ctx: JellyfinRequestContext,
@@ -777,8 +712,6 @@ async function programmeItems(
       if (!channelKeys.size) return { items: [], total: 0, startIndex };
     }
     const window = sharedLiveGuideWindow(from, to);
-    if (startIndex === 0 && !named.length)
-      warmSportsGuide(req, engine, ctx.scope(), ctx);
     const snapshot =
       (await peekCoveringLiveGuide(ctx.scope(), from, to)) ??
       (await peekLiveGuide(ctx.scope(), window.from, window.to)) ??
@@ -1040,52 +973,29 @@ router.get(
       res.status(400).json({ Message: 'Sports guide window is too large' });
       return;
     }
-    const scope = ctx.scope();
-    rememberSportsGuideSession(
-      ctx.uuid,
-      ctx.userData,
-      scope,
-      ctx.encryptedPassword,
-      {
-        variants: ctx.userData.activeVariants,
-        timezoneOffset: sportsRequestOffset(req),
-        timeZone: sportsRequestZone(req),
-        from: window.from,
-        to: window.to,
-      }
-    );
-    rememberSportsGuideWindow(scope, window.from, window.to);
-    const cached = await peekSportsGuide(scope, window.from, window.to);
-    if (cached && sportsGuideNeedsRefresh(cached)) {
-      void ctx
-        .engine()
-        .then((engine) =>
-          loadSportsGuide(engine, scope, window.from, window.to, {
-            refresh: true,
-          })
-        )
-        .catch(() => undefined);
+    const cached = await peekSportsGuide(ctx.scope(), window.from, window.to);
+    if (!cached) {
+      res.json({
+        Channels: [],
+        Programmes: [],
+        Partial: false,
+        From: new Date(window.from).toISOString(),
+        To: new Date(window.to).toISOString(),
+      });
+      return;
     }
-    const snapshot =
-      cached ??
-      (await loadSportsGuide(
-        await ctx.engine(),
-        scope,
-        window.from,
-        window.to
-      ));
     const { channels: kept, programmes: visibleProgrammes } = isKidsProfile(
       ctx.profile
     )
-      ? await kidsSportsGuide(req, ctx, snapshot)
-      : await sportsGuideItems(ctx, snapshot);
+      ? await kidsSportsGuide(req, ctx, cached)
+      : await sportsGuideItems(ctx, cached);
     res.json({
       Channels: kept.map(stripInternal),
       Programmes: visibleProgrammes.map(stripInternal),
-      Partial: snapshot.partial,
-      From: new Date(snapshot.from).toISOString(),
-      To: new Date(snapshot.to).toISOString(),
-      BuiltAt: new Date(snapshot.builtAt).toISOString(),
+      Partial: cached.partial,
+      From: new Date(cached.from).toISOString(),
+      To: new Date(cached.to).toISOString(),
+      BuiltAt: new Date(cached.builtAt).toISOString(),
     });
   })
 );

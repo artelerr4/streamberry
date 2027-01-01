@@ -8,7 +8,6 @@ import {
 } from '@tanstack/react-router';
 import {
   BiCalendar,
-  BiFootball,
   BiTv,
   BiGroup,
   BiDownload,
@@ -33,7 +32,6 @@ import { cn } from '@aiostreams/ui/core/styling';
 import { tvLayout, useTouchScreen } from '@/lib/device';
 import { useSession } from '@/lib/jellyfin/session';
 import { useLiveTvShown } from '@/features/live-tv/live-tv';
-import { useSportsGuidePrefetch } from '@/app/sports/guide';
 import { useCanSwitch } from '@/lib/profiles';
 import { navigate, to } from '@/lib/paths';
 import { currentHost } from '@/lib/hosts';
@@ -207,7 +205,6 @@ export function WebLayout() {
     document.documentElement.dataset.nav = nav;
   }, [nav]);
   const liveShown = useLiveTvShown();
-  useSportsGuidePrefetch(liveShown);
   const live: SidebarItem | null = liveShown
     ? {
         id: 'live',
@@ -215,15 +212,6 @@ export function WebLayout() {
         iconType: BiTv,
         isCurrent: pathname.startsWith('/live'),
         onClick: go(to.live()),
-      }
-    : null;
-  const sports: SidebarItem | null = live
-    ? {
-        id: 'sports',
-        name: t`Sports`,
-        iconType: BiFootball,
-        isCurrent: pathname.startsWith('/sports'),
-        onClick: go(to.sports()),
       }
     : null;
   const calendar: SidebarItem = {
@@ -277,7 +265,6 @@ export function WebLayout() {
       onClick: go(to.favourites()),
     },
     ...(live ? [live] : []),
-    ...(sports ? [sports] : []),
     calendar,
     activity,
     playlists,
@@ -477,7 +464,6 @@ export function WebLayout() {
               items={items}
               places={[
                 ...(live ? [live] : []),
-                ...(sports ? [sports] : []),
                 ...(downloads ? [downloads] : []),
                 activity,
                 calendar,
