@@ -26,6 +26,23 @@ export function supportsExtra(c: Catalog, name: string): boolean {
   return !!extra(c, name);
 }
 
+/**
+ * Genre a collection source may send to its catalog. A catalog that does not
+ * declare a genre extra is already the filtered list; sending the genre makes
+ * `getCatalogPage` answer empty and the collection opens blank.
+ */
+export function collectionSourceGenre(
+  catalog: Catalog,
+  genre: string | null | undefined
+): string | undefined {
+  if (!genre) return undefined;
+  // None means the whole catalog. Passing it through keeps a required-genre
+  // catalog from falling back to its first genre.
+  if (genre === 'None')
+    return supportsExtra(catalog, 'genre') ? 'None' : undefined;
+  return supportsExtra(catalog, 'genre') ? genre : undefined;
+}
+
 /** Genre a required-genre catalog is walked with when the caller names none. */
 export function requiredGenreDefault(c: Catalog): string | undefined {
   const e = extra(c, 'genre');
@@ -150,9 +167,10 @@ function searchTermKey(term: string): string {
 function searchCacheKey(
   userData: UserData,
   catalog: Catalog,
-  term: string
+  term: string,
+  limit: number
 ): string {
-  return `${userScopeKey(userData)}|${catalogKey(catalog)}|${searchTermKey(term)}`;
+  return `${userScopeKey(userData)}|${catalogKey(catalog)}|${searchTermKey(term)}|${limit}`;
 }
 
 const MAX_LIBRARIES = 500;
@@ -594,7 +612,7 @@ async function membersInTurn(
     const page = await getCatalogPage(engine, catalog, {
       startIndex: start,
       limit: Math.max(0, want - offset - start),
-      genre: source.genre ?? undefined,
+      genre: collectionSourceGenre(catalog, source.genre),
       exactTotal: opts.exactTotal,
       select: opts.select,
       cursorKey: opts.cursorKey,
@@ -640,7 +658,7 @@ async function mixedMembers(
     if (catalog)
       lanes.push({
         catalog,
-        genre: source.genre ?? undefined,
+        genre: collectionSourceGenre(catalog, source.genre),
         items: [],
         at: 0,
         more: true,
@@ -1079,7 +1097,7 @@ async function searchCatalogItems(
   term: string,
   limit: number
 ): Promise<MetaPreview[]> {
-  const key = searchCacheKey(engine.getUserData(), catalog, term);
+  const key = searchCacheKey(engine.getUserData(), catalog, term, limit);
   const inflight = searchInflight.get(key);
   if (inflight) return inflight;
   const pending = (async () => {

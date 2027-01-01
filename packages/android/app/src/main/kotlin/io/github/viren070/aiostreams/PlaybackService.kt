@@ -13,6 +13,7 @@ import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.session.CacheBitmapLoader
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import io.github.viren070.aiostreams.logs.AppLog
@@ -24,6 +25,15 @@ class PlaybackService : MediaSessionService() {
     @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
+        Notifications.playback(this)
+        // Channel, name and a small icon in this package: Media3 posts these through startForeground.
+        setMediaNotificationProvider(
+            DefaultMediaNotificationProvider.Builder(this)
+                .setChannelId(Notifications.PLAYBACK_CHANNEL)
+                .setChannelName(R.string.channel_playback)
+                .build()
+                .apply { setSmallIcon(R.drawable.ic_stat_thiatro) },
+        )
         // Started for a media key with nothing playing: Media3 stops it after the foreground start Android requires.
         val player = player ?: return
         // Leaving the player ends playback, and its notification goes with it.

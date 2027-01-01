@@ -39,6 +39,11 @@ import {
   ownSubtitleTrack,
   ownTrackLost,
 } from './page-subtitles';
+import {
+  BrowserTimeshift,
+  TIMESHIFT_PLAYLIST,
+  openBrowserTimeshift,
+} from './timeshift-browser';
 
 /** A cue would show `{\an8}`-style tags as text. */
 const cueText = (text: string) => text.replace(/\{\\[^}]*\}/g, '');
@@ -48,16 +53,88 @@ async function openHls(
   el: HTMLVideoElement,
   file: EngineFile,
   current: () => boolean,
-  failed: (error: string) => void
+  failed: (error: string) => void,
+  timeshift?: BrowserTimeshift | null
 ): Promise<{ destroy(): void } | null> {
   const { default: Hls } = await import('hls.js/light');
   if (!current()) return null;
   if (!Hls.isSupported()) {
+    if (timeshift) {
+      timeshift.stop();
+      el.src = file.url;
+      return null;
+    }
     failed(browserCannot());
     return null;
   }
+  const live = !!file.source.IsInfiniteStream;
+  const Base = Hls.DefaultConfig.loader;
+  const loader = timeshift
+    ? (function TimeshiftLoader(this: unknown, config: unknown) {
+        const inner = new (Base as unknown as new (
+          config: unknown
+        ) => Record<string, unknown>)(config);
+        return new Proxy(inner, {
+          get(target, prop, receiver) {
+            if (prop !== 'load') return Reflect.get(target, prop, receiver);
+            return (
+              context: { url: string },
+              cfg: unknown,
+              callbacks: {
+                onSuccess: (
+                  response: { url: string; data: string },
+                  stats: unknown,
+                  context: unknown,
+                  networkDetails: unknown
+                ) => void;
+              }
+            ) => {
+              if (
+                context.url === TIMESHIFT_PLAYLIST ||
+                context.url.startsWith('https://timeshift.invalid/')
+              ) {
+                const data = timeshift.playlist;
+                // Async, as a network playlist is: a sync reply can parse
+                // before the media is attached, and fragments never start.
+                queueMicrotask(() =>
+                  callbacks.onSuccess(
+                    { url: context.url, data },
+                    {
+                      aborted: false,
+                      loaded: data.length,
+                      retry: 0,
+                      total: data.length,
+                      chunkCount: 1,
+                      bwEstimate: 0,
+                      loading: { start: 0, first: 0, end: 0 },
+                      parsing: { start: 0, end: 0 },
+                      buffering: { start: 0, first: 0, end: 0 },
+                    },
+                    context,
+                    null
+                  )
+                );
+                return;
+              }
+              (
+                target.load as (
+                  context: { url: string },
+                  cfg: unknown,
+                  callbacks: unknown
+                ) => void
+              ).call(target, context, cfg, callbacks);
+            };
+          },
+        });
+      } as unknown as typeof Base)
+    : undefined;
   const hls = new Hls({
-    startPosition: file.source.IsInfiniteStream ? -1 : file.startMs / 1000,
+    startPosition: live ? -1 : file.startMs / 1000,
+    ...(timeshift && {
+      liveDurationInfinity: false,
+      liveSyncDurationCount: 2,
+      loader,
+    }),
   });
   hls.on(Hls.Events.ERROR, (_, data) => {
     if (data.fatal)
@@ -68,7 +145,7 @@ async function openHls(
         })
       );
   });
-  hls.loadSource(file.url);
+  hls.loadSource(timeshift ? TIMESHIFT_PLAYLIST : file.url);
   hls.attachMedia(el);
   return hls;
 }
@@ -88,6 +165,24 @@ const browserCannot = () =>
     message:
       'this browser cannot play this version. Nothing is converted on the server, so try another version, an external player or the desktop app.',
   });
+
+const finiteDuration = (el: HTMLVideoElement, live = false) => {
+  if (Number.isFinite(el.duration) && el.duration > 0)
+    return el.duration * 1000;
+  // A live link's seekable end is not a timeshift window. Only a recorded
+  // EVENT playlist reports a finite duration.
+  if (!live && el.seekable.length) {
+    const end = el.seekable.end(el.seekable.length - 1);
+    if (Number.isFinite(end) && end > 0) return end * 1000;
+  }
+  return 0;
+};
+
+const seekableStart = (el: HTMLVideoElement) => {
+  if (!el.seekable.length) return 0;
+  const start = el.seekable.start(0);
+  return Number.isFinite(start) && start > 0 ? start * 1000 : 0;
+};
 
 const HLS = 'application/vnd.apple.mpegurl';
 
@@ -173,9 +268,12 @@ export function videoEngine(
     let stopOwnText = () => {};
     let detach = () => {};
     let hls: { destroy(): void } | null = null;
+    let timeshift: BrowserTimeshift | null = null;
     const dropHls = () => {
       hls?.destroy();
       hls = null;
+      timeshift?.stop();
+      timeshift = null;
     };
     // A text track's cues load late, so each one remembers the shift it has.
     const shifted = new WeakMap<TextTrack, number>();
@@ -379,11 +477,18 @@ export function videoEngine(
         const handlers: Record<string, () => void> = {
           loadedmetadata: () => {
             if (next.startMs) el.currentTime = next.startMs / 1000;
-            set({ durationMs: el.duration * 1000 || 0 });
+            set({
+              durationMs: finiteDuration(el, !!next.source.IsInfiniteStream),
+              seekableStartMs: seekableStart(el),
+            });
             listTracks();
             loaded();
           },
-          durationchange: () => set({ durationMs: el.duration * 1000 || 0 }),
+          durationchange: () =>
+            set({
+              durationMs: finiteDuration(el, !!next.source.IsInfiniteStream),
+              seekableStartMs: seekableStart(el),
+            }),
           playing: () => {
             embedded?.setPlaying(true);
             set({ started: true, paused: false, waiting: false });
@@ -393,6 +498,8 @@ export function videoEngine(
           waiting: () => set({ waiting: true }),
           canplay: () => set({ waiting: false }),
           timeupdate: () => {
+            if (next.source.IsInfiniteStream)
+              set({ seekableStartMs: seekableStart(el) });
             embedded?.setPosition(el.currentTime * 1000, bufferedAhead(el));
             emit({
               type: 'position',
@@ -442,19 +549,31 @@ export function videoEngine(
         onFullscreen();
         el.autoplay = !next.paused;
         if (next.paused) set({ paused: true });
-        if (linkType(next.url) === HLS && !el.canPlayType(HLS))
-          void openHls(
-            el,
-            next,
-            () => file === next,
-            // One that never loaded, as from a site without CORS, is the link's fault.
-            (error) =>
-              emit({ type: 'failed', error, unsupported: !el.readyState })
-          ).then((opened) => {
-            if (file === next) hls = opened;
-            else opened?.destroy();
-          });
-        else el.src = next.url;
+        const play = (shift: BrowserTimeshift | null) => {
+          if (file !== next) {
+            shift?.stop();
+            return;
+          }
+          timeshift = shift;
+          const hlsLive = !!shift || linkType(next.url) === HLS;
+          if (hlsLive && (shift || !el.canPlayType(HLS)))
+            void openHls(
+              el,
+              next,
+              () => file === next,
+              // One that never loaded, as from a site without CORS, is the link's fault.
+              (error) =>
+                emit({ type: 'failed', error, unsupported: !el.readyState }),
+              shift
+            ).then((opened) => {
+              if (file === next) hls = opened;
+              else opened?.destroy();
+            });
+          else el.src = next.url;
+        };
+        if (next.source.IsInfiniteStream)
+          void openBrowserTimeshift(next.url, next.headers).then(play);
+        else play(null);
       },
       // Browsers keep a closed player in their media controls until its video drops the stream.
       close() {

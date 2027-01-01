@@ -135,7 +135,8 @@ export function useBurstSeek(
       const last = burst.current;
       clearTimeout(last?.timer);
       stopWaiting.current();
-      const to = Math.max(0, (last?.target ?? playhead.positionMs) + deltaMs);
+      const start = state.seekableStartMs ?? 0;
+      const to = Math.max(start, (last?.target ?? playhead.positionMs) + deltaMs);
       const target = state.durationMs ? Math.min(state.durationMs, to) : to;
       const landed = () => {
         const done = () => {

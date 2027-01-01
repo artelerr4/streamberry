@@ -612,6 +612,25 @@ async function start() {
         `Server running on port ${appConfig.bootstrap.port}: ${JSON.stringify(server.address())}`
       );
       settleMetricsHistory();
+      // Playlist manifests are served by this process, so prepare Sports only
+      // after the server is listening. A slow host must not delay startup.
+      void import('./routes/jellyfin/sports-guide.js')
+        .then(({ prebuildSportsGuides, waitForSportsStartup }) => {
+          const sportsPrebuild = prebuildSportsGuides().catch(
+            (prebuildError) => {
+              logger.warn('Failed to pre-build Sports guides:', prebuildError);
+            }
+          );
+          return waitForSportsStartup(sportsPrebuild).then((outcome) => {
+            if (outcome === 'timeout')
+              logger.warn(
+                'Sports guide prepare is still running after startup; leaving it in the background'
+              );
+          });
+        })
+        .catch((prebuildError) =>
+          logger.warn('Failed to pre-build Sports guides:', prebuildError)
+        );
     });
     attachJellyfinWebSocket(server);
     attachPartyRelay(server);

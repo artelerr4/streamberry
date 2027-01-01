@@ -5,9 +5,16 @@
  */
 
 const SPORT_TEXT =
-  /\b(sports?|football|soccer|nfl|nba|mlb|nhl|ncaa|espn|bein|dazn|tennis|golf|cricket|rugby|formula\s*1|\bf1\b|ufc|boxing|wrestling|olympic|premier league|la liga|serie a|bundesliga|ligue 1|mls|world cup)\b/i;
+  /\b(sports?|football|soccer|nfl|nba|mlb|nhl|ncaa|espn|bein|dazn|tennis|golf|cricket|rugby|formula\s*1|\bf1\b|ufc|boxing|wrestling|olympic|premier league|la liga|serie a|bundesliga|ligue 1|mls|world cup|mma|basketball|baseball|hockey)\b/i;
 
-const MATCH_TITLE = /\b.+\s(?:vs\.?|v\.?|@)\s.+|\b.+\sat\s.+/i;
+/** XMLTV categories that mark a programme as sport, including league names. */
+const SPORT_CATEGORY =
+  /\b(sports?|football|soccer|american football|basketball|baseball|hockey|tennis|golf|cricket|rugby|motorsport|formula\s*1|\bf1\b|mma|boxing|wrestling|athletics|cycling|nfl|nba|wnba|mlb|nhl|ncaa|ufc|olympic|premier league|la liga|serie a|bundesliga|ligue 1|mls|world cup)\b/i;
+
+const GENERIC_TITLE =
+  /^(episode|ep\.?|chapter|part)\s*\d+\b|\b(news|sitcom|comedy)\b/i;
+
+const NEWS_OR_COMEDY = /\b(news|sitcom|comedy|soap)\b/i;
 
 const HIGHLIGHT =
   /\b(highlights?|replay|replays|extended highlights|match of the day)\b/i;
@@ -60,20 +67,35 @@ export function looksLikeSport(text: string | null | undefined): boolean {
 
 export function isSportsChannel(channel: SportsChannelHint): boolean {
   if (looksLikeSport(channel.name)) return true;
-  return (channel.genres ?? []).some((g) => looksLikeSport(g));
+  return (channel.genres ?? []).some((g) => SPORT_CATEGORY.test(g));
 }
 
+export function isGenericProgrammeTitle(title: string): boolean {
+  return GENERIC_TITLE.test(title.trim());
+}
+
+function hasSportsCategory(genres: string[] | undefined): boolean {
+  return (genres ?? []).some((genre) => SPORT_CATEGORY.test(genre));
+}
+
+function isNewsOrComedy(programme: SportsProgrammeHint): boolean {
+  if (NEWS_OR_COMEDY.test(programme.title)) return true;
+  return (programme.genres ?? []).some((genre) => NEWS_OR_COMEDY.test(genre));
+}
+
+/**
+ * A programme is sport when its guide category is sport. Otherwise it counts
+ * only on a sports channel, and not when the title is a generic episode, news,
+ * or comedy.
+ */
 export function isSportsProgramme(
   programme: SportsProgrammeHint,
   channel?: SportsChannelHint
 ): boolean {
-  if (programme.sportsFlag) return true;
-  if ((programme.genres ?? []).some((g) => looksLikeSport(g))) return true;
-  if (looksLikeSport(programme.title) || looksLikeSport(programme.overview))
-    return true;
-  if (channel && isSportsChannel(channel) && MATCH_TITLE.test(programme.title))
-    return true;
-  return false;
+  if (programme.sportsFlag || hasSportsCategory(programme.genres)) return true;
+  if (isGenericProgrammeTitle(programme.title) || isNewsOrComedy(programme))
+    return false;
+  return !!channel && isSportsChannel(channel);
 }
 
 export function isHighlightTitle(title: string): boolean {
@@ -106,6 +128,93 @@ export function programmeMentionsTeam(title: string, team: string): boolean {
   const needle = fold(team).trim();
   if (needle.length < 2) return false;
   return fold(title).includes(needle);
+}
+
+/** Guide text classified into a sport. Order matters: specific leagues before generic football. */
+export const SPORT_KINDS = [
+  {
+    id: 'american-football',
+    pattern: /\b(american football|nfl|ncaa football)\b/i,
+  },
+  { id: 'basketball', pattern: /\b(basketball|nba|wnba|euroleague)\b/i },
+  { id: 'baseball', pattern: /\b(baseball|mlb)\b/i },
+  { id: 'hockey', pattern: /\b(ice hockey|hockey|nhl)\b/i },
+  { id: 'tennis', pattern: /\b(tennis|atp|wta|wimbledon)\b/i },
+  { id: 'golf', pattern: /\b(golf|pga|lpga|ryder cup)\b/i },
+  { id: 'cricket', pattern: /\b(cricket|t20|\bipl\b)\b/i },
+  { id: 'rugby', pattern: /\b(rugby|six nations)\b/i },
+  { id: 'f1', pattern: /\b(formula\s*1|\bf1\b|formula one)\b/i },
+  {
+    id: 'motorsport',
+    pattern: /\b(motorsport|motogp|nascar|indycar|formula e)\b/i,
+  },
+  { id: 'mma', pattern: /\b(mma|ufc|bellator)\b/i },
+  { id: 'boxing', pattern: /\bboxing\b/i },
+  {
+    id: 'football',
+    pattern:
+      /\b(football|soccer|premier league|la liga|serie a|bundesliga|ligue 1|mls|champions league|world cup)\b/i,
+  },
+] as const;
+
+export type SportKindId = (typeof SPORT_KINDS)[number]['id'] | 'other';
+
+const LEAGUES = [
+  'UEFA Champions League',
+  'Premier League',
+  'La Liga',
+  'Bundesliga',
+  'Serie A',
+  'Ligue 1',
+  'MLS',
+  'NBA',
+  'WNBA',
+  'NFL',
+  'MLB',
+  'NHL',
+  'UFC',
+  'Formula 1',
+  'Wimbledon',
+].map((name) => ({ name, pattern: new RegExp(`\\b${name}\\b`, 'i') }));
+
+export function sportKindOf(
+  ...parts: (string | null | undefined)[]
+): SportKindId {
+  const text = parts.filter(Boolean).join(' ');
+  return SPORT_KINDS.find((kind) => kind.pattern.test(text))?.id ?? 'other';
+}
+
+export function leagueOf(
+  ...parts: (string | null | undefined)[]
+): string | undefined {
+  const text = parts.filter(Boolean).join(' ');
+  return LEAGUES.find((league) => league.pattern.test(text))?.name;
+}
+
+export function eventFollowsTeams(
+  event: Pick<SportsEvent, 'programmes' | 'title'>,
+  teams: string[]
+): boolean {
+  if (!teams.length) return false;
+  return teams.some(
+    (team) =>
+      programmeMentionsTeam(event.title, team) ||
+      event.programmes.some((programme) =>
+        programmeMentionsTeam(programme.title, team)
+      )
+  );
+}
+
+/** Followed teams first, then the order the events were given. */
+export function followedFirst(
+  events: SportsEvent[],
+  teams: string[]
+): SportsEvent[] {
+  if (!teams.length) return events;
+  return [...events].sort(
+    (a, b) =>
+      Number(eventFollowsTeams(b, teams)) - Number(eventFollowsTeams(a, teams))
+  );
 }
 
 /**

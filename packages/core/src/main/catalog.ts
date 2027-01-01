@@ -833,7 +833,14 @@ export async function getCatalog(
   );
 
   if (!result.success) {
-    if (extras && extras.includes('skip')) {
+    // A listing page that fails can look like the end of the list. A guide
+    // read for a date or a set of ids must stay a failure.
+    if (
+      extras &&
+      extras.includes('skip') &&
+      !extras.includes('date=') &&
+      !extras.includes('ids=')
+    ) {
       return { success: true, data: [], errors: [] };
     }
     return {

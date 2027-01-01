@@ -6,8 +6,10 @@ import { IoPlay } from 'react-icons/io5';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useSession } from '@/lib/jellyfin/session';
+import { isKidsUser } from '@/features/kids/gate';
 import {
   defaultGenre,
+  libraryTypes,
   needsGenre,
   useFetchNextUp,
   useGenres,
@@ -15,10 +17,23 @@ import {
   useRecommendations,
   useViews,
 } from '@/lib/jellyfin/queries';
-import { useSetFavorite } from '@/lib/jellyfin/watch-state';
+import { MediaRow } from '@/components/media/media-row';
+import { offersFavourite, useSetFavorite } from '@/lib/jellyfin/watch-state';
 import { backdropUrl, cardImages, posterUrl } from '@/lib/artwork/urls';
-import { duration, itemSubtitle, itemTitle, ticksToMs } from '@/lib/format';
+import {
+  duration,
+  itemSubtitle,
+  itemTitle,
+  libraryLabel,
+  ticksToMs,
+} from '@/lib/format';
+import {
+  catalogBrowsePath,
+  displayCatalogName,
+  isCollectionCatalog,
+} from '@/lib/catalog-browse';
 import { href, itemPath, navigate, to } from '@/lib/paths';
+import { ItemsRow } from '@/components/media/items-row';
 import { Artwork } from '@/components/media/cards';
 import { ItemMenu } from '@/components/media/item-menu';
 import { Anchor } from '@/components/anchor';
@@ -163,18 +178,24 @@ function DeckActions({ item }: { item: BaseItemDto }) {
   const favorite = !!item.UserData?.IsFavorite;
   return (
     <div className="mt-3 flex items-center justify-center gap-2">
-      <button
-        type="button"
-        data-ui="discover-hero-action"
-        data-name="watchlist"
-        className="inline-flex h-11 min-w-11 items-center rounded-full border border-white/20 bg-white/16 px-4 text-sm font-semibold text-white/90"
-        onClick={() =>
-          item.Id &&
-          setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
-        }
-      >
-        {favorite ? <Trans>✓ In Watchlist</Trans> : <Trans>+ Watchlist</Trans>}
-      </button>
+      {offersFavourite(item.Type, favorite) && (
+        <button
+          type="button"
+          data-ui="discover-hero-action"
+          data-name="watchlist"
+          className="inline-flex h-11 min-w-11 items-center rounded-full border border-white/20 bg-white/16 px-4 text-sm font-semibold text-white/90"
+          onClick={() =>
+            item.Id &&
+            setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
+          }
+        >
+          {favorite ? (
+            <Trans>✓ In Watchlist</Trans>
+          ) : (
+            <Trans>+ Watchlist</Trans>
+          )}
+        </button>
+      )}
       <button
         type="button"
         data-ui="discover-hero-action"
@@ -865,7 +886,8 @@ function CatalogRow({
   seriesFallback?: RowFallback;
   onItems?(ids: string[]): void;
 }) {
-  const { client } = useSession();
+  const { client, user } = useSession();
+  const kids = isKidsUser(user);
   const [ref, near] = useNear<HTMLElement>('500px', !!first);
   const primaryGenres = useGenres(parentId);
   const fallbackGenres = useGenres(fallback?.parentId ?? '');
@@ -927,10 +949,9 @@ function CatalogRow({
   if (triedPages.current.key !== pageKey)
     triedPages.current = { key: pageKey, pages: new Set() };
   const needsMore =
-    removed &&
-    items.length < 3 &&
+    ((removed && items.length < 3) || (kids && items.length < ROW_LIMIT)) &&
     !!pages.hasNextPage &&
-    pageCount < DEDUPE_PAGES &&
+    pageCount < (kids ? 12 : DEDUPE_PAGES) &&
     !pages.isFetchNextPageError &&
     !triedPages.current.pages.has(pageCount);
   React.useEffect(() => {
@@ -1443,6 +1464,62 @@ export function PhoneDiscover({
               />
             );
           })}
+      <CollectionCatalogRows views={allViews} />
     </div>
+  );
+}
+
+/** Collection catalogs skipped by the movie and series rows, each with its own list. */
+function CollectionCatalogRows({ views }: { views: BaseItemDto[] }) {
+  const rows = views.filter(isCollectionCatalog);
+  if (!rows.length) return null;
+  return (
+    <div data-ui="discover-collection-rows" className="space-y-8 pt-6">
+      {rows.map((view, i) => (
+        <CollectionCatalogRow key={view.Id} view={view} first={i === 0} />
+      ))}
+    </div>
+  );
+}
+
+function CollectionCatalogRow({
+  view,
+  first,
+}: {
+  view: BaseItemDto;
+  first: boolean;
+}) {
+  const required = needsGenre(view);
+  const genres = useGenres(required ? (view.Id ?? '') : '');
+  const opening = defaultGenre(genres.data?.Items, required)?.Name;
+  const title = displayCatalogName(view.Name);
+  const label = libraryLabel(view);
+  const link = catalogBrowsePath(view, { phone: true });
+  // A genre-required library lists nothing until a genre is sent. Wait for the
+  // opening genre so the row, and its Collections link, stay on screen.
+  if (required && !genres.isSuccess && !genres.isError) {
+    return (
+      <MediaRow
+        id={`discover-view:${view.Id}`}
+        title={title}
+        shape="poster"
+        loading
+      />
+    );
+  }
+  return (
+    <ItemsRow
+      id={`discover-view:${view.Id}`}
+      parentId={view.Id!}
+      query={{
+        types: libraryTypes(view),
+        recursive: true,
+        ...(opening && { genre: opening }),
+      }}
+      title={title}
+      label={label}
+      link={link}
+      first={first}
+    />
   );
 }

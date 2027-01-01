@@ -6,6 +6,7 @@ import {
   createLogger,
   encodeItemId,
   lookupFor,
+  runtimeForLookup,
   couldHaveSegments,
   programmeTarget,
   isMemoFresh,
@@ -24,6 +25,7 @@ import {
   type MemoPointer,
   type PlaybackMemo,
   type PlaySupport,
+  isKidsProfile,
 } from '@aiostreams/core';
 import {
   bodyField,
@@ -36,17 +38,21 @@ import {
 } from './context.js';
 import {
   decodeForRequest,
+  itemFromDescriptor,
   mediaSourcesFrom,
   trackPreferences,
   nothingToPlayPath,
   placeholderSources,
 } from './items.js';
+import { kidsBlocksItem, kidsLanguage } from './kids.js';
 import {
   applyProbedMediaInfo,
   enrichSourceSubtitles,
   maxVersionsFor,
   resolvePlayback,
 } from './resolve.js';
+import { stremioStreamRateLimiter } from '../../middlewares/ratelimit.js';
+import { livePressSkipsStreamLimiterFor } from './live-limit.js';
 
 const logger = createLogger('jellyfin');
 const router: Router = Router({ mergeParams: true });
@@ -117,6 +123,7 @@ async function locate(
   }
   if (!decoded || decoded.kind !== 'descriptor') return null;
   let d = decoded.descriptor;
+  const programme = d.k === 'program' ? d : null;
   let playedId = itemId;
   if (d.k === 'program') {
     d = await programmeTarget(await ctx.engine(), ctx.scope(), d);
@@ -143,6 +150,29 @@ async function locate(
   const memo = await resolveByItem(ctx.uuid, scope, playedId).then(
     (m) => m ?? null
   );
+  const item = await itemFromDescriptor(ctx, d).catch(() => null);
+  if (isKidsProfile(ctx.profile)) {
+    const language = kidsLanguage(req, ctx);
+    // A programme id plays its channel. The channel can be allowed while the
+    // programme itself is not, so the programme is checked before the channel.
+    if (programme) {
+      const airing = await itemFromDescriptor(ctx, programme).catch(() => null);
+      if (!airing || (await kidsBlocksItem(ctx, airing, language))) {
+        return null;
+      }
+    }
+    // Fail closed: a metadata miss must not skip the kids check.
+    if (!item || (await kidsBlocksItem(ctx, item, language))) {
+      return null;
+    }
+    if (item.Type === 'TvChannel' || item.Type === 'LiveTvChannel') {
+      const current = item.CurrentProgram as typeof item | undefined;
+      // No guide means the airing title is unknown, so live play stays closed.
+      if (!current || (await kidsBlocksItem(ctx, current, language))) {
+        return null;
+      }
+    }
+  }
   return {
     ctx,
     descriptor: d as ContentDescriptor,
@@ -261,11 +291,19 @@ function playSupportOf(req: Request): PlaySupport {
 function hasSegments(ctx: JellyfinRequestContext, memo: PlaybackMemo): boolean {
   if (!appConfig.jellyfin.segments.enabled) return false;
   if (ctx.userData.jellyfin?.segments === false) return false;
-  const lookup = lookupFor(memo.descriptor, memo.runtimeMs);
+  const lookup = lookupFor(memo.descriptor, runtimeForLookup(memo));
   const credentials = { pmdbApiKey: ctx.userData.pmdbApiKey };
   if (!lookup || !couldHaveSegments(lookup, credentials)) return false;
   void segmentsFor(lookup, credentials).catch(() => undefined);
   return true;
+}
+
+/**
+ * Live channels and their programmes play a stream the addon already listed.
+ * A programme id is already resolved to the channel, or to a catch-up episode.
+ */
+async function livePlayback(loc: Located): Promise<boolean> {
+  return livePressSkipsStreamLimiterFor(loc.ctx, loc.descriptor);
 }
 
 async function playbackInfo(req: Request, res: Response) {
@@ -274,6 +312,14 @@ async function playbackInfo(req: Request, res: Response) {
     res
       .status(404)
       .json({ MediaSources: [], PlaySessionId: '', ErrorCode: 'NotAllowed' });
+    return;
+  }
+  // Title resolves stay on the 10/15s stream limiter. Live TV and Sports do not.
+  if (
+    !(await livePlayback(loc)) &&
+    !(await stremioStreamRateLimiter.tryConsume(req))
+  ) {
+    res.status(429).json({ Message: 'Too many requests, please slow down' });
     return;
   }
   const profile = bodyOf(req).DeviceProfile as DeviceProfile | undefined;

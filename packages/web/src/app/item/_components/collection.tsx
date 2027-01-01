@@ -2,7 +2,9 @@ import React from 'react';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { Skeleton } from '@aiostreams/ui/skeleton';
+import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
 import { useSession } from '@/lib/jellyfin/session';
+import { isKidsUser } from '@/features/kids/gate';
 import { useItemPages } from '@/lib/jellyfin/queries';
 import { cardImages, cardShape, animatedPosterOf } from '@/lib/artwork/urls';
 import { itemSubtitle, libraryLabel } from '@/lib/format';
@@ -200,9 +202,25 @@ function MemberGrid({
   types?: string;
   genre?: string;
 }) {
-  const { client } = useSession();
+  const { client, user } = useSession();
+  const kids = isKidsUser(user);
   const pages = useItemPages(parentId, { types, genre });
   const items = pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [];
+  React.useEffect(() => {
+    if (!kids || pages.isFetchingNextPage || !pages.hasNextPage) return;
+    if (pages.isFetchNextPageError) return;
+    if (items.length >= 24) return;
+    if ((pages.data?.pages.length ?? 0) >= 12) return;
+    void pages.fetchNextPage();
+  }, [
+    kids,
+    items.length,
+    pages.hasNextPage,
+    pages.isFetchingNextPage,
+    pages.isFetchNextPageError,
+    pages.data?.pages.length,
+    pages.fetchNextPage,
+  ]);
   // Keyed on pages: a page can be all of one kind and none of it kept here.
   const sentinel = useInView<HTMLDivElement>(
     () => {
@@ -212,14 +230,31 @@ function MemberGrid({
     '800px',
     [pages.data?.pages.length, parentId, types]
   );
+  if (pages.isError && !items.length) {
+    return (
+      <LuffyError
+        title={t`Could not load this collection.`}
+        reset={() => void pages.refetch()}
+        className="mt-4"
+      />
+    );
+  }
+  if (
+    kids &&
+    !pages.isLoading &&
+    !pages.isFetchingNextPage &&
+    !items.length &&
+    !pages.hasNextPage
+  )
+    return null;
   return (
     <>
       <div data-nav-start>
         <MixedGrid items={items} client={client} loading={pages.isLoading} />
       </div>
-      {!pages.isLoading && !items.length && (
-        <p className="text-[--muted]">
-          <Trans>Nothing here.</Trans>
+      {!pages.isLoading && !pages.isError && !items.length && (
+        <p data-ui="collection-empty" className="py-8 text-[--muted]">
+          <Trans>Nothing in this collection.</Trans>
         </p>
       )}
       {pages.isFetchingNextPage && (

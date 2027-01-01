@@ -648,6 +648,8 @@ export class UserRepository {
     for (const profile of config.profiles ?? []) {
       if (profile.lock && !isProfileLockHash(profile.lock))
         profile.lock = await getTextHash(profile.lock);
+      if (profile.parentLock && !isProfileLockHash(profile.parentLock))
+        profile.parentLock = await getTextHash(profile.parentLock);
     }
     const { key, salt: saltUsed } = await deriveKey(
       `${password}:${appConfig.bootstrap.secretKey}`,

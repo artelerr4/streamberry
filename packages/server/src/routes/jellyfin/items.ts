@@ -89,6 +89,7 @@ import {
   type UserItemDataDto,
 } from '@aiostreams/core';
 import { stremioStreamRateLimiter } from '../../middlewares/ratelimit.js';
+import { livePressSkipsStreamLimiterFor } from './live-limit.js';
 import { storedPreferences } from './preferences.js';
 import { StaticFiles } from '../../utils/static-errors.js';
 import {
@@ -1098,7 +1099,11 @@ export async function detailItem(
     opts.resolve !== false &&
     (opts.forceResolve || resolveOnOpen(ctx, opts.resolve));
   const resolveNow = async () => {
-    if (!opts.forceResolve && !(await stremioStreamRateLimiter.tryConsume(req)))
+    if (
+      !(await livePressSkipsStreamLimiterFor(ctx, d)) &&
+      !opts.forceResolve &&
+      !(await stremioStreamRateLimiter.tryConsume(req))
+    )
       return null;
     return resolvePlayback(ctx, d, { force: opts.forceResolve });
   };

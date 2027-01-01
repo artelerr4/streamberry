@@ -1039,7 +1039,7 @@ function Player({
   }, [started, item.Id]);
   const segments = useShownSegments(
     item,
-    useSegments(item.Id!).data?.Items,
+    useSegments(item.Id!, source.Id ?? undefined).data?.Items,
     player
   );
   const group = React.useMemo(
@@ -1132,7 +1132,7 @@ function Player({
               <Trans>Playing in {launchedName}</Trans>
             </p>
           )}
-          {player.state.error ? (
+          {failure ? (
             <Failure
               itemId={item.Id!}
               item={item}

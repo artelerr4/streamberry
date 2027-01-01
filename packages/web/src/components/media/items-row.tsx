@@ -1,6 +1,7 @@
 import React from 'react';
 import { BiChevronRight } from 'react-icons/bi';
 import { useSession } from '@/lib/jellyfin/session';
+import { isKidsUser } from '@/features/kids/gate';
 import { useItemPages, type ItemPagesOptions } from '@/lib/jellyfin/queries';
 import { cardImages, cardShape, animatedPosterOf } from '@/lib/artwork/urls';
 import { itemSubtitle, progressOf } from '@/lib/format';
@@ -35,7 +36,8 @@ export function ItemsRow({
   link: string;
   first: boolean;
 }) {
-  const { client } = useSession();
+  const { client, user } = useSession();
+  const kids = isKidsUser(user);
   const [ref, near] = useNear<HTMLElement>('400px', first);
   const pages = useItemPages(parentId, {
     ...query,
@@ -46,6 +48,24 @@ export function ItemsRow({
     () => pages.data?.pages.flatMap((p) => p.Items ?? []) ?? [],
     [pages.data]
   );
+  // A kids page can come back short after filtering. Keep reading until the
+  // row is full or the catalog has no more allowed titles.
+  React.useEffect(() => {
+    if (!kids || !near || pages.isFetchingNextPage) return;
+    if (pages.isFetchNextPageError) return;
+    if (items.length >= ROW_PAGE || !pages.hasNextPage) return;
+    if ((pages.data?.pages.length ?? 0) >= 12) return;
+    void pages.fetchNextPage();
+  }, [
+    kids,
+    near,
+    items.length,
+    pages.hasNextPage,
+    pages.isFetchingNextPage,
+    pages.isFetchNextPageError,
+    pages.data?.pages.length,
+    pages.fetchNextPage,
+  ]);
   const landscape =
     items.length > 0 &&
     items.filter((i) => cardShape(i) === 'landscape').length > items.length / 2;
@@ -92,6 +112,25 @@ export function ItemsRow({
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
+  const loaded = !!pages.data || pages.isError;
+  const filling =
+    kids &&
+    near &&
+    !items.length &&
+    (pages.isFetching ||
+      pages.isFetchingNextPage ||
+      (!!pages.hasNextPage && !pages.isFetchNextPageError));
+  // An empty kids row is left out once the catalog has been read.
+  if (
+    kids &&
+    near &&
+    loaded &&
+    !items.length &&
+    (!pages.hasNextPage || pages.isFetchNextPageError) &&
+    !pages.isFetching &&
+    !pages.isFetchingNextPage
+  )
+    return null;
   // Shown loading until fetched: the row itself must mount to come into view.
   return (
     <MediaRow
@@ -110,7 +149,7 @@ export function ItemsRow({
         </Anchor>
       }
       shape={landscape ? 'wide' : 'poster'}
-      loading={!near || (!pages.data && !pages.isError)}
+      loading={!near || (!pages.data && !pages.isError) || filling}
       waiting={!near}
       loadingMore={isFetchingNextPage}
       onEndReached={more}

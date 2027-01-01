@@ -7,9 +7,18 @@ import { cn } from '@aiostreams/ui/core/styling';
 import { useMediaQuery } from '@aiostreams/ui/hooks/media-query';
 import { tvLayout } from '@/lib/device';
 import { useSession } from '@/lib/jellyfin/session';
-import { useFetchNextUp, useItem } from '@/lib/jellyfin/queries';
-import { useSetFavorite } from '@/lib/jellyfin/watch-state';
-import { cardImages, backdropUrl } from '@/lib/artwork/urls';
+import {
+  useFetchNextUp,
+  useItem,
+  usePrefetchCollection,
+} from '@/lib/jellyfin/queries';
+import { offersFavourite, useSetFavorite } from '@/lib/jellyfin/watch-state';
+import {
+  backdropUrl,
+  cardImages,
+  cardShape,
+  collectionHeroImage,
+} from '@/lib/artwork/urls';
 import { duration, itemTitle, ticksToMs } from '@/lib/format';
 import { href, itemPath, navigate } from '@/lib/paths';
 import { Artwork } from '@/components/media/cards';
@@ -35,14 +44,19 @@ import { PhoneDiscover } from './phone';
 import { TvDeck } from './tv-deck';
 import {
   TV_COLS,
+  TV_LANDSCAPE_COLS,
   TV_PAGE,
+  TV_ROW_GAP,
   clampPage,
+  landscapeRowsThatFit,
   stageCards,
   readDiscoverSpot,
   rememberDiscoverSpot,
   tvFocusSlot,
   tvPageCount,
+  tvPageOf,
   tvPageSlice,
+  tvSlotOnPage,
 } from './tv-grid';
 import './apple.css';
 
@@ -78,23 +92,49 @@ function HeroArt({
   item: BaseItemDto | undefined;
   client: JellyfinClient;
 }) {
-  const src = item
-    ? (backdropUrl(client, item, { maxWidth: tvLayout() ? 800 : 1280 }) ??
-      cardImages(client, item, 'poster', { maxWidth: 640 })[0])
+  const art = item
+    ? item.Type === 'BoxSet'
+      ? collectionHeroImage(client, item, {
+          maxWidth: tvLayout() ? 800 : 1280,
+        })
+      : {
+          src:
+            backdropUrl(client, item, { maxWidth: tvLayout() ? 800 : 1280 }) ??
+            cardImages(client, item, 'poster', { maxWidth: 640 })[0] ??
+            '',
+          fit: 'cover' as const,
+        }
     : null;
+  const src = art?.src || null;
+  const fit = art?.fit ?? 'cover';
   const [shown, setShown] = React.useState(src);
+  const [shownFit, setShownFit] = React.useState(fit);
   const [prev, setPrev] = React.useState<string | null>(null);
   React.useEffect(() => {
-    if (!src || src === shown) return;
+    if (!src) return;
+    if (src === shown) {
+      if (fit !== shownFit) setShownFit(fit);
+      return;
+    }
     setPrev(shown);
     setShown(src);
-  }, [src, shown]);
+    setShownFit(fit);
+  }, [src, shown, fit, shownFit]);
+  const contain = shownFit === 'contain';
   return (
     <div
       data-ui="discover-hero-art"
-      className="absolute inset-0 overflow-hidden"
+      data-fit={shownFit}
+      className="absolute inset-0 overflow-hidden bg-[#09090b]"
     >
-      {prev && (
+      {shown && contain && (
+        <img
+          src={shown}
+          alt=""
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-2xl"
+        />
+      )}
+      {prev && !contain && (
         <img
           src={prev}
           alt=""
@@ -106,7 +146,11 @@ function HeroArt({
           key={shown}
           src={shown}
           alt=""
-          className="absolute inset-0 h-full w-full object-cover animate-[discover-fade_500ms_ease]"
+          className={
+            contain
+              ? 'absolute inset-x-0 top-0 h-[calc(100%-7.5rem)] w-full object-contain animate-[discover-fade_500ms_ease]'
+              : 'absolute inset-0 h-full w-full object-cover animate-[discover-fade_500ms_ease]'
+          }
         />
       )}
     </div>
@@ -124,6 +168,7 @@ function HeroActions({
   const fetchNextUp = useFetchNextUp();
   const setFavorite = useSetFavorite();
   const favorite = !!item.UserData?.IsFavorite;
+  const watchlist = offersFavourite(item.Type, favorite);
   const playable =
     item.Type === 'Series' ||
     ((item.Type === 'Movie' || item.Type === 'Episode') &&
@@ -180,22 +225,28 @@ function HeroActions({
           <Trans>Play Instant</Trans>
         </button>
       )}
-      <button
-        type="button"
-        data-ui="discover-hero-action"
-        data-name="watchlist"
-        data-focus="own"
-        className={cn(
-          'inline-flex h-11 items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white/75 backdrop-blur-md',
-          compact && 'h-10 px-3 text-[13px]'
-        )}
-        onClick={() =>
-          item.Id &&
-          setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
-        }
-      >
-        {favorite ? <Trans>✓ In Watchlist</Trans> : <Trans>+ Watchlist</Trans>}
-      </button>
+      {watchlist && (
+        <button
+          type="button"
+          data-ui="discover-hero-action"
+          data-name="watchlist"
+          data-focus="own"
+          className={cn(
+            'inline-flex h-11 items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white/75 backdrop-blur-md',
+            compact && 'h-10 px-3 text-[13px]'
+          )}
+          onClick={() =>
+            item.Id &&
+            setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
+          }
+        >
+          {favorite ? (
+            <Trans>✓ In Watchlist</Trans>
+          ) : (
+            <Trans>+ Watchlist</Trans>
+          )}
+        </button>
+      )}
       <button
         type="button"
         data-ui="discover-hero-action"
@@ -270,11 +321,19 @@ const DiscoverPoster = React.memo(function DiscoverPoster({
   fill?: boolean;
   onFocus(item: BaseItemDto): void;
 }) {
+  const shape = item.Type === 'BoxSet' ? cardShape(item) : 'poster';
+  const wide = shape === 'landscape';
+  const square = shape === 'square';
+  const frame = wide
+    ? 'aspect-video'
+    : square
+      ? 'aspect-square'
+      : 'aspect-[2/3]';
   return (
     <ItemMenu item={item}>
       <Anchor
         data-ui="poster-card"
-        data-shape="poster"
+        data-shape={shape}
         data-focus="own"
         data-nav-start={start || undefined}
         data-item-id={item.Id}
@@ -288,23 +347,31 @@ const DiscoverPoster = React.memo(function DiscoverPoster({
         )}
         onFocus={() => onFocus(item)}
         onPointerEnter={() => onFocus(item)}
+        onPointerDown={() => onFocus(item)}
       >
         <div
           data-ui="poster-card-image"
           data-focus-frame
           className={cn(
             'relative overflow-hidden rounded-xl bg-zinc-900 ring-1 ring-white/10',
-            fill
-              ? 'aspect-[2/3] h-full max-h-full w-auto max-w-full'
-              : 'aspect-[2/3] w-full'
+            fill && wide
+              ? 'aspect-video w-full max-h-full max-w-full'
+              : fill
+                ? `${frame} h-full max-h-full w-auto max-w-full`
+                : `${frame} w-full`
           )}
         >
           <Artwork
             src={(width) =>
-              cardImages(client, item, 'poster', { maxWidth: width })
+              cardImages(client, item, wide ? 'landscape' : shape, {
+                maxWidth: width,
+              })
             }
             alt={item.Name ?? ''}
-            className="group-hover/poster:scale-[1.04] group-focus-visible/poster:scale-[1.04]"
+            className={cn(
+              'group-hover/poster:scale-[1.04] group-focus-visible/poster:scale-[1.04]',
+              item.Type === 'BoxSet' && 'object-contain'
+            )}
           />
         </div>
         {showTitle && (
@@ -340,7 +407,7 @@ function Pickers({
     <div
       data-ui="discover-pickers"
       data-nav-group
-      className="-m-1.5 flex min-w-0 flex-nowrap items-center gap-2 overflow-hidden p-1.5"
+      className="-m-1.5 flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto p-1.5"
     >
       {catalogSections.some((s) => s.options.length) && (
         <FilterChip
@@ -350,7 +417,7 @@ function Pickers({
           sections={catalogSections}
           value={viewId}
           onChange={onCatalog}
-          className="h-9 min-w-0 max-w-[min(100%,16rem)] shrink justify-between rounded-full px-3 text-sm"
+          className="h-9 shrink-0 justify-between rounded-full px-3 text-sm"
         />
       )}
       {kinds.length > 1 && (
@@ -373,6 +440,9 @@ function Pickers({
     </div>
   );
 }
+
+const SEEK_EXTRA_PAGES = 3;
+const SEEK_MS = 1000;
 
 export function DiscoverStage({
   grid,
@@ -409,27 +479,112 @@ export function DiscoverStage({
   const phone = useDiscoverPhone();
   const skin = useDiscoverSkin();
   const { client } = useSession();
+  const prefetch = usePrefetchCollection();
+  const wide =
+    current === 'BoxSet' &&
+    items.length > 0 &&
+    items.filter(
+      (item) => item.Type === 'BoxSet' && cardShape(item) === 'landscape'
+    ).length >
+      items.length / 2;
+  const cols = wide ? TV_LANDSCAPE_COLS : TV_COLS;
   const root = React.useRef<HTMLDivElement>(null);
+  const gridRef = React.useRef<HTMLDivElement>(null);
+  const [landscapeRows, setLandscapeRows] = React.useState(2);
+  const rows = wide ? landscapeRows : 2;
+  const pageSize = wide ? cols * rows : TV_PAGE;
+  const [railInset, setRailInset] = React.useState(0);
+  React.useLayoutEffect(() => {
+    if (!stage) return;
+    const measure = () => {
+      const rail = document.querySelector<HTMLElement>('[data-ui="tv-rail"]');
+      if (!rail) {
+        setRailInset(0);
+        return;
+      }
+      // The focus shade is wider than the rail and must not push the deck.
+      const panel =
+        rail.querySelector<HTMLElement>(':scope > [data-surface]') ?? rail;
+      const box = panel.getBoundingClientRect();
+      // The rail sits on the start edge, which is the right side in RTL.
+      const rtl = document.documentElement.dir === 'rtl';
+      const edge = rtl ? window.innerWidth - box.left : box.right;
+      const visible = box.width > 1 && edge > 0 && edge < window.innerWidth;
+      // Leave room for the deck card's focus ring past the rail.
+      setRailInset(visible ? Math.ceil(edge + 12) : 0);
+    };
+    measure();
+    const rail = document.querySelector('[data-ui="tv-rail"]');
+    const observer = new ResizeObserver(measure);
+    if (rail) {
+      observer.observe(rail);
+      const panel = rail.querySelector('[data-surface]');
+      if (panel) observer.observe(panel);
+    }
+    const later = window.setTimeout(measure, 240);
+    window.addEventListener('focusin', measure);
+    window.addEventListener('focusout', measure);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(later);
+      window.removeEventListener('focusin', measure);
+      window.removeEventListener('focusout', measure);
+    };
+  }, [stage]);
   const saved = viewId ? readDiscoverSpot(viewId) : null;
   const [hero, setHero] = React.useState<BaseItemDto | undefined>(items[0]);
-  const [page, setPage] = React.useState(saved?.page ?? 0);
-  const pendingSlot = React.useRef<number | null>(
-    saved?.index != null ? saved.index % TV_PAGE : null
+  const restoreIndex = React.useRef<number | null>(saved?.index ?? null);
+  const restoreItemId = React.useRef<string | null>(saved?.itemId ?? null);
+  const seenList = React.useRef(false);
+  const seekingItem = React.useRef(false);
+  const seekTargetId = React.useRef<string | null>(null);
+  const seekAnchorId = React.useRef<string | null>(null);
+  const seekFetches = React.useRef(0);
+  const seekSeenLength = React.useRef(0);
+  const seekTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stopSeek = React.useCallback(() => {
+    seekingItem.current = false;
+    seekTargetId.current = null;
+    seekAnchorId.current = null;
+    seekFetches.current = 0;
+    seekSeenLength.current = 0;
+    if (seekTimer.current != null) {
+      clearTimeout(seekTimer.current);
+      seekTimer.current = null;
+    }
+  }, []);
+  React.useEffect(() => () => stopSeek(), [stopSeek]);
+  const [page, setPage] = React.useState(() =>
+    saved?.index != null ? tvPageOf(saved.index, pageSize) : (saved?.page ?? 0)
   );
+  const pendingSlot = React.useRef<number | null>(
+    saved?.index != null ? tvSlotOnPage(saved.index, pageSize) : null
+  );
+  const [focusEpoch, setFocusEpoch] = React.useState(0);
   const follow = React.useCallback(
     (item: BaseItemDto | undefined) => {
       if (!item) return;
       setHero(item);
+      prefetch(item);
       if (!viewId || !item.Id) return;
       const index = items.findIndex((entry) => entry.Id === item.Id);
+      if (index >= 0) restoreIndex.current = index;
+      restoreItemId.current = item.Id;
+      if (
+        seekingItem.current &&
+        item.Id !== seekAnchorId.current &&
+        item.Id !== seekTargetId.current
+      ) {
+        stopSeek();
+      }
       rememberDiscoverSpot({
         viewId,
-        page: index >= 0 ? Math.floor(index / TV_PAGE) : page,
+        page: index >= 0 ? tvPageOf(index, pageSize) : page,
         itemId: item.Id,
         index: index >= 0 ? index : undefined,
       });
     },
-    [items, page, viewId]
+    [items, page, pageSize, prefetch, stopSeek, viewId]
   );
   const catalog = `${viewId ?? ''}:${current}`;
   const catalogRef = React.useRef(catalog);
@@ -439,8 +594,12 @@ export function DiscoverStage({
     catalogRef.current = catalog;
     setPage(0);
     pendingSlot.current = 0;
+    restoreIndex.current = null;
+    restoreItemId.current = null;
+    seenList.current = false;
+    stopSeek();
     restoreCatalog.current = catalog;
-  }, [catalog]);
+  }, [catalog, stopSeek]);
   React.useEffect(() => {
     if (!items.length) {
       setHero(undefined);
@@ -451,28 +610,147 @@ export function DiscoverStage({
     }
   }, [items, hero?.Id]);
 
-  const pages = tvPageCount(total ?? items.length);
+  const pages = tvPageCount(total ?? items.length, pageSize);
   const pageLabel = total == null ? `${page + 1}` : `${page + 1} / ${pages}`;
-  const pageItems = tvPageSlice(items, page);
+  const pageItems = tvPageSlice(items, page, pageSize);
+  const rowAspect = pageItems.reduce((aspect, item) => {
+    const shape = item.Type === 'BoxSet' ? cardShape(item) : 'poster';
+    const next = shape === 'landscape' ? 16 / 9 : shape === 'square' ? 1 : 2 / 3;
+    return Math.min(aspect, next);
+  }, 16 / 9);
+  React.useLayoutEffect(() => {
+    if (!stage || !wide) return;
+    const grid = gridRef.current;
+    if (!grid) return;
+    const measure = () => {
+      const style = getComputedStyle(grid);
+      const padY =
+        parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const padX =
+        parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const gap = parseFloat(style.rowGap) || TV_ROW_GAP;
+      setLandscapeRows(
+        landscapeRowsThatFit(
+          grid.clientHeight - padY,
+          grid.clientWidth - padX,
+          TV_LANDSCAPE_COLS,
+          gap,
+          rowAspect
+        )
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, [stage, wide, rowAspect]);
+  const pageSizeReady = React.useRef(pageSize);
+  const restorePending = React.useRef(loading);
+  React.useEffect(() => {
+    if (loading) {
+      restorePending.current = true;
+      stopSeek();
+      return;
+    }
+    const pageSizeChanged = pageSizeReady.current !== pageSize;
+    const reloadSettled = restorePending.current;
+    const queryReload = seenList.current && reloadSettled;
+    if (items.length) seenList.current = true;
+    if (!pageSizeChanged && !reloadSettled && !seekingItem.current) return;
+    pageSizeReady.current = pageSize;
+    restorePending.current = false;
+    if (queryReload || seekingItem.current) {
+      const targetId = seekingItem.current
+        ? seekTargetId.current
+        : restoreItemId.current;
+      const found = targetId
+        ? items.findIndex((entry) => entry.Id === targetId)
+        : -1;
+      if (found >= 0) {
+        stopSeek();
+        restoreIndex.current = found;
+        restoreItemId.current = targetId;
+        setPage(clampPage(tvPageOf(found, pageSize), pages));
+        pendingSlot.current = tvSlotOnPage(found, pageSize);
+        setFocusEpoch((epoch) => epoch + 1);
+        return;
+      }
+      if (queryReload) {
+        setPage(0);
+        pendingSlot.current = 0;
+        seekAnchorId.current = items[0]?.Id ?? null;
+        setFocusEpoch((epoch) => epoch + 1);
+      }
+      if (seekingItem.current && items.length > seekSeenLength.current) {
+        seekFetches.current += 1;
+        seekSeenLength.current = items.length;
+      }
+      const canSeek =
+        !!targetId && !!hasMore && seekFetches.current < SEEK_EXTRA_PAGES;
+      if (!canSeek) {
+        stopSeek();
+        return;
+      }
+      if (!seekingItem.current) {
+        seekingItem.current = true;
+        seekTargetId.current = targetId;
+        seekFetches.current = 0;
+        seekSeenLength.current = items.length;
+        seekTimer.current = setTimeout(() => {
+          seekTimer.current = null;
+          if (!seekingItem.current) return;
+          stopSeek();
+        }, SEEK_MS);
+      }
+      onNeedMore();
+      return;
+    }
+    const index = restoreIndex.current;
+    if (index == null || !items.length) {
+      setPage((currentPage) => clampPage(currentPage, pages));
+      setFocusEpoch((epoch) => epoch + 1);
+      return;
+    }
+    setPage(clampPage(tvPageOf(index, pageSize), pages));
+    pendingSlot.current = tvSlotOnPage(index, pageSize);
+    setFocusEpoch((epoch) => epoch + 1);
+  }, [
+    hasMore,
+    items,
+    items.length,
+    loading,
+    onNeedMore,
+    pageSize,
+    pages,
+    stopSeek,
+  ]);
 
   React.useEffect(() => {
     if (!items.length && total == null) return;
     setPage((currentPage) => clampPage(currentPage, pages));
   }, [items.length, pages, total]);
   React.useEffect(() => {
-    if (hasMore && (page + 1) * TV_PAGE >= items.length) onNeedMore();
-  }, [hasMore, page, items.length, onNeedMore]);
+    if (hasMore && (page + 1) * pageSize >= items.length) onNeedMore();
+  }, [hasMore, page, pageSize, items.length, onNeedMore]);
   React.useEffect(() => {
     if (!stage) return;
-    for (const item of tvPageSlice(items, page + 1)) {
-      const src = cardImages(client, item, 'poster', { maxWidth: 320 })[0];
+    for (const item of tvPageSlice(items, page + 1, pageSize)) {
+      const src = cardImages(
+        client,
+        item,
+        item.Type === 'BoxSet' && cardShape(item) === 'landscape'
+          ? 'landscape'
+          : 'poster',
+        { maxWidth: 320 }
+      )[0];
       if (!src) continue;
       const image = new Image();
       image.src = src;
     }
-  }, [client, items, page, stage]);
+  }, [client, items, page, pageSize, stage]);
   React.useLayoutEffect(() => {
     if (loading) return;
+    if (restorePending.current || pageSizeReady.current !== pageSize) return;
     const cards = stageCards(root.current);
     if (!cards.length) return;
     if (restoreCatalog.current === catalog) {
@@ -491,7 +769,7 @@ export function DiscoverStage({
       return;
     }
     if (pendingSlot.current == null) return;
-    const slot = tvFocusSlot(pendingSlot.current, cards.length);
+    const slot = tvFocusSlot(pendingSlot.current, cards.length, cols);
     const card = cards[slot];
     pendingSlot.current = null;
     if (card) {
@@ -499,10 +777,11 @@ export function DiscoverStage({
       const item = pageItems[slot];
       if (item) follow(item);
     }
-  }, [catalog, follow, loading, page, pageItems]);
+  }, [catalog, follow, focusEpoch, loading, page, pageItems, pageSize]);
   useStart(root, stage && !loading && pageItems.length > 0);
   React.useEffect(() => {
     if (!stage || loading || !pageItems.length) return;
+    if (restorePending.current || pageSizeReady.current !== pageSize) return;
     const at = document.activeElement;
     if (at instanceof HTMLElement && at !== document.body) return;
     const start =
@@ -510,7 +789,7 @@ export function DiscoverStage({
         '[data-ui="poster-card"][data-nav-start]'
       ) ?? root.current?.querySelector<HTMLElement>('[data-ui="poster-card"]');
     if (start) focusOn(start);
-  }, [stage, loading, pageItems.length, page]);
+  }, [stage, loading, pageItems.length, page, pageSize, focusEpoch]);
   const sentinel = useInView<HTMLDivElement>(
     () => {
       if (hasMore) onNeedMore();
@@ -549,12 +828,12 @@ export function DiscoverStage({
     (next: number, slot: number) => {
       const target = clampPage(next, pages);
       if (target === page) return false;
-      if (target * TV_PAGE >= items.length && hasMore) onNeedMore();
+      if (target * pageSize >= items.length && hasMore) onNeedMore();
       pendingSlot.current = slot;
       setPage(target);
       return true;
     },
-    [hasMore, items.length, onNeedMore, page, pages]
+    [hasMore, items.length, onNeedMore, page, pageSize, pages]
   );
 
   const deckControl = React.useRef<DeckControl | null>(null);
@@ -601,7 +880,7 @@ export function DiscoverStage({
           deckControl.current?.turn(dir === 'right' ? 1 : -1);
           return true;
         }
-        if (dir === 'left' && at >= 0 && at % TV_COLS === 0) {
+        if (dir === 'left' && at >= 0 && at % cols === 0) {
           const button = details ?? play ?? deck;
           if (!button) return false;
           focusOn(button);
@@ -635,15 +914,15 @@ export function DiscoverStage({
           focusOn(deck);
           return true;
         }
-        if (at >= TV_COLS) {
-          const above = cards[at - TV_COLS];
+        if (at >= cols) {
+          const above = cards[at - cols];
           if (!above) return false;
           focusOn(above);
           return true;
         }
-        if (at >= 0 && at < TV_COLS) {
+        if (at >= 0 && at < cols) {
           if (page > 0) {
-            turnPage(page - 1, at + TV_COLS);
+            turnPage(page - 1, at + cols * (rows - 1));
             return true;
           }
           if (!picker) return false;
@@ -670,27 +949,42 @@ export function DiscoverStage({
         focusOn(card);
         return true;
       }
-      if (at >= 0 && at < TV_COLS) {
-        const below =
-          cards[at + TV_COLS] ??
-          (cards.length > TV_COLS ? cards[cards.length - 1] : undefined);
+      if (at >= 0) {
+        const below = cards[at + cols];
         if (below) {
           focusOn(below);
           return true;
         }
-        if (page < pages - 1) {
-          turnPage(page + 1, at % TV_COLS);
+        const nextRow = (Math.floor(at / cols) + 1) * cols;
+        if (nextRow < cards.length) {
+          focusOn(cards[cards.length - 1]!);
+          return true;
+        }
+        if (hasMore && pageItems.length < pageSize) {
+          onNeedMore();
+          return true;
+        }
+        if (at >= pageSize - cols && page < pages - 1) {
+          turnPage(page + 1, at % cols);
           return true;
         }
         return true;
       }
-      if (at >= TV_COLS && page < pages - 1) {
-        turnPage(page + 1, at % TV_COLS);
-        return true;
-      }
       return false;
     },
-    [leaveToGrid, page, pages, stage, turnPage]
+    [
+      cols,
+      hasMore,
+      leaveToGrid,
+      onNeedMore,
+      page,
+      pageItems.length,
+      pageSize,
+      pages,
+      rows,
+      stage,
+      turnPage,
+    ]
   );
 
   useAction('nav.up', () => discoverMove('up'), stage);
@@ -731,7 +1025,7 @@ export function DiscoverStage({
         ),
       ];
       const at = cards.indexOf(document.activeElement as HTMLElement);
-      if (at >= 0 && at % TV_COLS === 0) {
+      if (at >= 0 && at % cols === 0) {
         const button = root.current?.querySelector<HTMLElement>(
           '[data-ui="discover-hero-action"][data-name="details"], [data-ui="discover-hero-action"][data-name="play"]'
         );
@@ -750,21 +1044,33 @@ export function DiscoverStage({
     ];
     const at = cards.indexOf(document.activeElement as HTMLElement);
     if (at < 0) return;
-    if (e.key === 'ArrowDown' && at < TV_COLS) {
-      const below = cards[at + TV_COLS];
+    if (e.key === 'ArrowDown') {
+      const below = cards[at + cols];
       if (below) {
         e.preventDefault();
         focusOn(below);
+        return;
+      }
+      const nextRow = (Math.floor(at / cols) + 1) * cols;
+      if (nextRow < cards.length) {
+        e.preventDefault();
+        focusOn(cards[cards.length - 1]!);
+        return;
+      }
+      if (hasMore && pageItems.length < pageSize) {
+        e.preventDefault();
+        onNeedMore();
+        return;
+      }
+      if (at >= pageSize - cols && page < pages - 1) {
+        e.preventDefault();
+        turnPage(page + 1, at % cols);
       }
       return;
     }
-    if (e.key === 'ArrowDown' && at >= TV_PAGE - TV_COLS && page < pages - 1) {
+    if (e.key === 'ArrowUp' && at < cols && page > 0) {
       e.preventDefault();
-      turnPage(page + 1, at % TV_COLS);
-    }
-    if (e.key === 'ArrowUp' && at < TV_COLS && page > 0) {
-      e.preventDefault();
-      turnPage(page - 1, at + TV_COLS);
+      turnPage(page - 1, at + cols * (rows - 1));
     }
   };
 
@@ -782,7 +1088,17 @@ export function DiscoverStage({
         data-nav-start
         className="relative flex h-[calc(100dvh-var(--top-bar,0px))] overflow-hidden bg-[var(--background,#09090b)]"
       >
-        <section className="relative h-full w-[38%] min-w-[16rem] shrink-0">
+        <section
+          className="relative h-full w-[38%] min-w-[16rem] shrink-0"
+          style={
+            railInset
+              ? {
+                  width: `calc(38% + ${railInset}px)`,
+                  paddingInlineStart: railInset,
+                }
+              : undefined
+          }
+        >
           <TvDeck
             items={pageItems}
             frontId={hero?.Id}
@@ -794,22 +1110,39 @@ export function DiscoverStage({
         <section className="flex min-h-0 min-w-0 flex-1 flex-col px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:pe-6">
           {pickers}
           <div
+            ref={gridRef}
             data-ui="discover-tv-grid"
             data-nav-group
             data-row="discover-tv"
+            data-rows={rows}
             onKeyDown={onGridKey}
-            className="mt-2 grid min-h-0 min-w-0 flex-1 grid-cols-4 grid-rows-2 gap-1.5 overflow-visible p-0.5"
+            className={cn(
+              'mt-2 grid min-h-0 min-w-0 flex-1 overflow-visible p-0.5',
+              wide
+                ? 'content-start grid-cols-3 gap-5'
+                : 'grid-cols-4 grid-rows-2 gap-1.5'
+            )}
           >
             {loading &&
-              Array.from({ length: TV_PAGE }, (_, i) => (
+              Array.from({ length: pageSize }, (_, i) => (
                 <div
                   key={i}
-                  className="flex h-full min-h-0 items-center justify-center p-0.5"
+                  className={cn(
+                    'flex min-h-0 items-center justify-center p-0.5',
+                    !wide && 'h-full'
+                  )}
                 >
-                  <Skeleton className="aspect-[2/3] h-full max-h-full w-auto max-w-full rounded-xl" />
+                  <Skeleton
+                    className={cn(
+                      'rounded-xl',
+                      wide
+                        ? 'aspect-video w-full'
+                        : 'h-full max-h-full w-auto max-w-full aspect-[2/3]'
+                    )}
+                  />
                 </div>
               ))}
-            {!loading && posters(pageItems, false, true)}
+            {!loading && posters(pageItems, false, !wide)}
           </div>
           {!loading && !items.length && (
             <p className="py-8 text-[--muted]">
@@ -854,10 +1187,22 @@ export function DiscoverStage({
       >
         {pickers}
       </div>
-      <div data-nav-group className="grid grid-cols-3 gap-2.5 px-3 pt-3">
+      <div
+        data-nav-group
+        className={cn(
+          'grid gap-2.5 px-3 pt-3',
+          wide ? 'grid-cols-2' : 'grid-cols-3'
+        )}
+      >
         {loading &&
-          Array.from({ length: 9 }, (_, i) => (
-            <Skeleton key={i} className="aspect-[2/3] rounded-xl" />
+          Array.from({ length: wide ? 6 : 9 }, (_, i) => (
+            <Skeleton
+              key={i}
+              className={cn(
+                'rounded-xl',
+                wide ? 'aspect-video' : 'aspect-[2/3]'
+              )}
+            />
           ))}
         {!loading && posters(items, true)}
       </div>

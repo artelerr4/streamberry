@@ -18,6 +18,8 @@ import {
   UserRepository,
   WatchSessionRepository,
   WatchStateRepository,
+  fetchImportedCollection,
+  IdMappingDataset,
   type Profile,
   type WatchHistoryCursor,
   type WatchScope,
@@ -32,7 +34,15 @@ import {
   qs,
   type JellyfinRequestContext,
 } from './context.js';
-import { summaryItem } from './items.js';
+import {
+  filterKidsItems,
+  kidsLanguage,
+  leavingKidsNeedsParent,
+  parentPinOpens,
+  rememberUnlock,
+  saveKidsApprovals,
+} from './kids.js';
+import { itemsFromPreviews, summaryItem } from './items.js';
 import { mapLimited, ROW_CONCURRENCY } from './library.js';
 import {
   authenticationResult,
@@ -105,10 +115,20 @@ function provedPassword(ctx: JellyfinRequestContext): boolean {
   return isOwner(ctx.profile) || readToken(ctx.token)?.o === 1;
 }
 
-type Secret = 'pin' | 'password' | 'password-pin';
+type Secret =
+  | 'pin'
+  | 'password'
+  | 'password-pin'
+  | 'parent-pin'
+  | 'parent-pin-pin'
+  | 'parent-password'
+  | 'parent-password-pin';
 
-/** What switching to `user` asks of the caller. */
-function secretFor(ctx: JellyfinRequestContext, user: WebUser): Secret | null {
+/** What the destination profile itself asks, before a kids exit adds the parent PIN. */
+function destinationSecret(
+  ctx: JellyfinRequestContext,
+  user: WebUser
+): Exclude<Secret, `parent-${string}`> | null {
   const locked = !!user.profile.lock;
   // A PIN is asked on every switch, to the signed-in user too, or handing over
   // a signed-in device would hand over the owner.
@@ -118,6 +138,18 @@ function secretFor(ctx: JellyfinRequestContext, user: WebUser): Secret | null {
     return locked ? 'password-pin' : 'password';
   }
   return locked ? 'pin' : null;
+}
+
+/** What switching to `user` asks of the caller. */
+function secretFor(ctx: JellyfinRequestContext, user: WebUser): Secret | null {
+  const dest = destinationSecret(ctx, user);
+  if (!leavingKidsNeedsParent(ctx.profile, user.profile)) return dest;
+  // The parent PIN opens the kids gate. It does not replace the destination
+  // profile's own PIN or the configuration password.
+  if (dest === 'pin') return 'parent-pin-pin';
+  if (dest === 'password') return 'parent-password';
+  if (dest === 'password-pin') return 'parent-password-pin';
+  return 'parent-pin';
 }
 
 async function passwordOpens(ctx: JellyfinRequestContext, password: string) {
@@ -135,6 +167,27 @@ async function secretOpens(
 ): Promise<boolean> {
   if (needs === 'pin') {
     return userUnlocks(ctx.uuid, user.profile, secret);
+  }
+  if (needs === 'parent-pin') {
+    return parentPinOpens(ctx, secret);
+  }
+  if (needs.startsWith('parent-')) {
+    const slash = secret.indexOf('/');
+    if (slash <= 0) return false;
+    if (!(await parentPinOpens(ctx, secret.slice(0, slash)))) return false;
+    const rest = secret.slice(slash + 1);
+    if (needs === 'parent-pin-pin') {
+      return userUnlocks(ctx.uuid, user.profile, rest);
+    }
+    if (needs === 'parent-password') return passwordOpens(ctx, rest);
+    // The client sends `<parent>/<pin>/<password>`. The password may contain
+    // slashes, so the PIN is only the segment right after the parent PIN.
+    const pinAt = rest.indexOf('/');
+    if (pinAt <= 0) return false;
+    return (
+      (await userUnlocks(ctx.uuid, user.profile, rest.slice(0, pinAt))) &&
+      (await passwordOpens(ctx, rest.slice(pinAt + 1)))
+    );
   }
   if (needs === 'password') return passwordOpens(ctx, secret);
   const slash = secret.lastIndexOf('/');
@@ -462,6 +515,64 @@ router.post(
 );
 
 router.post(
+  '/AIOStreams/Kids/Parent',
+  web(async (req, res, ctx) => {
+    const pin = String(bodyOf(req).Pin ?? bodyOf(req).pin ?? '');
+    if (!(await parentPinOpens(ctx, pin))) {
+      res.status(401).json({ Message: 'Invalid PIN' });
+      return;
+    }
+    res.json({ Ok: true });
+  })
+);
+
+router.post(
+  '/AIOStreams/Kids/Unlock',
+  web(async (req, res, ctx) => {
+    const body = bodyOf(req);
+    const pin = String(body.Pin ?? body.pin ?? '');
+    const itemId = String(body.ItemId ?? body.itemId ?? '');
+    if (!itemId) {
+      res.status(400).json({ Message: 'Item required' });
+      return;
+    }
+    if (!(await parentPinOpens(ctx, pin))) {
+      res.status(401).json({ Message: 'Invalid PIN' });
+      return;
+    }
+    rememberUnlock(ctx, itemId.replace(/-/g, '').toLowerCase());
+    res.json({ Ok: true });
+  })
+);
+
+router.post(
+  '/AIOStreams/Kids/Approve',
+  web(async (req, res, ctx) => {
+    const body = bodyOf(req);
+    const pin = String(body.Pin ?? body.pin ?? '');
+    const itemId = String(body.ItemId ?? body.itemId ?? '');
+    const profileId = String(body.ProfileId ?? ctx.profile.id);
+    if (!itemId) {
+      res.status(400).json({ Message: 'Item required' });
+      return;
+    }
+    if (!(await parentPinOpens(ctx, pin))) {
+      res.status(401).json({ Message: 'Invalid PIN' });
+      return;
+    }
+    const target = profilesOf(ctx.userData).find((p) => p.id === profileId);
+    if (!target?.kids) {
+      res.status(400).json({ Message: 'Not a kids profile' });
+      return;
+    }
+    const approvals = [...new Set([...(target.kidsApprovals ?? []), itemId])];
+    await saveKidsApprovals(ctx, profileId, approvals);
+    rememberUnlock(ctx, itemId.replace(/-/g, '').toLowerCase());
+    res.json({ Ok: true, Approvals: approvals });
+  })
+);
+
+router.post(
   '/AIOStreams/Token',
   web(async (req, res, ctx) => {
     const body = bodyOf(req);
@@ -492,6 +603,65 @@ router.post(
         { provedPassword: provedPassword(ctx) }
       )
     );
+  })
+);
+
+router.get(
+  '/AIOStreams/ImportedCollection',
+  web(async (req, res, ctx) => {
+    const url = qs(req, 'Url') ?? qs(req, 'url');
+    if (!url) {
+      res
+        .status(400)
+        .json({ Message: 'Paste a public TMDB, Trakt, or MDBList URL' });
+      return;
+    }
+    try {
+      const loaded = await fetchImportedCollection(url, ctx.userData);
+      const engine = await ctx.engine();
+      const previews = loaded.titles.flatMap((title) => {
+        const tmdbId = title.tmdbId ? `tmdb:${title.tmdbId}` : undefined;
+        const mapped =
+          !title.imdbId && title.tmdbId
+            ? IdMappingDataset.getInstance().imdbIdFor(
+                title.type,
+                'tmdb',
+                title.tmdbId
+              )
+            : undefined;
+        const candidates = [title.imdbId, mapped, tmdbId].filter(
+          (id): id is string => !!id
+        );
+        const id = candidates.find((candidate) =>
+          engine.canGetMeta(title.type, candidate)
+        );
+        if (!id) return [];
+        return [
+          {
+            id,
+            type: title.type,
+            name: title.name,
+            poster: title.poster,
+            releaseInfo: title.year,
+          },
+        ];
+      });
+      const items = await filterKidsItems(
+        ctx,
+        await itemsFromPreviews(ctx, previews),
+        kidsLanguage(req, ctx)
+      );
+      res.json({
+        Name: loaded.name,
+        Kind: loaded.kind,
+        Items: items,
+      });
+    } catch (error) {
+      res.status(400).json({
+        Message:
+          error instanceof Error ? error.message : 'Could not import this list',
+      });
+    }
   })
 );
 

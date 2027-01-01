@@ -475,6 +475,10 @@ msgstr "A new app for Samsung TVs"
 msgid "A new major version can change how it looks a lot."
 msgstr "A new major version can change how it looks a lot."
 
+#: src/app/sign-in/page.tsx
+msgid "A parent PIN is needed to leave this kids profile."
+msgstr "A parent PIN is needed to leave this kids profile."
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "A regular expression. Case never matters."
 msgstr "A regular expression. Case never matters."
@@ -555,6 +559,7 @@ msgstr "Activity"
 
 #: src/app/settings/_components/css-items.tsx
 #: src/app/settings/_components/pack-list.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 #: src/features/community/browser.tsx
 msgid "Add"
@@ -693,6 +698,10 @@ msgstr "All channels"
 msgid "All episodes"
 msgstr "All episodes"
 
+#: src/app/sports/page.tsx
+msgid "All Events"
+msgstr "All Events"
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "All fields"
 msgstr "All fields"
@@ -734,6 +743,10 @@ msgstr "Always"
 #: src/app/settings/subtitles.tsx
 msgid "Always shows subtitles, in your language when the version has them."
 msgstr "Always shows subtitles, in your language when the version has them."
+
+#: src/app/sports/page.tsx
+msgid "American football"
+msgstr "American football"
 
 #: src/app/settings/audio.tsx
 msgid "An audio track you pick plays again the next time you watch that title, and in a show's other episodes. Picking what the settings above would play forgets it."
@@ -819,6 +832,14 @@ msgstr "Apply to styled subtitles too"
 msgid "Approve"
 msgstr "Approve"
 
+#: src/features/kids/blocked.tsx
+msgid "Approve for this profile"
+msgstr "Approve for this profile"
+
+#: src/features/kids/blocked.tsx
+msgid "Approve this title for this kids profile."
+msgstr "Approve this title for this kids profile."
+
 #: src/app/activate/page.tsx
 msgid "Approve this TV"
 msgstr "Approve this TV"
@@ -854,6 +875,10 @@ msgstr "As the host"
 #: src/components/media/sort-picker.tsx
 msgid "Ascending"
 msgstr "Ascending"
+
+#: src/features/kids/blocked.tsx
+msgid "Ask a parent"
+msgstr "Ask a parent"
 
 #: src/app/settings/playback.tsx
 msgid "Ask if you are still watching"
@@ -959,10 +984,18 @@ msgstr "Badges from the community"
 msgid "Bar"
 msgstr "Bar"
 
+#: src/app/sports/page.tsx
+msgid "Baseball"
+msgstr "Baseball"
+
 #: src/app/based-on-you/page.tsx
 #: src/app/home/based-on-you.tsx
 msgid "Based on You"
 msgstr "Based on You"
+
+#: src/app/sports/page.tsx
+msgid "Basketball"
+msgstr "Basketball"
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/home/page.tsx
@@ -1041,6 +1074,10 @@ msgstr "Born in {place}"
 #: src/app/settings/interface.tsx
 msgid "Bottom bar"
 msgstr "Bottom bar"
+
+#: src/app/sports/page.tsx
+msgid "Boxing"
+msgstr "Boxing"
 
 #: src/features/player/gestures.ts
 msgid "Brightness {percent}%"
@@ -1124,6 +1161,7 @@ msgstr "Can’t reach the server"
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/streaming.tsx
 #: src/components/send-report.tsx
+#: src/features/kids/pin-pad.tsx
 #: src/features/playlists/playlists.tsx
 #: src/lib/i18n.ts
 msgid "Cancel"
@@ -1302,6 +1340,10 @@ msgstr "Code copied"
 msgid "Code or invite link"
 msgstr "Code or invite link"
 
+#: src/app/settings/browsing.tsx
+msgid "Collection URL"
+msgstr "Collection URL"
+
 #: src/app/discover/page.tsx
 #: src/app/item/_components/collection.tsx
 #: src/app/search/page.tsx
@@ -1328,6 +1370,10 @@ msgstr "Combine movie and show results"
 #: src/app/discover/_components/phone.tsx
 msgid "Coming Soon"
 msgstr "Coming Soon"
+
+#: src/app/sports/page.tsx
+msgid "Coming up"
+msgstr "Coming up"
 
 #: src/app/settings/audio.tsx
 #: src/lib/playback/controller.ts
@@ -1488,6 +1534,10 @@ msgstr "Could not find versions of that title"
 msgid "Could not find versions: {message}"
 msgstr "Could not find versions: {message}"
 
+#: src/app/settings/browsing.tsx
+msgid "Could not import this list"
+msgstr "Could not import this list"
+
 #: src/features/party/not-in-party.tsx
 msgid "Could not join"
 msgstr "Could not join"
@@ -1502,6 +1552,7 @@ msgid "Could not load channels"
 msgstr "Could not load channels"
 
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "Could not load Live TV"
 msgstr "Could not load Live TV"
 
@@ -1516,6 +1567,10 @@ msgstr "Could not load the calendar"
 #: src/features/player/episodes.tsx
 msgid "Could not load the episodes."
 msgstr "Could not load the episodes."
+
+#: src/app/sports/page.tsx
+msgid "Could not load the guide for this day."
+msgstr "Could not load the guide for this day."
 
 #: src/app/history/page.tsx
 msgid "Could not load the history"
@@ -1544,6 +1599,15 @@ msgstr "Could not load these titles."
 #: src/app/discover/page.tsx
 msgid "Could not load this catalog"
 msgstr "Could not load this catalog"
+
+#: src/app/home/imported-collections.tsx
+#: src/app/item/_components/collection.tsx
+msgid "Could not load this collection."
+msgstr "Could not load this collection."
+
+#: src/app/sports/page.tsx
+msgid "Could not load this game"
+msgstr "Could not load this game"
 
 #: src/app/person/page.tsx
 msgid "Could not load this person"
@@ -1641,6 +1705,10 @@ msgstr "Credits that end an episode are left to the next episode prompt when it 
 #: src/components/media/people.tsx
 msgid "Crew"
 msgstr "Crew"
+
+#: src/app/sports/page.tsx
+msgid "Cricket"
+msgstr "Cricket"
 
 #: src/app/settings/theme.tsx
 msgid "Crimson"
@@ -2238,6 +2306,18 @@ msgstr "Floating pills"
 msgid "Folder"
 msgstr "Folder"
 
+#: src/app/sports/page.tsx
+msgid "Follow"
+msgstr "Follow"
+
+#: src/app/sports/page.tsx
+msgid "Follow teams"
+msgstr "Follow teams"
+
+#: src/app/sports/match-card.tsx
+msgid "Following"
+msgstr "Following"
+
 #: src/app/settings/browsing.tsx
 msgid "Following pins it above the rows and shows the card the pointer, keyboard or remote is on, starting with a featured title, behind the whole page or in its top corner. Touch screens and narrow windows keep it rotating."
 msgstr "Following pins it above the rows and shows the card the pointer, keyboard or remote is on, starting with a featured title, behind the whole page or in its top corner. Touch screens and narrow windows keep it rotating."
@@ -2258,6 +2338,10 @@ msgstr "Font"
 msgid "Font file"
 msgstr "Font file"
 
+#: src/app/sports/page.tsx
+msgid "Football"
+msgstr "Football"
+
 #: src/app/settings/audio.tsx
 msgid "For a receiver on an optical or ARC link, which gets other surround formats as stereo otherwise."
 msgstr "For a receiver on an optical or ARC link, which gets other surround formats as stereo otherwise."
@@ -2277,6 +2361,10 @@ msgstr "Forced, for foreign parts only"
 #: src/app/settings/audio.tsx
 msgid "Formats"
 msgstr "Formats"
+
+#: src/app/sports/page.tsx
+msgid "Formula 1"
+msgstr "Formula 1"
 
 #: src/components/shell/history-buttons.tsx
 msgid "Forward"
@@ -2309,6 +2397,10 @@ msgstr "Full"
 #: src/lib/input/actions.ts
 msgid "Full screen"
 msgstr "Full screen"
+
+#: src/app/sports/page.tsx
+msgid "Game"
+msgstr "Game"
 
 #: src/lib/input/actions.ts
 msgid "General"
@@ -2365,6 +2457,10 @@ msgstr "Go live"
 #: src/components/media/item-menu.tsx
 msgid "Go to show"
 msgstr "Go to show"
+
+#: src/app/sports/page.tsx
+msgid "Golf"
+msgstr "Golf"
 
 #: src/lib/i18n.ts
 msgid "Green"
@@ -2473,6 +2569,10 @@ msgstr "Hide episodes"
 msgid "Hide QR code"
 msgstr "Hide QR code"
 
+#: src/app/sports/page.tsx
+msgid "Hide scores"
+msgstr "Hide scores"
+
 #: src/app/live-tv/organize.tsx
 msgid "Hide, reorder, rename and group channels for this profile only. Other people on this server keep their own lineup."
 msgstr "Hide, reorder, rename and group channels for this profile only. Other people on this server keep their own lineup."
@@ -2558,9 +2658,17 @@ msgstr "How the tabs sit over the page: as floating pills, on a bar across the t
 msgid "How these work"
 msgstr "How these work"
 
+#: src/app/settings/browsing.tsx
+msgid "https://www.themoviedb.org/list/…"
+msgstr "https://www.themoviedb.org/list/…"
+
 #: src/lib/subtitles/style.ts
 msgid "Huge"
 msgstr "Huge"
+
+#: src/app/sports/page.tsx
+msgid "Ice hockey"
+msgstr "Ice hockey"
 
 #: src/components/shell/new-app-notice.tsx
 msgid "If this app doesn't update by itself, the page this code opens has the new one."
@@ -2573,6 +2681,10 @@ msgstr "Image"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Import"
 msgstr "Import"
+
+#: src/app/settings/browsing.tsx
+msgid "Import a collection"
+msgstr "Import a collection"
 
 #: src/app/settings/streaming.tsx
 msgid "Import a file"
@@ -2664,6 +2776,10 @@ msgstr "It carries this device's details and the app's recent log. Passwords and
 msgid "It didn't reach the developer, only this server: {forwardError}"
 msgstr "It didn't reach the developer, only this server: {forwardError}"
 
+#: src/features/kids/blocked.tsx
+msgid "It is outside this kids profile’s age limit, or it has no rating."
+msgstr "It is outside this kids profile’s age limit, or it has no rating."
+
 #: src/app/settings/devices.tsx
 msgid "It will be signed out on its next request. Other devices stay signed in."
 msgstr "It will be signed out on its next request. Other devices stay signed in."
@@ -2754,6 +2870,10 @@ msgstr "Keyboard shortcuts"
 #: src/app/settings/page.tsx
 msgid "Keys, remotes and gamepads"
 msgstr "Keys, remotes and gamepads"
+
+#: src/app/sign-in/page.tsx
+msgid "Kids"
+msgstr "Kids"
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Label"
@@ -2889,10 +3009,19 @@ msgstr "Lists versions this device downloads from usenet itself, from the server
 msgid "Live"
 msgstr "Live"
 
+#: src/app/sports/match-card.tsx
+msgid "LIVE"
+msgstr "LIVE"
+
+#: src/app/sports/page.tsx
+msgid "Live now"
+msgstr "Live now"
+
 #: src/app/home/page.tsx
 #: src/app/live-tv/page.tsx
 #: src/app/settings/browsing.tsx
 #: src/app/settings/interface.tsx
+#: src/app/sports/page.tsx
 #: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Live TV"
@@ -2910,6 +3039,10 @@ msgstr "Loading channels…"
 #: src/app/based-on-you/page.tsx
 msgid "Loading more…"
 msgstr "Loading more…"
+
+#: src/app/sports/page.tsx
+msgid "Loading the guide…"
+msgstr "Loading the guide…"
 
 #: src/app/settings/_components/pack-list.tsx
 #: src/app/settings/streaming.tsx
@@ -3052,6 +3185,10 @@ msgstr "Missing"
 msgid "Missing data"
 msgstr "Missing data"
 
+#: src/app/sports/page.tsx
+msgid "MMA"
+msgstr "MMA"
+
 #: src/app/settings/subtitles.tsx
 msgid "Monospace"
 msgstr "Monospace"
@@ -3085,6 +3222,10 @@ msgstr "More languages ({hidden})"
 msgid "More like this"
 msgstr "More like this"
 
+#: src/app/sports/page.tsx
+msgid "Motorsport"
+msgstr "Motorsport"
+
 #: src/app/settings/_components/common.tsx
 msgid "Move {name} down"
 msgstr "Move {name} down"
@@ -3112,6 +3253,10 @@ msgstr "Moves between what's on screen, and to Search and Home. A gamepad's d-pa
 #: src/app/discover/_components/phone.tsx
 msgid "Movie"
 msgstr "Movie"
+
+#: src/app/settings/about.tsx
+msgid "Movie skip times, used under the Open Database License (ODbL)."
+msgstr "Movie skip times, used under the Open Database License (ODbL)."
 
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/page.tsx
@@ -3156,6 +3301,10 @@ msgstr "Mute"
 #: src/lib/input/keys.ts
 msgid "Mute key"
 msgstr "Mute key"
+
+#: src/app/sports/page.tsx
+msgid "My Sports"
+msgstr "My Sports"
 
 #: src/app/settings/_components/version-settings.tsx
 #: src/components/media/sort-picker.tsx
@@ -3324,6 +3473,7 @@ msgid "No line matches."
 msgstr "No line matches."
 
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "No live TV here"
 msgstr "No live TV here"
 
@@ -3370,6 +3520,10 @@ msgstr "No server answered at that address."
 #: src/app/settings/page.tsx
 msgid "No setting matches."
 msgstr "No setting matches."
+
+#: src/app/sports/page.tsx
+msgid "No sports programmes in the guide for this day."
+msgstr "No sports programmes in the guide for this day."
 
 #: src/lib/subtitles/files.ts
 msgid "No subtitles were found in that file"
@@ -3476,9 +3630,12 @@ msgstr "Nothing here yet. Add titles from their menu, or from the suggestions be
 #: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
-#: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "Nothing here."
+
+#: src/app/item/_components/collection.tsx
+msgid "Nothing in this collection."
+msgstr "Nothing in this collection."
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Nothing is playing there."
@@ -3588,6 +3745,7 @@ msgstr "Off, the video jumps instead."
 
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/usage-stats.tsx
+#: src/features/kids/pin-pad.tsx
 msgid "OK"
 msgstr "OK"
 
@@ -3700,6 +3858,7 @@ msgid "Opacity: {backgroundOpacity}%"
 msgstr "Opacity: {backgroundOpacity}%"
 
 #: src/app/history/page.tsx
+#: src/app/home/imported-collections.tsx
 #: src/app/settings/account.tsx
 #: src/app/settings/apps.tsx
 #: src/app/settings/downloads.tsx
@@ -3741,6 +3900,10 @@ msgstr "Open the app's downloads"
 #: src/components/shell/link-code.tsx
 msgid "Open this on another device"
 msgstr "Open this on another device"
+
+#: src/features/kids/blocked.tsx
+msgid "Open this title once."
+msgstr "Open this title once."
 
 #: src/lib/input/actions.ts
 msgid "Opens the menu of what is selected, as a right click does."
@@ -3826,6 +3989,10 @@ msgstr "Other pages, such as settings"
 msgid "Other profile"
 msgstr "Other profile"
 
+#: src/app/sports/page.tsx
+msgid "Other sports"
+msgstr "Other sports"
+
 #: src/app/player/page.tsx
 msgid "Other versions"
 msgstr "Other versions"
@@ -3895,6 +4062,12 @@ msgstr "Pages load from the server again until they are saved anew."
 msgid "Paramount+"
 msgstr "Paramount+"
 
+#: src/app/sign-in/page.tsx
+#: src/features/kids/blocked.tsx
+#: src/features/kids/gate.tsx
+msgid "Parent PIN"
+msgstr "Parent PIN"
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "Pass surround audio through"
@@ -3907,6 +4080,10 @@ msgstr "Password"
 #: src/app/settings/cache.tsx
 msgid "Past this, what was used longest ago goes first."
 msgstr "Past this, what was used longest ago goes first."
+
+#: src/app/settings/browsing.tsx
+msgid "Paste a public TMDB list or collection, Trakt list, or MDBList URL. It appears on Home with your other collections."
+msgstr "Paste a public TMDB list or collection, Trakt list, or MDBList URL. It appears on Home with your other collections."
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Paste badges as JSON to add them to yours, or paste a pack's address to link it."
@@ -4039,6 +4216,10 @@ msgstr "Pills above the version list that each apply a search you save, such as 
 #: src/app/sign-in/page.tsx
 msgid "PIN"
 msgstr "PIN"
+
+#: src/features/kids/pin-pad.tsx
+msgid "PIN digits entered"
+msgstr "PIN digits entered"
 
 #: src/app/sign-in/page.tsx
 msgid "PIN or password"
@@ -4616,6 +4797,7 @@ msgstr "Reminder set"
 #: src/app/servers/page.tsx
 #: src/app/settings/_components/common.tsx
 #: src/app/settings/_components/version-settings.tsx
+#: src/app/settings/browsing.tsx
 #: src/app/settings/streaming.tsx
 msgid "Remove"
 msgstr "Remove"
@@ -4811,6 +4993,10 @@ msgstr "Row"
 #: src/app/settings/cache.tsx
 msgid "Rows, catalogs and the calendar."
 msgstr "Rows, catalogs and the calendar."
+
+#: src/app/sports/page.tsx
+msgid "Rugby"
+msgstr "Rugby"
 
 #: src/lib/streams/index.ts
 msgid "Running short of data"
@@ -5085,6 +5271,10 @@ msgstr "Sent when this device downloads a release's NZB. Some indexers only answ
 msgid "Series"
 msgstr "Series"
 
+#: src/app/settings/about.tsx
+msgid "Series skip times, used under the Open Database License (ODbL)."
+msgstr "Series skip times, used under the Open Database License (ODbL)."
+
 #: src/app/settings/subtitles.tsx
 msgid "Serif"
 msgstr "Serif"
@@ -5114,6 +5304,10 @@ msgstr "Settings"
 #: src/app/settings/page.tsx
 msgid "Settings for"
 msgstr "Settings for"
+
+#: src/features/kids/gate.tsx
+msgid "Settings on a kids profile need a parent PIN."
+msgstr "Settings on a kids profile need a parent PIN."
 
 #: src/app/settings/player.tsx
 msgid "Shader files (.wgsl) for the WebGPU engine, applied in name order to what plays. They stay in this browser. Heavy ones can make video stutter."
@@ -5451,6 +5645,10 @@ msgstr "Smaller subtitles"
 msgid "Solid"
 msgstr "Solid"
 
+#: src/app/sports/page.tsx
+msgid "Some channels did not return a guide."
+msgstr "Some channels did not return a guide."
+
 #: src/lib/party/actions.ts
 #: src/lib/party/party.ts
 msgid "Someone"
@@ -5502,6 +5700,11 @@ msgstr "Speed {shown}×"
 #: src/lib/input/actions.ts
 msgid "Speed up while held"
 msgstr "Speed up while held"
+
+#: src/app/sports/page.tsx
+#: src/components/shell/layout.tsx
+msgid "Sports"
+msgstr "Sports"
 
 #: src/app/settings/apps.tsx
 msgid "Stable"
@@ -5809,6 +6012,14 @@ msgstr "Tap when you hear a line and when its subtitle shows, in either order."
 msgid "TBA"
 msgstr "TBA"
 
+#: src/app/sports/page.tsx
+msgid "Team name"
+msgstr "Team name"
+
+#: src/app/sports/page.tsx
+msgid "Tennis"
+msgstr "Tennis"
+
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/subtitles.tsx
 msgid "Text"
@@ -5874,6 +6085,11 @@ msgstr "That party is not letting anyone new in."
 #: src/features/versions/version-list.tsx
 msgid "That pattern is not a valid regular expression."
 msgstr "That pattern is not a valid regular expression."
+
+#: src/features/kids/blocked.tsx
+#: src/features/kids/gate.tsx
+msgid "That PIN did not match."
+msgstr "That PIN did not match."
 
 #: src/lib/party/party.ts
 msgid "That relay doesn't let you in."
@@ -6246,6 +6462,10 @@ msgstr "This code has expired"
 msgid "This code has expired."
 msgstr "This code has expired."
 
+#: src/app/home/imported-collections.tsx
+msgid "This collection is not on Home"
+msgstr "This collection is not on Home"
+
 #: src/lib/hosts/shell/updates.ts
 msgid "This copy does not update itself."
 msgstr "This copy does not update itself."
@@ -6334,6 +6554,10 @@ msgstr "This server styles the app for everyone. Your own CSS applies on top of 
 msgid "This show has no episodes to pick from yet."
 msgstr "This show has no episodes to pick from yet."
 
+#: src/features/kids/blocked.tsx
+msgid "This title is blocked"
+msgstr "This title is blocked"
+
 #: src/app/trailer/page.tsx
 msgid "This trailer can't play in the app."
 msgstr "This trailer can't play in the app."
@@ -6405,10 +6629,16 @@ msgstr "Titles, synopses and version names stay in the language the server sends
 
 #: src/app/calendar/page.tsx
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "Today"
 msgstr "Today"
 
+#: src/app/sports/page.tsx
+msgid "Today and upcoming games from your Live TV guide. One press plays the channel carrying the event. Scores and league tables are not in the guide, so they are not shown."
+msgstr "Today and upcoming games from your Live TV guide. One press plays the channel carrying the event. Scores and league tables are not in the guide, so they are not shown."
+
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "Tomorrow"
 msgstr "Tomorrow"
 
@@ -6563,6 +6793,10 @@ msgstr "Undrop show"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Unfinished"
 msgstr "Unfinished"
+
+#: src/app/sports/page.tsx
+msgid "Unfollow {team}"
+msgstr "Unfollow {team}"
 
 #: src/features/player/options.tsx
 #: src/lib/playback/controller.ts
@@ -6860,6 +7094,7 @@ msgid "Wasted"
 msgstr "Wasted"
 
 #: src/app/live-tv/_components/channel-details.tsx
+#: src/app/sports/page.tsx
 #: src/features/live-tv/live-reminders.tsx
 msgid "Watch"
 msgstr "Watch"
@@ -7119,6 +7354,7 @@ msgid "Yellow"
 msgstr "Yellow"
 
 #: src/app/live-tv/page.tsx
+#: src/app/sports/page.tsx
 msgid "Yesterday"
 msgstr "Yesterday"
 
@@ -7135,6 +7371,10 @@ msgstr "You"
 #: src/components/shell/usage-stats.tsx
 msgid "You can change this later in Settings, under About."
 msgstr "You can change this later in Settings, under About."
+
+#: src/app/settings/browsing.tsx
+msgid "You can keep 20 imported collections."
+msgstr "You can keep 20 imported collections."
 
 #: src/lib/party/party.ts
 msgid "You left the party."

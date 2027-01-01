@@ -10,6 +10,7 @@ import { deduplicateTitles, Metadata, MetadataTitle } from './utils.js';
 import { iso31661ToIso6391 } from '../utils/languages.js';
 import { normaliseCountryCode } from '../utils/countries.js';
 import { z } from 'zod';
+import { strictestKnownAge } from '../kids/certification.js';
 
 export type TMDBIdType = 'imdb_id' | 'tmdb_id' | 'tvdb_id';
 
@@ -117,11 +118,28 @@ const FindResultsSchema = z.object({
       id: z.number(),
     })
   ),
+  tv_episode_results: z
+    .array(
+      z.object({
+        show_id: z.number(),
+      })
+    )
+    .optional()
+    .default([]),
+  tv_season_results: z
+    .array(
+      z.object({
+        show_id: z.number(),
+      })
+    )
+    .optional()
+    .default([]),
 });
 
 const ReleaseDateSchema = z.object({
   release_date: z.string(),
   type: z.number().min(0).max(6),
+  certification: z.string().optional(),
 });
 
 export type ReleaseDate = z.infer<typeof ReleaseDateSchema>;
@@ -365,6 +383,24 @@ export class TMDBMetadata {
     }
   }
 
+  /**
+   * Same lookup as {@link resolveTmdbId}, but a missing title is distinct
+   * from a failed request so a caller can retry only the failure.
+   */
+  public async lookupTmdbId(
+    parsedId: ParsedId
+  ): Promise<{ id: number } | { missing: true } | { failed: true }> {
+    try {
+      const id = Number(await this.convertToTmdbId(parsedId));
+      if (Number.isInteger(id) && id > 0) return { id };
+      return { missing: true };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '';
+      if (message.startsWith('No ')) return { missing: true };
+      return { failed: true };
+    }
+  }
+
   private async convertToTmdbId(parsedId: ParsedId): Promise<string> {
     if (parsedId.type === 'themoviedbId') {
       return parsedId.value.toString();
@@ -390,17 +426,22 @@ export class TMDBMetadata {
     }
 
     const data = FindResultsSchema.parse(await response.json());
-    const results =
-      parsedId.mediaType === 'movie' ? data.movie_results : data.tv_results;
-    const meta = results[0];
+    // An episode IMDb id is returned in tv_episode_results, not tv_results.
+    // The series certification lives on the parent show.
+    const tmdbId =
+      parsedId.mediaType === 'movie'
+        ? data.movie_results[0]?.id.toString()
+        : (
+            data.tv_results[0]?.id ??
+            data.tv_episode_results[0]?.show_id ??
+            data.tv_season_results[0]?.show_id
+          )?.toString();
 
-    if (!meta) {
+    if (!tmdbId) {
       throw new Error(
         `No ${parsedId.mediaType} metadata found for ID: ${parsedId.type}:${parsedId.value}`
       );
     }
-
-    const tmdbId = meta.id.toString();
     // Cache the result
     TMDBMetadata.idCache.set(cacheKey, tmdbId, ID_CACHE_TTL);
     return tmdbId;
@@ -672,6 +713,58 @@ export class TMDBMetadata {
     const json = await response.json();
     const data = ReleaseDatesResponseSchema.parse(json);
     return data.results.flatMap((result) => result.release_dates);
+  }
+
+  /** Region certification, then US, then any readable mark. */
+  public async getMovieCertification(
+    tmdbId: number,
+    region: string
+  ): Promise<string | null> {
+    const url = new URL(API_BASE_URL + `/movie/${tmdbId}/release_dates`);
+    this.addSearchParams(url);
+    const response = await makeRequest(url.toString(), {
+      timeout: 5000,
+      headers: this.getHeaders(),
+    });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch release dates: ${response.statusText}`);
+    }
+    const json = await response.json();
+    const data = ReleaseDatesResponseSchema.parse(json);
+    return pickCertification(
+      data.results.map((row) => ({
+        region: row.iso_3166_1,
+        values: row.release_dates.map((d) => d.certification),
+      })),
+      region
+    );
+  }
+
+  public async getTvCertification(
+    tmdbId: number,
+    region: string
+  ): Promise<string | null> {
+    const url = new URL(API_BASE_URL + `/tv/${tmdbId}/content_ratings`);
+    this.addSearchParams(url);
+    const response = await makeRequest(url.toString(), {
+      timeout: 5000,
+      headers: this.getHeaders(),
+    });
+    if (!response.ok) {
+      throw new Error(
+        `Failed to fetch content ratings: ${response.statusText}`
+      );
+    }
+    const json = (await response.json()) as {
+      results?: { iso_3166_1?: string; rating?: string }[];
+    };
+    return pickCertification(
+      (json.results ?? []).map((row) => ({
+        region: row.iso_3166_1 ?? '',
+        values: [row.rating],
+      })),
+      region
+    );
   }
 
   public async getEpisodeDetails(
@@ -1046,4 +1139,28 @@ export class TMDBMetadata {
     );
     return isValid;
   }
+}
+
+function pickCertification(
+  rows: { region: string; values: Array<string | undefined> }[],
+  region: string
+): string | null {
+  let best: { value: string; age: number } | null = null;
+  let fallback: string | null = null;
+  const prefer = [region.toUpperCase(), 'US'];
+  for (const row of rows) {
+    for (const raw of row.values) {
+      const value = raw?.trim();
+      if (!value) continue;
+      const age = strictestKnownAge(value, row.region);
+      if (age == null) {
+        if (!fallback && prefer.includes(row.region.toUpperCase())) {
+          fallback = value;
+        }
+        continue;
+      }
+      if (!best || age > best.age) best = { value, age };
+    }
+  }
+  return best?.value ?? fallback;
 }

@@ -187,6 +187,7 @@ export function useAllChannels(enabled = true) {
     channels,
     isLoading:
       pages.isLoading || (!!enabled && (!!hasNextPage || isFetchingNextPage)),
+    isPending: !!enabled && pages.isPending,
     isError: pages.isError,
   };
 }

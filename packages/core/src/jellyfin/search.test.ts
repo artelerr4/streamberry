@@ -181,6 +181,9 @@ describe('jellyfin search', { concurrency: 1 }, () => {
       cached.map((i) => i.id),
       ['silo-movie']
     );
+
+    await searchCatalogs(engine, 'silo', 40, ['movie']);
+    assert.equal(fetches, 2);
   });
 
   it('isolates cached search results per configuration', async () => {
@@ -209,6 +212,45 @@ describe('jellyfin search', { concurrency: 1 }, () => {
     assert.deepEqual(
       fromB.map((i) => i.id),
       ['b-silo']
+    );
+  });
+
+  it('keeps channels from the playlists that answered when one playlist fails', async () => {
+    const good = catalog('tv', 'good.live');
+    const bad = catalog('tv', 'bad.live');
+    const { engine } = mockEngine({
+      uuid: 'playlist-skip',
+      catalogs: [bad, good],
+      getCatalog: async (_type, id) => {
+        if (id === 'bad.live') throw new Error('playlist down');
+        return { data: [preview('tv', 'good.one', 'Good Channel')] };
+      },
+    });
+    const listed = await listChannels(engine, 'playlist-skip-scope', {
+      startIndex: 0,
+      limit: 20,
+    });
+    assert.deepEqual(
+      listed.channels.map((channel) => channel.meta.id),
+      ['good.one']
+    );
+
+    const again = mockEngine({
+      uuid: 'playlist-skip',
+      catalogs: [bad, good],
+      getCatalog: async (_type, id) => {
+        if (id === 'bad.live')
+          return { data: [preview('tv', 'bad.one', 'Bad Channel')] };
+        return { data: [preview('tv', 'good.one', 'Good Channel')] };
+      },
+    });
+    const retried = await listChannels(again.engine, 'playlist-skip-scope', {
+      startIndex: 0,
+      limit: 20,
+    });
+    assert.deepEqual(
+      retried.channels.map((channel) => channel.meta.id),
+      ['bad.one', 'good.one']
     );
   });
 

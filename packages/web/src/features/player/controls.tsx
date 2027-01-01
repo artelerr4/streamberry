@@ -240,8 +240,10 @@ export function PlayerControls({
     return () => stops.forEach((stop) => stop());
   }, [scrub, seekingTo, shownAt]);
   const [seekPicture, setSeekPicture] = React.useState(true);
+  const timeshift =
+    live && state.durationMs > 0 && Number.isFinite(state.durationMs);
   const seekBy = (deltaMs: number, picture = true) => {
-    if (live) return;
+    if (live && !timeshift) return;
     setSeekPicture(picture);
     burstSeek(deltaMs);
     showSeekFlash(deltaMs);
@@ -423,7 +425,7 @@ export function PlayerControls({
     // A remote's arrows skip with the controls hidden, and the seek bar's with them up.
     back: !touch &&
       !tv &&
-      !live && {
+      (!live || timeshift) && {
         name: 'back',
         label: plural(stepSeconds, {
           one: 'Back # second',
@@ -434,7 +436,7 @@ export function PlayerControls({
       },
     forward: !touch &&
       !tv &&
-      !live && {
+      (!live || timeshift) && {
         name: 'forward',
         label: plural(stepSeconds, {
           one: 'Forward # second',
@@ -691,6 +693,23 @@ export function PlayerControls({
             channel={channel}
             behindMs={behind.behindMs}
             onGoLive={behind.goLive}
+            player={player}
+            durationMs={behind.durationMs}
+            startMs={state.seekableStartMs ?? 0}
+            onSeek={
+              timeshift
+                ? (ms) =>
+                    player.seek(
+                      Math.min(
+                        Math.max(
+                          state.seekableStartMs ?? 0,
+                          state.durationMs - 3000
+                        ),
+                        Math.max(state.seekableStartMs ?? 0, ms)
+                      )
+                    )
+                : undefined
+            }
           />
         ) : (
           <>

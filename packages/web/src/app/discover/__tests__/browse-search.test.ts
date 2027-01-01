@@ -19,7 +19,7 @@ describe('Discover See All browse search', () => {
 
   it('replaces phone See All filter history and leaves desktop Discover pushes alone', () => {
     expect(page).toContain(
-      'const browseNav = grid ? { replace: true } : undefined'
+      'const browseNav = grid && phoneBrowse ? { replace: true } : undefined'
     );
     const genreNav = page.slice(page.indexOf('onChange={(genreName)'));
     expect(genreNav).toContain('browseNav');

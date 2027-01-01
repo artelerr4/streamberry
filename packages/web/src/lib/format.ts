@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import { formatLocale } from './i18n';
 import { settings } from './settings';
 import { currentHost } from './hosts';
+import { isCollectionCatalog } from './catalog-browse';
 import type { BaseItemDto } from './jellyfin/types';
 
 export const TICKS_PER_MS = 10_000;
@@ -158,8 +159,9 @@ export function remainingMs(item: BaseItemDto): number {
 
 /** Tells apart libraries that share a name, such as two "Popular" catalogs. */
 export function libraryLabel(
-  view: Pick<BaseItemDto, 'CollectionType'>
+  view: Pick<BaseItemDto, 'CollectionType' | 'Path'>
 ): string | undefined {
+  if (isCollectionCatalog(view)) return t`Collections`;
   switch (view.CollectionType) {
     case 'movies':
       return t`Movies`;

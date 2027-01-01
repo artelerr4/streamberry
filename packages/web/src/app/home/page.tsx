@@ -13,6 +13,7 @@ import {
   homeCatalogRows,
 } from './phone-home';
 import { BasedOnYouRow } from './based-on-you';
+import { ImportedCollectionRows } from './imported-collections';
 import { useSession } from '@/lib/jellyfin/session';
 import {
   libraryTypes,
@@ -38,6 +39,7 @@ import {
   ticksToMs,
   untilLabel,
 } from '@/lib/format';
+import { catalogBrowsePath, displayCatalogName } from '@/lib/catalog-browse';
 import { href, itemPath, navigate, to, versionsPath } from '@/lib/paths';
 import { settings, useSetting, type FeaturedSource } from '@/lib/settings';
 import { useFeature, useServerInfo } from '@/lib/jellyfin/server-info';
@@ -201,6 +203,7 @@ export function HomePage() {
           <LibraryRow key={view.Id} view={view} first={i === 0} />
         ))
       )}
+      <ImportedCollectionRows />
     </>
   );
 
@@ -409,7 +412,12 @@ function RecommendationRows() {
   return (
     <>
       {(rows.length
-        ? rows
+        ? rows.filter(
+            (row) =>
+              recommendations.isLoading ||
+              !!recommendations.data?.Pending ||
+              !!row.Items?.length
+          )
         : [
             {
               Id: 'for-you',
@@ -453,6 +461,7 @@ function RecommendationRows() {
 
 function LibraryRow({ view, first }: { view: BaseItemDto; first: boolean }) {
   const { stock } = useServerInfo();
+  const phone = useMediaQuery('(max-width: 767px)') && !tvLayout();
   return (
     <ItemsRow
       id={`view:${view.Id}`}
@@ -463,9 +472,9 @@ function LibraryRow({ view, first }: { view: BaseItemDto; first: boolean }) {
         // A catalog's order is its own; a server's own files show newest first.
         ...(stock && { sortBy: NEWEST, descending: true }),
       }}
-      title={view.Name ?? ''}
+      title={displayCatalogName(view.Name)}
       label={libraryLabel(view)}
-      link={to.discover(view.Id!)}
+      link={catalogBrowsePath(view, { phone })}
       first={first}
     />
   );

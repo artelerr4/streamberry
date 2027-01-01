@@ -68,6 +68,33 @@ sealed class TvPlayer
         Close();
         int load = ++loads;
         string url = Loopback.Playable(m.Text("url"));
+        if (m.Flag("live") == true)
+        {
+            var headers = new Dictionary<string, string>();
+            if (m.TryGetValue("headers", out object raw) && raw is Dictionary<string, object> given)
+                foreach (var pair in given)
+                    if (pair.Value is string value) headers[pair.Key] = value;
+            string origin = m.Text("url");
+            // Start waits for the buffer; keep that off the player message thread.
+            Timeshift.Want(load);
+            string shifted = await Task.Run(() =>
+            {
+                try { return Timeshift.Start(origin, headers, load); }
+                catch (Exception error)
+                {
+                    Log.Write("timeshift: " + error.Message);
+                    try { Timeshift.Stop(); } catch { }
+                    return null;
+                }
+            });
+            // A newer load already owns the recorder. Stopping here would delete its buffer.
+            if (load != loads) return;
+            if (shifted != null) url = shifted;
+        }
+        else
+        {
+            try { Timeshift.Stop(); } catch { }
+        }
         int startMs = (int)(m.Number("startMs") ?? 0);
         // Its address can hold a key.
         Log.Write("player: loading from " + (Uri.TryCreate(url, UriKind.Absolute, out Uri from) ? from.Host : "?"));
@@ -189,6 +216,7 @@ sealed class TvPlayer
     {
         // Closing holds up the page's next messages, the one that fills the video's hole among them.
         showVideo(false);
+        try { Timeshift.Stop(); } catch { }
         Close();
     }
 

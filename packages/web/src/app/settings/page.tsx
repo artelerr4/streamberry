@@ -54,6 +54,8 @@ import {
   searchWords,
   SettingsPageHeader,
   SettingsSearch,
+  focusFirstSettingHit,
+  focusSettingItem,
   type Holds,
 } from './_components/settings-card';
 import { PlaybackSection } from './playback';
@@ -69,6 +71,7 @@ import { AccountSection } from './account';
 import { DevicesSection } from './devices';
 import { AppSection, AppSettingsSection } from './apps';
 import { AboutSection } from './about';
+import { KidsSettingsGate } from '@/features/kids/gate';
 
 type Group = 'watching' | 'look' | 'app';
 
@@ -365,11 +368,27 @@ function SearchField({
       data-ui="settings-search"
       value={value}
       onValueChange={onChange}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        // Results follow a deferred query, so wait until they have painted.
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const results = document.querySelector<HTMLElement>(
+              '[data-ui=settings-results]:not([hidden])'
+            );
+            if (results && !results.closest('[inert]'))
+              focusFirstSettingHit(results);
+          });
+        });
+      }}
     />
   );
 }
 
 const SHOWN_CARD = '[data-ui=settings-card]:not([hidden])';
+const FOCUSABLE_IN_ITEM =
+  'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 const WHOLE: readonly string[] = [];
 
@@ -407,7 +426,23 @@ function SearchResults({
   }, []);
   return (
     <>
-      <div ref={list} data-ui="settings-results" className="space-y-10">
+      <div
+        ref={list}
+        data-ui="settings-results"
+        className="space-y-10"
+        onClick={(event) => {
+          const target = event.target as HTMLElement | null;
+          const item = target?.closest?.('[data-ui=settings-card-item]');
+          if (
+            !item ||
+            target?.closest(
+              `${FOCUSABLE_IN_ITEM}, [role=slider], input[type=range]`
+            )
+          )
+            return;
+          focusSettingItem(item as HTMLElement);
+        }}
+      >
         {all.map((s) => (
           <div
             key={s.id}
@@ -778,17 +813,19 @@ export function SettingsPage({ tab, who }: { tab: string; who: string }) {
   };
 
   return (
-    <SettingsLayer value={layer}>
-      {whose.target && !layer ? (
-        <PageBody>
-          <LoadingSpinner />
-        </PageBody>
-      ) : wide ? (
-        <WideSettings {...shared} active={picked ?? shown[0]} />
-      ) : (
-        <NarrowSettings {...shared} picked={picked} />
-      )}
-      <DonationModal open={donation.isOpen} onOpenChange={donation.toggle} />
-    </SettingsLayer>
+    <KidsSettingsGate>
+      <SettingsLayer value={layer}>
+        {whose.target && !layer ? (
+          <PageBody>
+            <LoadingSpinner />
+          </PageBody>
+        ) : wide ? (
+          <WideSettings {...shared} active={picked ?? shown[0]} />
+        ) : (
+          <NarrowSettings {...shared} picked={picked} />
+        )}
+        <DonationModal open={donation.isOpen} onOpenChange={donation.toggle} />
+      </SettingsLayer>
+    </KidsSettingsGate>
   );
 }
