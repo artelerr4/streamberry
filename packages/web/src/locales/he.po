@@ -1605,6 +1605,7 @@ msgid "Could not load this catalog"
 msgstr "לא ניתן לטעון את הקטלוג הזה"
 
 #: src/app/home/imported-collections.tsx
+#: src/app/item/_components/collection.tsx
 msgid "Could not load this collection."
 msgstr ""
 
@@ -3633,9 +3634,12 @@ msgstr "עדיין אין כאן תוכן. אפשר להוסיף כותרים מ
 #: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
-#: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "אין כאן תוכן כרגע."
+
+#: src/app/item/_components/collection.tsx
+msgid "Nothing in this collection."
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Nothing is playing there."

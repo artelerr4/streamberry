@@ -237,29 +237,41 @@ export interface ItemPagesOptions {
  * The items of a library or collection, in the catalog's order. A library is
  * asked for recursively by its types, as a server may keep its movies in folders.
  */
-export function useItemPages(parentId: string, opts: ItemPagesOptions = {}) {
-  const { client, user } = useSession();
-  const pageSize = opts.pageSize ?? PAGE;
-  const kids = isKidsUser(user);
-  return useInfiniteQuery({
-    queryKey: [
-      ...useKey(),
-      'items',
-      parentId,
-      opts.filter,
-      opts.types,
-      opts.genreId,
-      opts.genre,
-      opts.recursive,
-      pageSize,
-      opts.sortBy,
-      opts.descending,
-    ],
-    meta: { cache: 'home' },
+function itemPagesKey(
+  key: readonly unknown[],
+  parentId: string,
+  opts: ItemPagesOptions,
+  pageSize: number
+) {
+  return [
+    ...key,
+    'items',
+    parentId,
+    opts.filter,
+    opts.types,
+    opts.genreId,
+    opts.genre,
+    opts.recursive,
+    pageSize,
+    opts.sortBy,
+    opts.descending,
+  ] as const;
+}
+
+function itemPagesQuery(
+  client: JellyfinClient,
+  userId: string,
+  parentId: string,
+  opts: ItemPagesOptions,
+  pageSize: number,
+  kids: boolean
+) {
+  return {
+    meta: { cache: 'home' as const },
     initialPageParam: 0,
-    queryFn: ({ pageParam }) =>
+    queryFn: ({ pageParam }: { pageParam: number }) =>
       client.get<BaseItemDtoQueryResult>('/Items', {
-        userId: user.Id,
+        userId,
         ParentId: parentId,
         StartIndex: pageParam,
         Limit: pageParam ? pageSize : Math.min(pageSize, FIRST_PAGE),
@@ -276,7 +288,10 @@ export function useItemPages(parentId: string, opts: ItemPagesOptions = {}) {
           : undefined,
         EnableTotalRecordCount: true,
       }),
-    getNextPageParam: (last, pages, lastPageParam) => {
+    getNextPageParam: (
+      last: BaseItemDtoQueryResult,
+      pages: BaseItemDtoQueryResult[]
+    ) => {
       const loaded = pages.reduce((n, p) => n + (p.Items?.length ?? 0), 0);
       const total = last.TotalRecordCount ?? 0;
       if (kids) {
@@ -287,9 +302,40 @@ export function useItemPages(parentId: string, opts: ItemPagesOptions = {}) {
       }
       return last.Items?.length && loaded < total ? loaded : undefined;
     },
-    enabled: opts.enabled ?? true,
     staleTime: 5 * 60_000,
+  };
+}
+
+export function useItemPages(parentId: string, opts: ItemPagesOptions = {}) {
+  const { client, user } = useSession();
+  const pageSize = opts.pageSize ?? PAGE;
+  const kids = isKidsUser(user);
+  return useInfiniteQuery({
+    queryKey: itemPagesKey(useKey(), parentId, opts, pageSize),
+    ...itemPagesQuery(client, user.Id!, parentId, opts, pageSize, kids),
+    enabled: opts.enabled ?? true,
   });
+}
+
+/** Starts a collection's first member page while its card is focused or pressed. */
+export function usePrefetchCollection() {
+  const { client, user } = useSession();
+  const key = useKey();
+  const queryClient = useQueryClient();
+  const item = useItemOptions();
+  const kids = isKidsUser(user);
+  return React.useCallback(
+    (entry: BaseItemDto) => {
+      if (entry.Type !== 'BoxSet' || !entry.Id || !user.Id) return;
+      void queryClient.prefetchQuery(item(entry.Id));
+      const opts: ItemPagesOptions = { types: 'Movie,Series' };
+      void queryClient.prefetchInfiniteQuery({
+        queryKey: itemPagesKey(key, entry.Id, opts, PAGE),
+        ...itemPagesQuery(client, user.Id, entry.Id, opts, PAGE, kids),
+      });
+    },
+    [client, item, key, kids, queryClient, user.Id]
+  );
 }
 
 export function useLibraryHeads(views: BaseItemDto[], limit: number) {

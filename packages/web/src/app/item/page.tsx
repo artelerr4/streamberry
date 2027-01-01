@@ -8,9 +8,11 @@ import {
   backdropUrl,
   backdropUrls,
   backgroundVideoOf,
+  collectionHeroImage,
   posterUrl,
 } from '@/lib/artwork/urls';
 import { useArtBackground } from '@/lib/artwork/background';
+import { collectionHeroFit } from '@/lib/artwork/collection-hero-fit';
 import { lacksDetails } from '@/lib/format';
 import { itemPath, navigate } from '@/lib/paths';
 import { PAGE_TOP, PageMessage } from '@/components/shell/page';
@@ -60,12 +62,16 @@ export function ItemPage({
   );
   // A collection's cover is made for a tile, never the top of its page.
   const collection = data?.Type === 'BoxSet';
+  const heroFit = data ? collectionHeroFit(data) : 'cover';
+  const collectionArt = data
+    ? collectionHeroImage(client, data, { maxWidth: 1920 })
+    : null;
   const art = !data
     ? []
     : collection
-      ? [backdropUrl(client, data, { maxWidth: 1920 })].filter(
-          (url): url is string => !!url
-        )
+      ? [
+          collectionArt?.src ?? backdropUrl(client, data, { maxWidth: 1920 }),
+        ].filter((url): url is string => !!url)
       : backdropUrls(client, data, { maxWidth: 1920 });
   const videoAllowed = useTrailersAllowed('item');
   const video =
@@ -131,6 +137,7 @@ export function ItemPage({
         trailer={trailer.shown}
         video={video}
         band={collection}
+        fit={collection ? heroFit : 'cover'}
         onBare={collection ? onBare : undefined}
       />
       {trailer.preview}

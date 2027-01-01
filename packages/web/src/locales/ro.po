@@ -1631,6 +1631,7 @@ msgid "Could not load this catalog"
 msgstr "Nu s-a putut încărca acest catalog"
 
 #: src/app/home/imported-collections.tsx
+#: src/app/item/_components/collection.tsx
 msgid "Could not load this collection."
 msgstr ""
 
@@ -3681,9 +3682,12 @@ msgstr "Încă nu e nimic aici. Adaugă titluri din meniul acestora sau din suge
 #: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
-#: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "Nimic aici."
+
+#: src/app/item/_components/collection.tsx
+msgid "Nothing in this collection."
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Nothing is playing there."

@@ -4,6 +4,7 @@ import {
   clearDiscoverSpot,
   readDiscoverSpot,
   rememberDiscoverSpot,
+  landscapeRowsThatFit,
   tvFocusSlot,
   tvPageCount,
   tvPageOf,
@@ -26,6 +27,12 @@ describe('TV Discover paging', () => {
     ).toEqual(['i']);
     expect(tvPageOf(8)).toBe(1);
     expect(tvSlotOnPage(9)).toBe(1);
+    expect(tvPageOf(10, 8)).toBe(1);
+    expect(tvSlotOnPage(10, 8)).toBe(2);
+    expect(tvPageOf(10, 6)).toBe(1);
+    expect(tvSlotOnPage(10, 6)).toBe(4);
+    expect(tvPageOf(6, 6)).toBe(1);
+    expect(tvSlotOnPage(6, 6)).toBe(0);
   });
 
   it('keeps the column when the last page is short', () => {
@@ -33,8 +40,19 @@ describe('TV Discover paging', () => {
     expect(tvFocusSlot(7, 3)).toBe(2);
     expect(tvFocusSlot(6, 3)).toBe(2);
     expect(tvFocusSlot(4, 5)).toBe(4);
+    expect(tvFocusSlot(7, 5, 3)).toBe(4);
     expect(clampPage(4, 3)).toBe(2);
     expect(clampPage(-1, 3)).toBe(0);
+  });
+
+  it('fits-landscape-rows', () => {
+    // 720×360 leaves room for two 16:9 rows in three columns, not three.
+    expect(landscapeRowsThatFit(360, 720)).toBe(2);
+    // A taller grid fits a third row once the card height and gaps allow it.
+    expect(landscapeRowsThatFit(520, 720)).toBe(3);
+    expect(landscapeRowsThatFit(0, 720)).toBe(2);
+    // A poster card is taller than 16:9, so the same grid fits fewer rows.
+    expect(landscapeRowsThatFit(520, 720, 3, 20, 2 / 3)).toBe(1);
   });
 
   it('remembers the page and title so Back from details can restore them', () => {

@@ -18,7 +18,7 @@ import {
   useViews,
 } from '@/lib/jellyfin/queries';
 import { MediaRow } from '@/components/media/media-row';
-import { useSetFavorite } from '@/lib/jellyfin/watch-state';
+import { offersFavourite, useSetFavorite } from '@/lib/jellyfin/watch-state';
 import { backdropUrl, cardImages, posterUrl } from '@/lib/artwork/urls';
 import {
   duration,
@@ -178,18 +178,24 @@ function DeckActions({ item }: { item: BaseItemDto }) {
   const favorite = !!item.UserData?.IsFavorite;
   return (
     <div className="mt-3 flex items-center justify-center gap-2">
-      <button
-        type="button"
-        data-ui="discover-hero-action"
-        data-name="watchlist"
-        className="inline-flex h-11 min-w-11 items-center rounded-full border border-white/20 bg-white/16 px-4 text-sm font-semibold text-white/90"
-        onClick={() =>
-          item.Id &&
-          setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
-        }
-      >
-        {favorite ? <Trans>✓ In Watchlist</Trans> : <Trans>+ Watchlist</Trans>}
-      </button>
+      {offersFavourite(item.Type, favorite) && (
+        <button
+          type="button"
+          data-ui="discover-hero-action"
+          data-name="watchlist"
+          className="inline-flex h-11 min-w-11 items-center rounded-full border border-white/20 bg-white/16 px-4 text-sm font-semibold text-white/90"
+          onClick={() =>
+            item.Id &&
+            setFavorite.mutate({ itemId: item.Id, favorite: !favorite })
+          }
+        >
+          {favorite ? (
+            <Trans>✓ In Watchlist</Trans>
+          ) : (
+            <Trans>+ Watchlist</Trans>
+          )}
+        </button>
+      )}
       <button
         type="button"
         data-ui="discover-hero-action"

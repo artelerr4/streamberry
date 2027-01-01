@@ -2,6 +2,9 @@ import { tvLayout } from '@/lib/device';
 import { currentHost } from '@/lib/hosts';
 import type { JellyfinClient } from '@/lib/jellyfin/client';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
+import { collectionHeroFit } from './collection-hero-fit';
+
+export { collectionHeroFit };
 
 /** `maxWidth` is the widest the image is drawn at, in CSS pixels. */
 type Size = { maxWidth?: number };
@@ -226,6 +229,27 @@ export function cardShape(
   const ratio = item.PrimaryImageAspectRatio ?? 0.6666;
   if (ratio > 1.2) return 'landscape';
   return ratio > 0.85 ? 'square' : 'poster';
+}
+
+/** The image a collection hero should draw, with the fit that keeps title text whole. */
+export function collectionHeroImage(
+  client: JellyfinClient,
+  item: BaseItemDto,
+  size?: Size
+): { src: string; fit: 'cover' | 'contain' } | null {
+  const fit = collectionHeroFit(item);
+  const src =
+    fit === 'cover'
+      ? (backdropUrl(client, item, size) ??
+        cardImages(client, item, cardShape(item), size)[0] ??
+        null)
+      : (cardImages(
+          client,
+          item,
+          cardShape(item) === 'poster' ? 'landscape' : cardShape(item),
+          size
+        )[0] ?? backdropUrl(client, item, size));
+  return src ? { src, fit } : null;
 }
 
 export function personImageUrl(

@@ -1612,6 +1612,7 @@ msgid "Could not load this catalog"
 msgstr "Učitavanje ovog kataloga nije uspjelo"
 
 #: src/app/home/imported-collections.tsx
+#: src/app/item/_components/collection.tsx
 msgid "Could not load this collection."
 msgstr ""
 
@@ -3642,9 +3643,12 @@ msgstr "Ovdje još nema naslova. Dodaj ih iz izbornika naslova ili iz prijedloga
 #: src/app/based-on-you/page.tsx
 #: src/app/discover/_components/phone.tsx
 #: src/app/discover/_components/stage.tsx
-#: src/app/item/_components/collection.tsx
 msgid "Nothing here."
 msgstr "Ovdje nema sadržaja."
+
+#: src/app/item/_components/collection.tsx
+msgid "Nothing in this collection."
+msgstr ""
 
 #: src/features/remote/remote-sheet.tsx
 msgid "Nothing is playing there."
