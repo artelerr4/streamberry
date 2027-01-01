@@ -37,11 +37,8 @@ import {
 import { isOwner, migrateKidsProfiles, migrateProfiles } from './profiles.js';
 import { renameLegacyServiceIds } from './service-ids.js';
 import { parseSyncedUrl } from './sync/index.js';
-import { ZodError } from 'zod';
-import {
-  formatZodError as formatZodErrorImpl,
-  type FormatZodErrorOptions,
-} from './format-zod-error.js';
+import { formatZodError } from './format-zod-error.js';
+export { formatZodError };
 import {
   ExitConditionEvaluator,
   GroupConditionEvaluator,
@@ -53,11 +50,6 @@ import { FIELD_META } from './fieldMeta.js';
 import { config as appConfig } from '../config/index.js';
 
 const logger = createLogger('core');
-
-export const formatZodError = (
-  error: ZodError | unknown,
-  options?: FormatZodErrorOptions
-): string => formatZodErrorImpl(error, options);
 
 function getServiceCredentialDefault(
   serviceId: constants.ServiceId,
@@ -425,7 +417,8 @@ export async function validateConfig(
     config.services = config.services.map((service: Service) =>
       validateService(
         disabled.has(service.id) ? { ...service, enabled: false } : service,
-        options?.decryptValues
+        options?.decryptValues,
+        options?.skipErrorsFromAddonsOrProxies
       )
     );
   }
@@ -1119,22 +1112,33 @@ function validateSyncedPlaceholders(config: UserData) {
 function openServerValue(
   value: any,
   own: string | null | undefined,
-  name: string
+  owner: string,
+  field: string
 ) {
   if (!isEncrypted(value)) return value;
-  if (!own) throw new Error(`This server has no ${name} of its own to use`);
+  if (!own)
+    throw new Error(
+      `${owner} ${field} is set to a default this instance doesn't provide. Enter your own ${field}.`
+    );
   return own;
 }
+
+const PROXY_FIELD_NAMES = {
+  url: 'URL',
+  publicUrl: 'public URL',
+  credentials: 'credentials',
+} as const;
 
 function openProxy(proxy: StreamProxyConfig): StreamProxyConfig {
   assertOwnAddress('proxy', proxy.url, [proxy.credentials]);
   const { force, default: defaults } = appConfig.proxy;
-  const open = (field: 'url' | 'publicUrl' | 'credentials') =>
+  const open = (field: keyof typeof PROXY_FIELD_NAMES) =>
     proxy[field]
       ? openServerValue(
           proxy[field],
           force[field] ?? defaults[field],
-          `proxy ${field}`
+          "The proxy's",
+          PROXY_FIELD_NAMES[field]
         )
       : undefined;
   return {
@@ -1147,7 +1151,9 @@ function openProxy(proxy: StreamProxyConfig): StreamProxyConfig {
 
 function openCredentials(service: Service): Service['credentials'] {
   const { url, ...others } = service.credentials;
-  assertOwnAddress(service.id, url, Object.values(others));
+  const details = constants.SERVICE_DETAILS[service.id];
+  const name = details?.name ?? service.id;
+  assertOwnAddress(name, url, Object.values(others));
   return Object.fromEntries(
     Object.entries(service.credentials).map(([id, value]) => [
       id,
@@ -1155,7 +1161,8 @@ function openCredentials(service: Service): Service['credentials'] {
         value,
         getServiceCredentialForced(service.id, id) ??
           getServiceCredentialDefault(service.id, id),
-        `${service.id} ${id}`
+        `${name}'s`,
+        details?.credentials.find((c) => c.id === id)?.name ?? id
       ),
     ])
   );
@@ -1169,7 +1176,7 @@ function assertOwnAddress(name: string, url: unknown, secrets: unknown[]) {
     secrets.some((secret) => isEncrypted(secret as string))
   ) {
     throw new Error(
-      `This server's own ${name} credentials only work with its own ${name} URL`
+      `This instance's default ${name} credentials only work with this instance's ${name} URL.`
     );
   }
 }
@@ -1188,7 +1195,8 @@ function ensureDecrypted(config: UserData): UserData {
 
 function validateService(
   service: Service,
-  decryptValues: boolean = false
+  decryptValues: boolean = false,
+  skipErrors: boolean = false
 ): Service {
   const serviceMeta = getEnvironmentServiceDetails()[service.id];
 
@@ -1216,7 +1224,20 @@ function validateService(
         );
       }
     }
-    const opened = openCredentials(service);
+    let opened: Service['credentials'];
+    try {
+      opened = openCredentials(service);
+    } catch (error) {
+      if (!skipErrors) throw error;
+      logger.warn(
+        {
+          service: service.id,
+          err: error instanceof Error ? error.message : String(error),
+        },
+        'turning off a service whose credentials this server cannot use'
+      );
+      return { ...service, enabled: false };
+    }
     if (decryptValues) service.credentials = opened;
   }
   return service;
@@ -1429,6 +1450,7 @@ async function validateProxy(
     }
     if (proxy.id === constants.BUILTIN_SERVICE) {
       proxy.url = appConfig.bootstrap.baseUrl;
+      proxy.publicUrl = undefined;
     }
     if (!proxy.url) {
       throw new Error('Proxy URL is required');
@@ -1437,7 +1459,20 @@ async function validateProxy(
       throw new Error('Proxy credentials are required');
     }
 
-    const opened = openProxy(proxy);
+    let opened: StreamProxyConfig;
+    try {
+      opened = openProxy(proxy);
+    } catch (error) {
+      if (!skipProxyErrors) throw error;
+      logger.warn(
+        {
+          proxyId: proxy.id,
+          err: error instanceof Error ? error.message : String(error),
+        },
+        'turning off a proxy whose values this server cannot use'
+      );
+      return { ...proxy, enabled: false };
+    }
     if (decryptCredentials) Object.assign(proxy, opened);
 
     const ProxyService = createProxy(opened);

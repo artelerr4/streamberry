@@ -60,6 +60,7 @@ import { resilientLocalCache } from './0060_resilient_local_cache.js';
 import { ownedAuthProfiles } from './0061_owned_auth_profiles.js';
 import { ownedAuthHardening } from './0062_owned_auth_hardening.js';
 import { deviceLockTag } from './0063_device_lock_tag.js';
+import { usenetLibraryIndexer } from './0064_usenet_library_indexer.js';
 import type { Migration } from './types.js';
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -125,6 +126,7 @@ export const MIGRATIONS: readonly Migration[] = [
   ownedAuthProfiles,
   ownedAuthHardening,
   deviceLockTag,
+  usenetLibraryIndexer,
 ];
 
 export type { Migration } from './types.js';

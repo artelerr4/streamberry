@@ -969,7 +969,8 @@ export function backOut(): boolean {
 
 /**
  * From a page the navigation leads to, its entry there, which Back moves onto
- * first; `data-nav-back` marks the way it lies from the page.
+ * first; `data-nav-back` marks the way it lies from the page. A page another
+ * page opened goes straight back to it.
  */
 /** From further down a page, the way into its `data-nav-top` box, which Back moves onto before the navigation. */
 export function pageTop(): HTMLElement | null {
