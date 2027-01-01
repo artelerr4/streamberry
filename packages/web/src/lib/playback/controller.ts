@@ -37,6 +37,8 @@ export interface PlayerState {
   paused: boolean;
   waiting: boolean;
   durationMs: number;
+  /** Where a sliding live window starts, when the player reports it. */
+  seekableStartMs?: number;
   volume: number;
   /** Above 1 where the player can boost past the file's own level. */
   maxVolume: number;

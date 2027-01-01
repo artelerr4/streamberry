@@ -187,6 +187,7 @@ class MainActivity : ComponentActivity() {
             showVideo = playback::showVideo,
             passthrough = passthrough::supported,
             trustedRoots = { trustedRoots },
+            timeshiftDir = File(cacheDir, "live-timeshift"),
         )
         val identity = AppIdentity(
             BuildConfig.VERSION_NAME,

@@ -52,7 +52,10 @@ class PlayerChannel(
     private val passthrough: (List<String>) -> List<String> = { emptyList() },
     /** The device's trusted roots as PEM, for reading a file's index outside the players. */
     private val trustedRoots: () -> ByteArray? = { null },
+    /** Where a live channel's timeshift buffer is written; missing turns timeshift off. */
+    timeshiftDir: File? = null,
 ) : Engine.Listener {
+    private val timeshift = timeshiftDir?.let(::LiveTimeshift)
     private val main = Handler(Looper.getMainLooper())
     private var state = PlayerState()
     private var tracks = emptyList<PlayerTrack>()
@@ -84,6 +87,7 @@ class PlayerChannel(
 
     /** The file playing, which a new engine loads again. */
     private var loaded: LoadRequest? = null
+    private var playTicket = 0
     /** The ask behind [loaded], kept as a later ask for the same address replaces it in [requested]. */
     private var asked: VideoRequest? = null
     private var finished = false
@@ -111,7 +115,19 @@ class PlayerChannel(
         reference?.let(next::watchSubtitleLines)
         if (reload) loaded?.let { load ->
             val from = if (load.live) null else at?.takeIf { it > 0 }
-            next.load(load.copy(startMs = from ?: load.startMs, append = false))
+            val request = load.copy(startMs = from ?: load.startMs, append = false)
+            if (request.live && timeshift != null) {
+                val ticket = ++playTicket
+                reader.execute {
+                    if (playTicket != ticket) return@execute
+                    val play = timeshifted(request)
+                    if (playTicket != ticket) {
+                        timeshift?.stop()
+                        return@execute
+                    }
+                    main.post { if (playTicket == ticket && loaded === load) engine.load(play) }
+                }
+            } else next.load(timeshifted(request))
         }
     }
 
@@ -144,8 +160,10 @@ class PlayerChannel(
         when (type) {
             "player-load" -> PlayerProtocol.load(message, ::onDevice).onSuccess(::load).onFailure(::reject)
             "player-stop" -> {
+                playTicket++
                 leave(closed = true)
                 loaded = null
+                timeshift?.stop()
                 engine.stop()
                 thumbnailer.execute(::closeThumbnails)
             }
@@ -224,7 +242,33 @@ class PlayerChannel(
         )
         showVideo(true)
         loaded = request
-        engine.load(request)
+        if (request.live && timeshift != null && !request.append) {
+            val ticket = ++playTicket
+            reader.execute {
+                if (playTicket != ticket) return@execute
+                val play = timeshifted(request)
+                if (playTicket != ticket) {
+                    timeshift?.stop()
+                    return@execute
+                }
+                main.post { if (playTicket == ticket && loaded === request) engine.load(play) }
+            }
+        } else engine.load(timeshifted(request))
+    }
+
+    /** Live channels play from this device's rolling buffer when it fills in time. */
+    private fun timeshifted(request: LoadRequest): LoadRequest {
+        val shift = timeshift ?: return request
+        if (!request.live || request.append) {
+            if (!request.append) shift.stop()
+            return request
+        }
+        if (shift.holds(request.url))
+            return shift.activeUrl?.let { request.copy(url = it) } ?: request
+        val local = runCatching { shift.start(request.url, request.headers) }
+            .onFailure { AppLog.w(TAG, "timeshift: ${it.message}") }
+            .getOrNull()
+        return if (local != null) request.copy(url = local) else request
     }
 
     override fun onUnplayable(error: String) {

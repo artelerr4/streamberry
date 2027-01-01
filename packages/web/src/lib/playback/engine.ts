@@ -80,6 +80,7 @@ export type EngineState = Partial<
     | 'paused'
     | 'waiting'
     | 'durationMs'
+    | 'seekableStartMs'
     | 'volume'
     | 'maxVolume'
     | 'muted'
