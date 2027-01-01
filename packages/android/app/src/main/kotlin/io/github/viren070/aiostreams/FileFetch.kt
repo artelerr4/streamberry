@@ -74,8 +74,16 @@ class FileFetch(private val send: (JsonObject) -> Unit) {
             else -> builder.method(verb, payload)
         }
         return client.newCall(builder.build()).execute().use { response ->
-            val bytes = if (verb == "HEAD") ByteArray(0) else response.body.bytes()
-            if (bytes.size > MAX_BYTES) return@use null
+            val declared = response.body.contentLength()
+            if (declared > MAX_BYTES) return@use null
+            val bytes = if (verb == "HEAD") {
+                ByteArray(0)
+            } else {
+                val source = response.body.source()
+                source.request(MAX_BYTES + 1L)
+                if (source.buffer.size > MAX_BYTES) return@use null
+                source.buffer.readByteArray()
+            }
             val kept = mutableMapOf<String, String>()
             response.header("Content-Type")?.let { kept["Content-Type"] = it }
             response.header("Content-Range")?.let { kept["Content-Range"] = it }

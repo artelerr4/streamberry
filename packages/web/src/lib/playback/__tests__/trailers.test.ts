@@ -99,10 +99,17 @@ describe('phone trailer playback', () => {
     // Thiatro: keep native resolve plus the OkHttp fallback. The WebView
     // cannot call YouTube, and a failed resolve used to leave the phone
     // with no playable trailer.
+    const desktop = readFileSync(
+      join(here, '../../hosts/shell/desktop.ts'),
+      'utf8'
+    );
     expect(android).toContain('resolveYouTube');
     expect(android).toContain('fetchFile');
+    expect(android).toContain('youTubeResolver(fetchFile)');
     expect(youtube).toContain("type: 'youtube-resolve'");
-    expect(youtube).toContain('youTubeResolver(fetchFile)');
+    expect(youtube).not.toContain('youTubeResolver(fetchFile)');
+    expect(desktop).toContain('resolveYouTube');
+    expect(desktop).not.toContain('fetchFile');
     expect(settings).toContain('Home, posters, trailers and episodes');
     expect(settings).not.toContain(
       'phone()\n        ? t`Home, posters and episodes`'

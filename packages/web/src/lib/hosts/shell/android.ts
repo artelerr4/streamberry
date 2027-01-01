@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { onSettingsChange, settings, type PlayerEngine } from '@/lib/settings';
+import { youTubeResolver } from '@/lib/hosts/youtube';
 import { appHost, appNowPlaying, appWatchNext } from './app-host';
 import { appBridge, appRenderer, ask } from './bridge';
 import { shellCrashReports } from './reports';
@@ -17,7 +18,14 @@ import { appEngine, keepSubtitleFont, setEngine } from './player';
 import { fetchFile } from './fetch-file';
 import { readRange } from './range';
 import { shellUpdates } from './updates';
-import { resolveYouTube } from './youtube';
+import { resolveYouTube as nativeResolveYouTube } from './youtube';
+
+const viaApp = youTubeResolver(fetchFile);
+
+/** Native resolve first, then InnerTube through OkHttp if that returns nothing. */
+async function resolveYouTube(id: string) {
+  return (await nativeResolveYouTube(id)) ?? viaApp(id);
+}
 
 const androidDownloads = {
   ...shellDownloads,
