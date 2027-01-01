@@ -38,6 +38,12 @@ import type {
 } from './engine';
 import { usePlayheadWriter } from './playhead';
 import { shortOfTitle } from './sources';
+import {
+  failLiveBanner,
+  idleLiveBanner,
+  noteLiveBannerPosition,
+  visiblePlaybackError,
+} from './banner';
 import { thumbnailFeed } from './thumbnails';
 import { chooseTracks, serverFacts, trackFacts } from './track-picks';
 import { createLive } from '@/lib/live-value';
@@ -226,13 +232,16 @@ export function usePlayer(
     if (!engine.ownVolume) storage.set(VOLUME_KEY, { volume, muted });
     patch({ volume, muted });
   };
+  const liveBanner = React.useRef(idleLiveBanner());
   const restart = () => {
+    liveBanner.current = idleLiveBanner();
     setRetry(undefined);
     patch({ error: null, started: false, loaded: false, waiting: true });
   };
 
   // Reopening keeps the last picture and the controls up, unlike a restart.
   const reopen = () => {
+    liveBanner.current = idleLiveBanner();
     setRetry(undefined);
     patch({ error: null, waiting: true });
     engine.load({ ...latestFile.current(0), paused: false });
@@ -242,6 +251,7 @@ export function usePlayer(
     reopen,
     failed: async (error, retry) => {
       if (await latest.current.onLiveFailed?.()) return;
+      liveBanner.current = failLiveBanner(playhead.positionMs);
       patch({
         waiting: false,
         error:
@@ -319,10 +329,41 @@ export function usePlayer(
 
   handle.current = (event) => {
     switch (event.type) {
-      case 'state':
-        return patch(event.state);
-      case 'position':
+      case 'state': {
+        const started = event.state.started ?? live.current.started;
+        const waiting = event.state.waiting ?? live.current.waiting;
+        const paused = event.state.paused ?? live.current.paused;
+        const playing =
+          started &&
+          !waiting &&
+          !paused &&
+          liveBanner.current.phase !== 'failed';
+        const error = visiblePlaybackError(
+          live.current.error,
+          started,
+          !!latest.current.source.IsInfiniteStream,
+          playing,
+          liveBanner.current.phase
+        );
+        return patch(
+          error === live.current.error ? event.state : { ...event.state, error }
+        );
+      }
+      case 'position': {
+        const wasFailed = liveBanner.current.phase === 'failed';
+        const playing =
+          live.current.started && !live.current.waiting && !live.current.paused;
+        liveBanner.current = noteLiveBannerPosition(
+          liveBanner.current,
+          event.positionMs,
+          playing
+        );
+        if (wasFailed && liveBanner.current.phase === 'resumed') {
+          setRetry(undefined);
+          patch({ error: null });
+        }
         return playhead.set(event);
+      }
       case 'tracks':
         live.current.tracks = event.tracks;
         return setTracks(event.tracks);
@@ -485,6 +526,7 @@ export function usePlayer(
     setRetry(undefined);
     setStatsPage(null);
     timing.clearRetimed();
+    liveBanner.current = idleLiveBanner();
     const file = latestFile.current(startMs);
     if (file.volume) patch(file.volume);
     carried.current = null;

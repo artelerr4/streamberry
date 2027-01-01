@@ -1132,7 +1132,7 @@ function Player({
               <Trans>Playing in {launchedName}</Trans>
             </p>
           )}
-          {player.state.error ? (
+          {failure ? (
             <Failure
               itemId={item.Id!}
               item={item}
