@@ -32,6 +32,8 @@ import { Collection } from './_components/collection';
 import { Details } from './_components/details';
 import { Similar } from './_components/similar';
 import { ItemTrailerContext, useItemTrailer } from './_components/trailer';
+import { KidsBlockedTitle } from '@/features/kids/blocked';
+import { JellyfinError } from '@/lib/jellyfin/client';
 
 export function ItemPage({
   itemId,
@@ -86,6 +88,18 @@ export function ItemPage({
   }, [data]);
 
   if (item.isError) {
+    const blocked =
+      item.error instanceof JellyfinError &&
+      item.error.status === 403 &&
+      /kids blocked/i.test(item.error.message);
+    if (blocked) {
+      return (
+        <KidsBlockedTitle
+          itemId={itemId}
+          onOpened={() => void item.refetch()}
+        />
+      );
+    }
     return (
       <PageMessage>
         <LuffyError title={t`Could not load this title`} className="mt-0" />

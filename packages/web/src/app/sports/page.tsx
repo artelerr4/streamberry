@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import React from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Button } from '@aiostreams/ui/button';
 import { TextInput } from '@aiostreams/ui/text-input';
 import { LuffyError } from '@aiostreams/ui/shared/luffy-error';
@@ -12,7 +12,6 @@ import {
   groupSportsEvents,
   hideScoreText,
   isSportsChannel,
-  leagueOf,
   sportKindOf,
   type SportKindId,
   type SportsEvent,
@@ -33,13 +32,9 @@ import { airTime, dayLabel } from '@/lib/format';
 import { navigate, to } from '@/lib/paths';
 import { PAGE_TOP, PageHeader, PageMessage } from '@/components/shell/page';
 import { useVersionPicker } from '@/features/versions/version-picker';
-import { usePlay } from '@/features/player/use-play';
-import { usePlaybackInfoOptions } from '@/lib/jellyfin/playback-info';
-import type {
-  BaseItemDto,
-  BaseItemDtoQueryResult,
-  SourceInfo,
-} from '@/lib/jellyfin/types';
+import { sportOfTitle } from '@aiostreams/core/src/jellyfin/sports-match';
+import { SportsMatchCard, type SportsMatchupView } from './match-card';
+import type { BaseItemDto, BaseItemDtoQueryResult } from '@/lib/jellyfin/types';
 import {
   sportsChannelsUnavailable,
   sportsFallbackChannelsReady,
@@ -47,7 +42,6 @@ import {
   sportsUsesChannelFallback,
 } from './fallback';
 import { useSportsGuideQuery } from './guide';
-import { preparedSportsSource } from './play';
 
 const PAGE = cn(
   'relative z-[1] flex flex-col gap-4 overflow-y-auto px-4 pb-16 lg:ps-[var(--page-start,0px)] lg:pe-10',
@@ -125,21 +119,58 @@ function usePreparedSportsGuide(from: number, to: number, enabled: boolean) {
   });
 }
 
-/** Start a channel from the stream the Sports list already resolved. */
+/** Play the channel the same way Live TV does: the channel's own stream. */
+function useSportsMatchups(events: SportsEvent[], hideScores: boolean) {
+  const { client, user } = useSession();
+  const signature = events
+    .map((event) => `${event.key}:${event.start}:${event.title}`)
+    .join('|');
+  const query = useQuery({
+    queryKey: ['sports-matchups', user.Id, signature, hideScores],
+    enabled: !!user.Id && events.length > 0,
+    staleTime: (current) => (current.state.data?.incomplete ? 0 : 5 * 60_000),
+    refetchInterval: (current) =>
+      current.state.data?.incomplete ? 20_000 : false,
+    queryFn: async () => {
+      const payload = events.map((event) => {
+        const programme =
+          event.programmes.find(
+            (item) => item.channelId === event.channelIds[0]
+          ) ?? event.programmes[0];
+        return {
+          Key: matchupKey(event),
+          Title: hideScores ? hideScoreText(event.title) : event.title,
+          Start: new Date(event.start).toISOString(),
+          ChannelName: programme?.channelName ?? '',
+          Genres: programme?.genres ?? [],
+        };
+      });
+      const matchups: SportsMatchupView[] = [];
+      let incomplete = false;
+      // The server matches one page of events per request.
+      for (let i = 0; i < payload.length; i += 80) {
+        const result = await client.post<{
+          Matchups?: SportsMatchupView[];
+          Incomplete?: boolean;
+        }>('/LiveTv/SportsMatchups', { Events: payload.slice(i, i + 80) });
+        matchups.push(...(result.Matchups ?? []));
+        if (result.Incomplete) incomplete = true;
+      }
+      return { matchups, incomplete };
+    },
+  });
+  return React.useMemo(() => {
+    const map = new Map<string, SportsMatchupView>();
+    for (const matchup of query.data?.matchups ?? [])
+      map.set(matchup.key, matchup);
+    return map;
+  }, [query.data]);
+}
+
 function useSportsPlay() {
   const picker = useVersionPicker();
-  const play = usePlay();
-  const queryClient = useQueryClient();
-  const infoOptions = usePlaybackInfoOptions();
   return (channel: BaseItemDto) => {
-    const source = preparedSportsSource(channel);
-    if (!source) {
-      picker.play(channel);
-      return;
-    }
-    if (source.Id)
-      void queryClient.prefetchQuery(infoOptions(channel.Id!, source.Id));
-    void play(channel, { source, startMs: 0 });
+    picker.play(channel);
   };
 }
 
@@ -147,12 +178,7 @@ function eventText(event: SportsEvent): string {
   const programme =
     event.programmes.find((item) => item.channelId === event.channelIds[0]) ??
     event.programmes[0];
-  return [
-    event.title,
-    programme?.overview,
-    ...(programme?.genres ?? []),
-    programme?.channelName,
-  ]
+  return [event.title, ...(programme?.genres ?? []), programme?.channelName]
     .filter(Boolean)
     .join(' ');
 }
@@ -164,50 +190,44 @@ const nextMidnight = (dayStart: number) => {
   return next.getTime();
 };
 
+function matchupKey(event: SportsEvent): string {
+  return `${event.key}:${event.start}`;
+}
+
 function EventCard({
   event,
   hideScores,
   teams,
+  channelName,
+  matchup,
   onPlay,
 }: {
   event: SportsEvent;
   hideScores: boolean;
   teams: string[];
+  channelName: string;
+  matchup?: SportsMatchupView;
   onPlay(): void;
 }) {
   const title = hideScores ? hideScoreText(event.title) : event.title;
-  const best = event.programmes.find(
-    (p) => p.channelId === event.channelIds[0]
-  );
-  const league = leagueOf(eventText(event));
-  const followed = eventFollowsTeams(event, teams);
+  const programme =
+    event.programmes.find((item) => item.channelId === event.channelIds[0]) ??
+    event.programmes[0];
   return (
-    <button
-      type="button"
-      data-ui="sports-event"
-      data-followed={followed || undefined}
-      onClick={onPlay}
-      className="flex min-w-[14rem] max-w-[18rem] flex-none flex-col gap-1 rounded-2xl bg-white/5 p-3 text-start hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-    >
-      <span className="text-xs font-semibold uppercase tracking-wide text-[--muted]">
-        {event.phase === 'live' ? (
-          <Trans>Live</Trans>
-        ) : (
-          airTime(new Date(event.start).toISOString())
-        )}
-        {followed ? (
-          <>
-            {' · '}
-            <Trans>Following</Trans>
-          </>
-        ) : null}
-      </span>
-      <span className="line-clamp-2 font-semibold">{title}</span>
-      <span className="truncate text-xs text-gray-300">
-        {[league, best?.channelName].filter(Boolean).join(' · ')}
-        {event.channelIds.length > 1 ? ` · ${event.channelIds.length}` : ''}
-      </span>
-    </button>
+    <SportsMatchCard
+      title={title}
+      start={event.start}
+      live={event.phase === 'live'}
+      sport={sportOfTitle(
+        title,
+        programme?.channelName ?? channelName,
+        programme?.genres
+      )}
+      matchup={matchup}
+      followed={eventFollowsTeams(event, teams)}
+      hideScores={hideScores}
+      onPlay={onPlay}
+    />
   );
 }
 
@@ -217,6 +237,7 @@ function EventRow({
   hideScores,
   teams,
   channels,
+  matchups,
   onPlay,
 }: {
   title: React.ReactNode;
@@ -224,19 +245,28 @@ function EventRow({
   hideScores: boolean;
   teams: string[];
   channels: BaseItemDto[];
+  matchups: Map<string, SportsMatchupView>;
   onPlay: (channel: BaseItemDto) => void;
 }) {
   if (!events.length) return null;
   return (
     <section className="space-y-2">
       <h2 className="text-lg font-semibold">{title}</h2>
-      <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
+      <div className="flex items-start gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
         {followedFirst(events, teams).map((event) => (
           <EventCard
             key={`${event.key}:${event.start}`}
             event={event}
             hideScores={hideScores}
             teams={teams}
+            channelName={
+              channels.find((item) => item.Id === event.channelIds[0])?.Name ??
+              event.programmes.find(
+                (item) => item.channelId === event.channelIds[0]
+              )?.channelName ??
+              ''
+            }
+            matchup={matchups.get(matchupKey(event))}
             onPlay={() => {
               const channelId = event.channelIds[0];
               const channel = channels.find((item) => item.Id === channelId);
@@ -281,8 +311,6 @@ export function SportsPage({
   const dayStart = new Date(today).setDate(new Date(today).getDate() + offset);
   const dayEnd = nextMidnight(dayStart);
   const playChannel = useSportsPlay();
-  const queryClient = useQueryClient();
-  const infoOptions = usePlaybackInfoOptions();
   // The prepared day does not wait on the Live TV view; a saved copy can paint first.
   const prepared = usePreparedSportsGuide(dayStart, dayEnd, true);
   // A later refetch can fail while the earlier guide is still cached.
@@ -322,21 +350,26 @@ export function SportsPage({
     const grouped = groupSportsEvents(
       programmes
         .filter((item) => visible.has(item.ChannelId ?? ''))
-        .map((item) => ({
-          id: item.Id ?? '',
-          title: item.Name ?? '',
-          start: startOf(item),
-          end: endOf(item),
-          genres: item.Genres ?? undefined,
-          overview: item.Overview ?? undefined,
-          channelId: item.ChannelId ?? '',
-          channelName:
-            channels.find((channel) => channel.Id === item.ChannelId)?.Name ??
-            item.ChannelName ??
-            '',
-          catchup: caughtUp(item),
-          sportsFlag: !!item.IsSports,
-        })),
+        .map((item) => {
+          const channel = channels.find(
+            (listed) => listed.Id === item.ChannelId
+          );
+          return {
+            id: item.Id ?? '',
+            title: item.Name ?? '',
+            start: startOf(item),
+            end: endOf(item),
+            genres: item.Genres ?? undefined,
+            overview: item.Overview ?? undefined,
+            channelId: item.ChannelId ?? '',
+            // Sport and league labels use the source name. A custom lineup name
+            // is only what the card shows.
+            channelName:
+              channel?.OriginalTitle || channel?.Name || item.ChannelName || '',
+            catchup: caughtUp(item),
+            sportsFlag: !!item.IsSports,
+          };
+        }),
       channels.map((channel) => ({
         id: channel.Id ?? '',
         name: channel.OriginalTitle || channel.Name || '',
@@ -377,18 +410,7 @@ export function SportsPage({
   };
 
   const live = events.filter((event) => event.phase === 'live');
-  const liveChannels = live.map((event) => event.channelIds[0] ?? '').join();
-  React.useEffect(() => {
-    for (const channelId of liveChannels.split(',')) {
-      if (!channelId) continue;
-      const channel = channels.find((item) => item.Id === channelId);
-      const source = preparedSportsSource(channel);
-      if (channel?.Id)
-        void queryClient.prefetchQuery(
-          infoOptions(channel.Id, source?.Id ?? undefined)
-        );
-    }
-  }, [liveChannels, channels, queryClient, infoOptions]);
+  const matchups = useSportsMatchups(events, hideScores);
 
   if (view.isError)
     return (
@@ -514,6 +536,7 @@ export function SportsPage({
         hideScores={hideScores}
         teams={teams}
         channels={channels}
+        matchups={matchups}
         onPlay={playChannel}
       />
       <EventRow
@@ -522,6 +545,7 @@ export function SportsPage({
         hideScores={hideScores}
         teams={teams}
         channels={channels}
+        matchups={matchups}
         onPlay={playChannel}
       />
       {sports.map((id) => (
@@ -534,6 +558,7 @@ export function SportsPage({
           hideScores={hideScores}
           teams={teams}
           channels={channels}
+          matchups={matchups}
           onPlay={playChannel}
         />
       ))}

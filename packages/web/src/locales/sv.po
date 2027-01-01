@@ -483,6 +483,10 @@ msgstr "En ny app för Samsung TVs"
 msgid "A new major version can change how it looks a lot."
 msgstr "En ny huvudversion kan förändra utseendet rejält."
 
+#: src/app/sign-in/page.tsx
+msgid "A parent PIN is needed to leave this kids profile."
+msgstr ""
+
 #: src/app/settings/_components/version-settings.tsx
 msgid "A regular expression. Case never matters."
 msgstr "Ett reguljärt uttryck. Ingen skillnad görs mellan stora och små bokstäver."
@@ -837,6 +841,14 @@ msgstr "Tillämpa även på formaterade undertexter"
 msgid "Approve"
 msgstr "Godkänn"
 
+#: src/features/kids/blocked.tsx
+msgid "Approve for this profile"
+msgstr ""
+
+#: src/features/kids/blocked.tsx
+msgid "Approve this title for this kids profile."
+msgstr ""
+
 #: src/app/activate/page.tsx
 msgid "Approve this TV"
 msgstr ""
@@ -872,6 +884,10 @@ msgstr "Som värd"
 #: src/components/media/sort-picker.tsx
 msgid "Ascending"
 msgstr "Stigande"
+
+#: src/features/kids/blocked.tsx
+msgid "Ask a parent"
+msgstr ""
 
 #: src/app/settings/playback.tsx
 msgid "Ask if you are still watching"
@@ -1154,6 +1170,7 @@ msgstr "Kan inte ansluta till servern"
 #: src/app/settings/_components/version-settings.tsx
 #: src/app/settings/streaming.tsx
 #: src/components/send-report.tsx
+#: src/features/kids/pin-pad.tsx
 #: src/features/playlists/playlists.tsx
 #: src/lib/i18n.ts
 msgid "Cancel"
@@ -2309,7 +2326,7 @@ msgstr ""
 msgid "Follow teams"
 msgstr ""
 
-#: src/app/sports/page.tsx
+#: src/app/sports/match-card.tsx
 msgid "Following"
 msgstr ""
 
@@ -2771,6 +2788,10 @@ msgstr "Den innehåller enhetsinformation och appens senaste logg. Lösenord och
 msgid "It didn't reach the developer, only this server: {forwardError}"
 msgstr "Det skickades inte till utvecklaren, bara till den här servern: {forwardError}"
 
+#: src/features/kids/blocked.tsx
+msgid "It is outside this kids profile’s age limit, or it has no rating."
+msgstr ""
+
 #: src/app/settings/devices.tsx
 msgid "It will be signed out on its next request. Other devices stay signed in."
 msgstr ""
@@ -2861,6 +2882,10 @@ msgstr "Kortkommandon"
 #: src/app/settings/page.tsx
 msgid "Keys, remotes and gamepads"
 msgstr "Tangenter, fjärrkontroller och handkontroller"
+
+#: src/app/sign-in/page.tsx
+msgid "Kids"
+msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Label"
@@ -2992,10 +3017,13 @@ msgstr "Visar versioner som spelas upp direkt från torrentens noder."
 msgid "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."
 msgstr "Visar versioner som enheten hämtar direkt från Usenet via servrarna i konfigurationen. Anslutningarna räknas mot varje servers gräns."
 
-#: src/app/sports/page.tsx
 #: src/features/player/live.tsx
 msgid "Live"
 msgstr "Direkt"
+
+#: src/app/sports/match-card.tsx
+msgid "LIVE"
+msgstr ""
 
 #: src/app/sports/page.tsx
 msgid "Live now"
@@ -3729,6 +3757,7 @@ msgstr "Av: videon hoppar i stället."
 
 #: src/components/shell/new-app-notice.tsx
 #: src/components/shell/usage-stats.tsx
+#: src/features/kids/pin-pad.tsx
 msgid "OK"
 msgstr "OK"
 
@@ -3883,6 +3912,10 @@ msgstr "Öppna appens hämtningar"
 #: src/components/shell/link-code.tsx
 msgid "Open this on another device"
 msgstr "Öppna detta på en annan enhet"
+
+#: src/features/kids/blocked.tsx
+msgid "Open this title once."
+msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "Opens the menu of what is selected, as a right click does."
@@ -4041,6 +4074,12 @@ msgstr "Sidor läses in från servern igen tills de sparas på nytt."
 msgid "Paramount+"
 msgstr ""
 
+#: src/app/sign-in/page.tsx
+#: src/features/kids/blocked.tsx
+#: src/features/kids/gate.tsx
+msgid "Parent PIN"
+msgstr ""
+
 #: src/app/settings/audio.tsx
 msgid "Pass surround audio through"
 msgstr "Skicka surroundljud vidare utan avkodning"
@@ -4189,6 +4228,10 @@ msgstr "Etiketter ovanför versionslistan som använder sparade sökningar, till
 #: src/app/sign-in/page.tsx
 msgid "PIN"
 msgstr "PIN-kod"
+
+#: src/features/kids/pin-pad.tsx
+msgid "PIN digits entered"
+msgstr ""
 
 #: src/app/sign-in/page.tsx
 msgid "PIN or password"
@@ -5276,6 +5319,10 @@ msgstr "Inställningar"
 msgid "Settings for"
 msgstr "Inställningar för"
 
+#: src/features/kids/gate.tsx
+msgid "Settings on a kids profile need a parent PIN."
+msgstr ""
+
 #: src/app/settings/player.tsx
 msgid "Shader files (.wgsl) for the WebGPU engine, applied in name order to what plays. They stay in this browser. Heavy ones can make video stutter."
 msgstr "Shaderfiler (.wgsl) för WebGPU-motorn, som tillämpas i namnordning på det som spelas upp. De sparas i den här webbläsaren. Tunga shaderfiler kan göra att videon hackar."
@@ -6055,6 +6102,11 @@ msgstr "Visningsgruppen tar inte emot fler deltagare."
 msgid "That pattern is not a valid regular expression."
 msgstr "Mönstret är inget giltigt reguljärt uttryck."
 
+#: src/features/kids/blocked.tsx
+#: src/features/kids/gate.tsx
+msgid "That PIN did not match."
+msgstr ""
+
 #: src/lib/party/party.ts
 msgid "That relay doesn't let you in."
 msgstr "Reläet släpper inte in dig."
@@ -6517,6 +6569,10 @@ msgstr "Servern anger appens utseende för alla. Din egen CSS tillämpas ovanpå
 #: src/components/media/random-pick.tsx
 msgid "This show has no episodes to pick from yet."
 msgstr "Den här serien har inga avsnitt att välja mellan ännu."
+
+#: src/features/kids/blocked.tsx
+msgid "This title is blocked"
+msgstr ""
 
 #: src/app/trailer/page.tsx
 msgid "This trailer can't play in the app."

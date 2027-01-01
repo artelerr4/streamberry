@@ -6,6 +6,7 @@ import { IoPlay } from 'react-icons/io5';
 import { Skeleton } from '@aiostreams/ui/skeleton';
 import { cn } from '@aiostreams/ui/core/styling';
 import { useSession } from '@/lib/jellyfin/session';
+import { isKidsUser } from '@/features/kids/gate';
 import {
   defaultGenre,
   libraryTypes,
@@ -885,7 +886,8 @@ function CatalogRow({
   seriesFallback?: RowFallback;
   onItems?(ids: string[]): void;
 }) {
-  const { client } = useSession();
+  const { client, user } = useSession();
+  const kids = isKidsUser(user);
   const [ref, near] = useNear<HTMLElement>('500px', !!first);
   const primaryGenres = useGenres(parentId);
   const fallbackGenres = useGenres(fallback?.parentId ?? '');
@@ -947,10 +949,9 @@ function CatalogRow({
   if (triedPages.current.key !== pageKey)
     triedPages.current = { key: pageKey, pages: new Set() };
   const needsMore =
-    removed &&
-    items.length < 3 &&
+    ((removed && items.length < 3) || (kids && items.length < ROW_LIMIT)) &&
     !!pages.hasNextPage &&
-    pageCount < DEDUPE_PAGES &&
+    pageCount < (kids ? 12 : DEDUPE_PAGES) &&
     !pages.isFetchNextPageError &&
     !triedPages.current.pages.has(pageCount);
   React.useEffect(() => {

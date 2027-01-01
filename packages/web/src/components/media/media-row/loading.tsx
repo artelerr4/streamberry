@@ -10,7 +10,12 @@ export function useHeld(
 ) {
   const [held, setHeld] = React.useState(false);
   React.useLayoutEffect(() => {
-    if (!held || loading || !items.length) return;
+    if (!held || loading) return;
+    // A focused loading card must not keep an empty row on screen after load.
+    if (!items.length) {
+      setHeld(false);
+      return;
+    }
     const slides = row.current?.querySelectorAll('[data-ui=media-row-item]');
     const card = slides?.[start] && firstIn(slides[start]);
     if (!card) return;

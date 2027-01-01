@@ -13,6 +13,7 @@ import type { JellyfinClient } from './client';
 import { useSession } from './session';
 import { useFeature, useServerInfo } from './server-info';
 import { settings, useSetting } from '@/lib/settings';
+import { isKidsUser } from '@/features/kids/gate';
 import { episodeMarks, lacksDetails, pickable } from '@/lib/format';
 import { isCollectionCatalog } from '@/lib/catalog-browse';
 import type {
@@ -262,7 +263,8 @@ function itemPagesQuery(
   userId: string,
   parentId: string,
   opts: ItemPagesOptions,
-  pageSize: number
+  pageSize: number,
+  kids: boolean
 ) {
   return {
     meta: { cache: 'home' as const },
@@ -291,9 +293,14 @@ function itemPagesQuery(
       pages: BaseItemDtoQueryResult[]
     ) => {
       const loaded = pages.reduce((n, p) => n + (p.Items?.length ?? 0), 0);
-      return last.Items?.length && loaded < (last.TotalRecordCount ?? 0)
-        ? loaded
-        : undefined;
+      const total = last.TotalRecordCount ?? 0;
+      if (kids) {
+        // StartIndex counts titles already returned. An empty page means the
+        // server finished this window, so the next offset stays at `loaded`.
+        if (pages.length >= 12 || loaded >= total) return undefined;
+        return last.Items?.length ? loaded : undefined;
+      }
+      return last.Items?.length && loaded < total ? loaded : undefined;
     },
     staleTime: 5 * 60_000,
   };
@@ -302,9 +309,10 @@ function itemPagesQuery(
 export function useItemPages(parentId: string, opts: ItemPagesOptions = {}) {
   const { client, user } = useSession();
   const pageSize = opts.pageSize ?? PAGE;
+  const kids = isKidsUser(user);
   return useInfiniteQuery({
     queryKey: itemPagesKey(useKey(), parentId, opts, pageSize),
-    ...itemPagesQuery(client, user.Id!, parentId, opts, pageSize),
+    ...itemPagesQuery(client, user.Id!, parentId, opts, pageSize, kids),
     enabled: opts.enabled ?? true,
   });
 }
@@ -315,6 +323,7 @@ export function usePrefetchCollection() {
   const key = useKey();
   const queryClient = useQueryClient();
   const item = useItemOptions();
+  const kids = isKidsUser(user);
   return React.useCallback(
     (entry: BaseItemDto) => {
       if (entry.Type !== 'BoxSet' || !entry.Id || !user.Id) return;
@@ -322,10 +331,10 @@ export function usePrefetchCollection() {
       const opts: ItemPagesOptions = { types: 'Movie,Series' };
       void queryClient.prefetchInfiniteQuery({
         queryKey: itemPagesKey(key, entry.Id, opts, PAGE),
-        ...itemPagesQuery(client, user.Id, entry.Id, opts, PAGE),
+        ...itemPagesQuery(client, user.Id, entry.Id, opts, PAGE, kids),
       });
     },
-    [client, item, key, queryClient, user.Id]
+    [client, item, key, kids, queryClient, user.Id]
   );
 }
 
