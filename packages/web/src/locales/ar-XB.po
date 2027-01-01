@@ -2609,10 +2609,6 @@ msgid "Home and libraries"
 msgstr ""
 
 #: src/app/settings/page.tsx
-msgid "Home, posters and episodes"
-msgstr ""
-
-#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr ""
 

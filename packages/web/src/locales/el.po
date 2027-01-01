@@ -2613,10 +2613,6 @@ msgid "Home and libraries"
 msgstr "Αρχική και βιβλιοθήκες"
 
 #: src/app/settings/page.tsx
-msgid "Home, posters and episodes"
-msgstr "Αρχική, αφίσες, τρέιλερ και επεισόδια"
-
-#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr "Αρχική, αφίσες, τρέιλερ και επεισόδια"
 

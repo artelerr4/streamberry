@@ -2613,10 +2613,6 @@ msgid "Home and libraries"
 msgstr "الرئيسية والمكتبات"
 
 #: src/app/settings/page.tsx
-msgid "Home, posters and episodes"
-msgstr "اللغة والرئيسية والشبكات والحلقات"
-
-#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr "اللغة والرئيسية والشبكات والحلقات"
 

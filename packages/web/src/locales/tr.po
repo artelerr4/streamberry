@@ -2613,10 +2613,6 @@ msgid "Home and libraries"
 msgstr "Ana sayfa ve kitaplıklar"
 
 #: src/app/settings/page.tsx
-msgid "Home, posters and episodes"
-msgstr "Dil, ana sayfa, ızgaralar ve bölümler"
-
-#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr "Dil, ana sayfa, ızgaralar ve bölümler"
 

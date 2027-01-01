@@ -82,4 +82,30 @@ describe('phone trailer playback', () => {
     expect(player).toContain('playerFrameMessage');
     expect(player).toContain('window.innerWidth');
   });
+
+  it('resolves YouTube in the Android app, then through OkHttp if needed', () => {
+    const android = readFileSync(
+      join(here, '../../hosts/shell/android.ts'),
+      'utf8'
+    );
+    const youtube = readFileSync(
+      join(here, '../../hosts/shell/youtube.ts'),
+      'utf8'
+    );
+    const settings = readFileSync(
+      join(here, '../../../app/settings/page.tsx'),
+      'utf8'
+    );
+    // Thiatro: keep native resolve plus the OkHttp fallback. The WebView
+    // cannot call YouTube, and a failed resolve used to leave the phone
+    // with no playable trailer.
+    expect(android).toContain('resolveYouTube');
+    expect(android).toContain('fetchFile');
+    expect(youtube).toContain("type: 'youtube-resolve'");
+    expect(youtube).toContain('youTubeResolver(fetchFile)');
+    expect(settings).toContain('Home, posters, trailers and episodes');
+    expect(settings).not.toContain(
+      'phone()\n        ? t`Home, posters and episodes`'
+    );
+  });
 });

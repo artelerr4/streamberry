@@ -2613,10 +2613,6 @@ msgid "Home and libraries"
 msgstr "Startside og biblioteker"
 
 #: src/app/settings/page.tsx
-msgid "Home, posters and episodes"
-msgstr "Startside, plakater, trailere og episoder"
-
-#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr "Startside, plakater, trailere og episoder"
 

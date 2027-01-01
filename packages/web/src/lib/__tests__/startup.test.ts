@@ -79,6 +79,9 @@ describe('startup animation', () => {
     expect(html).toContain('var EXIT_MS = 500');
     expect(html).toContain(String(STARTUP_LIMIT_MS));
     expect(html).toContain('thiatro-startup-posters');
+    expect(html).toContain('data-wall');
+    expect(html).toContain('buildWall(posters)');
+    expect(html).toContain("list[i].indexOf('data:image/') === 0");
     expect(html).toContain('1.46s');
     expect(STARTUP_MS).toBe(3000);
     expect(STARTUP_MS).toBeGreaterThanOrEqual(2500);
@@ -133,5 +136,18 @@ describe('startup animation', () => {
     expect(
       urlHasCredentials('https://s/Items/1/Images/Primary?api_key=secret')
     ).toBe(true);
+  });
+
+  it('harvests posters through the Android app fetch when the host has one', () => {
+    const harvest = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), '../startup-posters.ts'),
+      'utf8'
+    );
+    // Thiatro: keep the app fetch. A WebView fetch of a redirected poster
+    // fails CORS and the next cold start shows empty tiles.
+    expect(harvest).toContain('currentHost().fetchFile');
+    expect(harvest).toContain(
+      'Keep this when merging upstream startup-posters.ts'
+    );
   });
 });

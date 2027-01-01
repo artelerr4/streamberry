@@ -2613,10 +2613,6 @@ msgid "Home and libraries"
 msgstr "Pagina principală și biblioteci"
 
 #: src/app/settings/page.tsx
-msgid "Home, posters and episodes"
-msgstr "Limba, pagina principală, grilele și episoadele"
-
-#: src/app/settings/page.tsx
 msgid "Home, posters, trailers and episodes"
 msgstr "Limba, pagina principală, grilele și episoadele"
 

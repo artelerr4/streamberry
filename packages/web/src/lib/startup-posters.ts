@@ -159,7 +159,14 @@ async function fetchPoster(
   try {
     const headers: Record<string, string> = { Accept: 'image/*' };
     if (client.token) headers.Authorization = client.authorization;
-    const res = await fetch(url, { headers });
+    // Thiatro: Android harvests through the app when it can, because a
+    // WebView fetch of a redirected poster fails CORS and the wall stays
+    // empty. Keep this when merging upstream startup-posters.ts.
+    const { currentHost } = await import('@/lib/hosts');
+    const fetchFile = currentHost().fetchFile;
+    const res = fetchFile
+      ? await fetchFile(url, { headers })
+      : await fetch(url, { headers });
     if (!res.ok) return null;
     return shrinkPoster(await res.blob());
   } catch {
