@@ -134,11 +134,27 @@ function leave(gone: Slide) {
       if (under.inert) return;
       opened?.disconnect();
       if (leaving === gone) leaving = null;
+      // The destination is showing. Drop the slide wash now, including when
+      // Back opened another title page that already owns the tint.
+      if (latest === gone)
+        document.documentElement.removeAttribute('data-title-slide');
       requestAnimationFrame(() => {
         if (latest === gone) unpeek(under, true);
       });
     });
-  if (under) opened?.observe(under, { attributeFilter: ['inert'] });
+  if (under) {
+    opened?.observe(under, { attributeFilter: ['inert'] });
+    if (!under.inert) {
+      opened?.disconnect();
+      if (leaving === gone) leaving = null;
+      if (latest === gone) {
+        document.documentElement.removeAttribute('data-title-slide');
+        requestAnimationFrame(() => {
+          if (latest === gone) unpeek(under, true);
+        });
+      }
+    }
+  }
   setTimeout(() => {
     opened?.disconnect();
     if (leaving === gone) leaving = null;

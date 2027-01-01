@@ -193,13 +193,16 @@ html:is([data-nav='top'], [data-nav='tv-top'])
 
 @media (max-width: 767px) {
   /* The hero already shows the art. A side poster left an empty column
-     beside the synopsis and Play, so the phone details use the full width. */
-  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+     beside the synopsis and Play, so the phone details use the full width.
+     TV keeps its poster and row layout even on a narrow viewport. */
+  html:not([data-tv])
+    [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
     [data-ui='item-poster'] {
     display: none !important;
   }
 
-  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  html:not([data-tv])
+    [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
     [data-ui='item-header'] {
     flex-direction: column !important;
     align-items: center !important;
@@ -207,7 +210,8 @@ html:is([data-nav='top'], [data-nav='tv-top'])
     gap: 1rem !important;
   }
 
-  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  html:not([data-tv])
+    [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
     [data-ui='item-header']
     > :not([data-ui='item-poster']) {
     align-items: center !important;
@@ -216,7 +220,8 @@ html:is([data-nav='top'], [data-nav='tv-top'])
     text-align: center !important;
   }
 
-  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  html:not([data-tv])
+    [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
     :is(
       [data-ui='item-logo'],
       [data-ui='item-title'],
@@ -234,13 +239,15 @@ html:is([data-nav='top'], [data-nav='tv-top'])
     margin-inline: auto !important;
   }
 
-  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  html:not([data-tv])
+    [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
     [data-ui='item-logo'] {
     object-position: center bottom !important;
     margin-inline: auto !important;
   }
 
-  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  html:not([data-tv])
+    [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
     :is(
       [data-ui='overview'],
       [data-ui='overview-text'],
@@ -251,13 +258,15 @@ html:is([data-nav='top'], [data-nav='tv-top'])
   }
 
   /* Scores sit on their own centered row, under the year and rating. */
-  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  html:not([data-tv])
+    [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
     [data-ui='item-meta']
     > :has(+ [data-name='score']) {
     display: none !important;
   }
 
-  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  html:not([data-tv])
+    [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
     [data-ui='item-meta']
     [data-name='score'] {
     flex-basis: 100% !important;
@@ -271,14 +280,16 @@ html:is([data-nav='top'], [data-nav='tv-top'])
   /* More floats to the last line only while the text block is stretched.
      Centering it as a flex item collapsed that height and parked More on
      the first line. */
-  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  html:not([data-tv])
+    [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
     [data-ui='overview'] {
     display: flex !important;
     justify-content: flex-start !important;
     align-items: stretch !important;
   }
 
-  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  html:not([data-tv])
+    [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
     [data-ui='overview-text'] {
     align-self: stretch !important;
     width: 100% !important;
@@ -286,7 +297,8 @@ html:is([data-nav='top'], [data-nav='tv-top'])
     text-align: start !important;
   }
 
-  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  html:not([data-tv])
+    [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
     [data-ui='item-quick-actions'] {
     display: grid !important;
     grid-auto-flow: column !important;
@@ -295,13 +307,15 @@ html:is([data-nav='top'], [data-nav='tv-top'])
     justify-items: center !important;
   }
 
-  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  html:not([data-tv])
+    [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
     [data-ui='item-actions']
     > * {
     justify-content: center !important;
   }
 
-  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+  html:not([data-tv])
+    [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
     [data-ui='item-body'] {
     padding-top: 22vh;
   }
