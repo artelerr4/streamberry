@@ -102,10 +102,10 @@ const MetaRow = React.memo(function MetaRow({ item }: { item: BaseItemDto }) {
   if (runtime && item.Type !== 'Series') {
     parts.push(['runtime', duration(runtime)]);
   }
-  if (scoresOf(item).length) parts.push(['score', <Scores item={item} />]);
   if (item.Type === 'Series' && item.Status) {
     parts.push(['status', seriesStatus(item.Status)]);
   }
+  if (scoresOf(item).length) parts.push(['score', <Scores item={item} />]);
   if (!parts.length) return null;
   return (
     <div

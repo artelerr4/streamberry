@@ -188,6 +188,7 @@ export function paintTitlePage(paint: TitlePaint | string | null) {
   const root = document.documentElement;
   if (!paint) {
     root.removeAttribute('data-title-tint');
+    root.removeAttribute('data-title-slide');
     for (const name of TITLE_VARS) root.style.removeProperty(name);
     return;
   }

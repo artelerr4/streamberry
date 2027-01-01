@@ -7,34 +7,34 @@
  * Discover, and collections keep the skin they already have.
  */
 
-html[data-title-tint]:not(.playing) {
+html[data-title-tint]:not(.playing):not([data-title-slide]) {
   --background: var(--title-deep) !important;
 }
 
 /* The hero and the details sit on the wash, so these layers stay clear. */
-html[data-title-tint]:not(.playing):not(.see-through):not(
-    [data-video-hole]
-  ):not(:has([data-ui='item-trailer']))
+html[data-title-tint]:not(.playing):not([data-title-slide]):not(
+    .see-through
+  ):not([data-video-hole]):not(:has([data-ui='item-trailer']))
   body,
-html[data-title-tint]:not(.playing):not(.see-through):not(
-    [data-video-hole]
-  ):not(:has([data-ui='item-trailer']))
+html[data-title-tint]:not(.playing):not([data-title-slide]):not(
+    .see-through
+  ):not([data-video-hole]):not(:has([data-ui='item-trailer']))
   #root,
-html[data-title-tint]:not(.playing):not(.see-through):not(
-    [data-video-hole]
-  ):not(:has([data-ui='item-trailer']))
+html[data-title-tint]:not(.playing):not([data-title-slide]):not(
+    .see-through
+  ):not([data-video-hole]):not(:has([data-ui='item-trailer']))
   [data-page='item'],
-html[data-title-tint]:not(.playing):not(.see-through):not(
-    [data-video-hole]
-  ):not(:has([data-ui='item-trailer']))
+html[data-title-tint]:not(.playing):not([data-title-slide]):not(
+    .see-through
+  ):not([data-video-hole]):not(:has([data-ui='item-trailer']))
   [data-ui='item-page'] {
   background: transparent !important;
   background-color: transparent !important;
 }
 
-html[data-title-tint]:not(.playing):not(.see-through):not(
-    [data-video-hole]
-  ):not(:has([data-ui='item-trailer'])) {
+html[data-title-tint]:not(.playing):not([data-title-slide]):not(
+    .see-through
+  ):not([data-video-hole]):not(:has([data-ui='item-trailer'])) {
   background: var(--title-deep) !important;
   background-color: var(--title-deep) !important;
 }
@@ -62,14 +62,17 @@ html[data-title-tint]:not(.playing).see-through [data-ui='item-page'] {
   background-color: transparent !important;
 }
 
-html[data-title-tint]:not(.playing) [data-ui='page-background'] {
+html[data-title-tint]:not(.playing):not([data-title-slide])
+  [data-ui='page-background'] {
   overflow: hidden;
   background-color: var(--title-deep) !important;
   transition: background-color 600ms ease;
 }
 
 /* Heavily blurred, darkened artwork: the colour field behind Cast and below. */
-html[data-title-tint]:not(.playing) [data-ui='page-background']::before {
+html[data-title-tint]:not(.playing):not([data-title-slide])
+  [data-ui='page-background']::before,
+[data-ui='title-wash']::before {
   content: '';
   position: absolute;
   inset: -12%;
@@ -81,7 +84,9 @@ html[data-title-tint]:not(.playing) [data-ui='page-background']::before {
 }
 
 /* Soft colour from the same art, stronger at the top and darker further down. */
-html[data-title-tint]:not(.playing) [data-ui='page-background']::after {
+html[data-title-tint]:not(.playing):not([data-title-slide])
+  [data-ui='page-background']::after,
+[data-ui='title-wash']::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -104,8 +109,18 @@ html[data-title-tint]:not(.playing) [data-ui='page-background']::after {
     );
 }
 
+[data-ui='title-wash'] {
+  background-color: var(--title-deep);
+}
+
+/* The sliding page carries the wash, and stays clear so that wash shows. */
+html[data-title-slide] [data-page='item'][data-sliding] {
+  background-color: transparent !important;
+}
+
 /* The browsing wash stays off the title page. The page paints its own. */
-html[data-title-tint]:not(.playing) [data-ui='art-wash'] {
+html[data-title-tint]:not(.playing):not([data-title-slide])
+  [data-ui='art-wash'] {
   display: none !important;
 }
 
@@ -126,7 +141,8 @@ html[data-title-tint]:not(.playing)
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-title-tint]:not(.playing) [data-ui='page-background'] {
+  html[data-title-tint]:not(.playing):not([data-title-slide])
+    [data-ui='page-background'] {
     transition: none;
   }
 }
@@ -165,17 +181,101 @@ html:is([data-nav='top'], [data-nav='tv-top'])
 }
 
 @media (max-width: 767px) {
+  /* The hero already shows the art. A side poster left an empty column
+     beside the synopsis and Play, so the phone details use the full width. */
   [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
-    [data-ui='item-header'] {
-    flex-direction: row !important;
-    align-items: flex-start !important;
-    gap: 0.85rem !important;
+    [data-ui='item-poster'] {
+    display: none !important;
   }
 
   [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
-    [data-ui='item-poster'] {
-    width: 5.5rem !important;
-    aspect-ratio: 2 / 3;
+    [data-ui='item-header'] {
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 1rem !important;
+  }
+
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+    [data-ui='item-header']
+    > :not([data-ui='item-poster']) {
+    align-items: center !important;
+    width: 100% !important;
+    max-width: none !important;
+    text-align: center !important;
+  }
+
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+    :is(
+      [data-ui='item-logo'],
+      [data-ui='item-title'],
+      [data-ui='item-name'],
+      [data-ui='item-tagline'],
+      [data-ui='item-meta'],
+      [data-ui='item-genres'],
+      [data-ui='overview'],
+      [data-ui='overview-text'],
+      [data-ui='item-actions'],
+      [data-ui='item-quick-actions']
+    ) {
+    align-self: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    margin-inline: auto !important;
+  }
+
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+    [data-ui='item-logo'] {
+    object-position: center bottom !important;
+    margin-inline: auto !important;
+  }
+
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+    :is(
+      [data-ui='overview'],
+      [data-ui='overview-text'],
+      [data-ui='item-actions']
+    ) {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  /* Scores sit on their own centered row, under the year and rating. */
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+    [data-ui='item-meta']
+    > :has(+ [data-name='score']) {
+    display: none !important;
+  }
+
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+    [data-ui='item-meta']
+    [data-name='score'] {
+    flex-basis: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    border: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+    [data-ui='overview-text'] {
+    text-align: start !important;
+  }
+
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+    [data-ui='item-quick-actions'] {
+    display: grid !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: 1fr !important;
+    width: 100% !important;
+    justify-items: center !important;
+  }
+
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+    [data-ui='item-actions']
+    > * {
+    justify-content: center !important;
   }
 
   [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
