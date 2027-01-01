@@ -140,6 +140,17 @@ html[data-title-tint]:not(.playing)
   color: rgb(255 255 255 / 0.88) !important;
 }
 
+/* A dark logo on the dim hero stays the artwork's own colours. The halo
+   only separates it from the picture behind it. */
+html[data-title-tint]:not(.playing)
+  [data-page='item']
+  [data-ui='item-logo'][data-tone='dark'] {
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.7))
+    drop-shadow(0 1px 2px rgb(255 255 255 / 0.45))
+    drop-shadow(0 0 12px rgb(255 255 255 / 0.38))
+    drop-shadow(0 2px 10px rgb(0 0 0 / 0.55));
+}
+
 @media (prefers-reduced-motion: reduce) {
   html[data-title-tint]:not(.playing):not([data-title-slide])
     [data-ui='page-background'] {
@@ -214,7 +225,6 @@ html:is([data-nav='top'], [data-nav='tv-top'])
       [data-ui='item-meta'],
       [data-ui='item-genres'],
       [data-ui='overview'],
-      [data-ui='overview-text'],
       [data-ui='item-actions'],
       [data-ui='item-quick-actions']
     ) {
@@ -258,8 +268,21 @@ html:is([data-nav='top'], [data-nav='tv-top'])
     background: transparent !important;
   }
 
+  /* More floats to the last line only while the text block is stretched.
+     Centering it as a flex item collapsed that height and parked More on
+     the first line. */
+  [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
+    [data-ui='overview'] {
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+  }
+
   [data-page='item']:has([data-ui='item-page']:not([data-type='BoxSet']))
     [data-ui='overview-text'] {
+    align-self: stretch !important;
+    width: 100% !important;
+    max-width: none !important;
     text-align: start !important;
   }
 

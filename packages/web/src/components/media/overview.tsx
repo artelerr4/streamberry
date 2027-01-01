@@ -110,12 +110,12 @@ export const Overview = React.memo(function Overview({
   // A stretched flex item's height is definite, so the spacer can float More to the last line.
   // Clamped by height: WebKit lays out line-clamp's -webkit-box as a column and drops the floats.
   return (
-    <div data-ui="overview" className={cn('flex', className)}>
+    <div data-ui="overview" className={cn('flex items-stretch', className)}>
       <p
         ref={ref}
         data-ui="overview-text"
         className={cn(
-          'min-w-0 select-text overflow-hidden whitespace-pre-line before:float-right rtl:before:float-left before:h-[calc(100%-1lh)]',
+          'min-w-0 w-full self-stretch select-text overflow-hidden whitespace-pre-line before:float-right rtl:before:float-left before:h-[calc(100%-1lh)]',
           clampClass
         )}
       >
