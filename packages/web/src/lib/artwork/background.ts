@@ -173,6 +173,16 @@ export function artPageOf(pathname: string): ArtPage {
 export const washShownOn = (pathname: string) =>
   settings.theme.artBackground.read().includes(artPageOf(pathname));
 
+/** The title page's blurred wash, for a back swipe to carry with the page. */
+export function titleWashCopy(): HTMLElement | null {
+  if (!document.documentElement.hasAttribute('data-title-tint')) return null;
+  const layer = document.createElement('div');
+  layer.dataset.ui = 'title-wash';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.style.cssText = 'pointer-events: none; overflow: hidden';
+  return layer;
+}
+
 export function washCopy(): HTMLElement | null {
   if (!frame || !visible) return null;
   const layer = document.createElement('div');

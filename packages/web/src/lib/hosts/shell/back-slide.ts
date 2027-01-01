@@ -9,6 +9,7 @@ import { UNDER_OPACITY, UNDER_SHIFT } from '@/lib/page-open';
 import {
   holdArt,
   keepHeldArt,
+  titleWashCopy,
   washCopy,
   washShownOn,
 } from '@/lib/artwork/background';
@@ -93,8 +94,10 @@ function holdWash(shown: boolean | null) {
 
 /** The artwork behind the pages, which the page's own background hides while it slides. */
 function carryWash(page: HTMLElement) {
-  const wash = washCopy();
+  const wash = titleWashCopy() ?? washCopy();
   if (!wash) return;
+  if (wash.dataset.ui === 'title-wash')
+    document.documentElement.setAttribute('data-title-slide', '');
   const box = page.getBoundingClientRect();
   const { clientWidth, clientHeight } = document.documentElement;
   Object.assign(wash.style, {
@@ -118,6 +121,16 @@ function release(page: HTMLElement) {
   page.style.transform = '';
   page.removeAttribute('data-sliding');
   page.querySelector(':scope > [data-ui=art-wash]')?.remove();
+  page.querySelector(':scope > [data-ui=title-wash]')?.remove();
+  document.documentElement.removeAttribute('data-title-slide');
+}
+
+/** Another title page needs the document wash as soon as it shows. Any other
+ *  page must keep the slide attribute until the leaving title clears its tint,
+ *  or that wash paints the page underneath. */
+function revealTitleWash(under: HTMLElement | null) {
+  if (under?.dataset.page === 'item')
+    document.documentElement.removeAttribute('data-title-slide');
 }
 
 function leave(gone: Slide) {
@@ -129,17 +142,31 @@ function leave(gone: Slide) {
       if (under.inert) return;
       opened?.disconnect();
       if (leaving === gone) leaving = null;
+      if (latest === gone) revealTitleWash(under);
       requestAnimationFrame(() => {
         if (latest === gone) unpeek(under, true);
       });
     });
-  if (under) opened?.observe(under, { attributeFilter: ['inert'] });
+  if (under) {
+    opened?.observe(under, { attributeFilter: ['inert'] });
+    if (!under.inert) {
+      opened?.disconnect();
+      if (leaving === gone) leaving = null;
+      if (latest === gone) {
+        revealTitleWash(under);
+        requestAnimationFrame(() => {
+          if (latest === gone) unpeek(under, true);
+        });
+      }
+    }
+  }
   setTimeout(() => {
     opened?.disconnect();
     if (leaving === gone) leaving = null;
     if (latest !== gone) return;
     // Back stayed on the page, or went elsewhere.
     if (page.isConnected && !page.inert) release(page);
+    else document.documentElement.removeAttribute('data-title-slide');
     if (under?.inert) unpeek(under);
   }, BACK_MS);
   runAction('back');

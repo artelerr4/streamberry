@@ -20,6 +20,7 @@ import {
   useSeasons,
 } from '@/lib/jellyfin/queries';
 import { offersFavourite } from '@/lib/jellyfin/watch-state';
+import { logoToneOf } from '@/lib/artwork/logo-tone';
 import {
   cardShape,
   landscapeUrls,
@@ -102,10 +103,10 @@ const MetaRow = React.memo(function MetaRow({ item }: { item: BaseItemDto }) {
   if (runtime && item.Type !== 'Series') {
     parts.push(['runtime', duration(runtime)]);
   }
-  if (scoresOf(item).length) parts.push(['score', <Scores item={item} />]);
   if (item.Type === 'Series' && item.Status) {
     parts.push(['status', seriesStatus(item.Status)]);
   }
+  if (scoresOf(item).length) parts.push(['score', <Scores item={item} />]);
   if (!parts.length) return null;
   return (
     <div
@@ -151,6 +152,12 @@ export function Header({
   const nextUpPending = item.Type === 'Series' && nextUp.isPending;
   const logo = logoUrl(client, item, { maxWidth: 416 });
   const [logoFailed, setLogoFailed] = React.useState(false);
+  const [logoTone, setLogoTone] = React.useState<'dark' | 'light' | null>(null);
+  const logoToneFor = React.useRef(logo);
+  logoToneFor.current = logo;
+  React.useEffect(() => {
+    setLogoTone(null);
+  }, [logo]);
   const poster = posterUrl(client, item, { maxWidth: 320 });
   const collection = item.Type === 'BoxSet';
   const badge = collection && !hero && !(logo && !logoFailed) ? poster : null;
@@ -158,9 +165,18 @@ export function Header({
     logo && !logoFailed ? (
       <CachedImage
         data-ui="item-logo"
+        data-tone={logoTone ?? undefined}
         src={logo}
         alt={item.Name ?? ''}
         onError={() => setLogoFailed(true)}
+        onLoad={(event) => {
+          const image = event.currentTarget;
+          const loaded = logo;
+          void logoToneOf(image).then((tone) => {
+            if (image.isConnected && logoToneFor.current === loaded)
+              setLogoTone(tone);
+          });
+        }}
         className="max-h-24 max-w-[min(26rem,85%)] object-contain object-left max-sm:mx-auto max-sm:object-center lg:max-h-32"
       />
     ) : (
