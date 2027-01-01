@@ -5,9 +5,14 @@ import { storedMap } from '@/lib/storage';
 
 import type { SubtitleLine } from './cues';
 
-export const SUBTITLE_DELAY_LIMIT_MS = 600_000;
-/** An automatic sync further off than this is treated as a mismatch, not a delay. */
-export const AUTO_SYNC_LIMIT_MS = 15_000;
+export {
+  AUTO_SYNC_LIMIT_MS,
+  SUBTITLE_DELAY_LIMIT_MS,
+  restoredDelayMs,
+  type SavedDelay,
+} from './delay-limit';
+import { SUBTITLE_DELAY_LIMIT_MS, type SavedDelay } from './delay-limit';
+
 export const SUBTITLE_DELAY_STEP_MS = 100;
 /** Pressing on hearing a line comes this late, on average. */
 const REACTION_MS = 300;
@@ -83,12 +88,6 @@ export function syncNotice(outcome: SyncOutcome): string | null {
   if (!outcome.asked && moved < (outcome.first ? 200 : 1000)) return null;
   if (!outcome.delayMs) return t`Subtitles in sync`;
   return t`Subtitles synced: ${amount}`;
-}
-
-/** `fixed` when the user set it for the subtitle, which an automatic sync leaves alone. */
-export interface SavedDelay {
-  ms: number;
-  fixed?: boolean;
 }
 
 /*

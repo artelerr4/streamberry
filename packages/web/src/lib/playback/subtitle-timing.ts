@@ -9,6 +9,7 @@ import {
 import {
   AUTO_SYNC_LIMIT_MS,
   clampDelay,
+  restoredDelayMs,
   savedSubtitleDelay,
   saveSubtitleDelay,
 } from '@/lib/subtitles/delay';
@@ -149,7 +150,10 @@ export function useSubtitleTiming({
 
   React.useEffect(() => {
     if (!shown || !engine.setSubtitleDelay) return;
-    const ms = savedSubtitleDelay(sourceId, delayKey(tracks, shown))?.ms ?? 0;
+    const saved = savedSubtitleDelay(sourceId, delayKey(tracks, shown));
+    const ms = restoredDelayMs(saved);
+    if (saved && ms !== saved.ms)
+      saveSubtitleDelay(sourceId, delayKey(tracks, shown), { ms });
     if (ms === live.current.subtitleDelayMs) return;
     engine.setSubtitleDelay(ms);
     patch({ subtitleDelayMs: ms });

@@ -5,7 +5,7 @@ import { clock } from '@/lib/format';
 import { settings, useSetting } from '@/lib/settings';
 import { storage } from '@/lib/storage';
 import { parseSubtitle, plainLines } from '@/lib/subtitles/cues';
-import { savedSubtitleDelay } from '@/lib/subtitles/delay';
+import { restoredDelayMs, savedSubtitleDelay } from '@/lib/subtitles/delay';
 import { subtitleUrl, textSubtitles } from '@/lib/subtitles/tracks';
 import { SUBTITLE_LIFT_MS, subtitleHeight } from '@/lib/subtitles/style';
 import type { MediaStream } from '@/lib/jellyfin/types';
@@ -154,7 +154,7 @@ export function usePlayer(
   const [state, setState] = React.useState<PlayerState>(() => ({
     ...initialState(source),
     ...(opts.muted !== undefined && { muted: opts.muted }),
-    subtitleDelayMs: savedSubtitleDelay(source.Id, null)?.ms ?? 0,
+    subtitleDelayMs: restoredDelayMs(savedSubtitleDelay(source.Id, null)),
   }));
   // Engines report several things in one go, before the page draws again.
   const live = React.useRef({ ...state, tracks: [] as EngineTrack[] });

@@ -1,6 +1,7 @@
 /* eslint-disable lingui/no-unlocalized-strings -- unit test names */
 import { describe, expect, it } from 'vitest';
 import { alignSubtitles, type Span } from '../align';
+import { restoredDelayMs } from '../delay-limit';
 
 /** Dialogue spread over more than a minute, which an alignment needs. */
 function lines(offsetMs: number): Span[] {
@@ -20,5 +21,11 @@ describe('automatic subtitle alignment', () => {
     const found = alignSubtitles(lines(0), lines(-51_800), 15_000);
     expect(found?.confident ?? false).toBe(false);
     expect(Math.abs(found?.delayMs ?? 0)).toBeLessThanOrEqual(15_000);
+  });
+
+  it('drops a saved automatic delay past the sync limit and keeps a hand-set one', () => {
+    expect(restoredDelayMs({ ms: 51_800 })).toBe(0);
+    expect(restoredDelayMs({ ms: 51_800, fixed: true })).toBe(51_800);
+    expect(restoredDelayMs({ ms: 2_000 })).toBe(2_000);
   });
 });
