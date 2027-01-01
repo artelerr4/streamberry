@@ -116,8 +116,8 @@ export function savedSubtitleDelay(
   if (!sourceId) return undefined;
   const own = ownSubtitleDelay(sourceId, track);
   const version = versionDelays.get(sourceId);
-  // A version delay was set for the whole file, before delays were kept per subtitle.
-  return own ?? (version ? { ms: version, fixed: true } : undefined);
+  // A version delay starts a subtitle that has none of its own. It was not set on this subtitle.
+  return own ?? (version ? { ms: version, inherited: true } : undefined);
 }
 
 export function saveSubtitleDelay(
