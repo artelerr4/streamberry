@@ -9,8 +9,8 @@ import {
 import {
   AUTO_SYNC_LIMIT_MS,
   clampDelay,
+  loadedDelayMs,
   ownSubtitleDelay,
-  restoredDelayMs,
   savedSubtitleDelay,
   saveSubtitleDelay,
 } from '@/lib/subtitles/delay';
@@ -153,10 +153,10 @@ export function useSubtitleTiming({
     if (!shown || !engine.setSubtitleDelay) return;
     const key = delayKey(tracks, shown);
     const own = ownSubtitleDelay(sourceId, key);
-    const saved = savedSubtitleDelay(sourceId, key);
-    const ms = restoredDelayMs(saved);
-    // Only a delay stored for this subtitle is rewritten. A version fallback stays the fallback.
-    if (own && ms !== own.ms) saveSubtitleDelay(sourceId, key, { ms });
+    // A stored automatic delay past the sync limit is left unused. Hand-set and version delays stay.
+    const ms = own
+      ? loadedDelayMs(own)
+      : (savedSubtitleDelay(sourceId, key)?.ms ?? 0);
     if (ms === live.current.subtitleDelayMs) return;
     engine.setSubtitleDelay(ms);
     patch({ subtitleDelayMs: ms });
@@ -186,17 +186,11 @@ export function useSubtitleTiming({
     const key = delayKey(live.current.tracks, shown);
     const asked = asking.current;
     asking.current = false;
-    const before = savedSubtitleDelay(sourceId, key);
-    let replaced = false;
     // Asked, a delay set by hand no longer holds.
     if (asked)
       saveSubtitleDelay(sourceId, key, {
         ms: live.current.subtitleDelayMs,
       });
-    const keepBefore = () => {
-      if (!asked || replaced) return;
-      if (before) saveSubtitleDelay(sourceId, key, before);
-    };
     let stopped = false;
     let stop = () => {};
     let first = true;
@@ -206,27 +200,20 @@ export function useSubtitleTiming({
     };
     const retime = (text: string, ratio: number) => {
       const add = engine.subtitleFiles?.add;
-      if (copy || !add) {
-        keepBefore();
-        return report({ asked, failed: 'speed' });
-      }
+      if (copy || !add) return report({ asked, failed: 'speed' });
       const body = retimeSubtitle(text, ratio);
       const name = `retimed-${shown.replace(/\W/g, '-')}.${subtitleExtension(body)}`;
       setRetimed((all) => ({ ...all, [shown]: { name, text: body } }));
-      add(new File([body], name)).catch(() => {
-        keepBefore();
-        report({ asked, failed: 'speed' });
-      });
+      add(new File([body], name)).catch(() =>
+        report({ asked, failed: 'speed' })
+      );
     };
     const take = (sync: SubtitleSync, text: string, lines: Span[]) => {
       const result = sync.add(lines);
       if (sync.done) stop();
       if (!result) return;
       if ('ratio' in result) return retime(text, result.ratio);
-      if ('failed' in result) {
-        keepBefore();
-        return report({ asked, failed: result.failed });
-      }
+      if ('failed' in result) return report({ asked, failed: result.failed });
       if (savedSubtitleDelay(sourceId, key)?.fixed) {
         stop();
         if (copy && first)
@@ -239,13 +226,10 @@ export function useSubtitleTiming({
           });
         return;
       }
-      if (Math.abs(result.delayMs) > AUTO_SYNC_LIMIT_MS) {
-        keepBefore();
+      if (Math.abs(result.delayMs) > AUTO_SYNC_LIMIT_MS)
         return report({ asked, failed: 'unmatched' });
-      }
       const ms = clampDelay(result.delayMs);
       const movedMs = ms - live.current.subtitleDelayMs;
-      replaced = true;
       saveSubtitleDelay(sourceId, key, { ms });
       setSubtitleDelay(ms);
       patch({ subtitleDelayMs: ms });
@@ -258,10 +242,7 @@ export function useSubtitleTiming({
       (text) => {
         if (stopped) return;
         const cues = parseSubtitle(text);
-        if (!cues.length) {
-          keepBefore();
-          return report({ asked, failed: 'unmatched' });
-        }
+        if (!cues.length) return report({ asked, failed: 'unmatched' });
         const sync = new SubtitleSync(
           cues,
           AUTO_SYNC_LIMIT_MS,
@@ -274,15 +255,10 @@ export function useSubtitleTiming({
         history.takers.add(taker);
         stop = () => history.takers.delete(taker);
       },
-      () => {
-        if (stopped) return;
-        keepBefore();
-        report({ asked, failed: 'unmatched' });
-      }
+      () => !stopped && report({ asked, failed: 'unmatched' })
     );
     return () => {
       stopped = true;
-      keepBefore();
       stop();
       clearTimeout(waited);
       setSyncWaiting(false);

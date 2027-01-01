@@ -5,14 +5,10 @@ import { storedMap } from '@/lib/storage';
 
 import type { SubtitleLine } from './cues';
 
-export {
-  AUTO_SYNC_LIMIT_MS,
-  SUBTITLE_DELAY_LIMIT_MS,
-  restoredDelayMs,
-  type SavedDelay,
-} from './delay-limit';
-import { SUBTITLE_DELAY_LIMIT_MS, type SavedDelay } from './delay-limit';
+export { AUTO_SYNC_LIMIT_MS, loadedDelayMs } from './delay-limit';
+import { SUBTITLE_DELAY_LIMIT_MS } from './delay-limit';
 
+export { SUBTITLE_DELAY_LIMIT_MS };
 export const SUBTITLE_DELAY_STEP_MS = 100;
 /** Pressing on hearing a line comes this late, on average. */
 const REACTION_MS = 300;
@@ -90,6 +86,12 @@ export function syncNotice(outcome: SyncOutcome): string | null {
   return t`Subtitles synced: ${amount}`;
 }
 
+/** `fixed` when the user set it for the subtitle, which an automatic sync leaves alone. */
+export interface SavedDelay {
+  ms: number;
+  fixed?: boolean;
+}
+
 /*
  * Kept per version and subtitle rather than per title: two releases of one
  * episode, or two subtitles of one release, are rarely off by the same amount.
@@ -101,6 +103,7 @@ const delays = storedMap<SavedDelay>(
 /** One delay for all of a version's subtitles, which one without its own starts from. */
 const versionDelays = storedMap<number>('aiostreams-web-subtitle-delays', 200);
 
+/** The delay stored for this subtitle, or none when it only inherits the version's. */
 export function ownSubtitleDelay(
   sourceId: string | null | undefined,
   track: string | null
@@ -114,10 +117,9 @@ export function savedSubtitleDelay(
   track: string | null
 ): SavedDelay | undefined {
   if (!sourceId) return undefined;
-  const own = ownSubtitleDelay(sourceId, track);
+  const own = track ? delays.get(`${sourceId}|${track}`) : undefined;
   const version = versionDelays.get(sourceId);
-  // A version delay starts a subtitle that has none of its own. It was not set on this subtitle.
-  return own ?? (version ? { ms: version, inherited: true } : undefined);
+  return own ?? (version ? { ms: version } : undefined);
 }
 
 export function saveSubtitleDelay(
