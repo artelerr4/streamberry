@@ -18,7 +18,11 @@ import {
   WASH_W,
   type Wash,
 } from './wash';
-import { pageColorFromTint, paintTitlePage } from './title-color';
+import {
+  paintTitlePage,
+  paletteFromRgba,
+  type TitlePaint,
+} from './title-color';
 
 export interface WashFrame {
   src: string;
@@ -271,23 +275,47 @@ const artSrc = (client: JellyfinClient, item: BaseItemDto) =>
   undefined;
 
 /** Page colours already made from a wash, keyed by the artwork URL. */
-const titlePages = new Map<string, string>();
+const titlePages = new Map<string, TitlePaint>();
 const TITLE_PAGES = 40;
 /** Which title page last asked for a colour, so a swap does not flash the theme. */
 let titleTintOwner = 0;
 
-function rememberTitlePage(src: string, tint: string): string {
-  const kept = titlePages.get(src);
-  if (kept) return kept;
-  const fallback =
+function titleFallback() {
+  return (
     getComputedStyle(document.documentElement)
       .getPropertyValue('--background')
-      .trim() || '#09090b';
-  const color = pageColorFromTint(tint, fallback);
-  titlePages.set(src, color);
+      .trim() || '#09090b'
+  );
+}
+
+function paintFromWash(made: WashFrame): TitlePaint {
+  const canvas = document.createElement('canvas');
+  canvas.width = WASH_W;
+  canvas.height = WASH_H;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  ctx.drawImage(made.image, 0, 0, WASH_W, WASH_H);
+  const pixels = ctx.getImageData(0, 0, WASH_W, WASH_H).data;
+  const palette = paletteFromRgba(
+    pixels,
+    WASH_W,
+    WASH_H,
+    made.tint,
+    titleFallback()
+  );
+  return {
+    ...palette,
+    image: `url("${canvas.toDataURL('image/jpeg', 0.72)}")`,
+  };
+}
+
+function rememberTitlePage(src: string, made: WashFrame): TitlePaint {
+  const kept = titlePages.get(src);
+  if (kept) return kept;
+  const paint = paintFromWash(made);
+  titlePages.set(src, paint);
   if (titlePages.size > TITLE_PAGES)
     titlePages.delete(titlePages.keys().next().value!);
-  return color;
+  return paint;
 }
 
 /**
@@ -324,7 +352,7 @@ export function useTitleTint(item: BaseItemDto | null | undefined) {
         if (!cached) paintTitlePage(null);
         return;
       }
-      paintTitlePage(rememberTitlePage(src, made.tint));
+      paintTitlePage(rememberTitlePage(src, made));
       retire(made);
     });
     return () => {
