@@ -153,6 +153,8 @@ export function Header({
   const logo = logoUrl(client, item, { maxWidth: 416 });
   const [logoFailed, setLogoFailed] = React.useState(false);
   const [logoTone, setLogoTone] = React.useState<'dark' | 'light' | null>(null);
+  const logoToneFor = React.useRef(logo);
+  logoToneFor.current = logo;
   React.useEffect(() => {
     setLogoTone(null);
   }, [logo]);
@@ -169,8 +171,10 @@ export function Header({
         onError={() => setLogoFailed(true)}
         onLoad={(event) => {
           const image = event.currentTarget;
+          const loaded = logo;
           void logoToneOf(image).then((tone) => {
-            if (image.isConnected) setLogoTone(tone);
+            if (image.isConnected && logoToneFor.current === loaded)
+              setLogoTone(tone);
           });
         }}
         className="max-h-24 max-w-[min(26rem,85%)] object-contain object-left max-sm:mx-auto max-sm:object-center lg:max-h-32"
