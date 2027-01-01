@@ -30,10 +30,10 @@ import {
   type EngineState,
   type EngineTrack,
   type ServerSubtitle,
-  type VideoFrame,
 } from '@/lib/playback/engine';
 import { audioCodes } from '@/lib/playback/track-picks';
 import { currentHost, type Host } from '..';
+import { playerFrameMessage } from './trailer-frame';
 import {
   appBridge,
   appPlayer,
@@ -90,24 +90,6 @@ const fromPlayer = (m: ShellMessage) =>
 
 // The apps' players draw a styled script with libass.
 const subtitleAddress = (s: ServerSubtitle) => s.assUrl ?? s.url;
-
-/**
- * In the app's own measure: a TV lays the page out zoomed to fit its width
- * (lib/tv.ts), which the app's pixels don't follow.
- */
-function unzoomed(frame: VideoFrame): VideoFrame {
-  const zoom = window.visualViewport?.scale ?? 1;
-  if (zoom === 1) return frame;
-  return {
-    ...frame,
-    x: frame.x * zoom,
-    y: frame.y * zoom,
-    width: frame.width * zoom,
-    height: frame.height * zoom,
-    radius: frame.radius * zoom,
-    bottomRadius: frame.bottomRadius * zoom,
-  };
-}
 
 export const appEngine: EngineFactory = (emit, { launched }) => {
   const external = !!launched;
@@ -355,12 +337,17 @@ export const appEngine: EngineFactory = (emit, { launched }) => {
     showControls: has('controlsShown')
       ? (shown) => shell.send({ type: 'player-controls', shown })
       : undefined,
+    // Thiatro: playerFrameMessage sends viewportWidth and skips TV
+    // visualViewport.scale. Keep this when merging upstream player.ts.
     setFrame: has('miniPlayer')
       ? (frame) =>
-          shell.send({
-            type: 'player-frame',
-            frame: frame && unzoomed(frame),
-          })
+          shell.send(
+            playerFrameMessage(frame, {
+              tv: !!currentHost().tv,
+              zoom: window.visualViewport?.scale ?? 1,
+              innerWidth: window.innerWidth,
+            })
+          )
       : undefined,
     // The user's own player keeps its own look.
     setStyle({ subtitleStyle, fit, height }) {
