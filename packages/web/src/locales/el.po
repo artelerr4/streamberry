@@ -707,10 +707,6 @@ msgstr "Όλα τα κανάλια"
 msgid "All episodes"
 msgstr "Όλα τα επεισόδια"
 
-#: src/app/sports/page.tsx
-msgid "All Events"
-msgstr ""
-
 #: src/app/settings/_components/version-settings.tsx
 msgid "All fields"
 msgstr "Όλα τα πεδία"
@@ -752,10 +748,6 @@ msgstr "Πάντα"
 #: src/app/settings/subtitles.tsx
 msgid "Always shows subtitles, in your language when the version has them."
 msgstr "Εμφανίζει πάντα υπότιτλους, στη γλώσσα σου όταν η έκδοση τους διαθέτει."
-
-#: src/app/sports/page.tsx
-msgid "American football"
-msgstr ""
 
 #: src/app/settings/audio.tsx
 #, fuzzy
@@ -994,17 +986,9 @@ msgstr "Ετικέτες από την κοινότητα"
 msgid "Bar"
 msgstr "Γραμμή"
 
-#: src/app/sports/page.tsx
-msgid "Baseball"
-msgstr ""
-
 #: src/app/based-on-you/page.tsx
 #: src/app/home/based-on-you.tsx
 msgid "Based on You"
-msgstr ""
-
-#: src/app/sports/page.tsx
-msgid "Basketball"
 msgstr ""
 
 #: src/app/discover/_components/phone.tsx
@@ -1084,10 +1068,6 @@ msgstr "Τόπος γέννησης: {place}"
 #: src/app/settings/interface.tsx
 msgid "Bottom bar"
 msgstr "Κάτω γραμμή"
-
-#: src/app/sports/page.tsx
-msgid "Boxing"
-msgstr ""
 
 #: src/features/player/gestures.ts
 msgid "Brightness {percent}%"
@@ -1383,10 +1363,6 @@ msgstr "Ενιαία αποτελέσματα για ταινίες και σε�
 msgid "Coming Soon"
 msgstr ""
 
-#: src/app/sports/page.tsx
-msgid "Coming up"
-msgstr ""
-
 #: src/app/settings/audio.tsx
 #: src/lib/playback/controller.ts
 msgid "Commentary"
@@ -1565,7 +1541,6 @@ msgid "Could not load channels"
 msgstr ""
 
 #: src/app/live-tv/page.tsx
-#: src/app/sports/page.tsx
 msgid "Could not load Live TV"
 msgstr "Δεν ήταν δυνατή η φόρτωση της ζωντανής τηλεόρασης"
 
@@ -1580,10 +1555,6 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του ημερολογί
 #: src/features/player/episodes.tsx
 msgid "Could not load the episodes."
 msgstr "Δεν ήταν δυνατή η φόρτωση των επεισοδίων."
-
-#: src/app/sports/page.tsx
-msgid "Could not load the guide for this day."
-msgstr ""
 
 #: src/app/history/page.tsx
 msgid "Could not load the history"
@@ -1616,10 +1587,6 @@ msgstr "Δεν ήταν δυνατή η φόρτωση αυτού του κατ�
 #: src/app/home/imported-collections.tsx
 #: src/app/item/_components/collection.tsx
 msgid "Could not load this collection."
-msgstr ""
-
-#: src/app/sports/page.tsx
-msgid "Could not load this game"
 msgstr ""
 
 #: src/app/person/page.tsx
@@ -1718,10 +1685,6 @@ msgstr "Όταν εμφανίζεται η προτροπή για το επόμ
 #: src/components/media/people.tsx
 msgid "Crew"
 msgstr "Ομάδα παραγωγής"
-
-#: src/app/sports/page.tsx
-msgid "Cricket"
-msgstr ""
 
 #: src/app/settings/theme.tsx
 msgid "Crimson"
@@ -2320,18 +2283,6 @@ msgstr "Αιωρούμενα κουμπιά"
 msgid "Folder"
 msgstr "Φάκελος"
 
-#: src/app/sports/page.tsx
-msgid "Follow"
-msgstr ""
-
-#: src/app/sports/page.tsx
-msgid "Follow teams"
-msgstr ""
-
-#: src/app/sports/match-card.tsx
-msgid "Following"
-msgstr ""
-
 #: src/app/settings/browsing.tsx
 msgid "Following pins it above the rows and shows the card the pointer, keyboard or remote is on, starting with a featured title, behind the whole page or in its top corner. Touch screens and narrow windows keep it rotating."
 msgstr "Η παρακολούθηση επιλογής το διατηρεί πάνω από τις σειρές καρτών και εμφανίζει την κάρτα στην οποία βρίσκεται ο δείκτης, το πληκτρολόγιο ή το τηλεχειριστήριο, ξεκινώντας από έναν προβεβλημένο τίτλο. Εμφανίζεται πίσω από ολόκληρη τη σελίδα ή στην επάνω γωνία της. Στις οθόνες αφής και στα στενά παράθυρα συνεχίζει την εναλλαγή."
@@ -2353,10 +2304,6 @@ msgstr "Γραμματοσειρά"
 msgid "Font file"
 msgstr "Εισαγωγή αρχείου"
 
-#: src/app/sports/page.tsx
-msgid "Football"
-msgstr ""
-
 #: src/app/settings/audio.tsx
 msgid "For a receiver on an optical or ARC link, which gets other surround formats as stereo otherwise."
 msgstr "Για ενισχυτή με οπτική σύνδεση ή ARC, όπου οι άλλες μορφές περιβάλλοντος ήχου θα μεταδίδονταν διαφορετικά ως στερεοφωνικές."
@@ -2376,10 +2323,6 @@ msgstr "Αναγκαστικοί, μόνο για ξενόγλωσσα σημε�
 #: src/app/settings/audio.tsx
 msgid "Formats"
 msgstr "Μορφές"
-
-#: src/app/sports/page.tsx
-msgid "Formula 1"
-msgstr ""
 
 #: src/components/shell/history-buttons.tsx
 msgid "Forward"
@@ -2412,10 +2355,6 @@ msgstr "Πλήρεις"
 #: src/lib/input/actions.ts
 msgid "Full screen"
 msgstr "Πλήρης οθόνη"
-
-#: src/app/sports/page.tsx
-msgid "Game"
-msgstr ""
 
 #: src/lib/input/actions.ts
 msgid "General"
@@ -2472,10 +2411,6 @@ msgstr "Μετάβαση στη ζωντανή μετάδοση"
 #: src/components/media/item-menu.tsx
 msgid "Go to show"
 msgstr "Μετάβαση στη σειρά"
-
-#: src/app/sports/page.tsx
-msgid "Golf"
-msgstr ""
 
 #: src/lib/i18n.ts
 msgid "Green"
@@ -2584,10 +2519,6 @@ msgstr "Απόκρυψη επεισοδίων"
 msgid "Hide QR code"
 msgstr "Απόκρυψη κωδικού QR"
 
-#: src/app/sports/page.tsx
-msgid "Hide scores"
-msgstr ""
-
 #: src/app/live-tv/organize.tsx
 msgid "Hide, reorder, rename and group channels for this profile only. Other people on this server keep their own lineup."
 msgstr ""
@@ -2680,10 +2611,6 @@ msgstr ""
 #: src/lib/subtitles/style.ts
 msgid "Huge"
 msgstr "Τεράστιο"
-
-#: src/app/sports/page.tsx
-msgid "Ice hockey"
-msgstr ""
 
 #: src/components/shell/new-app-notice.tsx
 msgid "If this app doesn't update by itself, the page this code opens has the new one."
@@ -3025,19 +2952,10 @@ msgstr "Εμφανίζει εκδόσεις που κατεβάζει η ίδι�
 msgid "Live"
 msgstr "Ζωντανά"
 
-#: src/app/sports/match-card.tsx
-msgid "LIVE"
-msgstr ""
-
-#: src/app/sports/page.tsx
-msgid "Live now"
-msgstr ""
-
 #: src/app/home/page.tsx
 #: src/app/live-tv/page.tsx
 #: src/app/settings/browsing.tsx
 #: src/app/settings/interface.tsx
-#: src/app/sports/page.tsx
 #: src/components/shell/layout.tsx
 #: src/lib/input/actions.ts
 msgid "Live TV"
@@ -3054,10 +2972,6 @@ msgstr ""
 
 #: src/app/based-on-you/page.tsx
 msgid "Loading more…"
-msgstr ""
-
-#: src/app/sports/page.tsx
-msgid "Loading the guide…"
 msgstr ""
 
 #: src/app/settings/_components/pack-list.tsx
@@ -3201,10 +3115,6 @@ msgstr "Λείπει"
 msgid "Missing data"
 msgstr "Λείπουν δεδομένα"
 
-#: src/app/sports/page.tsx
-msgid "MMA"
-msgstr ""
-
 #: src/app/settings/subtitles.tsx
 msgid "Monospace"
 msgstr "Σταθερού πλάτους"
@@ -3237,10 +3147,6 @@ msgstr "Περισσότερες γλώσσες ({hidden})"
 #: src/app/item/_components/similar.tsx
 msgid "More like this"
 msgstr "Παρόμοιοι τίτλοι"
-
-#: src/app/sports/page.tsx
-msgid "Motorsport"
-msgstr ""
 
 #: src/app/settings/_components/common.tsx
 msgid "Move {name} down"
@@ -3317,10 +3223,6 @@ msgstr "Σίγαση"
 #: src/lib/input/keys.ts
 msgid "Mute key"
 msgstr "Πλήκτρο σίγασης"
-
-#: src/app/sports/page.tsx
-msgid "My Sports"
-msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 #: src/components/media/sort-picker.tsx
@@ -3489,7 +3391,6 @@ msgid "No line matches."
 msgstr "Δεν ταιριάζει καμία ατάκα."
 
 #: src/app/live-tv/page.tsx
-#: src/app/sports/page.tsx
 msgid "No live TV here"
 msgstr "Δεν υπάρχει ζωντανή τηλεόραση εδώ"
 
@@ -3536,10 +3437,6 @@ msgstr "Δεν αποκρίθηκε κανένας διακομιστής σε �
 #: src/app/settings/page.tsx
 msgid "No setting matches."
 msgstr "Δεν βρέθηκαν ρυθμίσεις."
-
-#: src/app/sports/page.tsx
-msgid "No sports programmes in the guide for this day."
-msgstr ""
 
 #: src/lib/subtitles/files.ts
 msgid "No subtitles were found in that file"
@@ -4007,10 +3904,6 @@ msgstr "Άλλες σελίδες, όπως οι ρυθμίσεις"
 #: src/app/sign-in/page.tsx
 msgid "Other profile"
 msgstr "Άλλο προφίλ"
-
-#: src/app/sports/page.tsx
-msgid "Other sports"
-msgstr ""
 
 #: src/app/player/page.tsx
 msgid "Other versions"
@@ -5017,10 +4910,6 @@ msgstr "Σειρά καρτών"
 msgid "Rows, catalogs and the calendar."
 msgstr "Σειρές καρτών, κατάλογοι και ημερολόγιο."
 
-#: src/app/sports/page.tsx
-msgid "Rugby"
-msgstr ""
-
 #: src/lib/streams/index.ts
 msgid "Running short of data"
 msgstr "Δεν επαρκούν τα δεδομένα"
@@ -5670,10 +5559,6 @@ msgstr "Μικρότεροι υπότιτλοι"
 msgid "Solid"
 msgstr "Αδιαφανές"
 
-#: src/app/sports/page.tsx
-msgid "Some channels did not return a guide."
-msgstr ""
-
 #: src/lib/party/actions.ts
 #: src/lib/party/party.ts
 msgid "Someone"
@@ -5725,11 +5610,6 @@ msgstr "Ταχύτητα {shown}×"
 #: src/lib/input/actions.ts
 msgid "Speed up while held"
 msgstr "Επιτάχυνση με παρατεταμένο πάτημα"
-
-#: src/app/sports/page.tsx
-#: src/components/shell/layout.tsx
-msgid "Sports"
-msgstr ""
 
 #: src/app/settings/apps.tsx
 msgid "Stable"
@@ -6037,14 +5917,6 @@ msgstr "Πάτησε όταν ακούσεις μια ατάκα και όταν
 #. An episode whose title is still to be announced
 #: src/lib/format.ts
 msgid "TBA"
-msgstr ""
-
-#: src/app/sports/page.tsx
-msgid "Team name"
-msgstr ""
-
-#: src/app/sports/page.tsx
-msgid "Tennis"
 msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
@@ -6657,16 +6529,10 @@ msgstr "Οι τίτλοι, οι περιλήψεις και τα ονόματα 
 
 #: src/app/calendar/page.tsx
 #: src/app/live-tv/page.tsx
-#: src/app/sports/page.tsx
 msgid "Today"
 msgstr "Σήμερα"
 
-#: src/app/sports/page.tsx
-msgid "Today and upcoming games from your Live TV guide. One press plays the channel carrying the event. Scores and league tables are not in the guide, so they are not shown."
-msgstr ""
-
 #: src/app/live-tv/page.tsx
-#: src/app/sports/page.tsx
 msgid "Tomorrow"
 msgstr "Αύριο"
 
@@ -6822,10 +6688,6 @@ msgstr "Αναίρεση εγκατάλειψης σειράς"
 #: src/app/settings/_components/version-settings.tsx
 msgid "Unfinished"
 msgstr "Ημιτελής"
-
-#: src/app/sports/page.tsx
-msgid "Unfollow {team}"
-msgstr ""
 
 #: src/features/player/options.tsx
 #: src/lib/playback/controller.ts
@@ -7123,7 +6985,6 @@ msgid "Wasted"
 msgstr "Περιττά δεδομένα"
 
 #: src/app/live-tv/_components/channel-details.tsx
-#: src/app/sports/page.tsx
 #: src/features/live-tv/live-reminders.tsx
 msgid "Watch"
 msgstr "Παρακολούθηση"
@@ -7384,7 +7245,6 @@ msgid "Yellow"
 msgstr "Κίτρινο"
 
 #: src/app/live-tv/page.tsx
-#: src/app/sports/page.tsx
 msgid "Yesterday"
 msgstr "Χθες"
 

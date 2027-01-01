@@ -22,7 +22,6 @@ import { FavouritesPage } from './app/favourites/page';
 import { CalendarPage } from './app/calendar/page';
 import { LiveTvPage } from './app/live-tv/page';
 import { OrganizeChannelsPage } from './app/live-tv/organize';
-import { SportsGamePage, SportsPage } from './app/sports/page';
 import { SearchPage } from './app/search/page';
 import { ItemPage } from './app/item/page';
 import { PersonPage } from './app/person/page';
@@ -105,33 +104,6 @@ const organizeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/live/organize',
   staticData: { page: () => <OrganizeChannelsPage /> },
-});
-
-const sportsRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: '/sports',
-  validateSearch: (search: Record<string, unknown>) => ({
-    day: search.day == null ? undefined : String(search.day),
-    filter: search.filter == null ? undefined : String(search.filter),
-  }),
-  staticData: {
-    page: ({ search }) => (
-      <SportsPage day={search.day} filter={search.filter} />
-    ),
-  },
-});
-
-const sportsGameRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: '/sports/$programId',
-  validateSearch: (search: Record<string, unknown>) => ({
-    channel: search.channel == null ? undefined : String(search.channel),
-  }),
-  staticData: {
-    page: ({ params, search }) => (
-      <SportsGamePage programId={params.programId} channelId={search.channel} />
-    ),
-  },
 });
 
 const calendarRoute = createRoute({
@@ -324,8 +296,6 @@ const routeTree = rootRoute.addChildren([
     favouritesRoute,
     liveRoute,
     organizeRoute,
-    sportsRoute,
-    sportsGameRoute,
     calendarRoute,
     settingsRoute,
     searchRoute,

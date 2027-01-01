@@ -38,7 +38,6 @@ import {
 } from '../../middlewares/auth.js';
 import { resolveUuidAliasForUserApi } from '../../middlewares/alias.js';
 import { forgetConfig } from '../../utils/loaded-config.js';
-import { rebuildSportsGuidesForUser } from '../jellyfin/sports-guide.js';
 import { createResponse } from '../../utils/responses.js';
 import {
   parseBasicAuthHeader,
@@ -282,7 +281,6 @@ router.put('/', async (req, res, next) => {
     injectAccessKey(req, config);
     const updatedUser = await UserRepository.updateUser(uuid, password, config);
     await forgetConfig(uuid);
-    void rebuildSportsGuidesForUser(uuid);
     syncTrackersAfterSave(req, uuid, password);
     res.status(200).json(
       createResponse({
