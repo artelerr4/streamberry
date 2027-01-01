@@ -5,7 +5,10 @@ import { storedMap } from '@/lib/storage';
 
 import type { SubtitleLine } from './cues';
 
-export const SUBTITLE_DELAY_LIMIT_MS = 600_000;
+export { AUTO_SYNC_LIMIT_MS, loadedDelayMs } from './delay-limit';
+import { SUBTITLE_DELAY_LIMIT_MS } from './delay-limit';
+
+export { SUBTITLE_DELAY_LIMIT_MS };
 export const SUBTITLE_DELAY_STEP_MS = 100;
 /** Pressing on hearing a line comes this late, on average. */
 const REACTION_MS = 300;
@@ -99,6 +102,15 @@ const delays = storedMap<SavedDelay>(
 );
 /** One delay for all of a version's subtitles, which one without its own starts from. */
 const versionDelays = storedMap<number>('aiostreams-web-subtitle-delays', 200);
+
+/** The delay stored for this subtitle, or none when it only inherits the version's. */
+export function ownSubtitleDelay(
+  sourceId: string | null | undefined,
+  track: string | null
+): SavedDelay | undefined {
+  if (!sourceId || !track) return undefined;
+  return delays.get(`${sourceId}|${track}`);
+}
 
 export function savedSubtitleDelay(
   sourceId: string | null | undefined,

@@ -7,10 +7,12 @@ import {
   subtitleExtension,
 } from '@/lib/subtitles/cues';
 import {
+  AUTO_SYNC_LIMIT_MS,
   clampDelay,
+  loadedDelayMs,
+  ownSubtitleDelay,
   savedSubtitleDelay,
   saveSubtitleDelay,
-  SUBTITLE_DELAY_LIMIT_MS,
 } from '@/lib/subtitles/delay';
 import { useLatest } from '@/hooks/use-latest';
 import type {
@@ -149,7 +151,12 @@ export function useSubtitleTiming({
 
   React.useEffect(() => {
     if (!shown || !engine.setSubtitleDelay) return;
-    const ms = savedSubtitleDelay(sourceId, delayKey(tracks, shown))?.ms ?? 0;
+    const key = delayKey(tracks, shown);
+    const own = ownSubtitleDelay(sourceId, key);
+    // A stored automatic delay past the sync limit is left unused. Hand-set and version delays stay.
+    const ms = own
+      ? loadedDelayMs(own)
+      : (savedSubtitleDelay(sourceId, key)?.ms ?? 0);
     if (ms === live.current.subtitleDelayMs) return;
     engine.setSubtitleDelay(ms);
     patch({ subtitleDelayMs: ms });
@@ -219,6 +226,8 @@ export function useSubtitleTiming({
           });
         return;
       }
+      if (Math.abs(result.delayMs) > AUTO_SYNC_LIMIT_MS)
+        return report({ asked, failed: 'unmatched' });
       const ms = clampDelay(result.delayMs);
       const movedMs = ms - live.current.subtitleDelayMs;
       saveSubtitleDelay(sourceId, key, { ms });
@@ -236,7 +245,7 @@ export function useSubtitleTiming({
         if (!cues.length) return report({ asked, failed: 'unmatched' });
         const sync = new SubtitleSync(
           cues,
-          SUBTITLE_DELAY_LIMIT_MS,
+          AUTO_SYNC_LIMIT_MS,
           () => playhead.positionMs,
           asked
         );
