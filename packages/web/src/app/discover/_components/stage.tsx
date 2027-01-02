@@ -18,6 +18,7 @@ import {
   cardImages,
   cardShape,
   collectionHeroImage,
+  collectionHeroLayout,
 } from '@/lib/artwork/urls';
 import { duration, itemTitle, ticksToMs } from '@/lib/format';
 import { href, itemPath, navigate } from '@/lib/paths';
@@ -111,7 +112,12 @@ function HeroArt({
   const [shownFit, setShownFit] = React.useState(fit);
   const [prev, setPrev] = React.useState<string | null>(null);
   React.useEffect(() => {
-    if (!src) return;
+    if (!src) {
+      setPrev(null);
+      setShown(null);
+      setShownFit('cover');
+      return;
+    }
     if (src === shown) {
       if (fit !== shownFit) setShownFit(fit);
       return;
@@ -120,12 +126,41 @@ function HeroArt({
     setShown(src);
     setShownFit(fit);
   }, [src, shown, fit, shownFit]);
-  const contain = shownFit === 'contain';
+  const [artRatio, setArtRatio] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    setArtRatio(null);
+    if (!shown) return;
+    let cancelled = false;
+    const image = new Image();
+    image.onload = () => {
+      if (!cancelled && image.naturalHeight)
+        setArtRatio(image.naturalWidth / image.naturalHeight);
+    };
+    image.src = shown;
+    return () => {
+      cancelled = true;
+    };
+  }, [shown]);
+  const layout = !item
+    ? 'cover'
+    : item.Type === 'BoxSet'
+      ? collectionHeroLayout(item, artRatio)
+      : shownFit === 'contain'
+        ? 'logo'
+        : 'cover';
+  const contain = layout !== 'cover';
   return (
     <div
       data-ui="discover-hero-art"
       data-fit={shownFit}
-      className="absolute inset-0 overflow-hidden bg-[#09090b]"
+      data-layout={layout}
+      className={
+        layout === 'banner'
+          ? 'relative w-full overflow-hidden bg-[#09090b]'
+          : layout === 'logo'
+            ? 'relative flex min-h-[11.5rem] w-full items-center justify-center overflow-hidden bg-[#09090b] px-8 pb-3 pt-[max(2.25rem,calc(env(safe-area-inset-top)+1rem))]'
+            : 'absolute inset-0 overflow-hidden bg-[#09090b]'
+      }
     >
       {shown && contain && (
         <img
@@ -147,11 +182,16 @@ function HeroArt({
           src={shown}
           alt=""
           className={
-            contain
-              ? 'absolute inset-x-0 top-0 h-[calc(100%-7.5rem)] w-full object-contain animate-[discover-fade_500ms_ease]'
-              : 'absolute inset-0 h-full w-full object-cover animate-[discover-fade_500ms_ease]'
+            layout === 'banner'
+              ? 'relative z-[1] block h-auto w-full object-cover animate-[discover-fade_500ms_ease]'
+              : layout === 'logo'
+                ? 'relative z-[1] max-h-36 max-w-[min(20rem,78%)] object-contain animate-[discover-fade_500ms_ease]'
+                : 'absolute inset-0 h-full w-full object-cover animate-[discover-fade_500ms_ease]'
           }
         />
+      )}
+      {layout !== 'cover' && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-16 bg-[linear-gradient(to_top,#09090b,transparent)]" />
       )}
     </div>
   );
@@ -323,6 +363,30 @@ const DiscoverPoster = React.memo(function DiscoverPoster({
 }) {
   const shape = item.Type === 'BoxSet' ? cardShape(item) : 'poster';
   const wide = shape === 'landscape';
+  const sources = cardImages(client, item, wide ? 'landscape' : shape, {
+    maxWidth: 320,
+  });
+  const [imageRatio, setImageRatio] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    const src = sources[0];
+    setImageRatio(null);
+    if (!src) return;
+    let cancelled = false;
+    const image = new Image();
+    image.onload = () => {
+      if (!cancelled && image.naturalHeight)
+        setImageRatio(image.naturalWidth / image.naturalHeight);
+    };
+    image.src = src;
+    return () => {
+      cancelled = true;
+    };
+  }, [sources[0]]);
+  const logoTile =
+    !!showTitle &&
+    wide &&
+    item.Type === 'BoxSet' &&
+    (imageRatio ?? item.PrimaryImageAspectRatio ?? 1) < 1.15;
   const square = shape === 'square';
   const frame = wide
     ? 'aspect-video'
@@ -370,7 +434,11 @@ const DiscoverPoster = React.memo(function DiscoverPoster({
             alt={item.Name ?? ''}
             className={cn(
               'group-hover/poster:scale-[1.04] group-focus-visible/poster:scale-[1.04]',
-              item.Type === 'BoxSet' && 'object-contain'
+              logoTile
+                ? 'object-contain p-3'
+                : showTitle && wide && item.Type === 'BoxSet'
+                  ? 'object-cover'
+                  : item.Type === 'BoxSet' && 'object-contain'
             )}
           />
         </div>
@@ -393,6 +461,7 @@ function Pickers({
   current,
   onKind,
   extra,
+  phone,
 }: {
   catalogName: string;
   catalogSections: MenuSection<string>[];
@@ -402,12 +471,17 @@ function Pickers({
   current: Kind;
   onKind(kind: Kind): void;
   extra?: React.ReactNode;
+  phone?: boolean;
 }) {
   return (
     <div
       data-ui="discover-pickers"
       data-nav-group
-      className="-m-1.5 flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto p-1.5"
+      className={
+        phone
+          ? 'flex min-w-0 flex-wrap items-center gap-2 py-0.5'
+          : '-m-1.5 flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+      }
     >
       {catalogSections.some((s) => s.options.length) && (
         <FilterChip
@@ -417,7 +491,11 @@ function Pickers({
           sections={catalogSections}
           value={viewId}
           onChange={onCatalog}
-          className="h-9 shrink-0 justify-between rounded-full px-3 text-sm"
+          className={
+            phone
+              ? 'h-9 max-w-[min(15rem,58vw)] min-w-0 overflow-hidden justify-between rounded-full px-3 text-sm'
+              : 'h-9 shrink-0 justify-between rounded-full px-3 text-sm'
+          }
         />
       )}
       {kinds.length > 1 && (
@@ -443,6 +521,55 @@ function Pickers({
 
 const SEEK_EXTRA_PAGES = 3;
 const SEEK_MS = 1000;
+
+function PhoneCollectionHero({
+  hero,
+  client,
+}: {
+  hero: BaseItemDto | undefined;
+  client: JellyfinClient;
+}) {
+  const [artRatio, setArtRatio] = React.useState<number | null>(null);
+  const art =
+    hero?.Type === 'BoxSet'
+      ? collectionHeroImage(client, hero, { maxWidth: 1280 })
+      : null;
+  React.useEffect(() => {
+    setArtRatio(null);
+    if (!art?.src) return;
+    let cancelled = false;
+    const image = new Image();
+    image.onload = () => {
+      if (!cancelled && image.naturalHeight)
+        setArtRatio(image.naturalWidth / image.naturalHeight);
+    };
+    image.src = art.src;
+    return () => {
+      cancelled = true;
+    };
+  }, [art?.src]);
+  const layout =
+    hero?.Type === 'BoxSet' ? collectionHeroLayout(hero, artRatio) : 'cover';
+  if (layout === 'cover') {
+    return (
+      <section className="relative flex min-h-[13.5rem] flex-col justify-end overflow-hidden">
+        <HeroArt item={hero} client={client} />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,#09090b_0%,rgba(9,9,11,0.45)_42%,transparent_72%)]" />
+        <div className="relative px-4 pb-4 pt-16">
+          <HeroCopy item={hero} compact />
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section className="relative overflow-hidden">
+      <HeroArt item={hero} client={client} />
+      <div className="px-4 pb-4 pt-3">
+        <HeroCopy item={hero} compact />
+      </div>
+    </section>
+  );
+}
 
 export function DiscoverStage({
   grid,
@@ -615,7 +742,8 @@ export function DiscoverStage({
   const pageItems = tvPageSlice(items, page, pageSize);
   const rowAspect = pageItems.reduce((aspect, item) => {
     const shape = item.Type === 'BoxSet' ? cardShape(item) : 'poster';
-    const next = shape === 'landscape' ? 16 / 9 : shape === 'square' ? 1 : 2 / 3;
+    const next =
+      shape === 'landscape' ? 16 / 9 : shape === 'square' ? 1 : 2 / 3;
     return Math.min(aspect, next);
   }, 16 / 9);
   React.useLayoutEffect(() => {
@@ -808,6 +936,7 @@ export function DiscoverStage({
       current={current}
       onKind={onKind}
       extra={extra}
+      phone={phone}
     />
   );
 
@@ -1172,15 +1301,9 @@ export function DiscoverStage({
       data-ui="discover-stage"
       data-layout="phone"
       data-discover-skin={skin}
-      className="relative min-h-[100dvh] bg-[var(--background,#09090b)] pb-[calc(var(--nav-bar)+1rem)]"
+      className="relative min-h-[100dvh] bg-[var(--background,#09090b)] pb-[calc(var(--nav-bar)+2.75rem)]"
     >
-      <section className="relative h-[min(36rem,74svh)] overflow-hidden">
-        <HeroArt item={hero} client={client} />
-        <div className="absolute inset-0 bg-[linear-gradient(to_top,#09090b_0%,rgba(9,9,11,0.55)_38%,transparent_70%)]" />
-        <div className="absolute inset-x-0 bottom-0 px-4 pb-5 pt-16">
-          <HeroCopy item={hero} compact />
-        </div>
-      </section>
+      <PhoneCollectionHero hero={hero} client={client} />
       <div
         data-ui="discover-sticky"
         className="sticky top-0 z-10 border-b border-white/5 bg-[#09090b]/92 px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur-md"

@@ -2,9 +2,12 @@ import { tvLayout } from '@/lib/device';
 import { currentHost } from '@/lib/hosts';
 import type { JellyfinClient } from '@/lib/jellyfin/client';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
-import { collectionHeroFit } from './collection-hero-fit';
+import {
+  collectionHeroFit,
+  collectionHeroLayout,
+} from './collection-hero-fit';
 
-export { collectionHeroFit };
+export { collectionHeroFit, collectionHeroLayout };
 
 /** `maxWidth` is the widest the image is drawn at, in CSS pixels. */
 type Size = { maxWidth?: number };

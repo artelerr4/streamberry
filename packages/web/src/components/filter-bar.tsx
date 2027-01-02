@@ -71,7 +71,7 @@ export function FilterChip<T>({
   const face = (turned: boolean) => (
     <>
       {!bare && <span className="text-[--muted]">{label}</span>}
-      <span className="min-w-0 truncate">{shown}</span>
+      <span className="min-w-0 flex-1 truncate text-start">{shown}</span>
       <LuChevronDown
         className={cn(
           'size-4 flex-none text-[--muted] transition-transform duration-300',
