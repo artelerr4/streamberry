@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { VideoFrame } from '@/lib/playback/engine';
 import {
+  clipFrameToView,
+  frameOffscreen,
   playerFrameMessage,
   trailerViewportWidth,
   unzoomAppFrame,
@@ -76,6 +78,54 @@ describe('Thiatro hero trailer frame', () => {
     );
     expect(preview).toContain('max-w-none');
     expect(preview).toContain('data-ui="trailer-preview-video"');
+  });
+
+  it('clips a hero trailer to the viewport as the page scrolls', () => {
+    const hero = { x: 0, y: 0, width: 390, height: 464 };
+    const view = { x: 0, y: 0, width: 390, height: 844 };
+    expect(clipFrameToView(hero, view)).toEqual(hero);
+
+    // Mid-scroll: the hero has moved up, so only its remaining band shows.
+    const scrolled = { x: 0, y: -200, width: 390, height: 464 };
+    expect(clipFrameToView(scrolled, view)).toEqual({
+      x: 0,
+      y: 0,
+      width: 390,
+      height: 264,
+    });
+
+    // Fully offscreen: nothing of the hole is left, so the picture hides.
+    const gone = { x: 0, y: -500, width: 390, height: 464 };
+    const clipped = clipFrameToView(gone, view);
+    expect(clipped.height).toBe(0);
+    expect(frameOffscreen(clipped)).toBe(true);
+  });
+
+  it('keeps a following hero trailer sending clipped frames after scroll', () => {
+    const preview = readFileSync(
+      join(here, '../../../../features/trailers/preview.tsx'),
+      'utf8'
+    );
+    expect(preview).toContain('clipFrameToView');
+    expect(preview).toContain('follow');
+    const item = readFileSync(
+      join(here, '../../../../app/item/_components/trailer.tsx'),
+      'utf8'
+    );
+    expect(item).toContain('follow');
+    expect(item).not.toContain('fixed inset-0 -z-[4]');
+  });
+
+  it('keeps the title wash painted on see-through app pages', () => {
+    const css = readFileSync(
+      join(here, '../../../../styles/title-page.css'),
+      'utf8'
+    );
+    expect(css).toContain(
+      'html.see-through[data-title-tint]:not(.playing):not([data-title-slide])'
+    );
+    expect(css).toContain("[data-ui='page-background']");
+    expect(css).toContain('display: block !important');
   });
 
   it('keeps Android MiniPlayer sizing from viewportWidth', () => {

@@ -69,6 +69,13 @@ html[data-title-tint]:not(.playing):not([data-title-slide])
   transition: background-color 600ms ease;
 }
 
+/* Apps hide the page background so a full-window player can show through.
+   Title pages still paint the wash there; a trailer only cuts a hole in it. */
+html.see-through[data-title-tint]:not(.playing):not([data-title-slide])
+  [data-ui='page-background'] {
+  display: block !important;
+}
+
 /* Heavily blurred, darkened artwork: the colour field behind Cast and below. */
 html[data-title-tint]:not(.playing):not([data-title-slide])
   [data-ui='page-background']::before,
