@@ -118,6 +118,28 @@ export function rimPull(
   return depth * slope ** falloff;
 }
 
+/**
+ * Rim bend that stays one-to-one. A pull that drops faster than the pixel
+ * under it folds a hard edge into a dark notch, which shows up on a phone
+ * pill where a poster gap crosses the cap. The bevel uses the shape's short
+ * side so the ramp stays gradual, and the depth is capped so the steepest
+ * step stays below one pixel.
+ */
+export function lensProfile(
+  shape: LensShape,
+  depth: number = GLASS_OPTICS.depth
+): { bevel: number; depth: number } {
+  const half = Math.min(shape.width, shape.height) / 2;
+  // Phone bars are short, so the ramp uses the half-size, capped so a tall
+  // panel still keeps the bend on the rim.
+  const bevel = Math.min(
+    half,
+    Math.max(GLASS_OPTICS.bevel, Math.min(half, 32))
+  );
+  const depthCap = (bevel * 0.9) / GLASS_OPTICS.falloff;
+  return { bevel, depth: Math.min(depth, depthCap) };
+}
+
 export function lensKey(
   shape: LensShape,
   samples: number,
@@ -139,7 +161,8 @@ export function displacementAt(
   const sd = roundedRectSdf(px, py, halfW, halfH, shape.radius);
   if (sd > 0) return [0, 0];
   const [nx, ny] = roundedRectNormal(px, py, halfW, halfH, shape.radius);
-  const pull = rimPull(-sd, GLASS_OPTICS.bevel, depth);
+  const profile = lensProfile(shape, depth);
+  const pull = rimPull(-sd, profile.bevel, profile.depth);
   return [-nx * pull, -ny * pull];
 }
 

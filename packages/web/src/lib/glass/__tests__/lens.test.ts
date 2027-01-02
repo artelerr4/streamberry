@@ -3,6 +3,7 @@ import {
   GLASS_OPTICS,
   displacementAt,
   lensBytes,
+  lensProfile,
   lensSamples,
   rimPull,
   roundedRectSdf,
@@ -37,6 +38,23 @@ describe('liquid glass lens', () => {
     const [cx, cy] = displacementAt(160, 28, pill);
     expect(cx).toBeCloseTo(0);
     expect(cy).toBeCloseTo(0);
+  });
+
+  it('keeps a phone pill warp one-to-one along the rim', () => {
+    const phone = { width: 292, height: 65, radius: 32.5 };
+    const profile = lensProfile(phone);
+    expect(profile.bevel).toBeGreaterThan(GLASS_OPTICS.bevel);
+    expect(profile.depth).toBeLessThan(GLASS_OPTICS.depth);
+    expect(
+      (profile.depth * GLASS_OPTICS.falloff) / profile.bevel
+    ).toBeLessThanOrEqual(0.9);
+    let previous = -Infinity;
+    for (let x = 0.5; x < phone.width; x += 0.5) {
+      const [dx] = displacementAt(x, phone.height / 2, phone);
+      const source = x + dx;
+      expect(source).toBeGreaterThan(previous);
+      previous = source;
+    }
   });
 
   it('draws one lens sample per device pixel so a rim edge stays smooth', () => {
