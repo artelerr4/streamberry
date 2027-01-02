@@ -33,6 +33,8 @@ import {
   type ActionGroup,
   type Direction,
 } from '@/lib/input';
+import { coalesceTvMoves, queueTvMove } from '@/lib/input/coalesce';
+import { moveBy } from '@/lib/input/focus';
 import { navigate, to } from '@/lib/paths';
 import { settings, useSetting } from '@/lib/settings';
 import { KeyCaps } from '@/components/key-caps';
@@ -81,8 +83,8 @@ function towardNavigation(): boolean {
  * A TV's web view moves focus by its own rules on an arrow the page leaves, so
  * a TV keeps them all, scrolling a step where nothing lies that way.
  */
-function step(dir: Direction): boolean {
-  if (move(dir)) return true;
+function applyStep(dir: Direction, steps = 1, burst = false): boolean {
+  if (steps > 1 ? moveBy(dir, steps, burst) : move(dir, burst)) return true;
   if (!currentHost().tv && !tvLayout()) return false;
   // Scroll first: a failed Down at the end of a list must not skip to the bar
   // while the page can still move.
@@ -91,6 +93,11 @@ function step(dir: Direction): boolean {
   // column still opens the side menu when TV layout is off or a rail overlaps.
   if (currentHost().tv && !dialogOpen() && focusNavToward(dir)) return true;
   return true;
+}
+
+function step(dir: Direction): boolean {
+  if (coalesceTvMoves()) return queueTvMove(dir, applyStep);
+  return applyStep(dir);
 }
 
 /** Keys, the wheel and gamepads, and what they do on every screen. */

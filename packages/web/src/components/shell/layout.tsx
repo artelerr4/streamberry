@@ -50,7 +50,8 @@ import {
 import { askGpuAdapter, playsWithWebGpu } from '@/lib/playback/player-choice';
 import { warmWebGpu } from '@/lib/playback/webgpu';
 import { settings, useSetting } from '@/lib/settings';
-import { useAction } from '@/lib/input';
+import { useAction, usingKeys } from '@/lib/input';
+import { navSelecting } from '@/lib/input/selecting';
 import { VersionPickerProvider } from '@/features/versions/version-picker';
 import { RemoteTarget } from '@/features/remote/remote-target';
 import { RemoteSheet } from '@/features/remote/remote-sheet';
@@ -138,7 +139,15 @@ function useWebGpuWarmUp() {
 const WARM_UP_AFTER_MS = 10_000;
 
 // A page takes the keys only from nothing focused, and a field's keyboard would stay up.
-const go = (path: string) => () => {
+const go = (path: string) => (e?: { detail?: number }) => {
+  // A TV remote moving onto a tab must not open that page; Select does.
+  if (
+    (currentHost().tv || tvLayout()) &&
+    usingKeys() &&
+    !navSelecting() &&
+    (e?.detail ?? 0) === 0
+  )
+    return;
   (document.activeElement as HTMLElement | null)?.blur();
   navigate(path);
 };

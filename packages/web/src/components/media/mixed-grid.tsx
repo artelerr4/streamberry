@@ -44,6 +44,7 @@ export function MixedGrid({
             first={i < FIRST_DRAWN}
             height={height}
             estimate={landscape ? 'aspect-video' : 'aspect-[2/3]'}
+            data-nav-index={i}
             {...fadeIn(i)}
           >
             <ItemMenu item={child}>

@@ -1,7 +1,9 @@
 import { drift, glideBy, glideTo, headedTo } from './glide';
 import { noteMove } from './pace';
 import { tvLayout } from '@/lib/device';
+import { pageRtl } from '@/lib/direction';
 import { atNavEdge, navSide, navigationBack } from './nav-back';
+import { withNavSelect } from './selecting';
 
 export { atNavEdge, navSide, navigationBack };
 
@@ -192,7 +194,7 @@ export function canFocus(
   rect = el.getBoundingClientRect()
 ): boolean {
   if (ruledOut(el) || !rect.width || !rect.height) return false;
-  const style = getComputedStyle(el);
+  const style = styleOf(el);
   return style.visibility !== 'hidden' && style.pointerEvents !== 'none';
 }
 
@@ -271,7 +273,7 @@ function clippedAway(group: Element, r: DOMRect, from?: Element): boolean {
       up && up !== document.body;
       up = up.parentElement
     )
-      if (/auto|scroll|hidden/.test(getComputedStyle(up).overflowY)) {
+      if (/auto|scroll|hidden/.test(styleOf(up).overflowY)) {
         clip = up;
         break;
       }
@@ -355,7 +357,7 @@ function shownRect(from: HTMLElement): DOMRect {
     box && box !== document.body;
     box = box.parentElement
   ) {
-    if (!/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
+    if (!/auto|scroll/.test(styleOf(box).overflowY)) continue;
     const view = box.getBoundingClientRect();
     if (r.bottom <= view.top)
       return new DOMRect(r.x, view.top - r.height, r.width, r.height);
@@ -372,7 +374,7 @@ function scrollerToward(from: HTMLElement, dir: Direction): Element | null {
     box && box !== document.body;
     box = box.parentElement
   ) {
-    if (!/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
+    if (!/auto|scroll/.test(styleOf(box).overflowY)) continue;
     const [, top] = headedTo(box);
     if (dir === 'up' ? top > 0 : top + box.clientHeight < box.scrollHeight - 1)
       return box;
@@ -635,6 +637,175 @@ function wrapped(from: HTMLElement, dir: Direction): HTMLElement | null {
 const GROUP = '[data-nav-group]';
 const lastIn = new WeakMap<Element, HTMLElement>();
 
+/** How many cells sit on the grid's first row. */
+export function gridColumns(grid: Element): number {
+  const cells = [...grid.children] as HTMLElement[];
+  if (cells.length < 2) return Math.max(1, cells.length);
+  const top = cells[0].getBoundingClientRect().top;
+  let cols = 1;
+  for (let i = 1; i < cells.length; i++) {
+    if (Math.abs(cells[i].getBoundingClientRect().top - top) > 2) break;
+    cols++;
+  }
+  if (cols === cells.length) {
+    const tpl = styleOf(grid).gridTemplateColumns;
+    const n = tpl.split(' ').filter((part) => part && part !== 'none').length;
+    if (n > 1) return n;
+  }
+  return cols;
+}
+
+function cellOf(from: HTMLElement, grid: Element): Element | null {
+  let cell: Element | null = from;
+  while (cell && cell.parentElement !== grid) cell = cell.parentElement;
+  return cell;
+}
+
+function focusableIn(cell: Element): HTMLElement | null {
+  if (
+    cell instanceof HTMLElement &&
+    cell.matches(FOCUSABLE) &&
+    !ruledOut(cell) &&
+    canFocus(cell)
+  )
+    return cell;
+  for (const el of cell.querySelectorAll<HTMLElement>(FOCUSABLE)) {
+    if (!ruledOut(el) && canFocus(el)) return el;
+  }
+  return null;
+}
+
+function cardsOf(row: Element): HTMLElement[] {
+  return [...row.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (el) => !ruledOut(el)
+  );
+}
+
+/** Visual slots in a row, including placeholders that hold a card's place. */
+function slidesOf(row: Element): HTMLElement[] {
+  const slides = [
+    ...row.querySelectorAll<HTMLElement>('[data-ui=media-row-item]'),
+  ];
+  return slides.length ? slides : cardsOf(row);
+}
+
+function slotIndex(slots: HTMLElement[], from: HTMLElement): number {
+  const direct = slots.indexOf(from);
+  if (direct >= 0) return direct;
+  return slots.findIndex((el) => el.contains(from) || from.contains(el));
+}
+
+function focusableSlot(slot: HTMLElement): HTMLElement | null {
+  if (slot.matches(FOCUSABLE) && !ruledOut(slot) && canFocus(slot)) return slot;
+  return focusableIn(slot);
+}
+
+/** +1 toward the next DOM sibling in LTR; RTL rows run the other way. */
+function inlineDelta(dir: 'left' | 'right'): number {
+  const onward = pageRtl() ? 'left' : 'right';
+  return dir === onward ? 1 : -1;
+}
+
+/** Adjacent collection-grid item by index, or null at the grid's edge. */
+export function gridNeighbor(
+  from: HTMLElement,
+  dir: Direction,
+  steps = 1
+): HTMLElement | null {
+  const grid = from.closest('[data-nav-wrap]');
+  if (!grid) return null;
+  const cells = [...grid.children];
+  const cell = cellOf(from, grid);
+  let at = cell ? cells.indexOf(cell) : -1;
+  if (at < 0) return null;
+  const cols = gridColumns(grid);
+  const delta =
+    dir === 'right' || dir === 'left'
+      ? inlineDelta(dir)
+      : dir === 'down'
+        ? cols
+        : -cols;
+  let last: HTMLElement | null = from;
+  for (let i = 0; i < steps; i++) {
+    const next = at + delta;
+    if (next < 0 || next >= cells.length) return i === 0 ? null : last;
+    if (dir === 'left' || dir === 'right') {
+      const row = Math.floor(at / cols);
+      if (Math.floor(next / cols) !== row) return i === 0 ? null : last;
+    }
+    const el = focusableIn(cells[next]);
+    if (!el) return i === 0 ? null : last;
+    at = next;
+    last = el;
+  }
+  return last;
+}
+
+function pageRows(from: HTMLElement): Element[] {
+  const page = from.closest('[data-page]') ?? document.body;
+  return [...page.querySelectorAll<HTMLElement>(`${GROUP} [data-nav-row]`)]
+    .map((row) => row.closest(GROUP))
+    .filter((group): group is Element => !!group);
+}
+
+/** Adjacent home-row card by index, or null at the page's first or last row. */
+export function rowNeighbor(
+  from: HTMLElement,
+  dir: Direction,
+  steps = 1
+): HTMLElement | null {
+  if (dir === 'left' || dir === 'right') {
+    const row = from.closest('[data-nav-row]');
+    if (!row) return null;
+    const slots = slidesOf(row);
+    let at = slotIndex(slots, from);
+    if (at < 0) return null;
+    const delta = inlineDelta(dir);
+    let last: HTMLElement | null = from;
+    for (let i = 0; i < steps; i++) {
+      const next = at + delta;
+      if (next < 0 || next >= slots.length) return i === 0 ? null : last;
+      const el = focusableSlot(slots[next]);
+      if (!el) return i === 0 ? null : last;
+      at = next;
+      last = el;
+    }
+    return last;
+  }
+  const group = from.closest(GROUP);
+  if (!group) return null;
+  const rows = pageRows(from);
+  let gi = rows.indexOf(group);
+  if (gi < 0) return null;
+  const here = slidesOf(group.querySelector('[data-nav-row]') ?? group);
+  let col = slotIndex(here, from);
+  if (col < 0) col = 0;
+  const delta = dir === 'down' ? 1 : -1;
+  let last: HTMLElement | null = from;
+  for (let i = 0; i < steps; i++) {
+    const next = gi + delta;
+    if (next < 0 || next >= rows.length) return i === 0 ? null : last;
+    const slots = slidesOf(
+      rows[next].querySelector('[data-nav-row]') ?? rows[next]
+    );
+    const slot = slots[Math.min(col, slots.length - 1)];
+    const el = slot && focusableSlot(slot);
+    if (!el) return i === 0 ? null : last;
+    gi = next;
+    last = el;
+  }
+  return last;
+}
+
+/** Fast path: collection grid or home row, by index, without scanning the page. */
+export function indexedNeighbor(
+  from: HTMLElement,
+  dir: Direction,
+  steps = 1
+): HTMLElement | null {
+  return gridNeighbor(from, dir, steps) ?? rowNeighbor(from, dir, steps);
+}
+
 export function remember(el: Element): void {
   if (!(el instanceof HTMLElement)) return;
   for (let group = el.closest(GROUP); group;) {
@@ -646,6 +817,38 @@ export function remember(el: Element): void {
 /** Each ancestor's bar during one search, as candidates share most of theirs. */
 let bars: Map<Element, Element | null> | null = null;
 
+/** Computed styles read during one move or reveal, as a TV pays for each walk. */
+let styles: Map<Element, CSSStyleDeclaration> | null = null;
+
+function styleOf(el: Element): CSSStyleDeclaration {
+  if (!styles) return getComputedStyle(el);
+  let style = styles.get(el);
+  if (!style) styles.set(el, (style = getComputedStyle(el)));
+  return style;
+}
+
+function withStyles<T>(run: () => T): T {
+  const had = styles;
+  styles = had ?? new Map();
+  try {
+    return run();
+  } finally {
+    if (!had) styles = null;
+  }
+}
+
+/** A fixed or sticky bar, a pane, or the TV top bar laid over the page. */
+function isBar(box: Element): boolean {
+  if (box.hasAttribute('data-nav-pane')) return true;
+  const { position } = styleOf(box);
+  if (/fixed|sticky/.test(position)) return true;
+  return (
+    position === 'absolute' &&
+    (box.getAttribute('data-ui') === 'top-tabs' ||
+      box.getAttribute('data-nav-back') === 'up')
+  );
+}
+
 function barOf(el: Element): Element | null {
   const path: Element[] = [];
   let bar: Element | null = null;
@@ -656,16 +859,54 @@ function barOf(el: Element): Element | null {
       break;
     }
     path.push(box);
-    if (
-      box.hasAttribute('data-nav-pane') ||
-      /fixed|sticky/.test(getComputedStyle(box).position)
-    ) {
+    if (isBar(box)) {
       bar = box;
       break;
     }
   }
   for (const box of path) bars?.set(box, bar);
   return bar;
+}
+
+const tvNav = () =>
+  tvLayout() || document.documentElement.hasAttribute('data-tv');
+
+/** The TV top tabs only; corner menus also use `data-nav-back=up`. */
+const topBarOf = (el: Element) => el.closest('[data-ui=top-tabs]');
+
+/** First home row, collection grid row, or the hero / page header. */
+export function atTopEntry(el: HTMLElement): boolean {
+  if (el.closest('[data-nav-top]')) return true;
+  const grid = el.closest('[data-nav-wrap]');
+  if (grid) {
+    const cells = [...grid.children];
+    let cell: Element | null = el;
+    while (cell && cell.parentElement !== grid) cell = cell.parentElement;
+    const at = cell ? cells.indexOf(cell) : -1;
+    return at >= 0 && at < gridColumns(grid);
+  }
+  const group = el.closest(GROUP);
+  if (!group) return false;
+  const page = el.closest('[data-page]') ?? document.body;
+  const rows = [
+    ...page.querySelectorAll<HTMLElement>(`${GROUP} [data-nav-row]`),
+  ].map((row) => row.closest(GROUP));
+  return rows[0] === group;
+}
+
+/**
+ * The TV top bar takes a fresh Up from the first row or the hero. A coalesced
+ * burst stays on the page.
+ */
+export function mayEnterTopBar(
+  from: HTMLElement,
+  dir: Direction,
+  burst: boolean
+): boolean {
+  if (!tvNav()) return true;
+  if (dir !== 'up' || burst) return false;
+  if (topBarOf(from)) return true;
+  return atTopEntry(from);
 }
 
 const inView = (el: HTMLElement | DOMRect) => {
@@ -806,15 +1047,16 @@ function shownBox(el: HTMLElement): Element {
  * outermost comes into view, at the top of a `data-nav-snap` box; inside
  * `data-nav-top`, the page goes to its top.
  */
-function reveal(el: HTMLElement): void {
+function reveal(el: HTMLElement, restore = false): void {
   let rect = shownBox(el).getBoundingClientRect();
   // A dialog or bar stays put as the page behind it scrolls.
   let onBar = false;
   for (let box: HTMLElement | null = el; box; box = box.parentElement) {
     if (box === document.body || box === document.documentElement) break;
     // Style first, as few boxes scroll and each size read is a layout check.
-    const style = getComputedStyle(box);
-    if (style.position === 'fixed' || style.position === 'sticky') onBar = true;
+    const style = styleOf(box);
+    if (style.position === 'fixed' || style.position === 'sticky' || isBar(box))
+      onBar = true;
     if (box === el || box.hasAttribute('data-nav-self-scroll')) continue;
     const scrollsY =
       /auto|scroll/.test(style.overflowY) &&
@@ -857,14 +1099,16 @@ function reveal(el: HTMLElement): void {
   const page = document.documentElement;
   const [left, top] = headedTo(page);
   const [, drawn] = drift(page);
-  const dy = el.closest('[data-nav-top]')
-    ? -top
-    : shortfall(
-        { start: 0, end: innerHeight },
-        rect.top + drawn,
-        rect.bottom + drawn,
-        room
-      );
+  // Restoring lost focus never jumps the page to its top.
+  const dy =
+    !restore && el.closest('[data-nav-top]')
+      ? -top
+      : shortfall(
+          { start: 0, end: innerHeight },
+          rect.top + drawn,
+          rect.bottom + drawn,
+          room
+        );
   if (dy) glideTo(page, left, top + dy);
 }
 
@@ -879,7 +1123,7 @@ export function scrollStep(dir: 'up' | 'down'): boolean {
     box = box.parentElement
   ) {
     if (box.hasAttribute('data-nav-snap')) return false;
-    if (!/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
+    if (!/auto|scroll/.test(styleOf(box).overflowY)) continue;
     if (
       dy < 0
         ? box.scrollTop > 0
@@ -904,10 +1148,15 @@ export function scrollStep(dir: 'up' | 'down'): boolean {
   return false;
 }
 
-export function focusOn(el: HTMLElement): void {
+export function focusOn(
+  el: HTMLElement,
+  { restore = false }: { restore?: boolean } = {}
+): void {
   // Script focus after a click hides the ring, which a remote or gamepad needs.
-  el.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
-  reveal(el);
+  withStyles(() => {
+    el.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
+    reveal(el, restore);
+  });
 }
 
 let lastMove: { from: HTMLElement; to: HTMLElement; dir: Direction } | null =
@@ -925,11 +1174,97 @@ const backedInto = new WeakSet<Element>();
 /** Last control focused in the page, so Back from the navigation can return there. */
 let lastContent: HTMLElement | null = null;
 
+/** Where content focus last was, so a lost cell can be restored in its row or grid. */
+let lastSpot: {
+  group: Element | null;
+  grid: Element | null;
+  row: Element | null;
+  index: number;
+} | null = null;
+
+let hadContentFocus = false;
+
 function noteContent(el: HTMLElement): void {
   if (el.closest('[data-nav-back], [data-nav-exit]')) return;
   if (inOverlay(el)) return;
   lastContent = el;
+  hadContentFocus = true;
+  const grid = el.closest('[data-nav-wrap]');
+  const group = el.closest(GROUP);
+  const row = el.closest('[data-nav-row]');
+  let index = 0;
+  if (grid) {
+    const cell = cellOf(el, grid);
+    index = cell ? [...grid.children].indexOf(cell) : 0;
+  } else if (row) {
+    index = Math.max(0, slotIndex(slidesOf(row), el));
+  }
+  lastSpot = { group, grid, row, index };
 }
+
+/** Nearest remaining item to `from`, even when `from` sits past a shortened list. */
+function nearestIndex(
+  length: number,
+  from: number,
+  at: (i: number) => HTMLElement | null
+): HTMLElement | null {
+  const reach = Math.max(from + 1, length);
+  for (let d = 1; d <= reach; d++) {
+    for (const i of [from - d, from + d]) {
+      if (i < 0 || i >= length) continue;
+      const el = at(i);
+      if (el) return el;
+    }
+  }
+  return null;
+}
+
+/** Nearest cell in the last row or grid; never the page start. */
+export function restoreLost(root: Element = document.body): HTMLElement | null {
+  if (
+    lastContent?.isConnected &&
+    root.contains(lastContent) &&
+    canFocus(lastContent)
+  )
+    return lastContent;
+  const spot = lastSpot;
+  if (!spot) return lastContent?.isConnected ? lastContent : null;
+  const box = spot.grid ?? spot.row ?? spot.group;
+  if (box?.isConnected && root.contains(box)) {
+    if (spot.grid) {
+      const cells = [...spot.grid.children];
+      const cols = gridColumns(spot.grid);
+      const row = Math.floor(spot.index / cols);
+      const start = row * cols;
+      const end = Math.min(cells.length, start + cols);
+      const order = [
+        spot.index,
+        ...Array.from({ length: end - start }, (_, i) => start + i),
+      ];
+      for (const i of order) {
+        const el = cells[i] && focusableIn(cells[i]);
+        if (el) return el;
+      }
+      // Same row is empty: nearest remaining cell by index, never the first.
+      const near = nearestIndex(cells.length, spot.index, (i) =>
+        focusableIn(cells[i])
+      );
+      if (near) return near;
+    } else {
+      const slots = slidesOf(box);
+      const named = slots[spot.index] && focusableSlot(slots[spot.index]);
+      if (named) return named;
+      const near = nearestIndex(slots.length, spot.index, (i) =>
+        focusableSlot(slots[i])
+      );
+      if (near) return near;
+    }
+  }
+  if (lastContent?.isConnected && canFocus(lastContent)) return lastContent;
+  return null;
+}
+
+export const lostContentFocus = () => hadContentFocus;
 
 if (typeof document !== 'undefined') {
   document.addEventListener('focusin', (e) => {
@@ -984,8 +1319,69 @@ export function pageTop(): HTMLElement | null {
   return to && entry(to, from);
 }
 
+function land(
+  to: HTMLElement,
+  from: HTMLElement,
+  dir: Direction,
+  burst: boolean
+): boolean {
+  if (
+    tvNav() &&
+    topBarOf(to) &&
+    !topBarOf(from) &&
+    !mayEnterTopBar(from, dir, burst)
+  )
+    return false;
+  moveTo(to, dir);
+  return true;
+}
+
+/**
+ * Moves `steps` items along a grid or home row, then focuses and scrolls once.
+ * Falls back to one spatial move when the fast path does not apply.
+ */
+export function moveBy(dir: Direction, steps = 1, burst = false): boolean {
+  return withStyles(() => moveByNow(dir, steps, burst));
+}
+
+function moveByNow(dir: Direction, steps: number, burst: boolean): boolean {
+  noteMove();
+  const root = scope();
+  const from = document.activeElement;
+  if (
+    !(from instanceof HTMLElement) ||
+    from === document.body ||
+    from === root ||
+    !root.contains(from)
+  ) {
+    const restored = restoreLost(root);
+    if (restored) {
+      focusOn(restored, { restore: true });
+      return true;
+    }
+    const start = first(root);
+    if (start) focusOn(start, { restore: true });
+    return !!start;
+  }
+  if (tvNav()) {
+    const indexed = indexedNeighbor(from, dir, steps);
+    if (indexed && indexed !== from) return land(indexed, from, dir, burst);
+    if (indexed === from && steps > 0) {
+      // Already at the edge of the fast path; a burst stays put rather than
+      // spilling into the top bar.
+      if (burst && dir === 'up' && atTopEntry(from)) return true;
+    }
+  }
+  // Spatial search is the expensive path: one step a frame, never a burst of them.
+  return move(dir, burst);
+}
+
 /** Moves focus to the nearest thing that way; nothing focused starts at the first. */
-export function move(dir: Direction): boolean {
+export function move(dir: Direction, burst = false): boolean {
+  return withStyles(() => moveNow(dir, burst));
+}
+
+function moveNow(dir: Direction, burst: boolean): boolean {
   noteMove();
   const root = scope();
   const from = document.activeElement;
@@ -996,9 +1392,19 @@ export function move(dir: Direction): boolean {
     from === root ||
     !root.contains(from)
   ) {
+    const restored = restoreLost(root);
+    if (restored) {
+      focusOn(restored, { restore: true });
+      return true;
+    }
     const start = first(root);
-    if (start) focusOn(start);
+    if (start) focusOn(start, { restore: true });
     return !!start;
+  }
+  if (tvNav() && !from.closest('[data-nav-exit], [role=dialog], [role=menu]')) {
+    const indexed = indexedNeighbor(from, dir, 1);
+    if (indexed) return land(indexed, from, dir, burst);
+    if (burst && dir === 'up' && atTopEntry(from)) return true;
   }
   const exit = from.closest<HTMLElement>('[data-nav-exit]');
   const out = navSide(exit?.dataset.navExit) === dir;
@@ -1041,7 +1447,15 @@ export function move(dir: Direction): boolean {
     moveTo(start, dir);
     return true;
   }
-  moveTo(near === back ? near : entry(near, from), dir);
+  const dest = near === back ? near : entry(near, from);
+  if (
+    tvNav() &&
+    topBarOf(dest) &&
+    !topBarOf(from) &&
+    !mayEnterTopBar(from, dir, burst)
+  )
+    return false;
+  moveTo(dest, dir);
   return true;
 }
 
@@ -1124,6 +1538,8 @@ export function activate(key?: string): boolean {
   if (!(el instanceof HTMLElement) || el === document.body) return move('down');
   // A field types a space, and picks a list's highlighted option on Enter.
   key ??= isTextField(el) ? 'Enter' : ' ';
-  if (!sendKey(key, { quiet: true }).defaultPrevented) el.click();
+  withNavSelect(() => {
+    if (!sendKey(key, { quiet: true }).defaultPrevented) el.click();
+  });
   return true;
 }

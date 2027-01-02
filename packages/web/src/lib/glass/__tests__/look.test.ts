@@ -30,6 +30,11 @@ describe('glass look', () => {
     expect(resolveGlassLook('frosted', true, true)).toBe('frosted');
   });
 
+  it('stops the TV jank watcher after its sampling window', () => {
+    expect(lookSrc).toContain('frames >= 90');
+    expect(lookSrc).toContain('stopWatch = undefined');
+  });
+
   it('logs the resolved look, including the TV Frosted fallback', () => {
     expect(lookSrc).toContain("appLog('info', line, 'glass')");
     expect(lookSrc).toContain('tvFallback=');

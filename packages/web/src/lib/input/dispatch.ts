@@ -18,6 +18,7 @@ import {
 } from './focus';
 import { keyInput } from './keys';
 import { setRepeating } from './glide';
+import { flushTvMoves } from './coalesce';
 
 /** False passes the input on; a function a `Hold+` handler returns runs when the key is let go. */
 export type ActionHandler = (
@@ -137,6 +138,7 @@ export function dispatch(input: string, repeat = false): Outcome {
     return true;
   }
   const inDialog = dialogOpen();
+  if (!movesFocus(input)) flushTvMoves();
   setRepeating(repeat);
   try {
     return runHandlers(
