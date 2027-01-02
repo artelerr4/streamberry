@@ -132,7 +132,7 @@ export function HomePage() {
         );
   const sources =
     live === 'auto' || (!live.length && featured.length)
-      ? autoSources(onHome)
+      ? autoSources(phoneHome && homeViews.length ? homeViews : onHome)
       : live;
   const viewIds = sources
     .filter((s) => s.startsWith('view:'))
