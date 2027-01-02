@@ -810,11 +810,8 @@ html.see-through [data-ui='page-background'] {
    optical rim static so pressing a tab never resizes or repaints the map. */
 @media (max-width: 767px) {
   [data-phone-bar] {
-    padding-inline: max(
-      0.75rem,
-      env(safe-area-inset-left),
-      env(safe-area-inset-right)
-    );
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
   }
   [data-phone-bar] > div {
     align-items: center;
