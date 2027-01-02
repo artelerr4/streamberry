@@ -52,8 +52,11 @@ function useResolvedLook() {
  */
 export const GlassSurface = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(function GlassSurface({ className, style, children, ...props }, outer) {
+  React.HTMLAttributes<HTMLDivElement> & { sampleScale?: number }
+>(function GlassSurface(
+  { className, style, children, sampleScale, ...props },
+  outer
+) {
   const look = useResolvedLook();
   const optics = glassStyle(look);
   const liquid = optics.refract && canRefract && !tvGlassForcedFrosted();
@@ -89,7 +92,7 @@ export const GlassSurface = React.forwardRef<
     observer.observe(el);
     return () => observer.disconnect();
   }, [liquid]);
-  const samples = shape ? lensSamples(shape, undefined, tvLayout()) : 0;
+  const samples = shape ? lensSamples(shape, sampleScale, tvLayout()) : 0;
   const map =
     liquid && shape?.width && shape.height
       ? lensMap(shape, samples, optics.depth)

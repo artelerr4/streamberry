@@ -29,7 +29,7 @@ import {
 } from '@aiostreams/ui/app-layout';
 import { Sidebar, type SidebarItem } from '@aiostreams/ui/shared/sidebar';
 import { cn } from '@aiostreams/ui/core/styling';
-import { tvLayout, useTouchScreen } from '@/lib/device';
+import { androidPhone, tvLayout, useTouchScreen } from '@/lib/device';
 import { useSession } from '@/lib/jellyfin/session';
 import { useLiveTvShown } from '@/features/live-tv/live-tv';
 import { useCanSwitch } from '@/lib/profiles';
@@ -149,7 +149,9 @@ const go = (path: string) => (e?: { detail?: number }) => {
     (e?.detail ?? 0) === 0
   )
     return;
-  (document.activeElement as HTMLElement | null)?.blur();
+  // Let the search field take focus directly without dismissing the IME.
+  if (!androidPhone() || path !== to.search())
+    (document.activeElement as HTMLElement | null)?.blur();
   navigate(path);
 };
 

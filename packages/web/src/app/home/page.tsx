@@ -9,7 +9,7 @@ import { cn } from '@aiostreams/ui/core/styling';
 import { tvLayout } from '@/lib/device';
 import {
   hideBigScreenHomeRecommendations,
-  hidePhoneHomeRecommendations,
+  phoneHomeCatalogs,
   homeCatalogRows,
 } from './phone-home';
 import { BasedOnYouRow } from './based-on-you';
@@ -119,10 +119,10 @@ export function HomePage() {
   const genreRequired = useFeature('genreRequired');
   const onHome = genreRequired ? all.filter((v) => !needsGenre(v)) : all;
   const phoneHome = useMediaQuery('(max-width: 767px)') && !tvLayout();
-  const homeViews = homeCatalogRows(onHome);
-  const hideRecommendations =
-    hidePhoneHomeRecommendations(onHome, phoneHome) ||
-    hideBigScreenHomeRecommendations(phoneHome);
+  const homeViews = phoneHome
+    ? phoneHomeCatalogs(onHome)
+    : homeCatalogRows(onHome);
+  const hideRecommendations = hideBigScreenHomeRecommendations(phoneHome);
   // A removed catalog is skipped, and a list left without any is automatic.
   const live =
     featured === 'auto' || !views.data

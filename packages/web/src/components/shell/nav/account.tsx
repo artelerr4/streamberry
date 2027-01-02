@@ -99,7 +99,7 @@ export function AccountMenu({
   /** Pages listed above the account's actions. */
   places?: SidebarItem[];
   items: SidebarItem[];
-} & Pick<DropdownMenuProps, 'side' | 'align' | 'sideOffset'>) {
+} & Pick<DropdownMenuProps, 'side' | 'align' | 'sideOffset' | 'onOpenChange'>) {
   const { client, user } = useSession();
   const info = useServerInfo();
   return (
