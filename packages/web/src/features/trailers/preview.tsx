@@ -33,6 +33,7 @@ import {
   clipFrameToView,
   frameOffscreen,
   nativeTrailerHole,
+  seamTrailerHole,
 } from '@/lib/hosts/shell/trailer-frame';
 import { useWashShown } from '@/lib/artwork/background';
 import { PlayerControls } from '@/features/player/controls';
@@ -446,25 +447,24 @@ function PlayedPreview({
   // Drawn a pixel past the hole, so rounding never leaves a seam. Only the
   // hole: the app's video can't be clipped to it the way the page's own is, so
   // a 16:9 frame covering a wider spot would show past the spot's edges.
-  const placed = React.useMemo<VideoFrame | null>(
-    () =>
-      full
-        ? null
-        : {
-            x: nativeHole.x - 1,
-            y: nativeHole.y - 1,
-            width: nativeHole.width + 2,
-            height: nativeHole.height + 2,
-            draggable: false,
-            // Over the page only once it plays, as it shows black until then.
-            hidden: !over || !shown || offscreen,
-            animate: false,
-            radius: over ? radius : 0,
-            bottomRadius: over ? radius : 0,
-            subtitles: false,
-          },
-    [full, nativeHole, over, shown, radius, offscreen]
-  );
+  const placed = React.useMemo<VideoFrame | null>(() => {
+    const seam = seamTrailerHole(nativeHole, currentHost().name === 'tizen');
+    return full
+      ? null
+      : {
+          x: seam.x,
+          y: seam.y,
+          width: seam.width,
+          height: seam.height,
+          draggable: false,
+          // Over the page only once it plays, as it shows black until then.
+          hidden: !over || !shown || offscreen,
+          animate: false,
+          radius: over ? radius : 0,
+          bottomRadius: over ? radius : 0,
+          subtitles: false,
+        };
+  }, [full, nativeHole, over, shown, radius, offscreen]);
   const setFrame = useLatest(player.setFrame);
   React.useEffect(() => {
     if (host) setFrame.current?.(placed);

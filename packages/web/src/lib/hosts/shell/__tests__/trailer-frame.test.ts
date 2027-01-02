@@ -8,6 +8,7 @@ import {
   clipFrameToView,
   frameOffscreen,
   nativeTrailerHole,
+  seamTrailerHole,
   playerFrameMessage,
   trailerViewportWidth,
   unzoomAppFrame,
@@ -129,6 +130,23 @@ describe('Thiatro hero trailer frame', () => {
       expect(
         nativeTrailerHole(scrolled, { tizen: true, follow: false })
       ).toEqual(scrolled);
+      // The one-pixel seam must not push a top-edge Tizen frame negative again.
+      expect(
+        seamTrailerHole({ x: 0, y: 0, width: 390, height: 264 }, true)
+      ).toEqual({
+        x: 0,
+        y: 0,
+        width: 390,
+        height: 265,
+      });
+      expect(
+        seamTrailerHole({ x: 0, y: -200, width: 390, height: 464 }, false)
+      ).toEqual({
+        x: -1,
+        y: -201,
+        width: 392,
+        height: 466,
+      });
     } finally {
       Object.defineProperty(window, 'innerWidth', {
         configurable: true,
@@ -152,8 +170,7 @@ describe('Thiatro hero trailer frame', () => {
     // Android keeps the hero's size; Tizen gets the visible slice.
     expect(preview).toContain('nativeTrailerHole');
     expect(preview).toContain("currentHost().name === 'tizen'");
-    expect(preview).toContain('width: nativeHole.width + 2');
-    expect(preview).toContain('height: nativeHole.height + 2');
+    expect(preview).toContain('seamTrailerHole');
     const item = readFileSync(
       join(here, '../../../../app/item/_components/trailer.tsx'),
       'utf8'
