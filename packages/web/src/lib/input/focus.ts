@@ -1228,21 +1228,22 @@ export function restoreLost(root: Element = document.body): HTMLElement | null {
         const el = cells[i] && focusableIn(cells[i]);
         if (el) return el;
       }
-      for (const cell of cells) {
-        const el = focusableIn(cell);
-        if (el) return el;
+      // Same row is empty: nearest remaining cell by index, never the first.
+      for (let d = 1; d < cells.length; d++) {
+        for (const i of [spot.index - d, spot.index + d]) {
+          const el = cells[i] && focusableIn(cells[i]);
+          if (el) return el;
+        }
       }
     } else {
       const slots = slidesOf(box);
-      const slot =
-        slots[spot.index] ??
-        slots[Math.min(spot.index, slots.length - 1)] ??
-        slots[0];
-      const named = slot && focusableSlot(slot);
+      const named = slots[spot.index] && focusableSlot(slots[spot.index]);
       if (named) return named;
-      for (const item of slots) {
-        const el = focusableSlot(item);
-        if (el) return el;
+      for (let d = 1; d < slots.length; d++) {
+        for (const i of [spot.index - d, spot.index + d]) {
+          const el = slots[i] && focusableSlot(slots[i]);
+          if (el) return el;
+        }
       }
     }
   }

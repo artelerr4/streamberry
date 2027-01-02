@@ -229,6 +229,20 @@ describe('TV focus restore', () => {
     expect(document.activeElement?.closest('[data-nav-wrap]')).toBeTruthy();
   });
 
+  it('restores the nearest remaining grid cell, not the first', () => {
+    showGrid(6, 3);
+    const cell = document.getElementById('c8') as HTMLElement;
+    cell.focus();
+    cell.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    for (const id of ['c6', 'c7', 'c8', 'c9', 'c10', 'c11'])
+      document.getElementById(id)?.remove();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    const restored = restoreLost(document.body);
+    expect(restored?.id).toMatch(/^c(2|3|4|5|12|13|14|15)$/);
+    expect(restored?.id).not.toBe('c0');
+    expect(restored?.id).not.toBe('hero');
+  });
+
   it('does not swallow arrows when the last row has no remaining card', () => {
     showGrid(6, 2);
     const cell = document.getElementById('c8') as HTMLElement;
