@@ -140,8 +140,8 @@ function DeckCard({
               backgroundImage: front
                 ? `${fade}, url(${JSON.stringify(poster)})`
                 : `url(${JSON.stringify(poster)})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
+              backgroundSize: front ? '100% 58%, cover' : 'cover',
+              backgroundPosition: front ? 'center bottom, center' : 'center',
               backgroundRepeat: 'no-repeat',
             }
           : undefined

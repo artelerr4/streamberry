@@ -24,23 +24,33 @@ function bump(): void {
   timer = window.setTimeout(() => setBusy(false), PAGE_BUSY_QUIET_MS);
 }
 
+function onPointerMove(event: Event): void {
+  // Hovering with no button held is not a scroll or swipe.
+  if (event instanceof PointerEvent && event.buttons === 0) return;
+  bump();
+}
+
 const EVENTS = [
   'scroll',
   'wheel',
   'touchstart',
   'touchmove',
   'pointerdown',
-  'pointermove',
 ] as const;
 
 function startWatching(): void {
   for (const type of EVENTS)
     window.addEventListener(type, bump, { capture: true, passive: true });
+  window.addEventListener('pointermove', onPointerMove, {
+    capture: true,
+    passive: true,
+  });
 }
 
 function stopWatching(): void {
   for (const type of EVENTS)
     window.removeEventListener(type, bump, { capture: true });
+  window.removeEventListener('pointermove', onPointerMove, { capture: true });
   window.clearTimeout(timer);
   timer = 0;
   setBusy(false);

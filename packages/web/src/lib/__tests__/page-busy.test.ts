@@ -24,4 +24,21 @@ describe('page busy during scroll and swipe', () => {
       stop();
     }
   });
+
+  it('ignores unpressed pointer moves and treats a drag as busy', () => {
+    vi.useFakeTimers();
+    const stop = onPageBusy(() => {});
+    try {
+      window.dispatchEvent(
+        new PointerEvent('pointermove', { buttons: 0, bubbles: true })
+      );
+      expect(pageBusy()).toBe(false);
+      window.dispatchEvent(
+        new PointerEvent('pointermove', { buttons: 1, bubbles: true })
+      );
+      expect(pageBusy()).toBe(true);
+    } finally {
+      stop();
+    }
+  });
 });
