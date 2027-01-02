@@ -1321,6 +1321,7 @@ msgstr ""
 
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
+#: src/app/settings/theme.tsx
 msgid "Clear"
 msgstr "清除"
 
@@ -2401,8 +2402,8 @@ msgid "From the start"
 msgstr "从头开始"
 
 #: src/app/settings/theme.tsx
-msgid "Frosted glass"
-msgstr "磨砂玻璃"
+msgid "Frosted"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Full"
@@ -3000,10 +3001,6 @@ msgstr "导入他人分享的配置包，支持本应用格式以及 Fusion 和 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Link quick filters someone shares. They stay up to date with their author's changes."
 msgstr "导入他人分享的配置包，支持本应用格式以及 Fusion 和 Nuvio 使用的格式。作者更新后，配置包也会保持同步。"
-
-#: src/app/settings/theme.tsx
-msgid "Liquid glass"
-msgstr "液态玻璃"
 
 #: src/app/settings/browsing.tsx
 msgid "List"
@@ -3731,6 +3728,7 @@ msgstr "海洋"
 #: src/app/settings/interface.tsx
 #: src/app/settings/streaming.tsx
 #: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
 #: src/features/player/options.tsx
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/playback/sound.ts
@@ -4770,6 +4768,10 @@ msgstr "刷新"
 msgid "refused"
 msgstr "已拒绝"
 
+#: src/app/settings/theme.tsx
+msgid "Regular"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Relay"
 msgstr "中继服务器"
@@ -5680,10 +5682,6 @@ msgstr "更小的字幕"
 msgctxt "genre"
 msgid "Soap"
 msgstr ""
-
-#: src/app/settings/theme.tsx
-msgid "Solid"
-msgstr "纯色"
 
 #: src/lib/party/actions.ts
 #: src/lib/party/party.ts
@@ -7239,8 +7237,8 @@ msgid "What the app did each day, kept for a week."
 msgstr "应用每天的活动记录，保留一周。"
 
 #: src/app/settings/theme.tsx
-msgid "What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device."
-msgstr "设置导航栏覆盖在页面上时的外观：使用应用本身的颜色，或使用可透出页面内容的玻璃效果。液态玻璃还会扭曲边缘后方的画面，在性能较弱的设备上开销更大。"
+msgid "What the navigation, mini player and glass panels sit on. Regular and Clear bend the page at the rim like a thick lens. Frosted is a soft blur with no bend. Off uses the app's own colour."
+msgstr ""
 
 #: src/features/party/chat.tsx
 msgid "What the others say shows here."

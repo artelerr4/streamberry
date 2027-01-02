@@ -1321,6 +1321,7 @@ msgstr ""
 
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
+#: src/app/settings/theme.tsx
 msgid "Clear"
 msgstr "Leeren"
 
@@ -2401,8 +2402,8 @@ msgid "From the start"
 msgstr "Von Anfang an"
 
 #: src/app/settings/theme.tsx
-msgid "Frosted glass"
-msgstr "Milchglas"
+msgid "Frosted"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Full"
@@ -3000,10 +3001,6 @@ msgstr "Verknüpfe ein geteiltes Paket im Format dieser App oder im Format von F
 #: src/app/settings/_components/version-settings.tsx
 msgid "Link quick filters someone shares. They stay up to date with their author's changes."
 msgstr "Verknüpfe ein geteiltes Paket im Format dieser App oder im Format von Fusion und Nuvio. Änderungen des Autors werden automatisch übernommen."
-
-#: src/app/settings/theme.tsx
-msgid "Liquid glass"
-msgstr "Flüssigglas"
 
 #: src/app/settings/browsing.tsx
 msgid "List"
@@ -3731,6 +3728,7 @@ msgstr "Ozean"
 #: src/app/settings/interface.tsx
 #: src/app/settings/streaming.tsx
 #: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
 #: src/features/player/options.tsx
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/playback/sound.ts
@@ -4770,6 +4768,10 @@ msgstr "Aktualisieren"
 msgid "refused"
 msgstr "abgelehnt"
 
+#: src/app/settings/theme.tsx
+msgid "Regular"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Relay"
 msgstr "Relay"
@@ -5680,10 +5682,6 @@ msgstr "Kleinere Untertitel"
 msgctxt "genre"
 msgid "Soap"
 msgstr ""
-
-#: src/app/settings/theme.tsx
-msgid "Solid"
-msgstr "Einfarbig"
 
 #: src/lib/party/actions.ts
 #: src/lib/party/party.ts
@@ -7239,8 +7237,8 @@ msgid "What the app did each day, kept for a week."
 msgstr "Tägliche Aktivitäten der App, eine Woche lang gespeichert."
 
 #: src/app/settings/theme.tsx
-msgid "What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device."
-msgstr "Hintergrund der Navigation und der Glasflächen über dem Hintergrundbild: die App-Farbe oder Glas, durch das die Seite sichtbar bleibt. Flüssigglas verzerrt zusätzlich den Inhalt hinter den Rändern der Navigation und beansprucht langsame Geräte stärker."
+msgid "What the navigation, mini player and glass panels sit on. Regular and Clear bend the page at the rim like a thick lens. Frosted is a soft blur with no bend. Off uses the app's own colour."
+msgstr ""
 
 #: src/features/party/chat.tsx
 msgid "What the others say shows here."

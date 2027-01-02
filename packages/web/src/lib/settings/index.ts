@@ -125,8 +125,18 @@ export type TopBar = (typeof TOP_BARS)[number];
 export const TAB_NAMES = ['shown', 'hidden'] as const;
 export type TabNames = (typeof TAB_NAMES)[number];
 
-export const GLASS_SURFACES = ['solid', 'frosted', 'liquid'] as const;
+export const GLASS_SURFACES = ['regular', 'clear', 'frosted', 'off'] as const;
 export type GlassSurface = (typeof GLASS_SURFACES)[number];
+
+const GLASS_KEY = 'aiostreams-web-theme-glass-surface';
+
+/** Older picks: Solid / Frosted / Liquid glass. */
+function migrateGlassSurface() {
+  const stored = storage.get<unknown>(GLASS_KEY);
+  if (stored === 'solid') storage.set(GLASS_KEY, 'off');
+  else if (stored === 'liquid') storage.set(GLASS_KEY, 'regular');
+}
+migrateGlassSurface();
 
 const POSTER_LINES: PosterLine[] = ['title', 'year'];
 
@@ -667,15 +677,30 @@ export const settings = {
       (value) => (value.length ? JSON.stringify(value) : undefined)
     ),
     /** What the navigation bars and glass panels sit on. */
-    glassSurface: device<GlassSurface>(
-      'aiostreams-web-theme-glass-surface',
-      'frosted',
-      GLASS_SURFACES,
-      [
-        'aiostreams-web-interface-bar-background',
-        'aiostreams-web-bar-background',
-      ]
-    ),
+    glassSurface: device<GlassSurface>(GLASS_KEY, 'regular', GLASS_SURFACES, [
+      {
+        key: 'aiostreams-web-interface-bar-background',
+        read: (old) =>
+          old === 'solid' || old === 'off'
+            ? 'off'
+            : old === 'liquid' || old === 'regular'
+              ? 'regular'
+              : old === 'clear' || old === 'frosted'
+                ? old
+                : undefined,
+      },
+      {
+        key: 'aiostreams-web-bar-background',
+        read: (old) =>
+          old === 'solid' || old === 'off'
+            ? 'off'
+            : old === 'liquid' || old === 'regular'
+              ? 'regular'
+              : old === 'clear' || old === 'frosted'
+                ? old
+                : undefined,
+      },
+    ]),
     artBackground: synced<ArtPage[]>(
       'artBackground',
       (raw = '1') =>

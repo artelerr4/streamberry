@@ -1321,6 +1321,7 @@ msgstr ""
 
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
+#: src/app/settings/theme.tsx
 msgid "Clear"
 msgstr "Limpar"
 
@@ -2401,8 +2402,8 @@ msgid "From the start"
 msgstr "Desde o início"
 
 #: src/app/settings/theme.tsx
-msgid "Frosted glass"
-msgstr "Vidro fosco"
+msgid "Frosted"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Full"
@@ -3000,10 +3001,6 @@ msgstr "Adicione o link de um pacote compartilhado, no formato deste app ou no u
 #: src/app/settings/_components/version-settings.tsx
 msgid "Link quick filters someone shares. They stay up to date with their author's changes."
 msgstr "Vincule filtros rápidos compartilhados. Eles acompanham as alterações do autor."
-
-#: src/app/settings/theme.tsx
-msgid "Liquid glass"
-msgstr "Vidro líquido"
 
 #: src/app/settings/browsing.tsx
 msgid "List"
@@ -3731,6 +3728,7 @@ msgstr "Oceano"
 #: src/app/settings/interface.tsx
 #: src/app/settings/streaming.tsx
 #: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
 #: src/features/player/options.tsx
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/playback/sound.ts
@@ -4770,6 +4768,10 @@ msgstr "Recarregar"
 msgid "refused"
 msgstr "recusado"
 
+#: src/app/settings/theme.tsx
+msgid "Regular"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Relay"
 msgstr "Servidor de retransmissão"
@@ -5680,10 +5682,6 @@ msgstr "Legendas menores"
 msgctxt "genre"
 msgid "Soap"
 msgstr ""
-
-#: src/app/settings/theme.tsx
-msgid "Solid"
-msgstr "Sólido"
 
 #: src/lib/party/actions.ts
 #: src/lib/party/party.ts
@@ -7239,8 +7237,8 @@ msgid "What the app did each day, kept for a week."
 msgstr "O que o aplicativo fez a cada dia, mantido por uma semana."
 
 #: src/app/settings/theme.tsx
-msgid "What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device."
-msgstr "As barras de navegação e os painéis sobre as imagens podem usar a cor do app ou um efeito de vidro que deixa a página visível por trás. O vidro líquido também distorce o que aparece atrás das bordas da navegação e pode deixar o app mais lento em dispositivos menos potentes."
+msgid "What the navigation, mini player and glass panels sit on. Regular and Clear bend the page at the rim like a thick lens. Frosted is a soft blur with no bend. Off uses the app's own colour."
+msgstr ""
 
 #: src/features/party/chat.tsx
 msgid "What the others say shows here."

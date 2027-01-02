@@ -35,12 +35,29 @@ export function MobileNav({
   );
   const nav = React.useRef<HTMLElement>(null);
   const [away, show] = useScrollAway(nav, true);
+  const search = items.find((item) => item.id === 'search');
+  const tabs = items.filter((item) => item.id !== 'search');
   React.useEffect(() => {
     if (!column) return;
     const root = document.documentElement;
     root.style.setProperty('--nav-bar', '0px');
     return () => void root.style.removeProperty('--nav-bar');
   }, [column]);
+  const tabButton = (item: (typeof items)[number]) => {
+    const Icon = item.iconType;
+    return (
+      <NavTab
+        key={item.id}
+        data-ui="mobile-nav-item"
+        data-shown={onBar(item) || undefined}
+        item={item}
+        icon={Icon && <Icon className={shownNames ? 'text-xl' : 'text-2xl'} />}
+        onClick={item.onClick}
+        named={shownNames}
+        className={tab}
+      />
+    );
+  };
   return (
     <nav
       ref={nav}
@@ -70,48 +87,61 @@ export function MobileNav({
         !wide && 'lg:hidden'
       )}
     >
-      <GlassSurface
+      <div
         className={cn(
-          'pointer-events-auto flex items-center gap-1 rounded-full p-1.5',
+          'pointer-events-auto flex items-center gap-2',
           column && 'flex-col',
-          shownNames && 'w-full max-w-md'
+          shownNames && !column && 'w-full max-w-md'
         )}
       >
-        {items.map((item) => {
-          const Icon = item.iconType;
-          return (
+        <GlassSurface
+          className={cn(
+            'flex items-center gap-1 rounded-full p-1.5',
+            column && 'flex-col',
+            shownNames && !column && 'min-w-0 flex-1'
+          )}
+        >
+          {tabs.map(tabButton)}
+          <AccountMenu
+            side={column ? (column.side === 'left' ? 'right' : 'left') : 'top'}
+            align="end"
+            sideOffset={12}
+            places={places}
+            items={menuItems}
+            trigger={
+              <NavTab
+                data-ui="mobile-nav-item"
+                aria-label={t`Account`}
+                item={{ id: 'account', name: t`You`, isCurrent: inMenu }}
+                icon={<YouIcon />}
+                named={shownNames}
+                className={tab}
+              />
+            }
+          />
+        </GlassSurface>
+        {search && !column && (
+          <GlassSurface className="flex size-14 flex-none items-center justify-center rounded-full">
             <NavTab
-              key={item.id}
               data-ui="mobile-nav-item"
-              data-shown={onBar(item) || undefined}
-              item={item}
+              data-name="search"
+              data-shown
+              aria-label={search.name}
+              item={search}
               icon={
-                Icon && <Icon className={shownNames ? 'text-xl' : 'text-2xl'} />
+                search.iconType && (
+                  <search.iconType
+                    className={shownNames ? 'text-xl' : 'text-2xl'}
+                  />
+                )
               }
-              onClick={item.onClick}
-              named={shownNames}
-              className={tab}
+              onClick={search.onClick}
+              named={false}
+              className="size-12 rounded-full"
             />
-          );
-        })}
-        <AccountMenu
-          side={column ? (column.side === 'left' ? 'right' : 'left') : 'top'}
-          align="end"
-          sideOffset={12}
-          places={places}
-          items={menuItems}
-          trigger={
-            <NavTab
-              data-ui="mobile-nav-item"
-              aria-label={t`Account`}
-              item={{ id: 'account', name: t`You`, isCurrent: inMenu }}
-              icon={<YouIcon />}
-              named={shownNames}
-              className={tab}
-            />
-          }
-        />
-      </GlassSurface>
+          </GlassSurface>
+        )}
+      </div>
     </nav>
   );
 }

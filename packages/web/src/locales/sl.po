@@ -1320,6 +1320,7 @@ msgstr ""
 
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
+#: src/app/settings/theme.tsx
 msgid "Clear"
 msgstr ""
 
@@ -2400,7 +2401,7 @@ msgid "From the start"
 msgstr ""
 
 #: src/app/settings/theme.tsx
-msgid "Frosted glass"
+msgid "Frosted"
 msgstr ""
 
 #: src/app/settings/subtitles.tsx
@@ -2998,10 +2999,6 @@ msgstr ""
 
 #: src/app/settings/_components/version-settings.tsx
 msgid "Link quick filters someone shares. They stay up to date with their author's changes."
-msgstr ""
-
-#: src/app/settings/theme.tsx
-msgid "Liquid glass"
 msgstr ""
 
 #: src/app/settings/browsing.tsx
@@ -3730,6 +3727,7 @@ msgstr ""
 #: src/app/settings/interface.tsx
 #: src/app/settings/streaming.tsx
 #: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
 #: src/features/player/options.tsx
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/playback/sound.ts
@@ -4769,6 +4767,10 @@ msgstr ""
 msgid "refused"
 msgstr ""
 
+#: src/app/settings/theme.tsx
+msgid "Regular"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Relay"
 msgstr ""
@@ -5678,10 +5680,6 @@ msgstr ""
 #: src/lib/format.ts
 msgctxt "genre"
 msgid "Soap"
-msgstr ""
-
-#: src/app/settings/theme.tsx
-msgid "Solid"
 msgstr ""
 
 #: src/lib/party/actions.ts
@@ -7238,7 +7236,7 @@ msgid "What the app did each day, kept for a week."
 msgstr ""
 
 #: src/app/settings/theme.tsx
-msgid "What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device."
+msgid "What the navigation, mini player and glass panels sit on. Regular and Clear bend the page at the rim like a thick lens. Frosted is a soft blur with no bend. Off uses the app's own colour."
 msgstr ""
 
 #: src/features/party/chat.tsx

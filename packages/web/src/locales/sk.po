@@ -1325,6 +1325,7 @@ msgstr ""
 
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
+#: src/app/settings/theme.tsx
 msgid "Clear"
 msgstr "Vymažte"
 
@@ -2407,8 +2408,8 @@ msgid "From the start"
 msgstr "Od začiatku"
 
 #: src/app/settings/theme.tsx
-msgid "Frosted glass"
-msgstr "Matné sklo"
+msgid "Frosted"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Full"
@@ -3007,10 +3008,6 @@ msgstr "Prepojte zdieľaný balík vo formáte tejto aplikácie alebo vo formát
 #: src/app/settings/_components/version-settings.tsx
 msgid "Link quick filters someone shares. They stay up to date with their author's changes."
 msgstr "Prepojte zdieľané rýchle filtre. Zostanú aktuálne podľa zmien autora."
-
-#: src/app/settings/theme.tsx
-msgid "Liquid glass"
-msgstr "Tekuté sklo"
 
 #: src/app/settings/browsing.tsx
 msgid "List"
@@ -3739,6 +3736,7 @@ msgstr "Oceán"
 #: src/app/settings/interface.tsx
 #: src/app/settings/streaming.tsx
 #: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
 #: src/features/player/options.tsx
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/playback/sound.ts
@@ -4780,6 +4778,10 @@ msgstr "Obnovte"
 msgid "refused"
 msgstr "odmietnuté"
 
+#: src/app/settings/theme.tsx
+msgid "Regular"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Relay"
 msgstr "Relay server"
@@ -5692,10 +5694,6 @@ msgstr "Menšie titulky"
 msgctxt "genre"
 msgid "Soap"
 msgstr ""
-
-#: src/app/settings/theme.tsx
-msgid "Solid"
-msgstr "Nepriehľadný"
 
 #: src/lib/party/actions.ts
 #: src/lib/party/party.ts
@@ -7256,8 +7254,8 @@ msgid "What the app did each day, kept for a week."
 msgstr "Prehľad činnosti aplikácie za každý deň, uchovávaný jeden týždeň."
 
 #: src/app/settings/theme.tsx
-msgid "What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device."
-msgstr "Pozadie navigácie a sklenených panelov nad grafikou: vlastná farba aplikácie alebo sklo, cez ktoré presvitá stránka. Tekuté sklo navyše láme obraz za okrajmi navigácie, čo je na pomalších zariadeniach náročnejšie."
+msgid "What the navigation, mini player and glass panels sit on. Regular and Clear bend the page at the rim like a thick lens. Frosted is a soft blur with no bend. Off uses the app's own colour."
+msgstr ""
 
 #: src/features/party/chat.tsx
 msgid "What the others say shows here."

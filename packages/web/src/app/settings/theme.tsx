@@ -277,18 +277,21 @@ export function ThemeSection() {
       <SettingsCard name="glass" title={t`Glass`} holds="device">
         <Select
           label={t`Glass surface`}
-          help={t`What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device.`}
+          help={t`What the navigation, mini player and glass panels sit on. Regular and Clear bend the page at the rim like a thick lens. Frosted is a soft blur with no bend. Off uses the app's own colour.`}
           options={[
-            { value: 'solid', label: t`Solid` },
-            { value: 'frosted', label: t`Frosted glass` },
-            ...(canRefract
-              ? [{ value: 'liquid', label: t`Liquid glass` }]
-              : []),
+            { value: 'regular', label: t`Regular` },
+            { value: 'clear', label: t`Clear` },
+            { value: 'frosted', label: t`Frosted` },
+            { value: 'off', label: t`Off` },
           ]}
-          value={surface === 'liquid' && !canRefract ? 'frosted' : surface}
+          value={
+            (surface === 'regular' || surface === 'clear') && !canRefract
+              ? 'frosted'
+              : surface
+          }
           onValueChange={(value) => setSurface(value as GlassSurface)}
         />
-        {artBackground.length > 0 && surface !== 'solid' && (
+        {artBackground.length > 0 && surface !== 'off' && (
           <Switch
             side="right"
             label={t`Glass panels`}

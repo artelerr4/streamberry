@@ -1321,6 +1321,7 @@ msgstr ""
 
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
+#: src/app/settings/theme.tsx
 msgid "Clear"
 msgstr "Rensa"
 
@@ -2401,8 +2402,8 @@ msgid "From the start"
 msgstr "Från början"
 
 #: src/app/settings/theme.tsx
-msgid "Frosted glass"
-msgstr "Frostat glas"
+msgid "Frosted"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Full"
@@ -3000,10 +3001,6 @@ msgstr "Länka ett paket som någon delar, i appens eget format eller i formatet
 #: src/app/settings/_components/version-settings.tsx
 msgid "Link quick filters someone shares. They stay up to date with their author's changes."
 msgstr "Länka snabbfilter som någon delar. De uppdateras när upphovspersonen ändrar dem."
-
-#: src/app/settings/theme.tsx
-msgid "Liquid glass"
-msgstr "Flytande glas"
 
 #: src/app/settings/browsing.tsx
 msgid "List"
@@ -3731,6 +3728,7 @@ msgstr "Hav"
 #: src/app/settings/interface.tsx
 #: src/app/settings/streaming.tsx
 #: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
 #: src/features/player/options.tsx
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/playback/sound.ts
@@ -4770,6 +4768,10 @@ msgstr "Uppdatera"
 msgid "refused"
 msgstr "avvisade"
 
+#: src/app/settings/theme.tsx
+msgid "Regular"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Relay"
 msgstr "Relä"
@@ -5680,10 +5682,6 @@ msgstr "Mindre undertexter"
 msgctxt "genre"
 msgid "Soap"
 msgstr ""
-
-#: src/app/settings/theme.tsx
-msgid "Solid"
-msgstr "Enfärgad"
 
 #: src/lib/party/actions.ts
 #: src/lib/party/party.ts
@@ -7239,8 +7237,8 @@ msgid "What the app did each day, kept for a week."
 msgstr "Appens dagliga aktivitet sparas i en vecka."
 
 #: src/app/settings/theme.tsx
-msgid "What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device."
-msgstr "Bakgrunden för navigeringen och glaspanelerna ovanpå bildmaterialet: appens egen färg eller glas som visar sidan bakom. Flytande glas förvränger även det som ligger bakom navigeringens kanter, vilket kan belasta långsamma enheter mer."
+msgid "What the navigation, mini player and glass panels sit on. Regular and Clear bend the page at the rim like a thick lens. Frosted is a soft blur with no bend. Off uses the app's own colour."
+msgstr ""
 
 #: src/features/party/chat.tsx
 msgid "What the others say shows here."
