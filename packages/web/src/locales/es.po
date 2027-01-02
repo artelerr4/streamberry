@@ -1332,6 +1332,10 @@ msgstr "Borrar todo"
 msgid "Clear everything"
 msgstr "Borrar todo"
 
+#: src/app/settings/theme.tsx
+msgid "Clear glass"
+msgstr ""
+
 #: src/app/item/_components/rating.tsx
 msgid "Clear rating"
 msgstr "Borrar calificación"
@@ -2401,8 +2405,8 @@ msgid "From the start"
 msgstr "Desde el principio"
 
 #: src/app/settings/theme.tsx
-msgid "Frosted glass"
-msgstr "Vidrio esmerilado"
+msgid "Frosted"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Full"
@@ -3000,10 +3004,6 @@ msgstr "Enlaza un paquete compartido por alguien, ya sea en el formato de esta a
 #: src/app/settings/_components/version-settings.tsx
 msgid "Link quick filters someone shares. They stay up to date with their author's changes."
 msgstr "Los filtros rápidos que alguien comparte se mantienen actualizados con los cambios que realiza su autor."
-
-#: src/app/settings/theme.tsx
-msgid "Liquid glass"
-msgstr "Liquid glass"
 
 #: src/app/settings/browsing.tsx
 msgid "List"
@@ -3731,6 +3731,7 @@ msgstr "Océano"
 #: src/app/settings/interface.tsx
 #: src/app/settings/streaming.tsx
 #: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
 #: src/features/player/options.tsx
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/playback/sound.ts
@@ -4770,6 +4771,10 @@ msgstr "Refrescar"
 msgid "refused"
 msgstr "rechazado"
 
+#: src/app/settings/theme.tsx
+msgid "Regular"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Relay"
 msgstr "Retransmitir"
@@ -5680,10 +5685,6 @@ msgstr "Subtítulos más pequeños"
 msgctxt "genre"
 msgid "Soap"
 msgstr ""
-
-#: src/app/settings/theme.tsx
-msgid "Solid"
-msgstr "Sólido"
 
 #: src/lib/party/actions.ts
 #: src/lib/party/party.ts
@@ -7239,8 +7240,8 @@ msgid "What the app did each day, kept for a week."
 msgstr "Lo que la aplicación hacía cada día, guardado durante una semana."
 
 #: src/app/settings/theme.tsx
-msgid "What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device."
-msgstr "Sobre qué se sitúan la navegación y los paneles de cristal que cubren las ilustraciones: el color propio de la aplicación o un cristal que deja ver la página a través de él. Liquid Glass también distorsiona lo que hay detrás de los bordes de la navegación, lo que supone un mayor coste de rendimiento en dispositivos lentos."
+msgid "What the navigation, mini player and glass panels sit on. Regular and Clear bend the page at the rim like a thick lens. Frosted is a soft blur with no bend. Off uses the app's own colour."
+msgstr ""
 
 #: src/features/party/chat.tsx
 msgid "What the others say shows here."

@@ -125,8 +125,18 @@ export type TopBar = (typeof TOP_BARS)[number];
 export const TAB_NAMES = ['shown', 'hidden'] as const;
 export type TabNames = (typeof TAB_NAMES)[number];
 
-export const GLASS_SURFACES = ['solid', 'frosted', 'liquid'] as const;
+export const GLASS_SURFACES = ['regular', 'clear', 'frosted', 'off'] as const;
 export type GlassSurface = (typeof GLASS_SURFACES)[number];
+
+const GLASS_KEY = 'aiostreams-web-theme-glass-surface';
+
+/** Older picks: Solid / Frosted / Liquid glass. */
+function migrateGlassSurface() {
+  const stored = storage.get<unknown>(GLASS_KEY);
+  if (stored === 'solid') storage.set(GLASS_KEY, 'off');
+  else if (stored === 'liquid') storage.set(GLASS_KEY, 'regular');
+}
+migrateGlassSurface();
 
 const POSTER_LINES: PosterLine[] = ['title', 'year'];
 
@@ -667,15 +677,36 @@ export const settings = {
       (value) => (value.length ? JSON.stringify(value) : undefined)
     ),
     /** What the navigation bars and glass panels sit on. */
-    glassSurface: device<GlassSurface>(
-      'aiostreams-web-theme-glass-surface',
-      'frosted',
-      GLASS_SURFACES,
-      [
-        'aiostreams-web-interface-bar-background',
-        'aiostreams-web-bar-background',
-      ]
-    ),
+    glassSurface: (() => {
+      const map = (value: unknown): GlassSurface | undefined =>
+        value === 'solid' || value === 'off'
+          ? 'off'
+          : value === 'liquid' || value === 'regular'
+            ? 'regular'
+            : value === 'clear' || value === 'frosted'
+              ? value
+              : undefined;
+      const stored = device<string>(
+        GLASS_KEY,
+        'regular',
+        (value) => !!map(value),
+        [
+          {
+            key: 'aiostreams-web-interface-bar-background',
+            read: (old) => map(old),
+          },
+          {
+            key: 'aiostreams-web-bar-background',
+            read: (old) => map(old),
+          },
+        ]
+      );
+      return {
+        kind: stored.kind,
+        read: (layer) => map(stored.read(layer)) ?? 'regular',
+        write: (value, layer) => stored.write(value, layer),
+      } satisfies Setting<GlassSurface>;
+    })(),
     artBackground: synced<ArtPage[]>(
       'artBackground',
       (raw = '1') =>

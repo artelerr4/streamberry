@@ -34,9 +34,7 @@ export function NavTab({
       aria-current={item.isCurrent ? 'page' : undefined}
       className={cn(
         'flex min-w-0 flex-col items-center font-medium transition-colors',
-        item.isCurrent
-          ? 'bg-white/10 text-white'
-          : 'text-gray-400 hover:text-white',
+        item.isCurrent ? 'text-white' : 'text-gray-400 hover:text-white',
         className
       )}
       {...props}
@@ -85,7 +83,7 @@ export function NavEntry({
         'flex h-12 flex-none items-center gap-4 overflow-hidden whitespace-nowrap rounded-full px-3.5 font-medium focus-visible:text-white',
         // A shadow, as an ending background or opacity fade flashes its start for a frame in a TV's web view.
         'focus-visible:shadow-[inset_0_0_0_999px_rgb(255_255_255/0.2)]',
-        item.isCurrent ? 'bg-white/10 text-white' : 'text-gray-400',
+        item.isCurrent ? 'text-white' : 'text-gray-400',
         className
       )}
       {...props}

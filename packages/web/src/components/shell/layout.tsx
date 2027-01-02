@@ -105,7 +105,7 @@ export function PageBackground({ router }: { router: AnyRouter }) {
   React.useLayoutEffect(() => setWashVisible(shown), [shown]);
   React.useEffect(() => {
     const root = document.documentElement;
-    if (glass && surface !== 'solid') root.dataset.artGlass = surface;
+    if (glass && surface !== 'off') root.dataset.artGlass = surface;
     else delete root.dataset.artGlass;
   }, [glass, surface]);
   return (

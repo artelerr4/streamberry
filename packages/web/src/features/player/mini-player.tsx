@@ -26,6 +26,7 @@ import { useDocumentPip } from '@/lib/playback/document-pip';
 import { settings, useSetting, type MiniCorner } from '@/lib/settings';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { CachedImage } from '@/components/cached-image';
+import { GlassSurface } from '@/components/shell/glass-surface';
 
 const NARROW = '(max-width: 639px)';
 export const MINI_MOVE_MS = 220;
@@ -38,7 +39,7 @@ const BAR_INSET = 6;
 const GAP = 8;
 /** As `rounded-2xl` and `rounded-[10px]`, which the app's video follows. */
 const CARD_RADIUS = 16;
-const BAR_RADIUS = 10;
+const BAR_RADIUS = 32;
 const MARGIN = 16;
 const SLOP = 8;
 const SWIPE = 40;
@@ -339,7 +340,7 @@ function CornerPlayer({ item, player, error, onVideoPlace }: MiniPlayerProps) {
   React.useLayoutEffect(() => {
     if (mode !== 'bar') return;
     const root = document.documentElement;
-    root.style.setProperty('--mini-bar', `${BAR + GAP}px`);
+    root.style.setProperty('--mini-bar', `${BAR + GAP + 4}px`);
     return () => {
       root.style.removeProperty('--mini-bar');
     };
@@ -490,18 +491,18 @@ function CornerPlayer({ item, player, error, onVideoPlace }: MiniPlayerProps) {
     loading,
   ]);
   return (
-    <div
+    <GlassSurface
       data-ui="mini-player"
       data-mode={mode}
       data-corner={mode === 'card' ? corner : undefined}
       className={cn(
-        'fixed left-0 top-0 z-40 touch-none select-none overflow-hidden bg-gray-950 shadow-[0_10px_40px_rgba(0,0,0,0.6)] ring-1 ring-white/10',
-        'rounded-2xl',
-        mode === 'bar' && 'flex items-center',
+        'fixed left-0 top-0 z-40 touch-none select-none overflow-hidden',
+        mode === 'bar' ? 'flex items-center rounded-full' : 'rounded-2xl',
         // The app's video moves frames before the page can follow it.
         appDrag && 'opacity-0'
       )}
       style={{
+        position: 'fixed',
         width: box.width,
         height: box.height,
         transform: `translate(${box.x}px, ${box.y}px) ${offset}`,
@@ -519,7 +520,7 @@ function CornerPlayer({ item, player, error, onVideoPlace }: MiniPlayerProps) {
         data-ui="mini-player-video"
         className={cn(
           'relative flex-none overflow-hidden bg-black',
-          mode === 'bar' && 'ms-1.5 rounded-[10px]'
+          mode === 'bar' && 'ms-1.5 rounded-full'
         )}
         style={{ width: room.width, height: room.height }}
       >
@@ -581,7 +582,7 @@ function CornerPlayer({ item, player, error, onVideoPlace }: MiniPlayerProps) {
         </MiniButton>
       </div>
       {player && mode === 'bar' && <Progress player={player} at="bottom" />}
-    </div>
+    </GlassSurface>
   );
 }
 

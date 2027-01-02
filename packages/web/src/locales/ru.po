@@ -1332,6 +1332,10 @@ msgstr "Очистить всё"
 msgid "Clear everything"
 msgstr "Очистить всё"
 
+#: src/app/settings/theme.tsx
+msgid "Clear glass"
+msgstr ""
+
 #: src/app/item/_components/rating.tsx
 msgid "Clear rating"
 msgstr "Убрать оценку"
@@ -2401,8 +2405,8 @@ msgid "From the start"
 msgstr "С начала"
 
 #: src/app/settings/theme.tsx
-msgid "Frosted glass"
-msgstr "Матовое стекло"
+msgid "Frosted"
+msgstr ""
 
 #: src/app/settings/subtitles.tsx
 msgid "Full"
@@ -3000,10 +3004,6 @@ msgstr "Подключите набор по ссылке в формате эт
 #: src/app/settings/_components/version-settings.tsx
 msgid "Link quick filters someone shares. They stay up to date with their author's changes."
 msgstr "Подключите быстрые фильтры по ссылке. Они будут автоматически обновляться при изменениях автора."
-
-#: src/app/settings/theme.tsx
-msgid "Liquid glass"
-msgstr "Жидкое стекло"
 
 #: src/app/settings/browsing.tsx
 msgid "List"
@@ -3731,6 +3731,7 @@ msgstr "Океан"
 #: src/app/settings/interface.tsx
 #: src/app/settings/streaming.tsx
 #: src/app/settings/subtitles.tsx
+#: src/app/settings/theme.tsx
 #: src/features/player/options.tsx
 #: src/features/remote/remote-sheet.tsx
 #: src/lib/playback/sound.ts
@@ -4770,6 +4771,10 @@ msgstr "Обновить"
 msgid "refused"
 msgstr "отклонено"
 
+#: src/app/settings/theme.tsx
+msgid "Regular"
+msgstr ""
+
 #: src/features/party/not-in-party.tsx
 msgid "Relay"
 msgstr "Ретранслятор"
@@ -5680,10 +5685,6 @@ msgstr "Уменьшить субтитры"
 msgctxt "genre"
 msgid "Soap"
 msgstr ""
-
-#: src/app/settings/theme.tsx
-msgid "Solid"
-msgstr "Сплошной"
 
 #: src/lib/party/actions.ts
 #: src/lib/party/party.ts
@@ -7239,8 +7240,8 @@ msgid "What the app did each day, kept for a week."
 msgstr "Действия приложения за каждый день, хранятся неделю."
 
 #: src/app/settings/theme.tsx
-msgid "What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device."
-msgstr "Фон навигации и стеклянных панелей поверх обложек: собственный цвет приложения или стекло, сквозь которое просвечивает страница. Жидкое стекло также преломляет изображение за краями навигации, что создаёт дополнительную нагрузку на слабых устройствах."
+msgid "What the navigation, mini player and glass panels sit on. Regular and Clear bend the page at the rim like a thick lens. Frosted is a soft blur with no bend. Off uses the app's own colour."
+msgstr ""
 
 #: src/features/party/chat.tsx
 msgid "What the others say shows here."
