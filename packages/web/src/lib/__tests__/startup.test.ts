@@ -86,6 +86,9 @@ describe('startup animation', () => {
     expect(html).toContain('createImageBitmap');
     expect(html).toContain("tag: 'startup-wall'");
     expect(html).toContain('wall skipped, harvest will refill');
+    expect(html).toContain('unique=');
+    expect(html).toContain('posterPaint');
+    expect(html).toContain("meta.mime !== 'image/jpeg'");
     expect(html).toContain('1.46s');
     expect(STARTUP_MS).toBe(3000);
     expect(STARTUP_MS).toBeGreaterThanOrEqual(2500);
@@ -155,5 +158,13 @@ describe('startup animation', () => {
     );
     expect(harvest).toContain('decodePoster');
     expect(harvest).toContain('evictInvalidStartupPosters');
+    expect(harvest).toContain('shrinkPosterBlob');
+    const shrink = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), '../poster-shrink.ts'),
+      'utf8'
+    );
+    expect(shrink).toContain('createImageBitmap');
+    expect(shrink).toContain("canvas.toDataURL('image/jpeg'");
+    expect(shrink).not.toContain('createObjectURL');
   });
 });

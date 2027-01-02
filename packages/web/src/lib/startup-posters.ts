@@ -1,6 +1,18 @@
+/* eslint-disable lingui/no-unlocalized-strings -- startup-wall logcat diagnostics */
 import type { QueryClient } from '@tanstack/react-query';
 import type { JellyfinClient } from '@/lib/jellyfin/client';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
+import {
+  posterHasPicture,
+  posterMime,
+  posterPayloadBytes,
+  postersAreIdentical,
+  shrinkPosterBlob,
+  TILE_W,
+  type CanvasPaint,
+} from '@/lib/poster-shrink';
+
+export { posterMime, posterPayloadBytes };
 
 /** Read by `index.html` on the next cold start, before the app loads. */
 export const STARTUP_POSTERS_KEY = 'thiatro-startup-posters';
@@ -12,9 +24,6 @@ export const MAX_STARTUP_POSTERS = 16;
 
 /** localStorage is a few megabytes; keep this well under that. */
 const MAX_STORE_CHARS = 420_000;
-const TILE_W = 160;
-const TILE_H = 240;
-const JPEG_QUALITY = 0.72;
 const CREDENTIAL_PARAM =
   /^(api_key|apikey|token|access_token|x-emby-token|authorization)$/i;
 
@@ -90,32 +99,17 @@ export function readStartupPosters(): string[] {
   }
 }
 
-/** MIME from a data URL, without the payload. */
-export function posterMime(src: string): string {
-  const comma = src.indexOf(',');
-  const head = comma < 0 ? src.slice(0, 48) : src.slice(5, comma);
-  return (head.split(';')[0] || 'unknown').toLowerCase();
-}
-
-/** Decoded payload size in bytes, without reading the image. */
-export function posterPayloadBytes(src: string): number {
-  const comma = src.indexOf(',');
-  if (comma < 0) return 0;
-  const payload = src.slice(comma + 1);
-  if (/;base64/i.test(src.slice(0, comma)))
-    return Math.floor((payload.length * 3) / 4);
-  return payload.length;
-}
-
 /** Counts, MIME prefixes and byte sizes only; never the poster data. */
 export function summarizePosters(posters: string[]): string {
   if (!posters.length) return 'n=0';
   const mimes = new Map<string, number>();
+  const unique = new Set<string>();
   let min = Infinity;
   let max = 0;
   for (const poster of posters) {
     const mime = posterMime(poster);
     mimes.set(mime, (mimes.get(mime) ?? 0) + 1);
+    unique.add(poster);
     const bytes = posterPayloadBytes(poster);
     if (bytes < min) min = bytes;
     if (bytes > max) max = bytes;
@@ -123,7 +117,7 @@ export function summarizePosters(posters: string[]): string {
   const mimeText = [...mimes.entries()]
     .map(([mime, count]) => `${mime}:${count}`)
     .join(',');
-  return `n=${posters.length} mime=${mimeText} bytes=${min}-${max}`;
+  return `n=${posters.length} mime=${mimeText} bytes=${min}-${max} unique=${unique.size}`;
 }
 
 function startupWallLog(level: 'info' | 'warn', message: string): void {
@@ -214,14 +208,23 @@ export async function decodePoster(src: string): Promise<boolean> {
   }
 }
 
-/** Drops entries that do not decode, so a later start can harvest again. */
+async function posterIsUsable(src: string): Promise<boolean> {
+  if (!(await decodePoster(src))) return false;
+  if (typeof document === 'undefined') return true;
+  const canvas = document.createElement('canvas');
+  if (!canvas.getContext?.('2d')) return posterPayloadBytes(src) >= 1800;
+  return posterHasPicture(src);
+}
+
+/** Drops entries that do not decode or paint, so a later start can harvest again. */
 export async function keepDecodedPosters(posters: string[]): Promise<string[]> {
+  if (postersAreIdentical(posters)) return [];
   const kept: string[] = [];
   for (const poster of posters) {
     if (kept.length >= MAX_STARTUP_POSTERS) break;
-    if (await decodePoster(poster)) kept.push(poster);
+    if (await posterIsUsable(poster)) kept.push(poster);
   }
-  return kept;
+  return postersAreIdentical(kept) ? [] : kept;
 }
 
 /** Re-reads storage, evicts entries that fail to decode, and writes the rest. */
@@ -236,7 +239,7 @@ export async function evictInvalidStartupPosters(): Promise<string[]> {
   if (stored.length)
     startupWallLog(
       'info',
-      `evict stored=${stored.length} decoded=${valid.length} ${summarizePosters(stored)}`
+      `evict stored=${stored.length} decoded=${valid.length} ${summarizePosters(stored)} kept=${valid.length}`
     );
   return valid;
 }
@@ -249,41 +252,31 @@ async function asImageBlob(blob: Blob): Promise<Blob | null> {
   return blob.type === sniffed ? blob : new Blob([bytes], { type: sniffed });
 }
 
-async function shrinkPoster(blob: Blob): Promise<string | null> {
-  const url = URL.createObjectURL(blob);
-  try {
-    const image = await loadImage(url);
-    const canvas = document.createElement('canvas');
-    canvas.width = TILE_W;
-    canvas.height = TILE_H;
-    const ctx = canvas.getContext('2d');
-    if (!ctx || !image.naturalWidth || !image.naturalHeight) return null;
-    const scale = Math.max(
-      TILE_W / image.naturalWidth,
-      TILE_H / image.naturalHeight
-    );
-    const w = image.naturalWidth * scale;
-    const h = image.naturalHeight * scale;
-    ctx.drawImage(image, (TILE_W - w) / 2, (TILE_H - h) / 2, w, h);
-    const data = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
-    return (await decodePoster(data)) ? data : null;
-  } catch {
-    return null;
-  } finally {
-    URL.revokeObjectURL(url);
+function paintNote(paints: CanvasPaint[]): string {
+  if (!paints.length) return 'var=0-0 uniquePx=0';
+  let min = Infinity;
+  let max = 0;
+  let unique = Infinity;
+  for (const paint of paints) {
+    if (paint.min < min) min = paint.min;
+    if (paint.max > max) max = paint.max;
+    if (paint.unique < unique) unique = paint.unique;
   }
+  return `var=${min}-${max} uniquePx=${unique}`;
 }
 
-async function posterFromBlob(blob: Blob): Promise<string | null> {
+async function posterFromBlob(
+  blob: Blob
+): Promise<{ data: string; paint: CanvasPaint } | null> {
   const typed = await asImageBlob(blob);
   if (!typed) return null;
-  return shrinkPoster(typed);
+  return shrinkPosterBlob(typed);
 }
 
 async function fetchPoster(
   client: JellyfinClient,
   url: string
-): Promise<string | null> {
+): Promise<{ data: string; paint: CanvasPaint } | null> {
   if (urlHasCredentials(url)) return null;
   try {
     const headers: Record<string, string> = { Accept: 'image/*' };
@@ -354,6 +347,7 @@ async function harvest(
     );
     const { posterUrl } = await import('@/lib/artwork/urls');
     const posters: string[] = [];
+    const paints: CanvasPaint[] = [];
     let failed = 0;
     for (const item of items) {
       if (epoch !== posterEpoch) return;
@@ -361,17 +355,23 @@ async function harvest(
       const url = posterUrl(client, item, { maxWidth: TILE_W });
       if (!url) continue;
       const poster = await fetchPoster(client, url);
-      if (poster) posters.push(poster);
-      else failed++;
+      if (poster) {
+        posters.push(poster.data);
+        paints.push(poster.paint);
+      } else failed++;
     }
-    if (epoch === posterEpoch && posters.length >= MIN_STARTUP_POSTERS)
+    if (
+      epoch === posterEpoch &&
+      posters.length >= MIN_STARTUP_POSTERS &&
+      !postersAreIdentical(posters)
+    )
       writeStartupPosters(posters);
     const wrote =
       epoch === posterEpoch &&
       readStartupPosters().length >= MIN_STARTUP_POSTERS;
     startupWallLog(
       wrote ? 'info' : 'warn',
-      `harvest done ok=${posters.length} fail=${failed} wrote=${wrote ? 1 : 0} ${summarizePosters(posters)}`
+      `harvest done ok=${posters.length} fail=${failed} wrote=${wrote ? 1 : 0} ${summarizePosters(posters)} ${paintNote(paints)}`
     );
   } finally {
     harvesting = false;
