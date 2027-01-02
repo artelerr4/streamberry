@@ -33,6 +33,7 @@ import {
   isCollectionCatalog,
 } from '@/lib/catalog-browse';
 import { href, itemPath, navigate, to } from '@/lib/paths';
+import { androidPhone } from '@/lib/device';
 import { ItemsRow } from '@/components/media/items-row';
 import { Artwork } from '@/components/media/cards';
 import { ItemMenu } from '@/components/media/item-menu';
@@ -128,21 +129,26 @@ function DeckCard({
 }) {
   const play = usePlayItem();
   const poster = posterUrl(client, item, { maxWidth: 400 });
+  const fade =
+    'linear-gradient(to top, rgba(0,0,0,0.96), rgba(0,0,0,0.72) 42%, rgba(0,0,0,0.28) 70%, transparent)';
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-[1.45rem] bg-zinc-900 shadow-[0_8px_18px_rgba(0,0,0,0.38)]">
-      {poster && (
-        <img
-          src={poster}
-          alt=""
-          draggable={false}
-          loading={front ? 'eager' : 'lazy'}
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      )}
+    <div
+      className="relative h-full w-full overflow-hidden rounded-[1.45rem] bg-zinc-900 shadow-[0_8px_18px_rgba(0,0,0,0.38)]"
+      style={
+        poster
+          ? {
+              backgroundImage: front
+                ? `${fade}, url(${JSON.stringify(poster)})`
+                : `url(${JSON.stringify(poster)})`,
+              backgroundSize: front ? '100% 58%, cover' : 'cover',
+              backgroundPosition: front ? 'center bottom, center' : 'center',
+              backgroundRepeat: 'no-repeat',
+            }
+          : undefined
+      }
+    >
       {front && (
         <>
-          <div className="absolute inset-x-0 bottom-0 h-[58%] bg-[linear-gradient(to_top,rgba(0,0,0,0.96),rgba(0,0,0,0.72)_42%,rgba(0,0,0,0.28)_70%,transparent)]" />
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5">
             <div className="min-w-0">
               <p className="truncate text-lg font-semibold text-white">
@@ -243,7 +249,6 @@ function CardDeck({
   const [index, setIndex] = React.useState(0);
   const [fly, setFly] = React.useState<0 | -1 | 1>(0);
   const [fade, setFade] = React.useState(false);
-  const [reveal, setReveal] = React.useState<0 | -1 | 1>(0);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const start = React.useRef<{ x: number; y: number; t: number } | null>(null);
   const samples = React.useRef<{ x: number; t: number }[]>([]);
@@ -284,7 +289,6 @@ function CardDeck({
     flyRef.current = 0;
     setFly(0);
     setFade(false);
-    setReveal(0);
     drag.current = 0;
     start.current = null;
     paintGen.current += 1;
@@ -302,6 +306,7 @@ function CardDeck({
     }
   }, [client, deckKey, index]);
 
+  const cheap = androidPhone();
   const wash = front
     ? (backdropUrl(client, front, { maxWidth: 480 }) ??
       posterUrl(client, front, { maxWidth: 320 }))
@@ -418,7 +423,6 @@ function CardDeck({
     setIndex(next);
     setFly(0);
     setFade(false);
-    setReveal(0);
   };
 
   const settle = (dir: -1 | 1) => {
@@ -436,7 +440,6 @@ function CardDeck({
     }
     flyRef.current = dir;
     setFly(dir);
-    setReveal(dir);
     const dx = drag.current || (dir === 1 ? -1 : 1);
     const frontEl = cardEl('front');
     if (frontEl) {
@@ -457,7 +460,6 @@ function CardDeck({
     else {
       drag.current = 0;
       dragSign.current = 0;
-      setReveal(0);
       paint(0, true);
       if (!moved.current && !ignoreTap.current && front)
         navigate(itemPath(front));
@@ -470,16 +472,24 @@ function CardDeck({
         <img
           src={washA}
           alt=""
-          className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl transition-opacity duration-500"
-          style={{ opacity: washFront === 'a' ? 0.7 : 0 }}
+          className={
+            cheap
+              ? 'absolute inset-0 h-full w-full scale-110 object-cover transition-opacity duration-500'
+              : 'absolute inset-0 h-full w-full scale-110 object-cover blur-xl transition-opacity duration-500'
+          }
+          style={{ opacity: washFront === 'a' ? (cheap ? 0.35 : 0.7) : 0 }}
         />
       )}
       {washB && (
         <img
           src={washB}
           alt=""
-          className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl transition-opacity duration-500"
-          style={{ opacity: washFront === 'b' ? 0.7 : 0 }}
+          className={
+            cheap
+              ? 'absolute inset-0 h-full w-full scale-110 object-cover transition-opacity duration-500'
+              : 'absolute inset-0 h-full w-full scale-110 object-cover blur-xl transition-opacity duration-500'
+          }
+          style={{ opacity: washFront === 'b' ? (cheap ? 0.35 : 0.7) : 0 }}
         />
       )}
       <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(31,31,31,0.2),#1f1f1f_94%)]" />
@@ -505,8 +515,6 @@ function CardDeck({
           const dy = e.clientY - start.current.y;
           if (Math.abs(dx) > DECK_TAP_SLOP || Math.abs(dy) > DECK_TAP_SLOP) {
             moved.current = true;
-            const nextReveal = dx < 0 ? 1 : dx > 0 ? -1 : 0;
-            if (nextReveal && nextReveal !== reveal) setReveal(nextReveal);
           }
           drag.current = dx;
           dragY.current = dy;
@@ -544,7 +552,6 @@ function CardDeck({
             drag.current = 0;
             dragY.current = 0;
             dragSign.current = 0;
-            setReveal(0);
             paint(0, true);
           }
         }}
@@ -560,11 +567,6 @@ function CardDeck({
                 : role === 'after'
                   ? 2
                   : undefined;
-          const showOverlay =
-            role === 'front' ||
-            (reveal === 1 && role === 'next') ||
-            (reveal === -1 &&
-              (role === 'prev' || (deck.length === 2 && role === 'next')));
           return (
             <div
               key={item.Id}
@@ -589,10 +591,9 @@ function CardDeck({
                         ? 0.78
                         : 1,
                 transition: `transform ${DECK_FLY_MS}ms ${DECK_EASE}, opacity ${DECK_FLY_MS}ms ${DECK_EASE}`,
-                willChange: 'transform, opacity',
               }}
             >
-              <DeckCard item={item} client={client} front={showOverlay} />
+              <DeckCard item={item} client={client} front={role === 'front'} />
             </div>
           );
         })}
@@ -636,7 +637,11 @@ function ChipBar({
   return (
     <div
       data-ui="discover-sticky"
-      className="sticky top-0 z-10 bg-[#1f1f1f]/92 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur-md"
+      className={
+        androidPhone()
+          ? 'sticky top-0 z-10 bg-[#1f1f1f] px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))]'
+          : 'sticky top-0 z-10 bg-[#1f1f1f]/92 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur-md'
+      }
     >
       <div
         ref={row}

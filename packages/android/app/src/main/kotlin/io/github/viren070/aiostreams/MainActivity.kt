@@ -306,7 +306,7 @@ class MainActivity : ComponentActivity() {
             "log" -> {
                 val tag =
                     message["tag"]?.jsonPrimitive?.contentOrNull
-                        ?.takeIf { it == "startup-wall" }
+                        ?.takeIf { it.matches(Regex("[A-Za-z0-9._-]{1,32}")) }
                         ?: "page"
                 if (message["level"]?.jsonPrimitive?.content == "warn") {
                     AppLog.w(tag, pageText(message))

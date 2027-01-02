@@ -110,8 +110,7 @@ export const androidHost = appHost({
     };
   },
   // Thiatro: phone trailers resolve YouTube in the app, with an OkHttp
-  // fallback. Poster harvest uses the same fetch. Keep these when merging
-  // upstream android.ts.
+  // fallback. Keep these when merging upstream android.ts.
   resolveYouTube,
   fetchFile,
   readRange,

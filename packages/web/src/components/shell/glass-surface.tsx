@@ -10,6 +10,7 @@ import {
   tvGlassForcedFrosted,
   watchTvGlassJank,
 } from '@/lib/glass/look';
+import { onPageBusy, pageBusy } from '@/lib/page-busy';
 import { settings, useSetting } from '@/lib/settings';
 
 export { canRefract };
@@ -56,6 +57,7 @@ export const GlassSurface = React.forwardRef<
   const look = useResolvedLook();
   const optics = glassStyle(look);
   const liquid = optics.refract && canRefract && !tvGlassForcedFrosted();
+  const busy = React.useSyncExternalStore(onPageBusy, pageBusy, () => false);
   const inner = React.useRef<HTMLDivElement>(null);
   const setRef = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -96,7 +98,7 @@ export const GlassSurface = React.forwardRef<
   const filter =
     look === 'off'
       ? undefined
-      : map
+      : map && !busy
         ? `blur(${optics.blur}px) saturate(${optics.saturation}) url(#${id})`
         : `blur(${optics.blur}px) saturate(${optics.saturation})`;
   return (

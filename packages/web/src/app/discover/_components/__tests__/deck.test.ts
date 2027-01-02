@@ -26,9 +26,10 @@ describe('phone Discover card deck', () => {
   });
 
   it('exits in the same direction as the swipe', () => {
-    expect(deckDragTransform(-40)).toContain('translate3d(-40px');
-    expect(deckExitTransform(-40)).toContain('translate3d(-120%');
-    expect(deckExitTransform(40)).toContain('translate3d(120%');
+    expect(deckDragTransform(-40)).toContain('translate(-40px');
+    expect(deckDragTransform(-40)).not.toContain('translate3d');
+    expect(deckExitTransform(-40)).toContain('translate(-120%');
+    expect(deckExitTransform(40)).toContain('translate(120%');
     expect(deckExitTransform(-40)).toContain('rotate(-14deg)');
     expect(deckExitTransform(-40)).toContain('scale(1)');
     expect(deckDragTransform(-40)).toContain('scale(1)');
