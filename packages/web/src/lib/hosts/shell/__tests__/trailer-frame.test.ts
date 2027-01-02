@@ -101,19 +101,24 @@ describe('Thiatro hero trailer frame', () => {
     expect(frameOffscreen(clipped)).toBe(true);
   });
 
-  it('keeps a following hero trailer sending clipped frames after scroll', () => {
+  it('keeps a following hero trailer on the hero box and hides it once offscreen', () => {
     const preview = readFileSync(
       join(here, '../../../../features/trailers/preview.tsx'),
       'utf8'
     );
     expect(preview).toContain('clipFrameToView');
+    expect(preview).toContain('frameOffscreen(clipFrameToView(hole))');
     expect(preview).toContain('follow');
+    // The native stage stays the hero's size; only visibility uses the clip.
+    expect(preview).toContain('width: hole.width + 2');
+    expect(preview).toContain('height: hole.height + 2');
     const item = readFileSync(
       join(here, '../../../../app/item/_components/trailer.tsx'),
       'utf8'
     );
     expect(item).toContain('follow');
     expect(item).not.toContain('fixed inset-0 -z-[4]');
+    expect(item).not.toContain('setHeroBox');
   });
 
   it('keeps the title wash painted on see-through app pages', () => {

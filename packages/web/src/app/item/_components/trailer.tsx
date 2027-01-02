@@ -30,6 +30,60 @@ interface ItemTrailer {
 
 export const ItemTrailerContext = React.createContext<ItemTrailer | null>(null);
 
+/** Shade and veil over the hero trailer, moved with the hero and not through React state. */
+function HeroTrailerShade({
+  hero,
+  shown,
+  full,
+}: {
+  hero: HTMLElement;
+  shown: boolean;
+  full: boolean;
+}) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const box = hero.getBoundingClientRect();
+      el.style.left = `${box.left}px`;
+      el.style.top = `${box.top}px`;
+      el.style.width = `${box.width}px`;
+      el.style.height = `${box.height}px`;
+    };
+    update();
+    document.addEventListener('scroll', update, {
+      capture: true,
+      passive: true,
+    });
+    addEventListener('resize', update);
+    return () => {
+      document.removeEventListener('scroll', update, { capture: true });
+      removeEventListener('resize', update);
+    };
+  }, [hero]);
+  return createPortal(
+    <div
+      ref={ref}
+      data-ui="item-trailer"
+      aria-hidden
+      className="over-art pointer-events-none fixed -z-[4] overflow-hidden"
+    >
+      <div
+        className={cn(
+          'absolute inset-0 transition-opacity duration-500',
+          full && 'opacity-0'
+        )}
+      >
+        <div className="absolute inset-0 bg-gradient-to-r from-[--background] to-transparent rtl:bg-gradient-to-l" />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[--background] to-transparent" />
+      </div>
+      <TrailerVeil shown={shown} />
+    </div>,
+    document.body
+  );
+}
+
 const INPUT = ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const;
 
 const atTop = () => (document.scrollingElement?.scrollTop ?? 0) < 2;
@@ -48,26 +102,6 @@ export function useItemTrailer(
   const [shown, setShown] = React.useState(false);
   const [name, setName] = React.useState('');
   const [full, setFull] = React.useState(false);
-  const [heroBox, setHeroBox] = React.useState(() =>
-    hero ? hero.getBoundingClientRect() : null
-  );
-  React.useLayoutEffect(() => {
-    if (!hero) {
-      setHeroBox(null);
-      return;
-    }
-    const update = () => setHeroBox(hero.getBoundingClientRect());
-    update();
-    document.addEventListener('scroll', update, {
-      capture: true,
-      passive: true,
-    });
-    addEventListener('resize', update);
-    return () => {
-      document.removeEventListener('scroll', update, { capture: true });
-      removeEventListener('resize', update);
-    };
-  }, [hero]);
   // Once over, it waits for the next visit.
   const [over, setOver] = React.useState(false);
   // The page goes inert under it, which drops focus.
@@ -178,33 +212,9 @@ export function useItemTrailer(
     () => ({ shown, openFull }),
     [shown, openFull]
   );
-  const preview = playing && item && hero && heroBox && (
+  const preview = playing && item && hero && (
     <>
-      {createPortal(
-        <div
-          data-ui="item-trailer"
-          aria-hidden
-          className="over-art pointer-events-none fixed -z-[4] overflow-hidden"
-          style={{
-            left: heroBox.left,
-            top: heroBox.top,
-            width: heroBox.width,
-            height: heroBox.height,
-          }}
-        >
-          <div
-            className={cn(
-              'absolute inset-0 transition-opacity duration-500',
-              full && 'opacity-0'
-            )}
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-[--background] to-transparent rtl:bg-gradient-to-l" />
-            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[--background] to-transparent" />
-          </div>
-          <TrailerVeil shown={shown} />
-        </div>,
-        document.body
-      )}
+      <HeroTrailerShade hero={hero} shown={shown} full={full} />
       <TrailerPreview
         item={item}
         spot={hero}
