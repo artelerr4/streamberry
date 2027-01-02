@@ -79,7 +79,8 @@ jobs:
           test -n "$ANDROID_KEYSTORE" && test -f "$ANDROID_KEYSTORE"
           # Version codes count minutes since 2024, so every newer build installs over an older one.
           version_code=$(( ($(date -u +%s) - 1704067200) / 60 ))
-          version_name="0.23.$(( ${{ github.run_number }} + 10 ))-nightly"
+          test "$version_code" -gt 1569919
+          version_name="0.23.71-nightly"
           echo "versionCode=$version_code versionName=$version_name"
           ./gradlew :app:assembleRelease "-Paiostreams.versionCode=$version_code" "-Paiostreams.version=$version_name"
       - name: Keep the arm64 APK and check its signature
