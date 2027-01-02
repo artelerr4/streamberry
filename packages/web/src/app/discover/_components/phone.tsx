@@ -236,12 +236,10 @@ function CardDeck({
   items,
   loading,
   resetKey,
-  onFront,
 }: {
   items: BaseItemDto[];
   loading?: boolean;
   resetKey: string;
-  onFront(item: BaseItemDto | undefined): void;
 }) {
   const { client } = useSession();
   const deck = items.slice(0, 10);
@@ -282,7 +280,6 @@ function CardDeck({
     return null;
   };
 
-  React.useEffect(() => onFront(front), [front, onFront]);
   React.useEffect(() => {
     setIndex(0);
     indexRef.current = 0;
@@ -467,32 +464,34 @@ function CardDeck({
   };
 
   return (
-    <section className="relative overflow-x-hidden overflow-y-visible px-4 pb-3 pt-[max(1.1rem,calc(env(safe-area-inset-top)+0.7rem))]">
-      {washA && (
-        <img
-          src={washA}
-          alt=""
-          className={
-            cheap
-              ? 'absolute inset-0 h-full w-full scale-110 object-cover transition-opacity duration-500'
-              : 'absolute inset-0 h-full w-full scale-110 object-cover blur-xl transition-opacity duration-500'
-          }
-          style={{ opacity: washFront === 'a' ? (cheap ? 0.35 : 0.7) : 0 }}
-        />
-      )}
-      {washB && (
-        <img
-          src={washB}
-          alt=""
-          className={
-            cheap
-              ? 'absolute inset-0 h-full w-full scale-110 object-cover transition-opacity duration-500'
-              : 'absolute inset-0 h-full w-full scale-110 object-cover blur-xl transition-opacity duration-500'
-          }
-          style={{ opacity: washFront === 'b' ? (cheap ? 0.35 : 0.7) : 0 }}
-        />
-      )}
-      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(31,31,31,0.2),#1f1f1f_94%)]" />
+    <section className="relative isolate overflow-clip bg-[#1f1f1f] px-4 pb-1 pt-[max(1.1rem,calc(env(safe-area-inset-top)+0.7rem))]">
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        {washA && (
+          <img
+            src={washA}
+            alt=""
+            className={
+              cheap
+                ? 'absolute inset-0 h-full w-full scale-110 object-cover transition-opacity duration-500'
+                : 'absolute inset-0 h-full w-full scale-110 object-cover blur-xl transition-opacity duration-500'
+            }
+            style={{ opacity: washFront === 'a' ? (cheap ? 0.35 : 0.7) : 0 }}
+          />
+        )}
+        {washB && (
+          <img
+            src={washB}
+            alt=""
+            className={
+              cheap
+                ? 'absolute inset-0 h-full w-full scale-110 object-cover transition-opacity duration-500'
+                : 'absolute inset-0 h-full w-full scale-110 object-cover blur-xl transition-opacity duration-500'
+            }
+            style={{ opacity: washFront === 'b' ? (cheap ? 0.35 : 0.7) : 0 }}
+          />
+        )}
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(31,31,31,0.2),#1f1f1f_94%)]" />
+      </div>
       <div
         ref={rootRef}
         data-ui="discover-deck"
@@ -1287,7 +1286,6 @@ export function PhoneDiscover({
         items={featuredItems}
         loading={deckPending}
         resetKey={chip.id}
-        onFront={() => undefined}
       />
       <ChipBar chips={chips} value={chip.id} onChange={setChipId} />
       {chip.id !== 'series' &&

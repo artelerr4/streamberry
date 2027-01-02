@@ -346,6 +346,47 @@
         }
       }
 
+      /* Use the whole logo box as the boundary, including during its entrance.
+         The lockup stays in flow if the system font or viewport changes. */
+      #splash[data-phone][data-play] .startup-stage {
+        display: flex;
+        direction: ltr;
+        align-items: center;
+        justify-content: center;
+        gap: 3vmin;
+      }
+      #splash[data-phone] :is(.startup-logo, .startup-word) {
+        position: relative;
+        inset: auto;
+        transform: none;
+        flex: none;
+      }
+      #splash[data-phone][data-play] .startup-logo {
+        width: 24vmin;
+        height: 24vmin;
+        animation: phone-logo 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      @keyframes phone-logo {
+        from { transform: scale(0.72); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+      }
+      #splash[data-phone] .startup-word {
+        font-size: 14vmin;
+        -webkit-text-size-adjust: none;
+        text-size-adjust: none;
+      }
+      #splash[data-phone][data-play] .startup-word span:not(.word-sheen) {
+        animation-delay: calc(0.28s + var(--i, 0) * 0.038s);
+      }
+      #splash[data-phone][data-play] .sheen {
+        animation-duration: 1s;
+      }
+      #splash[data-phone][data-play] .startup-word > .word-sheen {
+        animation-delay: 0.94s;
+      }
+      #splash[data-phone][data-play] .startup-glow {
+        animation-duration: 1.2s;
+      }
       @media (prefers-reduced-motion: reduce) {
         .splash-breath,
         #splash[data-ending] .splash-logo,
@@ -388,7 +429,10 @@
       (function () {
         var SETTING = 'aiostreams-web-interface-startup-animation';
         var SESSION = 'thiatro-startup';
+        var host = window.aiostreamsApp;
+        var phone = host && host.platform === 'android' && !host.tv;
         var PLAY_MS = 2500;
+        if (phone) PLAY_MS = 1250;
         var EXIT_MS = 500;
         var LIMIT_MS = 4000;
         var VIS_W = 830 / 1024;
@@ -524,7 +568,8 @@
 
         if (play) {
           splash.dataset.play = '';
-          layout();
+          if (phone) splash.dataset.phone = '';
+          else layout();
           listen('keydown', skip);
           listen('keyup', swallow);
           listen('pointerdown', skip);
@@ -534,13 +579,15 @@
           window.addEventListener('hashchange', function () {
             if (playbackPath(location.href)) skip();
           });
-          window.addEventListener('resize', function () {
-            if (!play || ended) return;
-            side = Math.min(innerWidth, innerHeight);
-            if (side)
-              splash.style.setProperty('--splash-size', 28800 / side + 'vmin');
-            layout();
-          });
+          if (!phone) {
+            window.addEventListener('resize', function () {
+              if (!play || ended) return;
+              side = Math.min(innerWidth, innerHeight);
+              if (side)
+                splash.style.setProperty('--splash-size', 28800 / side + 'vmin');
+              layout();
+            });
+          }
           playTimer = setTimeout(function () {
             assembled = true;
             maybeExit();
@@ -591,7 +638,7 @@
           splash.style.setProperty('--logo-dx', logoDx / vmin + 'vmin');
           splash.style.setProperty('--word-x', wordX / vmin + 'vmin');
         }
-        if (play && document.fonts && document.fonts.ready)
+        if (play && !phone && document.fonts && document.fonts.ready)
           document.fonts.ready.then(function () {
             if (!ended) layout();
           });
