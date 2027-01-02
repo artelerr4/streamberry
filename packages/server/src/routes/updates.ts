@@ -208,21 +208,33 @@ async function apkInfo(file: string, cache: FeedCache): Promise<ApkInfo | null> 
   if (cache.cached?.key === key) return cache.cached;
   if (cache.pending?.key === key) return cache.pending.result;
   const result = (async () => {
-    const manifest = await readZipEntry(file, 'AndroidManifest.xml');
-    if (!manifest) throw new Error('The APK has no AndroidManifest.xml');
-    const versions = parseManifestVersions(manifest);
-    const sha256 = await sha256File(file);
-    // Never combine a previous manifest with a replacement APK's digest.
-    if (fileKey(file, await fsp.stat(file)) !== key) {
-      throw new Error('Android build changed during update check');
+    // Re-read if the file is replaced mid-check so Stable clients still get a
+    // consistent 200 instead of a 500, without mixing two builds' metadata.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      let current: fs.Stats;
+      try {
+        current = await fsp.stat(file);
+      } catch {
+        throw new Error('Android build disappeared during update check');
+      }
+      if (!current.isFile()) {
+        throw new Error('Android build disappeared during update check');
+      }
+      const currentKey = fileKey(file, current);
+      const manifest = await readZipEntry(file, 'AndroidManifest.xml');
+      if (!manifest) throw new Error('The APK has no AndroidManifest.xml');
+      const versions = parseManifestVersions(manifest);
+      const sha256 = await sha256File(file);
+      if (fileKey(file, await fsp.stat(file)) !== currentKey) continue;
+      return {
+        key: currentKey,
+        versionCode: versions.versionCode,
+        versionName: versions.versionName ?? String(versions.versionCode),
+        sha256,
+        size: current.size,
+      };
     }
-    return {
-      key,
-      versionCode: versions.versionCode,
-      versionName: versions.versionName ?? String(versions.versionCode),
-      sha256,
-      size: stat.size,
-    };
+    throw new Error('Android build changed during update check');
   })();
   cache.pending = { key, result };
   try {

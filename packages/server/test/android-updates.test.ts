@@ -181,6 +181,27 @@ describe('Android OTA channel isolation', () => {
       }
       expect((await get(channel + '/' + other)).status).toBe(404);
       expect((await get(channel + '/..%2F' + other)).status).toBe(404);
+      expect((await get(channel + '/%2e%2e%2f' + other)).status).toBe(404);
+      expect((await get(channel + '/..%5C' + other)).status).toBe(404);
     }
+  });
+
+  it('still answers Stable when the APK is replaced during the check', async () => {
+    const first = get('/android/update.json');
+    const next = apk('1.0.1', 13);
+    write('replacement', next);
+    fs.renameSync(path.join(dir, 'replacement'), path.join(dir, stable));
+    const response = await first;
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.apks['arm64-v8a'].name).toBe(stable);
+    expect(['1.0', '1.0.1']).toContain(body.version);
+    const again = await get('/android/update.json');
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual({
+      version: '1.0.1',
+      versionCode: 13,
+      apks: { 'arm64-v8a': { name: stable, sha256: sha(next) } },
+    });
   });
 });
