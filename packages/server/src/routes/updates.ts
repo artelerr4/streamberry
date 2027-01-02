@@ -11,8 +11,9 @@ import { createResponse } from '../utils/responses.js';
 
 const inflateRaw = promisify(zlib.inflateRaw);
 
-/** The one Android build the Download Menu ships. */
-const APK_FILE = 'thiatro-android-arm64-v8a.apk';
+// The Download Menu also uses the stable filename. Never fall back between feeds.
+const STABLE_APK = 'thiatro-android-arm64-v8a.apk';
+const NIGHTLY_APK = 'thiatro-android-nightly-arm64-v8a.apk';
 const APK_ABI = 'arm64-v8a';
 /** Plain file names only: letters, digits, dot, dash, underscore; no leading dot. */
 const SAFE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
@@ -175,8 +176,14 @@ interface ApkInfo {
   size: number;
 }
 
-let cached: ApkInfo | null = null;
-let pending: Promise<ApkInfo | null> | null = null;
+interface FeedCache {
+  cached?: ApkInfo;
+  pending?: { key: string; result: Promise<ApkInfo> };
+}
+
+function fileKey(file: string, stat: fs.Stats): string {
+  return [file, stat.dev, stat.ino, stat.ctimeMs, stat.mtimeMs, stat.size].join(':');
+}
 
 async function sha256File(file: string): Promise<string> {
   const hash = crypto.createHash('sha256');
@@ -189,8 +196,7 @@ async function sha256File(file: string): Promise<string> {
   return hash.digest('hex');
 }
 
-async function apkInfo(): Promise<ApkInfo | null> {
-  const file = path.join(downloadsDir(), APK_FILE);
+async function apkInfo(file: string, cache: FeedCache): Promise<ApkInfo | null> {
   let stat: fs.Stats;
   try {
     stat = await fsp.stat(file);
@@ -198,29 +204,34 @@ async function apkInfo(): Promise<ApkInfo | null> {
     return null;
   }
   if (!stat.isFile()) return null;
-  const key = stat.mtimeMs + ':' + stat.size;
-  if (cached && cached.key === key) return cached;
-  if (pending) return pending;
-  pending = (async () => {
+  const key = fileKey(file, stat);
+  if (cache.cached?.key === key) return cache.cached;
+  if (cache.pending?.key === key) return cache.pending.result;
+  const result = (async () => {
     const manifest = await readZipEntry(file, 'AndroidManifest.xml');
     if (!manifest) throw new Error('The APK has no AndroidManifest.xml');
     const versions = parseManifestVersions(manifest);
     const sha256 = await sha256File(file);
-    // Only cache if the file did not change while it was read.
-    const after = await fsp.stat(file);
-    const info: ApkInfo = {
-      key: after.mtimeMs + ':' + after.size,
+    // Never combine a previous manifest with a replacement APK's digest.
+    if (fileKey(file, await fsp.stat(file)) !== key) {
+      throw new Error('Android build changed during update check');
+    }
+    return {
+      key,
       versionCode: versions.versionCode,
       versionName: versions.versionName ?? String(versions.versionCode),
       sha256,
-      size: after.size,
+      size: stat.size,
     };
-    if (info.key === key) cached = info;
+  })();
+  cache.pending = { key, result };
+  try {
+    const info = await result;
+    if (cache.pending?.result === result) cache.cached = info;
     return info;
-  })().finally(() => {
-    pending = null;
-  });
-  return pending;
+  } finally {
+    if (cache.pending?.result === result) cache.pending = undefined;
+  }
 }
 
 function tokenOf(req: Request): string | undefined {
@@ -256,7 +267,8 @@ async function requirePlayer(
   );
 }
 
-function feedRouter(): Router {
+function feedRouter(apkFile: string): Router {
+  const cache: FeedCache = {};
   const router = Router();
   router.all('/update.json', requirePlayer, async (req, res, next) => {
     try {
@@ -264,7 +276,7 @@ function feedRouter(): Router {
         res.status(405).end();
         return;
       }
-      const info = await apkInfo();
+      const info = await apkInfo(path.join(downloadsDir(), apkFile), cache);
       if (!info) {
         res.status(404).json(
           createResponse({ success: false, detail: 'No Android build is available yet' })
@@ -275,7 +287,7 @@ function feedRouter(): Router {
       const body = JSON.stringify({
         version: info.versionName,
         versionCode: info.versionCode,
-        apks: { [APK_ABI]: { name: APK_FILE, sha256: info.sha256 } },
+        apks: { [APK_ABI]: { name: apkFile, sha256: info.sha256 } },
       });
       res.setHeader('Content-Length', Buffer.byteLength(body));
       res.end(req.method === 'HEAD' ? undefined : body);
@@ -291,13 +303,13 @@ function feedRouter(): Router {
         return;
       }
       const name = String(req.params.filename ?? '');
-      if (!SAFE_NAME.test(name) || name.includes('..') || name !== APK_FILE) {
+      if (!SAFE_NAME.test(name) || name.includes('..') || name !== apkFile) {
         res.status(404).json(
           createResponse({ success: false, detail: 'No such update file' })
         );
         return;
       }
-      const file = path.join(downloadsDir(), APK_FILE);
+      const file = path.join(downloadsDir(), apkFile);
       let stat: fs.Stats;
       try {
         stat = await fsp.stat(file);
@@ -329,5 +341,5 @@ function feedRouter(): Router {
   return router;
 }
 
-export const androidUpdateRouter = feedRouter();
-export const androidNightlyUpdateRouter = feedRouter();
+export const androidUpdateRouter = feedRouter(STABLE_APK);
+export const androidNightlyUpdateRouter = feedRouter(NIGHTLY_APK);
