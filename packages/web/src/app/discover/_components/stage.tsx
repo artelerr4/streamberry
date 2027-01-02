@@ -112,7 +112,12 @@ function HeroArt({
   const [shownFit, setShownFit] = React.useState(fit);
   const [prev, setPrev] = React.useState<string | null>(null);
   React.useEffect(() => {
-    if (!src) return;
+    if (!src) {
+      setPrev(null);
+      setShown(null);
+      setShownFit('cover');
+      return;
+    }
     if (src === shown) {
       if (fit !== shownFit) setShownFit(fit);
       return;
@@ -136,8 +141,9 @@ function HeroArt({
       cancelled = true;
     };
   }, [shown]);
-  const layout =
-    item?.Type === 'BoxSet'
+  const layout = !item
+    ? 'cover'
+    : item.Type === 'BoxSet'
       ? collectionHeroLayout(item, artRatio)
       : shownFit === 'contain'
         ? 'logo'
