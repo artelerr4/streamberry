@@ -1321,7 +1321,6 @@ msgstr ""
 
 #: src/app/settings/cache.tsx
 #: src/app/settings/streaming.tsx
-#: src/app/settings/theme.tsx
 msgid "Clear"
 msgstr "Clear"
 
@@ -1332,6 +1331,10 @@ msgstr "Clear all"
 #: src/app/settings/cache.tsx
 msgid "Clear everything"
 msgstr "Clear everything"
+
+#: src/app/settings/theme.tsx
+msgid "Clear glass"
+msgstr "Clear glass"
 
 #: src/app/item/_components/rating.tsx
 msgid "Clear rating"

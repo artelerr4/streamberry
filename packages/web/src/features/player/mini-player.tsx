@@ -340,7 +340,7 @@ function CornerPlayer({ item, player, error, onVideoPlace }: MiniPlayerProps) {
   React.useLayoutEffect(() => {
     if (mode !== 'bar') return;
     const root = document.documentElement;
-    root.style.setProperty('--mini-bar', `${BAR + GAP}px`);
+    root.style.setProperty('--mini-bar', `${BAR + GAP + 4}px`);
     return () => {
       root.style.removeProperty('--mini-bar');
     };
@@ -502,6 +502,7 @@ function CornerPlayer({ item, player, error, onVideoPlace }: MiniPlayerProps) {
         appDrag && 'opacity-0'
       )}
       style={{
+        position: 'fixed',
         width: box.width,
         height: box.height,
         transform: `translate(${box.x}px, ${box.y}px) ${offset}`,

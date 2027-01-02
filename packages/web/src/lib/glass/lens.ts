@@ -1,8 +1,8 @@
 /** VitroGlass-calibrated optics, in CSS pixels (1 CSS px ≈ 1 dp in the apps). */
 export const GLASS_OPTICS = {
-  bevel: 14,
-  depth: 20,
-  falloff: 2,
+  bevel: 22,
+  depth: 36,
+  falloff: 1.35,
   dispersion: 0,
   veil: 0.35,
   highlight: 0.8,
@@ -16,10 +16,10 @@ export const GLASS_OPTICS = {
 } as const;
 
 export const GLASS_STYLES = {
-  regular: { blur: 3, saturation: 1, refract: true, veil: 0.35 },
-  clear: { blur: 1.5, saturation: 1.1, refract: true, veil: 0.18 },
-  frosted: { blur: 16, saturation: 1.45, refract: false, veil: 0.55 },
-  off: { blur: 0, saturation: 1, refract: false, veil: 1 },
+  regular: { blur: 3, saturation: 1, refract: true, veil: 0.35, depth: 36 },
+  clear: { blur: 1.5, saturation: 1.1, refract: true, veil: 0.18, depth: 30 },
+  frosted: { blur: 16, saturation: 1.45, refract: false, veil: 0.55, depth: 0 },
+  off: { blur: 0, saturation: 1, refract: false, veil: 1, depth: 0 },
 } as const;
 
 export type GlassLook = keyof typeof GLASS_STYLES;
@@ -37,8 +37,8 @@ export function resolveGlassLook(
 }
 
 /** Chromium sends a filter's images with every frame, so a lens stays small. */
-export const LENS_SAMPLES = 96;
-export const TV_LENS_SAMPLES = 64;
+export const LENS_SAMPLES = 160;
+export const TV_LENS_SAMPLES = 80;
 
 export interface LensMap {
   href: string;
@@ -99,23 +99,28 @@ export function roundedRectNormal(
  */
 export function rimPull(
   inset: number,
-  bevel = GLASS_OPTICS.bevel,
-  depth = GLASS_OPTICS.depth,
-  falloff = GLASS_OPTICS.falloff
+  bevel: number = GLASS_OPTICS.bevel,
+  depth: number = GLASS_OPTICS.depth,
+  falloff: number = GLASS_OPTICS.falloff
 ): number {
   if (inset <= 0) return depth;
   const slope = 1 - Math.min(inset / Math.max(bevel, 1), 1);
   return depth * slope ** falloff;
 }
 
-export function lensKey(shape: LensShape, samples: number): string {
-  return `${Math.round(shape.width)}x${Math.round(shape.height)}r${Math.round(shape.radius)}s${samples}`;
+export function lensKey(
+  shape: LensShape,
+  samples: number,
+  depth: number
+): string {
+  return `${Math.round(shape.width)}x${Math.round(shape.height)}r${Math.round(shape.radius)}s${samples}d${depth}`;
 }
 
 export function displacementAt(
   x: number,
   y: number,
-  shape: LensShape
+  shape: LensShape,
+  depth: number = GLASS_OPTICS.depth
 ): [number, number] {
   const halfW = shape.width / 2;
   const halfH = shape.height / 2;
@@ -124,13 +129,14 @@ export function displacementAt(
   const sd = roundedRectSdf(px, py, halfW, halfH, shape.radius);
   if (sd > 0) return [0, 0];
   const [nx, ny] = roundedRectNormal(px, py, halfW, halfH, shape.radius);
-  const pull = rimPull(-sd);
+  const pull = rimPull(-sd, GLASS_OPTICS.bevel, depth);
   return [-nx * pull, -ny * pull];
 }
 
 function drawMap(
   shape: LensShape,
-  samples: number
+  samples: number,
+  depth: number
 ): { data: Uint8ClampedArray; width: number; height: number; scale: number } {
   const scaleDown = Math.min(
     1,
@@ -145,7 +151,7 @@ function drawMap(
     for (let x = 0; x < width; x++) {
       const sx = ((x + 0.5) / width) * shape.width;
       const sy = ((y + 0.5) / height) * shape.height;
-      const move = displacementAt(sx, sy, shape);
+      const move = displacementAt(sx, sy, shape, depth);
       moves.push(move);
       most = Math.max(most, Math.abs(move[0]), Math.abs(move[1]));
     }
@@ -163,16 +169,17 @@ function drawMap(
 /** A PNG displacement map for `feDisplacementMap`, cached by size and radius. */
 export function lensMap(
   shape: LensShape,
-  samples = LENS_SAMPLES
+  samples = LENS_SAMPLES,
+  depth: number = GLASS_OPTICS.depth
 ): LensMap | null {
   if (shape.width < 2 || shape.height < 2) return null;
-  const key = lensKey(shape, samples);
+  const key = lensKey(shape, samples, depth);
   if (maps.has(key)) return maps.get(key)!;
   if (typeof document === 'undefined') {
     maps.set(key, null);
     return null;
   }
-  const drawn = drawMap(shape, samples);
+  const drawn = drawMap(shape, samples, depth);
   const canvas = document.createElement('canvas');
   canvas.width = drawn.width;
   canvas.height = drawn.height;
@@ -195,6 +202,10 @@ export function lensMap(
 }
 
 /** Exposed for tests: the raw displacement bytes, without a canvas. */
-export function lensBytes(shape: LensShape, samples = LENS_SAMPLES) {
-  return drawMap(shape, samples);
+export function lensBytes(
+  shape: LensShape,
+  samples = LENS_SAMPLES,
+  depth: number = GLASS_OPTICS.depth
+) {
+  return drawMap(shape, samples, depth);
 }

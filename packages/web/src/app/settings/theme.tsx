@@ -280,15 +280,11 @@ export function ThemeSection() {
           help={t`What the navigation, mini player and glass panels sit on. Regular and Clear bend the page at the rim like a thick lens. Frosted is a soft blur with no bend. Off uses the app's own colour.`}
           options={[
             { value: 'regular', label: t`Regular` },
-            { value: 'clear', label: t`Clear` },
+            { value: 'clear', label: t`Clear glass` },
             { value: 'frosted', label: t`Frosted` },
             { value: 'off', label: t`Off` },
           ]}
-          value={
-            (surface === 'regular' || surface === 'clear') && !canRefract
-              ? 'frosted'
-              : surface
-          }
+          value={surface}
           onValueChange={(value) => setSurface(value as GlassSurface)}
         />
         {artBackground.length > 0 && surface !== 'off' && (

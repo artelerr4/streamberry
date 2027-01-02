@@ -677,30 +677,36 @@ export const settings = {
       (value) => (value.length ? JSON.stringify(value) : undefined)
     ),
     /** What the navigation bars and glass panels sit on. */
-    glassSurface: device<GlassSurface>(GLASS_KEY, 'regular', GLASS_SURFACES, [
-      {
-        key: 'aiostreams-web-interface-bar-background',
-        read: (old) =>
-          old === 'solid' || old === 'off'
-            ? 'off'
-            : old === 'liquid' || old === 'regular'
-              ? 'regular'
-              : old === 'clear' || old === 'frosted'
-                ? old
-                : undefined,
-      },
-      {
-        key: 'aiostreams-web-bar-background',
-        read: (old) =>
-          old === 'solid' || old === 'off'
-            ? 'off'
-            : old === 'liquid' || old === 'regular'
-              ? 'regular'
-              : old === 'clear' || old === 'frosted'
-                ? old
-                : undefined,
-      },
-    ]),
+    glassSurface: (() => {
+      const map = (value: unknown): GlassSurface | undefined =>
+        value === 'solid' || value === 'off'
+          ? 'off'
+          : value === 'liquid' || value === 'regular'
+            ? 'regular'
+            : value === 'clear' || value === 'frosted'
+              ? value
+              : undefined;
+      const stored = device<string>(
+        GLASS_KEY,
+        'regular',
+        (value) => !!map(value),
+        [
+          {
+            key: 'aiostreams-web-interface-bar-background',
+            read: (old) => map(old),
+          },
+          {
+            key: 'aiostreams-web-bar-background',
+            read: (old) => map(old),
+          },
+        ]
+      );
+      return {
+        kind: stored.kind,
+        read: (layer) => map(stored.read(layer)) ?? 'regular',
+        write: (value, layer) => stored.write(value, layer),
+      } satisfies Setting<GlassSurface>;
+    })(),
     artBackground: synced<ArtPage[]>(
       'artBackground',
       (raw = '1') =>

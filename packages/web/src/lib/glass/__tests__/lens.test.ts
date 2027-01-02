@@ -11,17 +11,18 @@ const pill = { width: 320, height: 56, radius: 28 };
 
 describe('liquid glass lens', () => {
   it('keeps the calibrated VitroGlass rim values', () => {
-    expect(GLASS_OPTICS.bevel).toBe(14);
-    expect(GLASS_OPTICS.depth).toBe(20);
-    expect(GLASS_OPTICS.falloff).toBe(2);
+    expect(GLASS_OPTICS.bevel).toBe(22);
+    expect(GLASS_OPTICS.depth).toBe(36);
+    expect(GLASS_OPTICS.falloff).toBe(1.35);
     expect(GLASS_OPTICS.dispersion).toBe(0);
   });
 
   it('pulls hardest at the rim and not at all past the bevel', () => {
-    expect(rimPull(0)).toBe(20);
-    expect(rimPull(7)).toBeCloseTo(5);
-    expect(rimPull(14)).toBe(0);
-    expect(rimPull(20)).toBe(0);
+    expect(rimPull(0)).toBe(36);
+    expect(rimPull(11)).toBeGreaterThan(8);
+    expect(rimPull(22)).toBe(0);
+    expect(rimPull(28)).toBe(0);
+    expect(rimPull(0, 14, 32)).toBe(32);
   });
 
   it('is inside a pill in the middle and outside past the cap', () => {

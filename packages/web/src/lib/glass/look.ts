@@ -16,7 +16,8 @@ export const canRefract =
 
 const listeners = new Set<() => void>();
 let tvFrosted = false;
-let watching = false;
+let watchers = 0;
+let stopWatch: (() => void) | undefined;
 
 export function onGlassLookChange(listener: () => void): () => void {
   listeners.add(listener);
@@ -44,31 +45,38 @@ export function glassStyle(look: GlassLook) {
  * slow, every liquid surface drops to Frosted for the rest of the visit.
  */
 export function watchTvGlassJank(): () => void {
-  if (watching || tvFrosted || typeof window === 'undefined') return () => {};
+  if (tvFrosted || typeof window === 'undefined') return () => {};
   if (!tvLayout() && !currentHost().tv) return () => {};
-  watching = true;
-  let last = performance.now();
-  let slow = 0;
-  let frames = 0;
-  let raf = 0;
-  const tick = (now: number) => {
-    const dt = now - last;
-    last = now;
-    frames++;
-    if (dt > 28) slow++;
-    else slow = Math.max(0, slow - 1);
-    if (frames > 45 && slow >= 12) {
-      tvFrosted = true;
-      watching = false;
-      announce();
-      return;
-    }
+  watchers++;
+  if (!stopWatch) {
+    let last = performance.now();
+    let slow = 0;
+    let frames = 0;
+    let raf = 0;
+    const tick = (now: number) => {
+      const dt = now - last;
+      last = now;
+      frames++;
+      // 30 Hz panels land near 33 ms; only a hitch past that counts as slow.
+      if (dt > 45) slow++;
+      else slow = Math.max(0, slow - 1);
+      if (frames > 45 && slow >= 12) {
+        tvFrosted = true;
+        stopWatch = undefined;
+        announce();
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
     raf = requestAnimationFrame(tick);
-  };
-  raf = requestAnimationFrame(tick);
+    stopWatch = () => cancelAnimationFrame(raf);
+  }
   return () => {
-    watching = false;
-    cancelAnimationFrame(raf);
+    watchers = Math.max(0, watchers - 1);
+    if (watchers === 0) {
+      stopWatch?.();
+      stopWatch = undefined;
+    }
   };
 }
 

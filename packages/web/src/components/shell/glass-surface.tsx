@@ -94,7 +94,9 @@ export const GlassSurface = React.forwardRef<
   }, [liquid]);
   const samples = tvLayout() ? TV_LENS_SAMPLES : LENS_SAMPLES;
   const map =
-    liquid && shape?.width && shape.height ? lensMap(shape, samples) : null;
+    liquid && shape?.width && shape.height
+      ? lensMap(shape, samples, optics.depth)
+      : null;
   const filter =
     look === 'off'
       ? undefined
@@ -126,26 +128,27 @@ export const GlassSurface = React.forwardRef<
         >
           <filter
             id={id}
+            filterUnits="userSpaceOnUse"
+            primitiveUnits="userSpaceOnUse"
             x="0"
             y="0"
-            width="1"
-            height="1"
-            primitiveUnits="objectBoundingBox"
+            width={shape.width}
+            height={shape.height}
             colorInterpolationFilters="sRGB"
           >
             <feImage
               href={map.href}
               x="0"
               y="0"
-              width="1"
-              height="1"
+              width={shape.width}
+              height={shape.height}
               preserveAspectRatio="none"
               result="bend"
             />
             <feDisplacementMap
               in="SourceGraphic"
               in2="bend"
-              scale={map.scale / shape.width}
+              scale={map.scale}
               xChannelSelector="R"
               yChannelSelector="G"
             />

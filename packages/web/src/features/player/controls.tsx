@@ -394,7 +394,7 @@ export function PlayerControls({
   const fade =
     'pointer-events-none opacity-0 group-data-[visible]/controls:pointer-events-auto group-data-[visible]/controls:opacity-100';
   const barFade =
-    'pointer-events-none opacity-0 group-data-[visible]/controls:opacity-100 group-data-[visible]/controls:[&>*]:pointer-events-auto';
+    'pointer-events-none invisible translate-y-2 transition-transform duration-300 group-data-[visible]/controls:visible group-data-[visible]/controls:translate-y-0 group-data-[visible]/controls:[&>*]:pointer-events-auto';
   const isEpisode = item.Type === 'Episode';
   const listsEpisodes = isEpisode && !!item.SeriesId && !!onEpisode;
   const listsChapters = (player.chapters?.length ?? 0) > 1;
@@ -523,7 +523,7 @@ export function PlayerControls({
       <div
         data-ui="player-top-bar"
         className={cn(
-          'absolute inset-x-0 top-0 px-[max(0.75rem,env(safe-area-inset-left))] pt-[calc(0.75rem+env(safe-area-inset-top))] transition-opacity duration-300 sm:px-[max(1.25rem,env(safe-area-inset-left))] sm:pt-[calc(1.25rem+env(safe-area-inset-top))]',
+          'absolute inset-x-0 top-0 px-[max(0.75rem,env(safe-area-inset-left))] pt-[calc(0.75rem+env(safe-area-inset-top))] transition-transform duration-300 sm:px-[max(1.25rem,env(safe-area-inset-left))] sm:pt-[calc(1.25rem+env(safe-area-inset-top))]',
           barFade
         )}
       >
@@ -679,7 +679,7 @@ export function PlayerControls({
         ref={bottomBar}
         data-ui="player-bottom-bar"
         className={cn(
-          'absolute inset-x-0 bottom-0 px-[max(0.75rem,env(safe-area-inset-left))] pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-8 transition-opacity duration-300 sm:px-[max(1.25rem,env(safe-area-inset-left))] sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]',
+          'absolute inset-x-0 bottom-0 px-[max(0.75rem,env(safe-area-inset-left))] pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-8 transition-transform duration-300 sm:px-[max(1.25rem,env(safe-area-inset-left))] sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]',
           barFade
         )}
       >
