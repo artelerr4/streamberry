@@ -692,11 +692,17 @@
         function summarizePosters(list) {
           if (!list.length) return 'n=0';
           var mimes = {};
+          var unique = {};
+          var uniqueCount = 0;
           var min = Infinity;
           var max = 0;
           for (var i = 0; i < list.length; i++) {
             var meta = posterMeta(list[i]);
             mimes[meta.mime] = (mimes[meta.mime] || 0) + 1;
+            if (!unique[list[i]]) {
+              unique[list[i]] = 1;
+              uniqueCount++;
+            }
             if (meta.bytes < min) min = meta.bytes;
             if (meta.bytes > max) max = meta.bytes;
           }
@@ -712,8 +718,63 @@
             ' bytes=' +
             min +
             '-' +
-            max
+            max +
+            ' unique=' +
+            uniqueCount
           );
+        }
+        function posterPaint(src, done) {
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var canvas = document.createElement('canvas');
+              canvas.width = 160;
+              canvas.height = 240;
+              var ctx =
+                canvas.getContext('2d', { willReadFrequently: true }) ||
+                canvas.getContext('2d');
+              if (!ctx || !img.naturalWidth || !img.naturalHeight) {
+                done({ ok: false, min: 0, max: 0, unique: 0 });
+                return;
+              }
+              ctx.fillStyle = '#000';
+              ctx.fillRect(0, 0, 160, 240);
+              var scale = Math.max(
+                160 / img.naturalWidth,
+                240 / img.naturalHeight
+              );
+              var w = img.naturalWidth * scale;
+              var h = img.naturalHeight * scale;
+              ctx.drawImage(img, (160 - w) / 2, (240 - h) / 2, w, h);
+              var data = ctx.getImageData(0, 0, 160, 240).data;
+              var seen = {};
+              var unique = 0;
+              var min = 255;
+              var max = 0;
+              for (var i = 0; i < data.length; i += 16) {
+                var luma = (data[i] * 3 + data[i + 1] * 4 + data[i + 2]) >> 3;
+                if (luma < min) min = luma;
+                if (luma > max) max = luma;
+                var key = data[i] + ',' + data[i + 1] + ',' + data[i + 2];
+                if (!seen[key]) {
+                  seen[key] = 1;
+                  unique++;
+                }
+              }
+              done({
+                ok: unique >= 8 && max - min >= 18,
+                min: min,
+                max: max,
+                unique: unique,
+              });
+            } catch (e) {
+              done({ ok: false, min: 0, max: 0, unique: 0 });
+            }
+          };
+          img.onerror = function () {
+            done({ ok: false, min: 0, max: 0, unique: 0 });
+          };
+          img.src = src;
         }
         function decodePoster(src, done) {
           var finished = false;
@@ -974,6 +1035,15 @@
             var valid = [];
             for (var j = 0; j < kept.length; j++)
               if (kept[j]) valid.push(kept[j]);
+            var identical =
+              valid.length >= 2 &&
+              valid.every(function (src) {
+                return src === valid[0];
+              });
+            if (identical) {
+              failed += valid.length;
+              valid = [];
+            }
             wallLog(
               'info',
               'decoded=' +
@@ -1003,10 +1073,23 @@
           for (var i = 0; i < list.length; i++) {
             (function (src, index) {
               decodePoster(src, function (ok) {
-                if (ok) kept[index] = src;
-                else failed++;
-                left--;
-                if (!left) finishDecode();
+                var meta = posterMeta(src);
+                if (
+                  !ok ||
+                  meta.mime !== 'image/jpeg' ||
+                  meta.bytes < 1800
+                ) {
+                  failed++;
+                  left--;
+                  if (!left) finishDecode();
+                  return;
+                }
+                posterPaint(src, function (paint) {
+                  if (paint.ok) kept[index] = src;
+                  else failed++;
+                  left--;
+                  if (!left) finishDecode();
+                });
               });
             })(list[i], i);
           }

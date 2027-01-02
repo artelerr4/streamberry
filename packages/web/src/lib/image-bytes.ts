@@ -47,3 +47,27 @@ export function sniffImageType(bytes: Uint8Array): string | null {
   }
   return null;
 }
+
+/** Bytes from the Android fetch-file bridge, which sends standard base64. */
+export function bytesFromBase64(base64: string): Uint8Array<ArrayBuffer> {
+  const binary = atob(base64.replace(/\s+/g, ''));
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+  return out;
+}
+
+/** The `Response` `fetchFile` builds from a `file-fetched` bridge message. */
+export function responseFromFetchedFile(
+  status: number,
+  data: string | null | undefined,
+  headers?: Record<string, string> | null
+): Response {
+  const bytes = data ? bytesFromBase64(data) : new Uint8Array(0);
+  const sniffed = sniffImageType(bytes);
+  const type =
+    sniffed ?? headers?.['Content-Type'] ?? headers?.['content-type'] ?? '';
+  return new Response(new Blob([bytes], type ? { type } : undefined), {
+    status: status || 502,
+    headers: headers ?? undefined,
+  });
+}

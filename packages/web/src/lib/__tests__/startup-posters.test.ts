@@ -11,10 +11,17 @@ import {
   readStartupPosters,
   summarizePosters,
 } from '../startup-posters';
-import { sniffImageType } from '../image-bytes';
+import {
+  bytesFromBase64,
+  responseFromFetchedFile,
+  sniffImageType,
+} from '../image-bytes';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 function fakePoster(label: string): string {
-  return `data:image/jpeg;base64,${btoa(label)}`;
+  return `data:image/jpeg;base64,${btoa(label.padEnd(2400, '.'))}`;
 }
 
 describe('startup poster validation', () => {
@@ -78,7 +85,7 @@ describe('startup poster validation', () => {
     expect(posterMime(poster)).toBe('image/jpeg');
     expect(posterPayloadBytes(poster)).toBeGreaterThan(0);
     expect(summarizePosters([poster, fakePoster('bad')])).toMatch(
-      /^n=2 mime=image\/jpeg:2 bytes=\d+-\d+$/
+      /^n=2 mime=image\/jpeg:2 bytes=\d+-\d+ unique=2$/
     );
     expect(summarizePosters([poster])).not.toContain('ok:one');
   });
@@ -165,6 +172,17 @@ describe('startup poster validation', () => {
     expect(localStorage.getItem(STARTUP_POSTERS_KEY)).toBeNull();
   });
 
+  it('evicts identical blank PNG tiles that still decode', async () => {
+    const blank =
+      'data:image/png;base64,' + btoa('blank-tile-'.padEnd(1600, 'x'));
+    localStorage.setItem(
+      STARTUP_POSTERS_KEY,
+      JSON.stringify({ posters: Array.from({ length: 16 }, () => blank) })
+    );
+    await expect(evictInvalidStartupPosters()).resolves.toEqual([]);
+    expect(localStorage.getItem(STARTUP_POSTERS_KEY)).toBeNull();
+  });
+
   it('does not overwrite posters replaced while decode is still running', async () => {
     let release: () => void = () => {};
     const gate = new Promise<void>((resolve) => {
@@ -221,5 +239,29 @@ describe('image magic bytes', () => {
     avif.set([0x61, 0x76, 0x69, 0x66], 8);
     expect(sniffImageType(avif)).toBe('image/avif');
     expect(sniffImageType(new TextEncoder().encode('<html>'))).toBeNull();
+  });
+
+  it('rebuilds fetchFile WebP bytes from the Android base64 bridge payload', async () => {
+    const file = join(
+      dirname(fileURLToPath(import.meta.url)),
+      'fixtures/poster-a.webp'
+    );
+    const raw = readFileSync(file);
+    const base64 = Buffer.from(raw).toString('base64');
+    const bytes = bytesFromBase64(base64);
+    expect(sniffImageType(bytes)).toBe('image/webp');
+    expect(bytes.byteLength).toBe(raw.byteLength);
+    const sniffed = sniffImageType(bytes);
+    const blob = new Blob([bytes], sniffed ? { type: sniffed } : undefined);
+    expect(blob.type).toBe('image/webp');
+    expect(blob.size).toBe(raw.byteLength);
+    const roundTrip = new Uint8Array(await blob.arrayBuffer());
+    expect(roundTrip[0]).toBe(0x52);
+    expect(roundTrip[8]).toBe(0x57);
+    const res = responseFromFetchedFile(200, base64, {
+      'Content-Type': 'image/webp',
+    });
+    expect(res.ok).toBe(true);
+    expect(res.headers.get('Content-Type')).toBe('image/webp');
   });
 });
