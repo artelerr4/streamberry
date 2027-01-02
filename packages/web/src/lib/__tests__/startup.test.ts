@@ -80,8 +80,12 @@ describe('startup animation', () => {
     expect(html).toContain(String(STARTUP_LIMIT_MS));
     expect(html).toContain('thiatro-startup-posters');
     expect(html).toContain('data-wall');
-    expect(html).toContain('buildWall(posters)');
+    expect(html).toContain('buildWall(valid)');
     expect(html).toContain("list[i].indexOf('data:image/') === 0");
+    expect(html).toContain('prepareWall(posters)');
+    expect(html).toContain('createImageBitmap');
+    expect(html).toContain("tag: 'startup-wall'");
+    expect(html).toContain('wall skipped, harvest will refill');
     expect(html).toContain('1.46s');
     expect(STARTUP_MS).toBe(3000);
     expect(STARTUP_MS).toBeGreaterThanOrEqual(2500);
@@ -149,5 +153,7 @@ describe('startup animation', () => {
     expect(harvest).toContain(
       'Keep this when merging upstream startup-posters.ts'
     );
+    expect(harvest).toContain('decodePoster');
+    expect(harvest).toContain('evictInvalidStartupPosters');
   });
 });

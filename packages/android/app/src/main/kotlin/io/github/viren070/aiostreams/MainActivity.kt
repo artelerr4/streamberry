@@ -303,10 +303,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
             "web-error" -> AppLog.e("page", pageText(message))
-            "log" -> if (message["level"]?.jsonPrimitive?.content == "warn") {
-                AppLog.w("page", pageText(message))
-            } else {
-                AppLog.i("page", pageText(message))
+            "log" -> {
+                val tag =
+                    message["tag"]?.jsonPrimitive?.contentOrNull
+                        ?.takeIf { it == "startup-wall" }
+                        ?: "page"
+                if (message["level"]?.jsonPrimitive?.content == "warn") {
+                    AppLog.w(tag, pageText(message))
+                } else {
+                    AppLog.i(tag, pageText(message))
+                }
             }
             "exit" -> moveTaskToBack(true)
             "splash-shown" -> removeSplash()

@@ -79,6 +79,7 @@ class FileFetch(private val send: (JsonObject) -> Unit) {
             val kept = mutableMapOf<String, String>()
             response.header("Content-Type")?.let { kept["Content-Type"] = it }
             response.header("Content-Range")?.let { kept["Content-Range"] = it }
+            AppLog.i(TAG, "status=${response.code} bytes=${bytes.size} type=${kept["Content-Type"] ?: "-"}")
             Answer(
                 status = response.code,
                 headers = kept,

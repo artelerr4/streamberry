@@ -90,6 +90,64 @@ export function readStartupPosters(): string[] {
   }
 }
 
+/** MIME from a data URL, without the payload. */
+export function posterMime(src: string): string {
+  const comma = src.indexOf(',');
+  const head = comma < 0 ? src.slice(0, 48) : src.slice(5, comma);
+  return (head.split(';')[0] || 'unknown').toLowerCase();
+}
+
+/** Decoded payload size in bytes, without reading the image. */
+export function posterPayloadBytes(src: string): number {
+  const comma = src.indexOf(',');
+  if (comma < 0) return 0;
+  const payload = src.slice(comma + 1);
+  if (/;base64/i.test(src.slice(0, comma)))
+    return Math.floor((payload.length * 3) / 4);
+  return payload.length;
+}
+
+/** Counts, MIME prefixes and byte sizes only; never the poster data. */
+export function summarizePosters(posters: string[]): string {
+  if (!posters.length) return 'n=0';
+  const mimes = new Map<string, number>();
+  let min = Infinity;
+  let max = 0;
+  for (const poster of posters) {
+    const mime = posterMime(poster);
+    mimes.set(mime, (mimes.get(mime) ?? 0) + 1);
+    const bytes = posterPayloadBytes(poster);
+    if (bytes < min) min = bytes;
+    if (bytes > max) max = bytes;
+  }
+  const mimeText = [...mimes.entries()]
+    .map(([mime, count]) => `${mime}:${count}`)
+    .join(',');
+  return `n=${posters.length} mime=${mimeText} bytes=${min}-${max}`;
+}
+
+function startupWallLog(level: 'info' | 'warn', message: string): void {
+  const line = message.startsWith('startup-wall')
+    ? message
+    : `startup-wall ${message}`;
+  try {
+    const app = window.aiostreamsApp;
+    if (app) {
+      app.send({
+        type: 'log',
+        level,
+        tag: 'startup-wall',
+        message: line,
+      });
+      return;
+    }
+  } catch {}
+  console[level](line);
+}
+
+/** Bumped on sign-out or account switch so a harvest already in flight cannot write the old posters back. */
+let posterEpoch = 0;
+
 export function clearStartupPosters(): void {
   posterEpoch++;
   try {
@@ -97,7 +155,15 @@ export function clearStartupPosters(): void {
   } catch {}
 }
 
-function writeStartupPosters(posters: string[]): void {
+function storedPosterSnapshot(): string | null {
+  try {
+    return localStorage.getItem(STARTUP_POSTERS_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStartupPosters(posters: string[]): number {
   const kept: string[] = [];
   let size = 2;
   for (const poster of posters) {
@@ -116,6 +182,7 @@ function writeStartupPosters(posters: string[]): void {
         JSON.stringify({ posters: kept } satisfies StoredPosters)
       );
   } catch {}
+  return kept.length;
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -125,6 +192,61 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     image.onerror = () => reject(new Error('poster'));
     image.src = src;
   });
+}
+
+/** True when the bytes decode to an image with a real size. */
+export async function decodePoster(src: string): Promise<boolean> {
+  if (!src.startsWith('data:image/')) return false;
+  try {
+    if (typeof createImageBitmap === 'function') {
+      const blob = await (await fetch(src)).blob();
+      const bitmap = await createImageBitmap(blob);
+      const ok = bitmap.width > 0 && bitmap.height > 0;
+      bitmap.close();
+      if (ok) return true;
+    }
+  } catch {}
+  try {
+    const image = await loadImage(src);
+    return image.naturalWidth > 0 && image.naturalHeight > 0;
+  } catch {
+    return false;
+  }
+}
+
+/** Drops entries that do not decode, so a later start can harvest again. */
+export async function keepDecodedPosters(posters: string[]): Promise<string[]> {
+  const kept: string[] = [];
+  for (const poster of posters) {
+    if (kept.length >= MAX_STARTUP_POSTERS) break;
+    if (await decodePoster(poster)) kept.push(poster);
+  }
+  return kept;
+}
+
+/** Re-reads storage, evicts entries that fail to decode, and writes the rest. */
+export async function evictInvalidStartupPosters(): Promise<string[]> {
+  const epoch = posterEpoch;
+  const snapshot = storedPosterSnapshot();
+  const stored = readStartupPosters();
+  const valid = await keepDecodedPosters(stored);
+  if (epoch !== posterEpoch || storedPosterSnapshot() !== snapshot)
+    return readStartupPosters();
+  if (valid.length !== stored.length) writeStartupPosters(valid);
+  if (stored.length)
+    startupWallLog(
+      'info',
+      `evict stored=${stored.length} decoded=${valid.length} ${summarizePosters(stored)}`
+    );
+  return valid;
+}
+
+async function asImageBlob(blob: Blob): Promise<Blob | null> {
+  const { sniffImageType } = await import('@/lib/image-bytes');
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const sniffed = sniffImageType(bytes);
+  if (!sniffed) return null;
+  return blob.type === sniffed ? blob : new Blob([bytes], { type: sniffed });
 }
 
 async function shrinkPoster(blob: Blob): Promise<string | null> {
@@ -143,12 +265,19 @@ async function shrinkPoster(blob: Blob): Promise<string | null> {
     const w = image.naturalWidth * scale;
     const h = image.naturalHeight * scale;
     ctx.drawImage(image, (TILE_W - w) / 2, (TILE_H - h) / 2, w, h);
-    return canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+    const data = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+    return (await decodePoster(data)) ? data : null;
   } catch {
     return null;
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+async function posterFromBlob(blob: Blob): Promise<string | null> {
+  const typed = await asImageBlob(blob);
+  if (!typed) return null;
+  return shrinkPoster(typed);
 }
 
 async function fetchPoster(
@@ -164,19 +293,51 @@ async function fetchPoster(
     // empty. Keep this when merging upstream startup-posters.ts.
     const { currentHost } = await import('@/lib/hosts');
     const fetchFile = currentHost().fetchFile;
-    const res = fetchFile
-      ? await fetchFile(url, { headers })
-      : await fetch(url, { headers });
-    if (!res.ok) return null;
-    return shrinkPoster(await res.blob());
-  } catch {
+    let res: Response | null = null;
+    if (fetchFile) {
+      try {
+        res = await fetchFile(url, { headers });
+      } catch (error) {
+        startupWallLog(
+          'warn',
+          `harvest fetchFile ${error instanceof Error ? error.name : 'error'}`
+        );
+      }
+      if (!res?.ok) {
+        try {
+          res = await fetch(url, { headers });
+        } catch {
+          res = null;
+        }
+      }
+    } else {
+      res = await fetch(url, { headers });
+    }
+    if (!res?.ok) {
+      startupWallLog(
+        'warn',
+        `harvest miss status=${res?.status ?? 0} type=${res?.headers.get('Content-Type') ?? '-'}`
+      );
+      return null;
+    }
+    const blob = await res.blob();
+    const poster = await posterFromBlob(blob);
+    if (!poster)
+      startupWallLog(
+        'warn',
+        `harvest undecoded status=${res.status} type=${blob.type || '-'} bytes=${blob.size}`
+      );
+    return poster;
+  } catch (error) {
+    startupWallLog(
+      'warn',
+      `harvest error ${error instanceof Error ? error.name : 'error'}`
+    );
     return null;
   }
 }
 
 let harvesting = false;
-/** Bumped on sign-out or account switch so a harvest already in flight cannot write the old posters back. */
-let posterEpoch = 0;
 
 async function harvest(
   client: JellyfinClient,
@@ -186,8 +347,14 @@ async function harvest(
   harvesting = true;
   const epoch = posterEpoch;
   try {
+    const stored = await evictInvalidStartupPosters();
+    startupWallLog(
+      'info',
+      `harvest start items=${items.length} valid=${stored.length}`
+    );
     const { posterUrl } = await import('@/lib/artwork/urls');
     const posters: string[] = [];
+    let failed = 0;
     for (const item of items) {
       if (epoch !== posterEpoch) return;
       if (posters.length >= MAX_STARTUP_POSTERS) break;
@@ -195,9 +362,17 @@ async function harvest(
       if (!url) continue;
       const poster = await fetchPoster(client, url);
       if (poster) posters.push(poster);
+      else failed++;
     }
     if (epoch === posterEpoch && posters.length >= MIN_STARTUP_POSTERS)
       writeStartupPosters(posters);
+    const wrote =
+      epoch === posterEpoch &&
+      readStartupPosters().length >= MIN_STARTUP_POSTERS;
+    startupWallLog(
+      wrote ? 'info' : 'warn',
+      `harvest done ok=${posters.length} fail=${failed} wrote=${wrote ? 1 : 0} ${summarizePosters(posters)}`
+    );
   } finally {
     harvesting = false;
   }
@@ -223,6 +398,7 @@ export function rememberCatalogPosters(
     }, HARVEST_MS);
   };
   schedule();
+  void evictInvalidStartupPosters();
   const unsubscribe = queryClient.getQueryCache().subscribe(schedule);
   return () => {
     window.clearTimeout(timer);
