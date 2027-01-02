@@ -32,6 +32,7 @@ import { fadeMask, useVideoHole, type Box } from '@/lib/playback/video-hole';
 import {
   clipFrameToView,
   frameOffscreen,
+  nativeTrailerHole,
 } from '@/lib/hosts/shell/trailer-frame';
 import { useWashShown } from '@/lib/artwork/background';
 import { PlayerControls } from '@/features/player/controls';
@@ -282,6 +283,10 @@ export function TrailerPreview(props: TrailerPreviewProps) {
     [box, clip]
   );
   const offscreen = !!props.follow && frameOffscreen(clipFrameToView(hole));
+  const nativeHole = nativeTrailerHole(hole, {
+    tizen: currentHost().name === 'tizen',
+    follow: !!props.follow,
+  });
   const next = React.useCallback(() => setAt((i) => i + 1), []);
   const washShown = useWashShown();
   const soft = !!props.soft && washShown;
@@ -309,6 +314,7 @@ export function TrailerPreview(props: TrailerPreviewProps) {
   const common = {
     frame,
     hole,
+    nativeHole,
     radius: props.radius ?? 0,
     over: !!props.over,
     offscreen,
@@ -344,6 +350,7 @@ interface PreviewProps {
   /** Where the video goes, which only `hole` shows. */
   frame: Box;
   hole: Box;
+  nativeHole: Box;
   radius: number;
   over: boolean;
   offscreen: boolean;
@@ -373,6 +380,7 @@ function PlayedPreview({
   host,
   frame,
   hole,
+  nativeHole,
   radius,
   over,
   offscreen,
@@ -443,10 +451,10 @@ function PlayedPreview({
       full
         ? null
         : {
-            x: hole.x - 1,
-            y: hole.y - 1,
-            width: hole.width + 2,
-            height: hole.height + 2,
+            x: nativeHole.x - 1,
+            y: nativeHole.y - 1,
+            width: nativeHole.width + 2,
+            height: nativeHole.height + 2,
             draggable: false,
             // Over the page only once it plays, as it shows black until then.
             hidden: !over || !shown || offscreen,
@@ -455,7 +463,7 @@ function PlayedPreview({
             bottomRadius: over ? radius : 0,
             subtitles: false,
           },
-    [full, hole, over, shown, radius, offscreen]
+    [full, nativeHole, over, shown, radius, offscreen]
   );
   const setFrame = useLatest(player.setFrame);
   React.useEffect(() => {

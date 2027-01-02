@@ -7,6 +7,7 @@ import type { VideoFrame } from '@/lib/playback/engine';
 import {
   clipFrameToView,
   frameOffscreen,
+  nativeTrailerHole,
   playerFrameMessage,
   trailerViewportWidth,
   unzoomAppFrame,
@@ -101,6 +102,45 @@ describe('Thiatro hero trailer frame', () => {
     expect(frameOffscreen(clipped)).toBe(true);
   });
 
+  it('clips a following Tizen frame to the screen and leaves other hosts on the hero box', () => {
+    const scrolled = { x: 0, y: -200, width: 390, height: 464 };
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: 390,
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: 844,
+    });
+    try {
+      expect(
+        nativeTrailerHole(scrolled, { tizen: false, follow: true })
+      ).toEqual(scrolled);
+      expect(
+        nativeTrailerHole(scrolled, { tizen: true, follow: true })
+      ).toEqual({
+        x: 0,
+        y: 0,
+        width: 390,
+        height: 264,
+      });
+      expect(
+        nativeTrailerHole(scrolled, { tizen: true, follow: false })
+      ).toEqual(scrolled);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        value: width,
+      });
+      Object.defineProperty(window, 'innerHeight', {
+        configurable: true,
+        value: height,
+      });
+    }
+  });
+
   it('keeps a following hero trailer on the hero box and hides it once offscreen', () => {
     const preview = readFileSync(
       join(here, '../../../../features/trailers/preview.tsx'),
@@ -109,9 +149,11 @@ describe('Thiatro hero trailer frame', () => {
     expect(preview).toContain('clipFrameToView');
     expect(preview).toContain('frameOffscreen(clipFrameToView(hole))');
     expect(preview).toContain('follow');
-    // The native stage stays the hero's size; only visibility uses the clip.
-    expect(preview).toContain('width: hole.width + 2');
-    expect(preview).toContain('height: hole.height + 2');
+    // Android keeps the hero's size; Tizen gets the visible slice.
+    expect(preview).toContain('nativeTrailerHole');
+    expect(preview).toContain("currentHost().name === 'tizen'");
+    expect(preview).toContain('width: nativeHole.width + 2');
+    expect(preview).toContain('height: nativeHole.height + 2');
     const item = readFileSync(
       join(here, '../../../../app/item/_components/trailer.tsx'),
       'utf8'

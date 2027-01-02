@@ -75,6 +75,19 @@ export function frameOffscreen(box: Box): boolean {
   return box.width < 1 || box.height < 1;
 }
 
+/**
+ * The rect a native player should draw. Android and most TVs can move the
+ * full hero box above the screen. Tizen's AVPlay clamps a negative rect back
+ * onto the screen at full height, so a following trailer there uses the
+ * visible slice instead.
+ */
+export function nativeTrailerHole(
+  hole: Box,
+  options: { tizen: boolean; follow: boolean }
+): Box {
+  return options.tizen && options.follow ? clipFrameToView(hole) : hole;
+}
+
 /** The `player-frame` message the Android mini player uses to fill its spot. */
 export function playerFrameMessage(
   frame: VideoFrame | null,
