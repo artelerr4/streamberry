@@ -32,6 +32,8 @@ import { fadeMask, useVideoHole, type Box } from '@/lib/playback/video-hole';
 import {
   clipFrameToView,
   frameOffscreen,
+  nativeTrailerHole,
+  seamTrailerHole,
 } from '@/lib/hosts/shell/trailer-frame';
 import { useWashShown } from '@/lib/artwork/background';
 import { PlayerControls } from '@/features/player/controls';
@@ -275,10 +277,17 @@ export function TrailerPreview(props: TrailerPreviewProps) {
   );
   const clip = props.within ? boxOf(props.within) : null;
   const frame = React.useMemo(() => coverOf(box), [box]);
-  const hole = React.useMemo(() => {
-    const shown = clip ? overlap(box, clip) : box;
-    return props.follow ? clipFrameToView(shown) : shown;
-  }, [box, clip, props.follow]);
+  // Keep the hero's own box while it follows the page. Clipping that box to
+  // the viewport would shrink the native stage and refit the picture.
+  const hole = React.useMemo(
+    () => (clip ? overlap(box, clip) : box),
+    [box, clip]
+  );
+  const offscreen = !!props.follow && frameOffscreen(clipFrameToView(hole));
+  const nativeHole = nativeTrailerHole(hole, {
+    tizen: currentHost().name === 'tizen',
+    follow: !!props.follow,
+  });
   const next = React.useCallback(() => setAt((i) => i + 1), []);
   const washShown = useWashShown();
   const soft = !!props.soft && washShown;
@@ -306,8 +315,10 @@ export function TrailerPreview(props: TrailerPreviewProps) {
   const common = {
     frame,
     hole,
+    nativeHole,
     radius: props.radius ?? 0,
     over: !!props.over,
+    offscreen,
     soft,
     muted,
     onShown: (shown: boolean) => props.onShown?.(shown, trailer),
@@ -340,8 +351,10 @@ interface PreviewProps {
   /** Where the video goes, which only `hole` shows. */
   frame: Box;
   hole: Box;
+  nativeHole: Box;
   radius: number;
   over: boolean;
+  offscreen: boolean;
   muted: boolean;
   soft: boolean;
   onShown?: (shown: boolean) => void;
@@ -368,8 +381,10 @@ function PlayedPreview({
   host,
   frame,
   hole,
+  nativeHole,
   radius,
   over,
+  offscreen,
   muted,
   soft,
   full,
@@ -432,25 +447,24 @@ function PlayedPreview({
   // Drawn a pixel past the hole, so rounding never leaves a seam. Only the
   // hole: the app's video can't be clipped to it the way the page's own is, so
   // a 16:9 frame covering a wider spot would show past the spot's edges.
-  const placed = React.useMemo<VideoFrame | null>(
-    () =>
-      full
-        ? null
-        : {
-            x: hole.x - 1,
-            y: hole.y - 1,
-            width: hole.width + 2,
-            height: hole.height + 2,
-            draggable: false,
-            // Over the page only once it plays, as it shows black until then.
-            hidden: !over || !shown || frameOffscreen(hole),
-            animate: false,
-            radius: over ? radius : 0,
-            bottomRadius: over ? radius : 0,
-            subtitles: false,
-          },
-    [full, hole, over, shown, radius]
-  );
+  const placed = React.useMemo<VideoFrame | null>(() => {
+    const seam = seamTrailerHole(nativeHole, currentHost().name === 'tizen');
+    return full
+      ? null
+      : {
+          x: seam.x,
+          y: seam.y,
+          width: seam.width,
+          height: seam.height,
+          draggable: false,
+          // Over the page only once it plays, as it shows black until then.
+          hidden: !over || !shown || offscreen,
+          animate: false,
+          radius: over ? radius : 0,
+          bottomRadius: over ? radius : 0,
+          subtitles: false,
+        };
+  }, [full, nativeHole, over, shown, radius, offscreen]);
   const setFrame = useLatest(player.setFrame);
   React.useEffect(() => {
     if (host) setFrame.current?.(placed);
@@ -462,7 +476,7 @@ function PlayedPreview({
     [host, setFrame]
   );
   useVideoHole(
-    host && shown && !full && !over && !frameOffscreen(hole) ? hole : null,
+    host && shown && !full && !over && !offscreen ? hole : null,
     radius,
     soft ? FADE : 0
   );
