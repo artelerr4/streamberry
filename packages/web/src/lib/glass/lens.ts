@@ -36,9 +36,19 @@ export function resolveGlassLook(
   return chosen;
 }
 
-/** Chromium sends a filter's images with every frame, so a lens stays small. */
-export const LENS_SAMPLES = 160;
-export const TV_LENS_SAMPLES = 80;
+/**
+ * One sample per device pixel, so a hard edge behind the glass stays smooth
+ * instead of stair-stepping when the map is stretched. Bars are small, and
+ * Chromium already sends the map with each frame.
+ */
+export function lensSamples(
+  shape: LensShape,
+  dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1,
+  tv = false
+): number {
+  const scale = tv ? 1 : Math.min(Math.max(dpr, 1), 2);
+  return Math.max(2, Math.ceil(Math.max(shape.width, shape.height) * scale));
+}
 
 export interface LensMap {
   href: string;
@@ -139,7 +149,7 @@ function drawMap(
   depth: number
 ): { data: Uint8ClampedArray; width: number; height: number; scale: number } {
   const scaleDown = Math.min(
-    1,
+    2,
     samples / Math.max(shape.width, shape.height, 1)
   );
   const width = Math.max(2, Math.round(shape.width * scaleDown));
@@ -169,7 +179,7 @@ function drawMap(
 /** A PNG displacement map for `feDisplacementMap`, cached by size and radius. */
 export function lensMap(
   shape: LensShape,
-  samples = LENS_SAMPLES,
+  samples = lensSamples(shape),
   depth: number = GLASS_OPTICS.depth
 ): LensMap | null {
   if (shape.width < 2 || shape.height < 2) return null;
@@ -204,7 +214,7 @@ export function lensMap(
 /** Exposed for tests: the raw displacement bytes, without a canvas. */
 export function lensBytes(
   shape: LensShape,
-  samples = LENS_SAMPLES,
+  samples = lensSamples(shape),
   depth: number = GLASS_OPTICS.depth
 ) {
   return drawMap(shape, samples, depth);

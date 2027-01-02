@@ -46,6 +46,7 @@ export function MobileNav({
     const sync = () => {
       const height = nav.current?.getBoundingClientRect().height ?? 0;
       if (height) root.style.setProperty('--nav-bar', `${Math.ceil(height)}px`);
+      else root.style.removeProperty('--nav-bar');
     };
     sync();
     const observer = new ResizeObserver(sync);

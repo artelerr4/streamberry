@@ -394,7 +394,7 @@ export function PlayerControls({
   const fade =
     'pointer-events-none opacity-0 group-data-[visible]/controls:pointer-events-auto group-data-[visible]/controls:opacity-100';
   const barFade =
-    'pointer-events-none invisible translate-y-2 transition-transform duration-300 group-data-[visible]/controls:visible group-data-[visible]/controls:translate-y-0 group-data-[visible]/controls:[&>*]:pointer-events-auto';
+    'pointer-events-none invisible translate-y-2 transition-[transform,visibility] duration-300 group-data-[visible]/controls:visible group-data-[visible]/controls:translate-y-0 group-data-[visible]/controls:[&>*]:pointer-events-auto';
   const isEpisode = item.Type === 'Episode';
   const listsEpisodes = isEpisode && !!item.SeriesId && !!onEpisode;
   const listsChapters = (player.chapters?.length ?? 0) > 1;

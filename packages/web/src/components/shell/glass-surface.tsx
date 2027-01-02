@@ -1,12 +1,7 @@
 import React from 'react';
 import { cn } from '@aiostreams/ui/core/styling';
 import { tvLayout } from '@/lib/device';
-import {
-  LENS_SAMPLES,
-  TV_LENS_SAMPLES,
-  lensMap,
-  type LensShape,
-} from '@/lib/glass/lens';
+import { lensMap, lensSamples, type LensShape } from '@/lib/glass/lens';
 import {
   canRefract,
   glassStyle,
@@ -81,8 +76,8 @@ export const GlassSurface = React.forwardRef<
     const measure = () => {
       const end = endSize(el);
       const next = {
-        width: end?.width ?? Math.round(el.offsetWidth),
-        height: end?.height ?? Math.round(el.offsetHeight),
+        width: end?.width ?? Math.ceil(el.getBoundingClientRect().width),
+        height: end?.height ?? Math.ceil(el.getBoundingClientRect().height),
         radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0,
       };
       setShape((was) => (was && sameShape(was, next) ? was : next));
@@ -92,11 +87,12 @@ export const GlassSurface = React.forwardRef<
     observer.observe(el);
     return () => observer.disconnect();
   }, [liquid]);
-  const samples = tvLayout() ? TV_LENS_SAMPLES : LENS_SAMPLES;
+  const samples = shape ? lensSamples(shape, undefined, tvLayout()) : 0;
   const map =
     liquid && shape?.width && shape.height
       ? lensMap(shape, samples, optics.depth)
       : null;
+  const pad = map ? Math.ceil(optics.depth) : 0;
   const filter =
     look === 'off'
       ? undefined
@@ -130,10 +126,10 @@ export const GlassSurface = React.forwardRef<
             id={id}
             filterUnits="userSpaceOnUse"
             primitiveUnits="userSpaceOnUse"
-            x="0"
-            y="0"
-            width={shape.width}
-            height={shape.height}
+            x={-pad}
+            y={-pad}
+            width={shape.width + pad * 2}
+            height={shape.height + pad * 2}
             colorInterpolationFilters="sRGB"
           >
             <feImage

@@ -3,6 +3,7 @@ import {
   GLASS_OPTICS,
   displacementAt,
   lensBytes,
+  lensSamples,
   rimPull,
   roundedRectSdf,
 } from '../lens';
@@ -36,6 +37,15 @@ describe('liquid glass lens', () => {
     const [cx, cy] = displacementAt(160, 28, pill);
     expect(cx).toBeCloseTo(0);
     expect(cy).toBeCloseTo(0);
+  });
+
+  it('draws one lens sample per device pixel so a rim edge stays smooth', () => {
+    expect(lensSamples(pill, 2, false)).toBe(pill.width * 2);
+    expect(lensSamples(pill, 3, false)).toBe(pill.width * 2);
+    expect(lensSamples(pill, 2, true)).toBe(pill.width);
+    const phone = lensBytes(pill, lensSamples(pill, 2, false));
+    expect(phone.width).toBe(pill.width * 2);
+    expect(phone.height).toBe(pill.height * 2);
   });
 
   it('encodes a neutral map in the middle of the pill', () => {
