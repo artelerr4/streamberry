@@ -1,6 +1,14 @@
 import { usingKeys } from './dispatch';
-import { canFocus, focusOn, nearestTo, placeOf, topDialog } from './focus';
-import { headedTo } from './glide';
+import {
+  canFocus,
+  focusOn,
+  nearestTo,
+  placeOf,
+  restoreLost,
+  topDialog,
+} from './focus';
+import { afterScroll, headedTo, scrolling } from './glide';
+import { isHurried } from './pace';
 
 interface Place {
   el: HTMLElement;
@@ -48,6 +56,14 @@ export function regainFocus(): () => void {
     });
   };
   const remeasure = () => {
+    // Measuring on every key forces layout; wait until a rushed scroll settles.
+    if (isHurried() || scrolling()) {
+      afterScroll(() => {
+        if (held && document.activeElement === held.place.el)
+          hold(held.place.el, held.layer);
+      });
+      return;
+    }
     if (held && document.activeElement === held.place.el)
       hold(held.place.el, held.layer);
   };
@@ -78,10 +94,11 @@ export function regainFocus(): () => void {
       spot.el.isConnected && canFocus(spot.el)
         ? spot.el
         : keys
-          ? nearestTo(new DOMRect(x, y - dy, width, height), under)
+          ? (restoreLost(under) ??
+            nearestTo(new DOMRect(x, y - dy, width, height), under))
           : null;
     if (!to) return;
-    if (keys) focusOn(to);
+    if (keys) focusOn(to, { restore: true });
     else to.focus({ preventScroll: true });
   };
   const watcher = new MutationObserver(() => {

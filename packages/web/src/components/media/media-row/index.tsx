@@ -75,6 +75,28 @@ export function MediaRow({
   const ref = React.useMemo(() => mergeRefs([section, rowRef]), [rowRef]);
   const rushed = useRushed(section, !loading && !empty);
   const [, setHeld] = useHeld(section, loading, items, start);
+  const [focusAt, setFocusAt] = React.useState(-1);
+  React.useEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    const note = () => {
+      const active = document.activeElement;
+      if (!(active instanceof Element) || !el.contains(active)) {
+        setFocusAt(-1);
+        return;
+      }
+      const slides = [
+        ...el.querySelectorAll<HTMLElement>('[data-ui=media-row-item]'),
+      ];
+      setFocusAt(slides.findIndex((slide) => slide.contains(active)));
+    };
+    el.addEventListener('focusin', note);
+    el.addEventListener('focusout', note);
+    return () => {
+      el.removeEventListener('focusin', note);
+      el.removeEventListener('focusout', note);
+    };
+  }, []);
   // A finger scrolls a plain scroller on the compositor; Embla is for a mouse to drag.
   const touch = useTouchScreen();
   if (empty) return null;
@@ -90,7 +112,8 @@ export function MediaRow({
     ));
   const card = (child: React.ReactNode, i: number) => {
     if (!within(drawn, i)) return <Slide key={i} className={width} />;
-    if (rushed && !within([start, start + RUSHED_CARDS], i))
+    const nearFocus = focusAt >= 0 && Math.abs(i - focusAt) <= 2;
+    if (rushed && !nearFocus && !within([start, start + RUSHED_CARDS], i))
       return (
         <Slide key={i} className={width}>
           {placeholder}

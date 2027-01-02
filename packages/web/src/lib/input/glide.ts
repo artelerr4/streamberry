@@ -233,11 +233,15 @@ export function glideTo(box: Element, left: number, top: number): void {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     glides.delete(box);
     box.scrollTo(...to);
+    noteSettled();
     return;
   }
   const layer = to[0] === box.scrollLeft ? layerOf(box) : null;
-  if (layer && !pinned(box, layer, to[1] - box.scrollTop))
-    return easeJump(box, layer, to[1]);
+  if (layer && !pinned(box, layer, to[1] - box.scrollTop)) {
+    easeJump(box, layer, to[1]);
+    noteSettled();
+    return;
+  }
   const now = performance.now();
   let glide = glides.get(box);
   if (glide) {
@@ -266,6 +270,24 @@ export function glideTo(box: Element, left: number, top: number): void {
 /** Where `box` ends up once a scroll under way finishes. */
 export const headedTo = (box: Element): [number, number] =>
   glides.get(box)?.to ?? [box.scrollLeft, box.scrollTop];
+
+/** A keyed scroll is still easing toward its place. */
+export const scrolling = () => glides.size > 0;
+
+const settleWaiters = new Set<() => void>();
+
+function noteSettled(): void {
+  if (glides.size) return;
+  const waiting = [...settleWaiters];
+  settleWaiters.clear();
+  for (const run of waiting) run();
+}
+
+/** Runs `fn` now if no glide is under way, otherwise when the last one ends. */
+export function afterScroll(fn: () => void): void {
+  if (!glides.size) fn();
+  else settleWaiters.add(fn);
+}
 
 /** How far `box`'s content still moves on screen before scrolls and jumps under way end. */
 export function drift(box: Element): [number, number] {
@@ -312,4 +334,5 @@ function step(now: number): void {
     }
   }
   if (glides.size) frame = requestAnimationFrame(step);
+  else noteSettled();
 }

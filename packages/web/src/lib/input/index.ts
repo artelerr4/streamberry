@@ -37,6 +37,7 @@ export {
   isTextField,
   keyboardFocus,
   move,
+  moveBy,
   moveTo,
   navSide,
   navWait,
@@ -51,6 +52,14 @@ export { startGamepads } from './gamepad';
 export { isHurried, QUICK_MS } from './pace';
 export { markOrigins } from './origin';
 export { regainFocus } from './regain';
+export {
+  capMove,
+  cappedNet,
+  coalesceTvMoves,
+  flushTvMoves,
+  netMove,
+  queueTvMove,
+} from './coalesce';
 export { returnFocus } from './return';
 export { focusDialog, useStart } from './start';
 export { startSubmitButtons } from './submit-buttons';

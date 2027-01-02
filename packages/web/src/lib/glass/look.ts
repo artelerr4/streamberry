@@ -89,6 +89,11 @@ export function watchTvGlassJank(): () => void {
         announce();
         return;
       }
+      // Sampling ends after this window, hitch or not, so the loop cannot run on.
+      if (frames >= 90) {
+        stopWatch = undefined;
+        return;
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
