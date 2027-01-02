@@ -27,4 +27,13 @@ describe('collection row links', () => {
   it('keeps the phone Discover landing only when the browse grid is closed', () => {
     expect(stage).toContain('if (phone && !grid)');
   });
+
+  it('opens a Home collection card on the collection item, not Discover', () => {
+    const itemsRow = readFileSync(
+      path.resolve(import.meta.dirname, '../../../components/media/items-row.tsx'),
+      'utf8'
+    );
+    expect(itemsRow).toContain('href={href(itemPath(item))}');
+    expect(itemsRow).not.toContain('to.discover');
+  });
 });

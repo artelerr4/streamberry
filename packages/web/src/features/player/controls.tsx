@@ -65,7 +65,6 @@ import { ScrubStrip } from './scrub-strip';
 import { SeekBar } from './seek-bar';
 import { skipLabel, type Segment, type SegmentSkip } from './segments';
 import { useHeldSpeed } from './speed';
-import { GlassSurface } from '@/components/shell/glass-surface';
 import { SyncByEar, SyncToLine } from './subtitle-sync';
 import { Volume } from './volume';
 import { usePlayhead, type Playhead } from '@/lib/playback/playhead';
@@ -394,7 +393,7 @@ export function PlayerControls({
   const fade =
     'pointer-events-none opacity-0 group-data-[visible]/controls:pointer-events-auto group-data-[visible]/controls:opacity-100';
   const barFade =
-    'pointer-events-none invisible translate-y-2 transition-[transform,visibility] duration-300 group-data-[visible]/controls:visible group-data-[visible]/controls:translate-y-0 group-data-[visible]/controls:[&>*]:pointer-events-auto';
+    'pointer-events-none opacity-0 group-data-[visible]/controls:opacity-100 group-data-[visible]/controls:[&>*]:pointer-events-auto';
   const isEpisode = item.Type === 'Episode';
   const listsEpisodes = isEpisode && !!item.SeriesId && !!onEpisode;
   const listsChapters = (player.chapters?.length ?? 0) > 1;
@@ -523,66 +522,64 @@ export function PlayerControls({
       <div
         data-ui="player-top-bar"
         className={cn(
-          'absolute inset-x-0 top-0 px-[max(0.75rem,env(safe-area-inset-left))] pt-[calc(0.75rem+env(safe-area-inset-top))] transition-transform duration-300 sm:px-[max(1.25rem,env(safe-area-inset-left))] sm:pt-[calc(1.25rem+env(safe-area-inset-top))]',
+          'absolute inset-x-0 top-0 flex items-center gap-3 bg-gradient-to-b from-black/80 to-transparent pb-12 ps-[max(0.75rem,env(safe-area-inset-left))] pe-[max(0.75rem,env(safe-area-inset-right))] pt-[calc(0.75rem+env(safe-area-inset-top))] transition-opacity duration-300 sm:ps-[max(1.25rem,env(safe-area-inset-left))] sm:pe-[max(1.25rem,env(safe-area-inset-right))] sm:pt-[calc(1.25rem+env(safe-area-inset-top))]',
           barFade
         )}
       >
-        <GlassSurface className="flex items-center gap-3 rounded-full px-2 py-1.5">
-          <ControlButton name="exit" label={t`Back`} onClick={onBack}>
-            <LuArrowLeft className="rtl:-scale-x-100" />
-          </ControlButton>
-          <div
-            data-ui="player-title"
-            className="min-w-0 text-[length:var(--title)]"
-          >
-            <p data-name="name" className="truncate font-semibold">
-              {itemTitle(item)}
+        <ControlButton name="exit" label={t`Back`} onClick={onBack}>
+          <LuArrowLeft className="rtl:-scale-x-100" />
+        </ControlButton>
+        <div
+          data-ui="player-title"
+          className="min-w-0 text-[length:var(--title)]"
+        >
+          <p data-name="name" className="truncate font-semibold">
+            {itemTitle(item)}
+          </p>
+          {subtitle && (
+            <p
+              data-name="detail"
+              className="truncate text-[0.875em] text-gray-300"
+            >
+              {subtitle}
             </p>
-            {subtitle && (
-              <p
-                data-name="detail"
-                className="truncate text-[0.875em] text-gray-300"
-              >
-                {subtitle}
-              </p>
-            )}
-          </div>
-          <div
-            data-ui="player-top-end"
-            className="ms-auto flex items-center gap-3"
-          >
-            {clock && <PlayerClock />}
-            {onMinimise && (
-              <ControlButton
-                name="mini-player"
-                label={t`Mini player`}
-                onClick={onMinimise}
-              >
-                <LuChevronDown />
-              </ControlButton>
-            )}
-            {touch && !tv && (
-              <ControlButton
-                name="lock"
-                label={t`Lock screen`}
-                onClick={() => {
-                  setLocked(true);
-                  hide();
-                }}
-              >
-                <LuLock />
-              </ControlButton>
-            )}
-            {pageDrawsWindowButtons() && !state.fullscreen && (
-              <div
-                data-ui="player-window-buttons"
-                className="player-window-buttons flex items-center gap-1"
-              >
-                <BarWindowButtons />
-              </div>
-            )}
-          </div>
-        </GlassSurface>
+          )}
+        </div>
+        <div
+          data-ui="player-top-end"
+          className="ms-auto flex items-center gap-3"
+        >
+          {clock && <PlayerClock />}
+          {onMinimise && (
+            <ControlButton
+              name="mini-player"
+              label={t`Mini player`}
+              onClick={onMinimise}
+            >
+              <LuChevronDown />
+            </ControlButton>
+          )}
+          {touch && !tv && (
+            <ControlButton
+              name="lock"
+              label={t`Lock screen`}
+              onClick={() => {
+                setLocked(true);
+                hide();
+              }}
+            >
+              <LuLock />
+            </ControlButton>
+          )}
+          {pageDrawsWindowButtons() && !state.fullscreen && (
+            <div
+              data-ui="player-window-buttons"
+              className="player-window-buttons flex items-center gap-1"
+            >
+              <BarWindowButtons />
+            </div>
+          )}
+        </div>
       </div>
 
       <div
@@ -679,111 +676,109 @@ export function PlayerControls({
         ref={bottomBar}
         data-ui="player-bottom-bar"
         className={cn(
-          'absolute inset-x-0 bottom-0 px-[max(0.75rem,env(safe-area-inset-left))] pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-8 transition-transform duration-300 sm:px-[max(1.25rem,env(safe-area-inset-left))] sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]',
+          'absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent pb-[calc(0.5rem+env(safe-area-inset-bottom))] ps-[max(0.75rem,env(safe-area-inset-left))] pe-[max(0.75rem,env(safe-area-inset-right))] pt-16 transition-opacity duration-300 sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:ps-[max(1.25rem,env(safe-area-inset-left))] sm:pe-[max(1.25rem,env(safe-area-inset-right))]',
           barFade
         )}
       >
-        <GlassSurface className="rounded-[1.75rem] px-3 py-2">
-          {strip && (
-            <ScrubStrip
-              feed={strip}
-              at={shownAt}
-              stepMs={seekStep * 1000}
-              durationMs={state.durationMs}
-            />
-          )}
-          {channel ? (
-            <LiveBar
-              channel={channel}
-              behindMs={behind.behindMs}
-              onGoLive={behind.goLive}
-              player={player}
-              durationMs={behind.durationMs}
-              startMs={state.seekableStartMs ?? 0}
-              onSeek={
-                timeshift
-                  ? (ms) =>
-                      player.seek(
-                        Math.min(
-                          Math.max(
-                            state.seekableStartMs ?? 0,
-                            state.durationMs - 3000
-                          ),
-                          Math.max(state.seekableStartMs ?? 0, ms)
-                        )
+        {strip && (
+          <ScrubStrip
+            feed={strip}
+            at={shownAt}
+            stepMs={seekStep * 1000}
+            durationMs={state.durationMs}
+          />
+        )}
+        {channel ? (
+          <LiveBar
+            channel={channel}
+            behindMs={behind.behindMs}
+            onGoLive={behind.goLive}
+            player={player}
+            durationMs={behind.durationMs}
+            startMs={state.seekableStartMs ?? 0}
+            onSeek={
+              timeshift
+                ? (ms) =>
+                    player.seek(
+                      Math.min(
+                        Math.max(
+                          state.seekableStartMs ?? 0,
+                          state.durationMs - 3000
+                        ),
+                        Math.max(state.seekableStartMs ?? 0, ms)
                       )
-                  : undefined
-              }
-            />
-          ) : (
-            <>
-              <div
-                data-ui="player-info"
-                className="flex items-center justify-between gap-3 px-0.5 pb-1"
-              >
-                <PlayerTime {...timeProps} durationMs={state.durationMs} />
-                <EndsAt
-                  {...timeProps}
-                  durationMs={state.durationMs}
-                  rate={state.rate}
-                />
-              </div>
-              <SeekBar
-                playhead={player.playhead}
+                    )
+                : undefined
+            }
+          />
+        ) : (
+          <>
+            <div
+              data-ui="player-info"
+              className="flex items-center justify-between gap-3 px-0.5 pb-1"
+            >
+              <PlayerTime {...timeProps} durationMs={state.durationMs} />
+              <EndsAt
+                {...timeProps}
                 durationMs={state.durationMs}
-                segments={skipping?.segments ?? NO_SEGMENTS}
-                chapters={player.chapters ?? []}
-                preview={shownAt}
-                previewPicture={!strip && (!!scrubbing || seekPicture)}
-                handle={touch}
-                thumbnails={player.thumbnails}
-                onSeek={player.seek}
-                onStep={(direction, held) =>
-                  tv
-                    ? remoteStep(direction * seekStep * 1000, held)
-                    : seekBy(direction * seekStep * 1000, false)
-                }
-                onTogglePlay={() => endScrub(true) || togglePlay()}
+                rate={state.rate}
               />
-            </>
-          )}
-          <div className="flex items-center gap-1">
-            <div className={cn('hidden items-center gap-1', inBar)}>
-              <ControlButton
-                name="play"
-                label={state.paused ? t`Play` : t`Pause`}
-                onClick={() => endScrub(true) || togglePlay()}
-              >
-                {state.paused ? <LuPlay /> : <LuPause />}
-              </ControlButton>
-              {barButton(buttons.back)}
-              {barButton(buttons.forward)}
-              {barButton(buttons.previous)}
-              {barButton(buttons.next)}
             </div>
-            {!touch && !tv && <Volume player={player} />}
-            <OptionButtons
-              player={player}
-              onMenu={onMenu}
-              onVersions={onVersions}
-              onEpisodes={listsEpisodes ? () => setEpisodes(true) : undefined}
-              onChapters={listsChapters ? () => setChapters(true) : undefined}
-              onChannels={
-                channel && channel.lineup.length > 1
-                  ? () => setChannels(true)
-                  : undefined
+            <SeekBar
+              playhead={player.playhead}
+              durationMs={state.durationMs}
+              segments={skipping?.segments ?? NO_SEGMENTS}
+              chapters={player.chapters ?? []}
+              preview={shownAt}
+              previewPicture={!strip && (!!scrubbing || seekPicture)}
+              handle={touch}
+              thumbnails={player.thumbnails}
+              onSeek={player.seek}
+              onStep={(direction, held) =>
+                tv
+                  ? remoteStep(direction * seekStep * 1000, held)
+                  : seekBy(direction * seekStep * 1000, false)
               }
-              onPlaylist={playlist ? () => setListing(true) : undefined}
-              onAddFile={() => fileInput.current?.click()}
-              onSyncByEar={() => setByEar(true)}
-              onSyncToLine={pickLine}
-              onParty={onParty}
-              quality={quality}
-              release={release}
-              notice={showNotice}
+              onTogglePlay={() => endScrub(true) || togglePlay()}
             />
+          </>
+        )}
+        <div className="flex items-center gap-1">
+          <div className={cn('hidden items-center gap-1', inBar)}>
+            <ControlButton
+              name="play"
+              label={state.paused ? t`Play` : t`Pause`}
+              onClick={() => endScrub(true) || togglePlay()}
+            >
+              {state.paused ? <LuPlay /> : <LuPause />}
+            </ControlButton>
+            {barButton(buttons.back)}
+            {barButton(buttons.forward)}
+            {barButton(buttons.previous)}
+            {barButton(buttons.next)}
           </div>
-        </GlassSurface>
+          {!touch && !tv && <Volume player={player} />}
+          <OptionButtons
+            player={player}
+            onMenu={onMenu}
+            onVersions={onVersions}
+            onEpisodes={listsEpisodes ? () => setEpisodes(true) : undefined}
+            onChapters={listsChapters ? () => setChapters(true) : undefined}
+            onChannels={
+              channel && channel.lineup.length > 1
+                ? () => setChannels(true)
+                : undefined
+            }
+            onPlaylist={playlist ? () => setListing(true) : undefined}
+            onAddFile={() => fileInput.current?.click()}
+            onSyncByEar={() => setByEar(true)}
+            onSyncToLine={pickLine}
+            onParty={onParty}
+            quality={quality}
+            release={release}
+            notice={showNotice}
+          />
+        </div>
       </div>
 
       {listsEpisodes && (

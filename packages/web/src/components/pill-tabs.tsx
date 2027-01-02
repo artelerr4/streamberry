@@ -49,7 +49,7 @@ export function PillTabs<T>({
       className={cn(
         // Room for a 3px outline with 3px offset; overflow-x-auto would clip it.
         // The scroller stays unpainted so skins and art wash cannot draw a square around the track.
-        '-m-1.5 flex w-fit min-w-0 max-w-full shrink overflow-x-auto bg-transparent p-1.5 shadow-none [scrollbar-width:none]',
+        '-m-1.5 flex w-fit min-w-0 max-w-full shrink-0 overflow-x-auto bg-transparent p-1.5 shadow-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         className
       )}
     >

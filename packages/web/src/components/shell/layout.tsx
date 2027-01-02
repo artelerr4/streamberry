@@ -34,6 +34,7 @@ import { useSession } from '@/lib/jellyfin/session';
 import { useLiveTvShown } from '@/features/live-tv/live-tv';
 import { useCanSwitch } from '@/lib/profiles';
 import { navigate, to } from '@/lib/paths';
+import { useNavTab } from '@/lib/nav-tab';
 import { currentHost } from '@/lib/hosts';
 import { useDiscordBrowsing } from '@/lib/discord';
 import { useServerEvents } from '@/features/remote/server-events';
@@ -147,6 +148,10 @@ export function WebLayout() {
   const { switchUser, user } = useSession();
   const several = useCanSwitch();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const historyIndex = useRouterState({
+    select: (s) => s.location.state.__TSR_index ?? 0,
+  });
+  const navTab = useNavTab(pathname, historyIndex);
   // From the match the outlet shows, which can trail the location for a render.
   const playing = useChildMatches({
     select: (matches) => !!matches[0]?.pathname.startsWith('/play/'),
@@ -161,7 +166,7 @@ export function WebLayout() {
     id: 'activity',
     name: t`Activity`,
     iconType: BiHistory,
-    isCurrent: pathname.startsWith('/history'),
+    isCurrent: navTab === 'history',
     onClick: go(to.history),
   };
   const downloads: SidebarItem | null = downloadsHost()
@@ -169,7 +174,7 @@ export function WebLayout() {
         id: 'downloads',
         name: t`Downloads`,
         iconType: BiDownload,
-        isCurrent: pathname.startsWith('/downloads'),
+        isCurrent: navTab === 'downloads',
         onClick: go(to.downloads),
       }
     : null;
@@ -210,7 +215,7 @@ export function WebLayout() {
         id: 'live',
         name: t`Live TV`,
         iconType: BiTv,
-        isCurrent: pathname.startsWith('/live'),
+        isCurrent: navTab === 'live',
         onClick: go(to.live()),
       }
     : null;
@@ -218,7 +223,7 @@ export function WebLayout() {
     id: 'calendar',
     name: t`Calendar`,
     iconType: BiCalendar,
-    isCurrent: pathname.startsWith('/calendar'),
+    isCurrent: navTab === 'calendar',
     onClick: go(to.calendar()),
   };
   const inParty = !!useParty();
@@ -239,29 +244,28 @@ export function WebLayout() {
       id: 'home',
       name: t`Home`,
       iconType: BiHomeAlt2,
-      isCurrent: pathname === '/',
+      isCurrent: navTab === 'home',
       onClick: go(to.home),
     },
     {
       id: 'discover',
       name: t`Discover`,
       iconType: BiCompass,
-      isCurrent:
-        pathname.startsWith('/discover') || pathname.startsWith('/library'),
+      isCurrent: navTab === 'discover',
       onClick: go(to.discover()),
     },
     {
       id: 'search',
       name: t`Search`,
       iconType: BiSearch,
-      isCurrent: pathname.startsWith('/search'),
+      isCurrent: navTab === 'search',
       onClick: go(to.search()),
     },
     {
       id: 'favourites',
       name: t`Favourites`,
       iconType: BiHeart,
-      isCurrent: pathname.startsWith('/favourites'),
+      isCurrent: navTab === 'favourites',
       onClick: go(to.favourites()),
     },
     ...(live ? [live] : []),
@@ -276,7 +280,7 @@ export function WebLayout() {
     id: 'settings',
     name: t`Settings`,
     iconType: BiCog,
-    isCurrent: pathname.startsWith('/settings'),
+    isCurrent: navTab === 'settings',
     onClick: go(to.settings()),
   };
   const themesItem: SidebarItem = {

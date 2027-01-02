@@ -590,10 +590,6 @@ html[data-art-wash][data-art-glass='clear']:not(.playing)
 [data-ui='mini-player'].glass-surface {
   background-color: rgb(12 12 16 / 0.18);
 }
-[data-ui='player-top-bar'].glass-surface,
-[data-ui='player-bottom-bar'].glass-surface {
-  background-image: none;
-}
 /* The pill scroller is only a clip box; skins and glass must not paint it. */
 [data-ui='pill-tabs-scroll'] {
   background: transparent !important;
