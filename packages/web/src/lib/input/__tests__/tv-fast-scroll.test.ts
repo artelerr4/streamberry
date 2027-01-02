@@ -243,6 +243,19 @@ describe('TV focus restore', () => {
     expect(restored?.id).not.toBe('hero');
   });
 
+  it('still finds a remaining cell when the remembered index is past the shortened grid', () => {
+    showGrid(6, 4);
+    const cell = document.getElementById('c20') as HTMLElement;
+    cell.focus();
+    cell.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    for (let i = 6; i < 24; i++)
+      document.getElementById(`c${i}`)?.closest('[data-cell]')?.remove();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    const restored = restoreLost(document.body);
+    expect(restored?.id).toMatch(/^c[0-5]$/);
+    expect(restored?.id).not.toBe('hero');
+  });
+
   it('does not swallow arrows when the last row has no remaining card', () => {
     showGrid(6, 2);
     const cell = document.getElementById('c8') as HTMLElement;

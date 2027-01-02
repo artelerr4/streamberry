@@ -1202,6 +1202,23 @@ function noteContent(el: HTMLElement): void {
   lastSpot = { group, grid, row, index };
 }
 
+/** Nearest remaining item to `from`, even when `from` sits past a shortened list. */
+function nearestIndex(
+  length: number,
+  from: number,
+  at: (i: number) => HTMLElement | null
+): HTMLElement | null {
+  const reach = Math.max(from + 1, length);
+  for (let d = 1; d <= reach; d++) {
+    for (const i of [from - d, from + d]) {
+      if (i < 0 || i >= length) continue;
+      const el = at(i);
+      if (el) return el;
+    }
+  }
+  return null;
+}
+
 /** Nearest cell in the last row or grid; never the page start. */
 export function restoreLost(root: Element = document.body): HTMLElement | null {
   if (
@@ -1229,22 +1246,18 @@ export function restoreLost(root: Element = document.body): HTMLElement | null {
         if (el) return el;
       }
       // Same row is empty: nearest remaining cell by index, never the first.
-      for (let d = 1; d < cells.length; d++) {
-        for (const i of [spot.index - d, spot.index + d]) {
-          const el = cells[i] && focusableIn(cells[i]);
-          if (el) return el;
-        }
-      }
+      const near = nearestIndex(cells.length, spot.index, (i) =>
+        focusableIn(cells[i])
+      );
+      if (near) return near;
     } else {
       const slots = slidesOf(box);
       const named = slots[spot.index] && focusableSlot(slots[spot.index]);
       if (named) return named;
-      for (let d = 1; d < slots.length; d++) {
-        for (const i of [spot.index - d, spot.index + d]) {
-          const el = slots[i] && focusableSlot(slots[i]);
-          if (el) return el;
-        }
-      }
+      const near = nearestIndex(slots.length, spot.index, (i) =>
+        focusableSlot(slots[i])
+      );
+      if (near) return near;
     }
   }
   if (lastContent?.isConnected && canFocus(lastContent)) return lastContent;
