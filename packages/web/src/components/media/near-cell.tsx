@@ -9,11 +9,40 @@ const DRAWN_MARGIN = '100%';
 const focusListeners = new Set<() => void>();
 let watchingFocus = false;
 
+/** Focused grid row, computed once per focus change for every NearCell. */
+let holdGrid: Element | null = null;
+let holdRow = -1;
+let holdCols = 1;
+
+function refreshHold(): void {
+  const active = document.activeElement;
+  const grid =
+    active instanceof Element ? active.closest('[data-nav-wrap]') : null;
+  holdGrid = grid;
+  if (!grid) {
+    holdRow = -1;
+    return;
+  }
+  holdCols = gridColumns(grid);
+  let focused = -1;
+  const cells = grid.children;
+  for (let i = 0; i < cells.length; i++) {
+    if (cells[i].contains(active)) {
+      focused = i;
+      break;
+    }
+  }
+  holdRow = focused < 0 ? -1 : Math.floor(focused / holdCols);
+}
+
 function watchFocus(listener: () => void): () => void {
   focusListeners.add(listener);
   if (!watchingFocus) {
     watchingFocus = true;
-    const bump = () => focusListeners.forEach((fn) => fn());
+    const bump = () => {
+      refreshHold();
+      focusListeners.forEach((fn) => fn());
+    };
     document.addEventListener('focusin', bump);
     document.addEventListener('focusout', bump);
   }
@@ -22,19 +51,20 @@ function watchFocus(listener: () => void): () => void {
   };
 }
 
+function cellIndex(el: HTMLElement, grid: Element): number {
+  const marked = el.dataset.navIndex;
+  if (marked != null && marked !== '') return Number(marked);
+  return [...grid.children].indexOf(el);
+}
+
 /** The focused cell, and the rows just before and after it, stay mounted. */
 function heldByFocus(el: HTMLElement): boolean {
   if (el.contains(document.activeElement)) return true;
   const grid = el.parentElement;
-  if (!grid?.hasAttribute('data-nav-wrap')) return false;
-  const active = document.activeElement;
-  if (!(active instanceof Element) || !grid.contains(active)) return false;
-  const cells = [...grid.children];
-  const at = cells.indexOf(el);
-  let focused = cells.findIndex((cell) => cell.contains(active));
-  if (at < 0 || focused < 0) return false;
-  const cols = gridColumns(grid);
-  return Math.abs(Math.floor(at / cols) - Math.floor(focused / cols)) <= 1;
+  if (!grid || grid !== holdGrid || holdRow < 0) return false;
+  const at = cellIndex(el, grid);
+  if (at < 0) return false;
+  return Math.abs(Math.floor(at / holdCols) - holdRow) <= 1;
 }
 
 /**

@@ -144,6 +144,7 @@ function showRows() {
 afterEach(() => {
   resetTvMoves();
   document.body.innerHTML = '';
+  document.documentElement.dir = 'ltr';
 });
 
 describe('TV directional coalescing', () => {
@@ -187,6 +188,19 @@ describe('TV grid and row index navigation', () => {
     ).toBeNull();
   });
 
+  it('follows visual Left and Right in an RTL grid and row', () => {
+    document.documentElement.dir = 'rtl';
+    showGrid(6, 2);
+    const gridFrom = document.getElementById('c1') as HTMLElement;
+    expect(gridNeighbor(gridFrom, 'left')?.id).toBe('c2');
+    expect(gridNeighbor(gridFrom, 'right')?.id).toBe('c0');
+    showRows();
+    const rowFrom = document.getElementById('r0c1') as HTMLElement;
+    expect(rowNeighbor(rowFrom, 'left')?.id).toBe('r0c2');
+    expect(rowNeighbor(rowFrom, 'right')?.id).toBe('r0c0');
+    document.documentElement.dir = 'ltr';
+  });
+
   it('moves home rows by the same column', () => {
     showRows();
     const from = document.getElementById('r0c1') as HTMLElement;
@@ -213,6 +227,17 @@ describe('TV focus restore', () => {
     expect(move('down')).toBe(true);
     expect(document.activeElement?.id).not.toBe('hero');
     expect(document.activeElement?.closest('[data-nav-wrap]')).toBeTruthy();
+  });
+
+  it('does not swallow arrows when the last row has no remaining card', () => {
+    showGrid(6, 2);
+    const cell = document.getElementById('c8') as HTMLElement;
+    cell.focus();
+    document.getElementById('grid')!.innerHTML = '';
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    expect(restoreLost(document.body)).toBeNull();
+    expect(move('down')).toBe(true);
+    expect(document.activeElement?.id).toBe('hero');
   });
 });
 

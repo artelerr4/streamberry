@@ -90,13 +90,14 @@ export function MediaRow({
       ];
       setFocusAt(slides.findIndex((slide) => slide.contains(active)));
     };
+    note();
     el.addEventListener('focusin', note);
     el.addEventListener('focusout', note);
     return () => {
       el.removeEventListener('focusin', note);
       el.removeEventListener('focusout', note);
     };
-  }, []);
+  }, [empty, loading]);
   // A finger scrolls a plain scroller on the compositor; Embla is for a mouse to drag.
   const touch = useTouchScreen();
   if (empty) return null;
@@ -113,7 +114,13 @@ export function MediaRow({
   const card = (child: React.ReactNode, i: number) => {
     if (!within(drawn, i)) return <Slide key={i} className={width} />;
     const nearFocus = focusAt >= 0 && Math.abs(i - focusAt) <= 2;
-    if (rushed && !nearFocus && !within([start, start + RUSHED_CARDS], i))
+    // TV index navigation needs the real card at each slot, including rushed rows.
+    if (
+      rushed &&
+      !tvLayout() &&
+      !nearFocus &&
+      !within([start, start + RUSHED_CARDS], i)
+    )
       return (
         <Slide key={i} className={width}>
           {placeholder}

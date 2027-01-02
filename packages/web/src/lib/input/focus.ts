@@ -1,6 +1,7 @@
 import { drift, glideBy, glideTo, headedTo } from './glide';
 import { noteMove } from './pace';
 import { tvLayout } from '@/lib/device';
+import { pageRtl } from '@/lib/direction';
 import { atNavEdge, navSide, navigationBack } from './nav-back';
 import { withNavSelect } from './selecting';
 
@@ -680,6 +681,31 @@ function cardsOf(row: Element): HTMLElement[] {
   );
 }
 
+/** Visual slots in a row, including placeholders that hold a card's place. */
+function slidesOf(row: Element): HTMLElement[] {
+  const slides = [
+    ...row.querySelectorAll<HTMLElement>('[data-ui=media-row-item]'),
+  ];
+  return slides.length ? slides : cardsOf(row);
+}
+
+function slotIndex(slots: HTMLElement[], from: HTMLElement): number {
+  const direct = slots.indexOf(from);
+  if (direct >= 0) return direct;
+  return slots.findIndex((el) => el.contains(from) || from.contains(el));
+}
+
+function focusableSlot(slot: HTMLElement): HTMLElement | null {
+  if (slot.matches(FOCUSABLE) && !ruledOut(slot) && canFocus(slot)) return slot;
+  return focusableIn(slot);
+}
+
+/** +1 toward the next DOM sibling in LTR; RTL rows run the other way. */
+function inlineDelta(dir: 'left' | 'right'): number {
+  const onward = pageRtl() ? 'left' : 'right';
+  return dir === onward ? 1 : -1;
+}
+
 /** Adjacent collection-grid item by index, or null at the grid's edge. */
 export function gridNeighbor(
   from: HTMLElement,
@@ -694,7 +720,11 @@ export function gridNeighbor(
   if (at < 0) return null;
   const cols = gridColumns(grid);
   const delta =
-    dir === 'right' ? 1 : dir === 'left' ? -1 : dir === 'down' ? cols : -cols;
+    dir === 'right' || dir === 'left'
+      ? inlineDelta(dir)
+      : dir === 'down'
+        ? cols
+        : -cols;
   let last: HTMLElement | null = from;
   for (let i = 0; i < steps; i++) {
     const next = at + delta;
@@ -727,19 +757,16 @@ export function rowNeighbor(
   if (dir === 'left' || dir === 'right') {
     const row = from.closest('[data-nav-row]');
     if (!row) return null;
-    const cards = cardsOf(row);
-    let at = cards.indexOf(from);
-    if (at < 0) {
-      at = cards.findIndex((el) => el.contains(from) || from.contains(el));
-    }
+    const slots = slidesOf(row);
+    let at = slotIndex(slots, from);
     if (at < 0) return null;
-    const delta = dir === 'right' ? 1 : -1;
+    const delta = inlineDelta(dir);
     let last: HTMLElement | null = from;
     for (let i = 0; i < steps; i++) {
       const next = at + delta;
-      if (next < 0 || next >= cards.length) return i === 0 ? null : last;
-      const el = cards[next];
-      if (!canFocus(el)) return i === 0 ? null : last;
+      if (next < 0 || next >= slots.length) return i === 0 ? null : last;
+      const el = focusableSlot(slots[next]);
+      if (!el) return i === 0 ? null : last;
       at = next;
       last = el;
     }
@@ -750,21 +777,20 @@ export function rowNeighbor(
   const rows = pageRows(from);
   let gi = rows.indexOf(group);
   if (gi < 0) return null;
-  const here = cardsOf(group.querySelector('[data-nav-row]') ?? group);
-  let col = here.indexOf(from);
-  if (col < 0)
-    col = here.findIndex((el) => el.contains(from) || from.contains(el));
+  const here = slidesOf(group.querySelector('[data-nav-row]') ?? group);
+  let col = slotIndex(here, from);
   if (col < 0) col = 0;
   const delta = dir === 'down' ? 1 : -1;
   let last: HTMLElement | null = from;
   for (let i = 0; i < steps; i++) {
     const next = gi + delta;
     if (next < 0 || next >= rows.length) return i === 0 ? null : last;
-    const cards = cardsOf(
+    const slots = slidesOf(
       rows[next].querySelector('[data-nav-row]') ?? rows[next]
     );
-    const el = cards[Math.min(col, cards.length - 1)];
-    if (!el || !canFocus(el)) return i === 0 ? null : last;
+    const slot = slots[Math.min(col, slots.length - 1)];
+    const el = slot && focusableSlot(slot);
+    if (!el) return i === 0 ? null : last;
     gi = next;
     last = el;
   }
@@ -842,8 +868,11 @@ function barOf(el: Element): Element | null {
   return bar;
 }
 
-const topBarOf = (el: Element) =>
-  el.closest('[data-ui=top-tabs], [data-nav-back=up]');
+const tvNav = () =>
+  tvLayout() || document.documentElement.hasAttribute('data-tv');
+
+/** The TV top tabs only; corner menus also use `data-nav-back=up`. */
+const topBarOf = (el: Element) => el.closest('[data-ui=top-tabs]');
 
 /** First home row, collection grid row, or the hero / page header. */
 export function atTopEntry(el: HTMLElement): boolean {
@@ -874,6 +903,7 @@ export function mayEnterTopBar(
   dir: Direction,
   burst: boolean
 ): boolean {
+  if (!tvNav()) return true;
   if (dir !== 'up' || burst) return false;
   if (topBarOf(from)) return true;
   return atTopEntry(from);
@@ -1167,7 +1197,7 @@ function noteContent(el: HTMLElement): void {
     const cell = cellOf(el, grid);
     index = cell ? [...grid.children].indexOf(cell) : 0;
   } else if (row) {
-    index = Math.max(0, cardsOf(row).indexOf(el));
+    index = Math.max(0, slotIndex(slidesOf(row), el));
   }
   lastSpot = { group, grid, row, index };
 }
@@ -1198,14 +1228,22 @@ export function restoreLost(root: Element = document.body): HTMLElement | null {
         const el = cells[i] && focusableIn(cells[i]);
         if (el) return el;
       }
+      for (const cell of cells) {
+        const el = focusableIn(cell);
+        if (el) return el;
+      }
     } else {
-      const cards = cardsOf(box);
-      const el =
-        cards[spot.index] ??
-        cards[Math.min(spot.index, cards.length - 1)] ??
-        cards[0];
-      if (el && canFocus(el)) return el;
-      for (const card of cards) if (canFocus(card)) return card;
+      const slots = slidesOf(box);
+      const slot =
+        slots[spot.index] ??
+        slots[Math.min(spot.index, slots.length - 1)] ??
+        slots[0];
+      const named = slot && focusableSlot(slot);
+      if (named) return named;
+      for (const item of slots) {
+        const el = focusableSlot(item);
+        if (el) return el;
+      }
     }
   }
   if (lastContent?.isConnected && canFocus(lastContent)) return lastContent;
@@ -1273,7 +1311,12 @@ function land(
   dir: Direction,
   burst: boolean
 ): boolean {
-  if (topBarOf(to) && !topBarOf(from) && !mayEnterTopBar(from, dir, burst))
+  if (
+    tvNav() &&
+    topBarOf(to) &&
+    !topBarOf(from) &&
+    !mayEnterTopBar(from, dir, burst)
+  )
     return false;
   moveTo(to, dir);
   return true;
@@ -1302,16 +1345,11 @@ function moveByNow(dir: Direction, steps: number, burst: boolean): boolean {
       focusOn(restored, { restore: true });
       return true;
     }
-    if (
-      stillOnLastList() &&
-      (tvLayout() || document.documentElement.hasAttribute('data-tv'))
-    )
-      return false;
     const start = first(root);
-    if (start) focusOn(start);
+    if (start) focusOn(start, { restore: true });
     return !!start;
   }
-  if (tvLayout() || document.documentElement.hasAttribute('data-tv')) {
+  if (tvNav()) {
     const indexed = indexedNeighbor(from, dir, steps);
     if (indexed && indexed !== from) return land(indexed, from, dir, burst);
     if (indexed === from && steps > 0) {
@@ -1322,16 +1360,6 @@ function moveByNow(dir: Direction, steps: number, burst: boolean): boolean {
   }
   // Spatial search is the expensive path: one step a frame, never a burst of them.
   return move(dir, burst);
-}
-
-function stillOnLastList(): boolean {
-  const spot = lastSpot;
-  if (!spot) return false;
-  return !!(
-    spot.grid?.isConnected ||
-    spot.row?.isConnected ||
-    spot.group?.isConnected
-  );
 }
 
 /** Moves focus to the nearest thing that way; nothing focused starts at the first. */
@@ -1355,19 +1383,11 @@ function moveNow(dir: Direction, burst: boolean): boolean {
       focusOn(restored, { restore: true });
       return true;
     }
-    if (
-      stillOnLastList() &&
-      (tvLayout() || document.documentElement.hasAttribute('data-tv'))
-    )
-      return false;
     const start = first(root);
-    if (start) focusOn(start);
+    if (start) focusOn(start, { restore: true });
     return !!start;
   }
-  if (
-    (tvLayout() || document.documentElement.hasAttribute('data-tv')) &&
-    !from.closest('[data-nav-exit], [role=dialog], [role=menu]')
-  ) {
+  if (tvNav() && !from.closest('[data-nav-exit], [role=dialog], [role=menu]')) {
     const indexed = indexedNeighbor(from, dir, 1);
     if (indexed) return land(indexed, from, dir, burst);
     if (burst && dir === 'up' && atTopEntry(from)) return true;
@@ -1414,7 +1434,12 @@ function moveNow(dir: Direction, burst: boolean): boolean {
     return true;
   }
   const dest = near === back ? near : entry(near, from);
-  if (topBarOf(dest) && !topBarOf(from) && !mayEnterTopBar(from, dir, burst))
+  if (
+    tvNav() &&
+    topBarOf(dest) &&
+    !topBarOf(from) &&
+    !mayEnterTopBar(from, dir, burst)
+  )
     return false;
   moveTo(dest, dir);
   return true;
