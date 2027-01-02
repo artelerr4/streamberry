@@ -28,39 +28,39 @@ export function deckCancelCommit(
 }
 
 export function deckRestTransform(): string {
-  return 'translate3d(0px, 0px, 0) rotate(0deg) scale(1)';
+  return 'translate(0px, 0px) rotate(0deg) scale(1)';
 }
 
 export function deckDragTransform(dx: number): string {
   const tilt = Math.max(-14, Math.min(14, dx / 22));
-  return `translate3d(${dx}px, 0px, 0) rotate(${tilt}deg) scale(1)`;
+  return `translate(${dx}px, 0px) rotate(${tilt}deg) scale(1)`;
 }
 
 /** Continue off-screen in the same direction the finger was moving. */
 export function deckExitTransform(dx: number): string {
   const dir = dx < 0 ? -1 : 1;
-  return `translate3d(${dir * 120}%, 0px, 0) rotate(${dir * 14}deg) scale(1)`;
+  return `translate(${dir * 120}%, 0px) rotate(${dir * 14}deg) scale(1)`;
 }
 
 export function deckPeekTransform(depth: number): string {
   return depth === 1
-    ? 'translate3d(14px, -10px, 0) rotate(6deg) scale(0.96)'
-    : 'translate3d(-16px, -16px, 0) rotate(-7deg) scale(0.92)';
+    ? 'translate(14px, -10px) rotate(6deg) scale(0.96)'
+    : 'translate(-16px, -16px) rotate(-7deg) scale(0.92)';
 }
 
 /** Previous card stays covered by the stack until a backward drag reveals it. */
 export function deckHiddenTransform(): string {
-  return 'translate3d(0px, 0px, 0) rotate(0deg) scale(0.96)';
+  return 'translate(0px, 0px) rotate(0deg) scale(0.96)';
 }
 
 export function deckNextRiseTransform(progress: number): string {
   const t = Math.max(0, Math.min(1, progress));
-  return `translate3d(${14 * (1 - t)}px, ${-10 * (1 - t)}px, 0) rotate(${6 * (1 - t)}deg) scale(${0.96 + 0.04 * t})`;
+  return `translate(${14 * (1 - t)}px, ${-10 * (1 - t)}px) rotate(${6 * (1 - t)}deg) scale(${0.96 + 0.04 * t})`;
 }
 
 export function deckPrevRiseTransform(progress: number): string {
   const t = Math.max(0, Math.min(1, progress));
-  return `translate3d(0px, 0px, 0) rotate(0deg) scale(${0.96 + 0.04 * t})`;
+  return `translate(0px, 0px) rotate(0deg) scale(${0.96 + 0.04 * t})`;
 }
 
 export function deckRiseProgress(dx: number, width: number): number {

@@ -43,31 +43,3 @@ export function playbackAppLink(raw: string): boolean {
   const link = raw.trim();
   return /^thiatro:\/\/play\//i.test(link) || /^thiatro:\/\/open\?/i.test(link);
 }
-
-/** Matches `lib/device.ts`: a TV never takes the phone poster wall. */
-export function startupIsTv(opts: {
-  hostTv?: boolean;
-  platform?: string;
-  tizen?: boolean;
-  webos?: boolean;
-  xbox?: boolean;
-  tvLayout?: string | null;
-}): boolean {
-  if (opts.hostTv) return true;
-  if (
-    opts.platform === 'tizen' ||
-    opts.platform === 'webos' ||
-    opts.platform === 'tvos'
-  )
-    return true;
-  if (opts.tizen || opts.webos || opts.xbox) return true;
-  return opts.tvLayout === 'on';
-}
-
-export function startupUsesPosterWall(opts: {
-  tv: boolean;
-  coarsePointer: boolean;
-  shortSide: number;
-}): boolean {
-  return !opts.tv && opts.coarsePointer && opts.shortSide < 600;
-}

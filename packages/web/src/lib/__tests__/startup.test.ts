@@ -12,19 +12,13 @@ import {
   playbackDeepLink,
   shouldPlayStartup,
   startupAnimationOn,
-  startupIsTv,
-  startupUsesPosterWall,
 } from '../startup';
-import {
-  catalogPosterItems,
-  isCatalogPosterQuery,
-  urlHasCredentials,
-} from '../startup-posters';
 
 const html = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), '../../../index.html'),
   'utf8'
 );
+const here = dirname(fileURLToPath(import.meta.url));
 
 describe('startup animation', () => {
   it('plays on a cold start when the setting is on', () => {
@@ -78,93 +72,37 @@ describe('startup animation', () => {
     expect(html).toContain('var PLAY_MS = 2500');
     expect(html).toContain('var EXIT_MS = 500');
     expect(html).toContain(String(STARTUP_LIMIT_MS));
-    expect(html).toContain('thiatro-startup-posters');
-    expect(html).toContain('data-wall');
-    expect(html).toContain('buildWall(valid)');
-    expect(html).toContain("list[i].indexOf('data:image/') === 0");
-    expect(html).toContain('prepareWall(posters)');
-    expect(html).toContain('createImageBitmap');
-    expect(html).toContain("tag: 'startup-wall'");
-    expect(html).toContain('wall skipped, harvest will refill');
-    expect(html).toContain('unique=');
-    expect(html).toContain('posterPaint');
-    expect(html).toContain("meta.mime !== 'image/jpeg'");
     expect(html).toContain('1.46s');
+    expect(html).toContain("localStorage.removeItem('thiatro-startup-posters')");
     expect(STARTUP_MS).toBe(3000);
     expect(STARTUP_MS).toBeGreaterThanOrEqual(2500);
     expect(STARTUP_MS).toBeLessThanOrEqual(3000);
     expect(STARTUP_LIMIT_MS).toBeGreaterThan(STARTUP_MS);
   });
 
-  it('keeps the poster wall off TVs, including a forced TV layout', () => {
-    expect(startupIsTv({ hostTv: true })).toBe(true);
-    expect(startupIsTv({ platform: 'android', hostTv: true })).toBe(true);
-    expect(startupIsTv({ platform: 'tizen' })).toBe(true);
-    expect(startupIsTv({ platform: 'webos' })).toBe(true);
-    expect(startupIsTv({ tizen: true })).toBe(true);
-    expect(startupIsTv({ tvLayout: 'on' })).toBe(true);
-    expect(startupIsTv({ platform: 'android', hostTv: false })).toBe(false);
-    expect(
-      startupUsesPosterWall({ tv: true, coarsePointer: true, shortSide: 390 })
-    ).toBe(false);
-    expect(
-      startupUsesPosterWall({ tv: false, coarsePointer: true, shortSide: 390 })
-    ).toBe(true);
-    expect(
-      startupUsesPosterWall({ tv: false, coarsePointer: false, shortSide: 390 })
-    ).toBe(false);
-  });
-
-  it('takes posters from catalog listings and ignores credentialed URLs', () => {
-    expect(isCatalogPosterQuery(['jf', 's', 'u', 'head', 'v', 8])).toBe(true);
-    expect(isCatalogPosterQuery(['jf', 's', 'u', 'items', 'v'])).toBe(true);
-    expect(isCatalogPosterQuery(['jf', 's', 'u', 'resume'])).toBe(false);
-    expect(isCatalogPosterQuery(['jf', 's', 'u', 'next-up'])).toBe(false);
-    expect(
-      catalogPosterItems([
-        {
-          key: ['jf', 's', 'u', 'resume'],
-          data: { Items: [{ Id: 'hist', Type: 'Movie' }] },
-        },
-        {
-          key: ['jf', 's', 'u', 'head', 'v', 8],
-          data: {
-            Items: [
-              { Id: 'm1', Type: 'Movie' },
-              { Id: 'e1', Type: 'Episode', SeriesId: 's1' },
-            ],
-          },
-        },
-      ]).map((item) => item.Id)
-    ).toEqual(['m1', 'e1']);
-    expect(urlHasCredentials('https://s/Items/1/Images/Primary?tag=a')).toBe(
-      false
-    );
-    expect(
-      urlHasCredentials('https://s/Items/1/Images/Primary?api_key=secret')
-    ).toBe(true);
-  });
-
-  it('harvests posters through the Android app fetch when the host has one', () => {
-    const harvest = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), '../startup-posters.ts'),
+  it('does not harvest, store, or draw a startup poster wall', () => {
+    expect(html).not.toContain('poster-wall');
+    expect(html).not.toContain('prepareWall');
+    expect(html).not.toContain('buildWall');
+    expect(html).not.toContain('startup-wall');
+    expect(html).not.toContain('data-wall');
+    const app = readFileSync(join(here, '../../app.tsx'), 'utf8');
+    expect(app).not.toContain('rememberCatalogPosters');
+    expect(app).not.toContain('startup-posters');
+    const session = readFileSync(
+      join(here, '../jellyfin/session.tsx'),
       'utf8'
     );
-    // Thiatro: keep the app fetch. A WebView fetch of a redirected poster
-    // fails CORS and the next cold start shows empty tiles.
-    expect(harvest).toContain('currentHost().fetchFile');
-    expect(harvest).toContain(
-      'Keep this when merging upstream startup-posters.ts'
-    );
-    expect(harvest).toContain('decodePoster');
-    expect(harvest).toContain('evictInvalidStartupPosters');
-    expect(harvest).toContain('shrinkPosterBlob');
-    const shrink = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), '../poster-shrink.ts'),
+    expect(session).not.toContain('clearStartupPosters');
+    expect(session).not.toContain('startup-posters');
+    // Harvest used to start from Session for every signed-in host, including
+    // Android TV and the Shield renderer. The shared web bundle is what both
+    // the WebView and that renderer load.
+    const android = readFileSync(
+      join(here, '../hosts/shell/android.ts'),
       'utf8'
     );
-    expect(shrink).toContain('createImageBitmap');
-    expect(shrink).toContain("canvas.toDataURL('image/jpeg'");
-    expect(shrink).not.toContain('createObjectURL');
+    expect(android).not.toContain('rememberCatalogPosters');
+    expect(android).not.toContain('startup-posters');
   });
 });

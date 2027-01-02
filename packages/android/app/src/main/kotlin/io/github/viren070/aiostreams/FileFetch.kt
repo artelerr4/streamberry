@@ -16,9 +16,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * The page's `fetch` for addresses its WebView cannot read, such as a poster
  * that redirects to a CDN without CORS, or YouTube's player API.
  *
- * Thiatro: the phone startup wall harvests posters with `fetch`, and a
- * YouTube trailer can fall back to the same InnerTube clients the TV apps
- * use. Keep this when merging upstream Android.
+ * Thiatro: a YouTube trailer can fall back to the same InnerTube clients
+ * the TV apps use. Keep this when merging upstream Android.
  */
 class FileFetch(private val send: (JsonObject) -> Unit) {
     private val worker = Executors.newFixedThreadPool(2) { Thread(it, "fetch") }

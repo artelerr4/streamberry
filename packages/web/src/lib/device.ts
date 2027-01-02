@@ -31,3 +31,9 @@ export function useTouchScreen(): boolean {
 
 export const phone = (): boolean =>
   touchScreen() && Math.min(screen.width, screen.height) < 600;
+
+/** Android phone WebView: skip expensive blur and live backdrop filters. */
+export function androidPhone(): boolean {
+  const host = currentHost();
+  return host.name === 'android-app' && !host.tv;
+}

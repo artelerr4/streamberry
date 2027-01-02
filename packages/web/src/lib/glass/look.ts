@@ -1,5 +1,7 @@
+/* eslint-disable lingui/no-unlocalized-strings -- glass look logcat diagnostics */
 import { currentHost } from '@/lib/hosts';
 import { tvLayout } from '@/lib/device';
+import { appLog } from '@/lib/hosts/shell/bridge';
 import type { GlassSurface } from '@/lib/settings';
 import {
   GLASS_STYLES,
@@ -18,6 +20,25 @@ const listeners = new Set<() => void>();
 let tvFrosted = false;
 let watchers = 0;
 let stopWatch: (() => void) | undefined;
+let loggedLook = '';
+
+const LOOK_NAME: Record<GlassLook, string> = {
+  regular: 'Regular',
+  clear: 'Clear',
+  frosted: 'Frosted',
+  off: 'Off',
+};
+
+function logGlassLook(
+  chosen: GlassSurface,
+  look: GlassLook,
+  refract: boolean
+): void {
+  const line = `glass look=${LOOK_NAME[look]} chosen=${LOOK_NAME[chosen]} refract=${refract ? 1 : 0} tvFallback=${tvFrosted ? 1 : 0}`;
+  if (line === loggedLook) return;
+  loggedLook = line;
+  appLog('info', line, 'glass');
+}
 
 export function onGlassLookChange(listener: () => void): () => void {
   listeners.add(listener);
@@ -33,7 +54,9 @@ export function resolveGlassLook(
   chosen: GlassSurface,
   refract = canRefract
 ): GlassLook {
-  return resolve(chosen, refract, tvFrosted);
+  const look = resolve(chosen, refract, tvFrosted);
+  logGlassLook(chosen, look, refract);
+  return look;
 }
 
 export function glassStyle(look: GlassLook) {

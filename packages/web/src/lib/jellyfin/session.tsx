@@ -22,7 +22,6 @@ import { useLatest } from '@/hooks/use-latest';
 import { forgetSavedUser, forgetUser, savedUser, saveUser } from '@/lib/cache';
 import { watchServer } from './connection';
 import { startOver } from '@/lib/paths';
-import { clearStartupPosters } from '@/lib/startup-posters';
 import { startPath } from '@/lib/start-page';
 import type {
   AiostreamsUser,
@@ -148,7 +147,6 @@ export function endSession(base: string, token: string | null): void {
       .catch(() => undefined);
   }
   forgetUser(base, readCredentials(base)?.userId);
-  clearStartupPosters();
   clearCredentials(base);
   storage.remove(lastUserKey(base));
   storage.remove(leftKey(base));
@@ -223,7 +221,6 @@ export function useSessionPhase(base: string, askAll?: () => void) {
         if (match) await switchOwnedProfile(base, match.id, secret);
       }
       queryClient.removeQueries({ queryKey: ['jf'] });
-      clearStartupPosters();
       adopt(proof, auth);
     },
     [adopt, queryClient]
@@ -464,7 +461,6 @@ export function useSessionPhase(base: string, askAll?: () => void) {
     clearDeviceToken(base);
     endSession(base, phase.kind === 'ready' ? phase.client.token : null);
     queryClient.removeQueries({ queryKey: ['jf'] });
-    clearStartupPosters();
     setPhase({ kind: 'signed-out' });
   }, [base, phase, queryClient]);
 
