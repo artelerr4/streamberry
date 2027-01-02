@@ -275,10 +275,13 @@ export function TrailerPreview(props: TrailerPreviewProps) {
   );
   const clip = props.within ? boxOf(props.within) : null;
   const frame = React.useMemo(() => coverOf(box), [box]);
-  const hole = React.useMemo(() => {
-    const shown = clip ? overlap(box, clip) : box;
-    return props.follow ? clipFrameToView(shown) : shown;
-  }, [box, clip, props.follow]);
+  // Keep the hero's own box while it follows the page. Clipping that box to
+  // the viewport would shrink the native stage and refit the picture.
+  const hole = React.useMemo(
+    () => (clip ? overlap(box, clip) : box),
+    [box, clip]
+  );
+  const offscreen = !!props.follow && frameOffscreen(clipFrameToView(hole));
   const next = React.useCallback(() => setAt((i) => i + 1), []);
   const washShown = useWashShown();
   const soft = !!props.soft && washShown;
@@ -308,6 +311,7 @@ export function TrailerPreview(props: TrailerPreviewProps) {
     hole,
     radius: props.radius ?? 0,
     over: !!props.over,
+    offscreen,
     soft,
     muted,
     onShown: (shown: boolean) => props.onShown?.(shown, trailer),
@@ -342,6 +346,7 @@ interface PreviewProps {
   hole: Box;
   radius: number;
   over: boolean;
+  offscreen: boolean;
   muted: boolean;
   soft: boolean;
   onShown?: (shown: boolean) => void;
@@ -370,6 +375,7 @@ function PlayedPreview({
   hole,
   radius,
   over,
+  offscreen,
   muted,
   soft,
   full,
@@ -443,13 +449,13 @@ function PlayedPreview({
             height: hole.height + 2,
             draggable: false,
             // Over the page only once it plays, as it shows black until then.
-            hidden: !over || !shown || frameOffscreen(hole),
+            hidden: !over || !shown || offscreen,
             animate: false,
             radius: over ? radius : 0,
             bottomRadius: over ? radius : 0,
             subtitles: false,
           },
-    [full, hole, over, shown, radius]
+    [full, hole, over, shown, radius, offscreen]
   );
   const setFrame = useLatest(player.setFrame);
   React.useEffect(() => {
@@ -462,7 +468,7 @@ function PlayedPreview({
     [host, setFrame]
   );
   useVideoHole(
-    host && shown && !full && !over && !frameOffscreen(hole) ? hole : null,
+    host && shown && !full && !over && !offscreen ? hole : null,
     radius,
     soft ? FADE : 0
   );
