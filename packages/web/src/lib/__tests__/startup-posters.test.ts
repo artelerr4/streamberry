@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   STARTUP_POSTERS_KEY,
+  clearStartupPosters,
   decodePoster,
   evictInvalidStartupPosters,
   keepDecodedPosters,
@@ -133,6 +134,70 @@ describe('startup poster validation', () => {
     expect(
       JSON.parse(localStorage.getItem(STARTUP_POSTERS_KEY)!).posters
     ).toEqual(valid);
+  });
+
+  it('does not restore posters cleared while decode is still running', async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async (blob: Blob) => {
+        await gate;
+        const text = await blob.text();
+        if (text.startsWith('ok:')) {
+          return { width: 160, height: 240, close() {} };
+        }
+        throw new Error('undecodable');
+      })
+    );
+    localStorage.setItem(
+      STARTUP_POSTERS_KEY,
+      JSON.stringify({
+        posters: [fakePoster('ok:1'), fakePoster('bad-1')],
+      })
+    );
+    const pending = evictInvalidStartupPosters();
+    clearStartupPosters();
+    release();
+    await pending;
+    expect(localStorage.getItem(STARTUP_POSTERS_KEY)).toBeNull();
+  });
+
+  it('does not overwrite posters replaced while decode is still running', async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async (blob: Blob) => {
+        await gate;
+        const text = await blob.text();
+        if (text.startsWith('ok:')) {
+          return { width: 160, height: 240, close() {} };
+        }
+        throw new Error('undecodable');
+      })
+    );
+    localStorage.setItem(
+      STARTUP_POSTERS_KEY,
+      JSON.stringify({
+        posters: [fakePoster('ok:old'), fakePoster('bad-old')],
+      })
+    );
+    const pending = evictInvalidStartupPosters();
+    const harvested = Array.from({ length: 8 }, (_, i) =>
+      fakePoster(`ok:new${i}`)
+    );
+    localStorage.setItem(
+      STARTUP_POSTERS_KEY,
+      JSON.stringify({ posters: harvested })
+    );
+    release();
+    await pending;
+    expect(readStartupPosters()).toEqual(harvested);
   });
 });
 

@@ -954,6 +954,10 @@
         function prepareWall(list) {
           // Thiatro: skip stored posters that do not decode, and drop them so
           // the next harvest can refill the wall. Keep this when merging.
+          var snapshot = null;
+          try {
+            snapshot = localStorage.getItem(POSTERS);
+          } catch (e) {}
           wallLog('info', 'launch stored=' + list.length + ' ' + summarizePosters(list));
           if (!list.length) {
             wallLog('info', 'decoded=0 wall skipped');
@@ -979,7 +983,12 @@
                 ' ' +
                 summarizePosters(valid)
             );
-            if (valid.length !== list.length) writePosters(valid);
+            if (valid.length !== list.length) {
+              try {
+                if (localStorage.getItem(POSTERS) === snapshot)
+                  writePosters(valid);
+              } catch (e) {}
+            }
             posters = valid;
             if (!ended && valid.length >= MIN_POSTERS) {
               splash.dataset.wall = '';

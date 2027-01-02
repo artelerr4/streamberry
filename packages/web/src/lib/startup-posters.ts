@@ -145,6 +145,9 @@ function startupWallLog(level: 'info' | 'warn', message: string): void {
   console[level](line);
 }
 
+/** Bumped on sign-out or account switch so a harvest already in flight cannot write the old posters back. */
+let posterEpoch = 0;
+
 export function clearStartupPosters(): void {
   posterEpoch++;
   try {
@@ -152,7 +155,15 @@ export function clearStartupPosters(): void {
   } catch {}
 }
 
-function writeStartupPosters(posters: string[]): void {
+function storedPosterSnapshot(): string | null {
+  try {
+    return localStorage.getItem(STARTUP_POSTERS_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStartupPosters(posters: string[]): number {
   const kept: string[] = [];
   let size = 2;
   for (const poster of posters) {
@@ -171,6 +182,7 @@ function writeStartupPosters(posters: string[]): void {
         JSON.stringify({ posters: kept } satisfies StoredPosters)
       );
   } catch {}
+  return kept.length;
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -214,8 +226,12 @@ export async function keepDecodedPosters(posters: string[]): Promise<string[]> {
 
 /** Re-reads storage, evicts entries that fail to decode, and writes the rest. */
 export async function evictInvalidStartupPosters(): Promise<string[]> {
+  const epoch = posterEpoch;
+  const snapshot = storedPosterSnapshot();
   const stored = readStartupPosters();
   const valid = await keepDecodedPosters(stored);
+  if (epoch !== posterEpoch || storedPosterSnapshot() !== snapshot)
+    return readStartupPosters();
   if (valid.length !== stored.length) writeStartupPosters(valid);
   if (stored.length)
     startupWallLog(
@@ -231,16 +247,6 @@ async function asImageBlob(blob: Blob): Promise<Blob | null> {
   const sniffed = sniffImageType(bytes);
   if (!sniffed) return null;
   return blob.type === sniffed ? blob : new Blob([bytes], { type: sniffed });
-}
-
-function readBlobDataUrl(blob: Blob): Promise<string | null> {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = () =>
-      resolve(typeof reader.result === 'string' ? reader.result : null);
-    reader.onerror = () => resolve(null);
-    reader.readAsDataURL(blob);
-  });
 }
 
 async function shrinkPoster(blob: Blob): Promise<string | null> {
@@ -271,17 +277,7 @@ async function shrinkPoster(blob: Blob): Promise<string | null> {
 async function posterFromBlob(blob: Blob): Promise<string | null> {
   const typed = await asImageBlob(blob);
   if (!typed) return null;
-  const shrunk = await shrinkPoster(typed);
-  if (shrunk) return shrunk;
-  const raw = await readBlobDataUrl(typed);
-  if (
-    raw &&
-    raw.startsWith('data:image/') &&
-    raw.length <= MAX_STORE_CHARS &&
-    (await decodePoster(raw))
-  )
-    return raw;
-  return null;
+  return shrinkPoster(typed);
 }
 
 async function fetchPoster(
@@ -342,8 +338,6 @@ async function fetchPoster(
 }
 
 let harvesting = false;
-/** Bumped on sign-out or account switch so a harvest already in flight cannot write the old posters back. */
-let posterEpoch = 0;
 
 async function harvest(
   client: JellyfinClient,
@@ -370,9 +364,11 @@ async function harvest(
       if (poster) posters.push(poster);
       else failed++;
     }
+    if (epoch === posterEpoch && posters.length >= MIN_STARTUP_POSTERS)
+      writeStartupPosters(posters);
     const wrote =
-      epoch === posterEpoch && posters.length >= MIN_STARTUP_POSTERS;
-    if (wrote) writeStartupPosters(posters);
+      epoch === posterEpoch &&
+      readStartupPosters().length >= MIN_STARTUP_POSTERS;
     startupWallLog(
       wrote ? 'info' : 'warn',
       `harvest done ok=${posters.length} fail=${failed} wrote=${wrote ? 1 : 0} ${summarizePosters(posters)}`
