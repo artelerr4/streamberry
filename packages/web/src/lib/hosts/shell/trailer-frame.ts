@@ -1,4 +1,5 @@
 import type { VideoFrame } from '@/lib/playback/engine';
+import type { Box } from '@/lib/playback/video-hole';
 
 /**
  * Thiatro-specific trailer placement for the apps' mini player.
@@ -47,6 +48,31 @@ export function unzoomAppFrame(
     radius: frame.radius * zoom,
     bottomRadius: frame.bottomRadius * zoom,
   };
+}
+
+/** The visible part of `box` inside `view`, or an empty box when none is left. */
+export function clipFrameToView(
+  box: Box,
+  view: Box = {
+    x: 0,
+    y: 0,
+    width: typeof window === 'undefined' ? 0 : window.innerWidth,
+    height: typeof window === 'undefined' ? 0 : window.innerHeight,
+  }
+): Box {
+  const x = Math.max(box.x, view.x);
+  const y = Math.max(box.y, view.y);
+  return {
+    x,
+    y,
+    width: Math.max(0, Math.min(box.x + box.width, view.x + view.width) - x),
+    height: Math.max(0, Math.min(box.y + box.height, view.y + view.height) - y),
+  };
+}
+
+/** True when a clipped trailer hole has nothing left on screen. */
+export function frameOffscreen(box: Box): boolean {
+  return box.width < 1 || box.height < 1;
 }
 
 /** The `player-frame` message the Android mini player uses to fill its spot. */

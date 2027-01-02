@@ -35,17 +35,39 @@ const INPUT = ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const;
 const atTop = () => (document.scrollingElement?.scrollTop ?? 0) < 2;
 
 /**
- * The title's trailer behind its whole page once the page sits still, in
- * place of its backdrop; Up from the actions fades the page away from it.
+ * The title's trailer in its hero once the page sits still, in place of its
+ * backdrop; Up from the actions fades the page away from it.
  */
-export function useItemTrailer(item: BaseItemDto | undefined) {
+export function useItemTrailer(
+  item: BaseItemDto | undefined,
+  hero: HTMLElement | null
+) {
   const on = useTrailersOn('item');
   const has = !!item && trailersOf(item).length > 0;
   const [playing, setPlaying] = React.useState(false);
   const [shown, setShown] = React.useState(false);
   const [name, setName] = React.useState('');
   const [full, setFull] = React.useState(false);
-  const [spot, setSpot] = React.useState<HTMLDivElement | null>(null);
+  const [heroBox, setHeroBox] = React.useState(() =>
+    hero ? hero.getBoundingClientRect() : null
+  );
+  React.useLayoutEffect(() => {
+    if (!hero) {
+      setHeroBox(null);
+      return;
+    }
+    const update = () => setHeroBox(hero.getBoundingClientRect());
+    update();
+    document.addEventListener('scroll', update, {
+      capture: true,
+      passive: true,
+    });
+    addEventListener('resize', update);
+    return () => {
+      document.removeEventListener('scroll', update, { capture: true });
+      removeEventListener('resize', update);
+    };
+  }, [hero]);
   // Once over, it waits for the next visit.
   const [over, setOver] = React.useState(false);
   // The page goes inert under it, which drops focus.
@@ -156,14 +178,19 @@ export function useItemTrailer(item: BaseItemDto | undefined) {
     () => ({ shown, openFull }),
     [shown, openFull]
   );
-  const preview = playing && item && (
+  const preview = playing && item && hero && heroBox && (
     <>
       {createPortal(
         <div
-          ref={setSpot}
           data-ui="item-trailer"
           aria-hidden
-          className="over-art pointer-events-none fixed inset-0 -z-[4]"
+          className="over-art pointer-events-none fixed -z-[4] overflow-hidden"
+          style={{
+            left: heroBox.left,
+            top: heroBox.top,
+            width: heroBox.width,
+            height: heroBox.height,
+          }}
         >
           <div
             className={cn(
@@ -178,23 +205,23 @@ export function useItemTrailer(item: BaseItemDto | undefined) {
         </div>,
         document.body
       )}
-      {spot && (
-        <TrailerPreview
-          item={item}
-          spot={spot}
-          full={full}
-          soft
-          onShown={(on, trailer) => {
-            setShown(on);
-            setName(trailer.name);
-          }}
-          onEnded={(end: TrailerEnd) => {
-            setPlaying(false);
-            if (end === 'over') setOver(true);
-          }}
-          onExitFull={() => setFull(false)}
-        />
-      )}
+      <TrailerPreview
+        item={item}
+        spot={hero}
+        within={hero}
+        follow
+        full={full}
+        soft
+        onShown={(on, trailer) => {
+          setShown(on);
+          setName(trailer.name);
+        }}
+        onEnded={(end: TrailerEnd) => {
+          setPlaying(false);
+          if (end === 'over') setOver(true);
+        }}
+        onExitFull={() => setFull(false)}
+      />
     </>
   );
   const keys = tvLayout() || usingKeys();

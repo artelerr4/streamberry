@@ -665,6 +665,7 @@ function HeroTrailer({
           item={item}
           spot={spot}
           within={spot.parentElement ?? undefined}
+          follow
           soft
           onShown={(on) => {
             setShown(on);

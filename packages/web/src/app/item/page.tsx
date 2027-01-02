@@ -60,8 +60,10 @@ export function ItemPage({
   );
   const [season, setSeason] = React.useState<BaseItemDto>();
   useExternalReturn();
+  const [heroSpot, setHeroSpot] = React.useState<HTMLDivElement | null>(null);
   const trailer = useItemTrailer(
-    data && !lacksDetails(data) ? data : undefined
+    data && !lacksDetails(data) ? data : undefined,
+    heroSpot
   );
   // A collection's cover is made for a tile, never the top of its page.
   const collection = data?.Type === 'BoxSet';
@@ -142,6 +144,7 @@ export function ItemPage({
         band={collection}
         fit={collection ? heroFit : 'cover'}
         onBare={collection ? onBare : undefined}
+        onSpot={setHeroSpot}
       />
       {trailer.preview}
       {trailer.hint}

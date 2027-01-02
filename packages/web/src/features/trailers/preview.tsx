@@ -29,6 +29,10 @@ import type { EngineFactory, VideoFrame } from '@/lib/playback/engine';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import { useLatest } from '@/hooks/use-latest';
 import { fadeMask, useVideoHole, type Box } from '@/lib/playback/video-hole';
+import {
+  clipFrameToView,
+  frameOffscreen,
+} from '@/lib/hosts/shell/trailer-frame';
 import { useWashShown } from '@/lib/artwork/background';
 import { PlayerControls } from '@/features/player/controls';
 import { OBJECT_FIT, usePlayerPage } from '@/app/player/page';
@@ -144,22 +148,42 @@ function useOnlyOne(stop: () => void) {
   }, [latest]);
 }
 
-/** Where `spot` was as the trailer began; any move ends it, as an app's video can't follow. */
-function useSpotBox(spot: HTMLElement, onMoved: () => void): Box {
-  const [box] = React.useState(() => boxOf(spot));
+/**
+ * Where `spot` is. A card trailer ends when its spot moves, as an app's video
+ * can't follow a jump. A hero trailer follows the page and is clipped instead.
+ */
+function useSpotBox(
+  spot: HTMLElement,
+  onMoved: () => void,
+  follow = false
+): Box {
+  const [box, setBox] = React.useState(() => boxOf(spot));
   const latest = useLatest(onMoved);
+  const boxRef = React.useRef(box);
+  boxRef.current = box;
   React.useEffect(() => {
     let frame = 0;
     const check = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        if (!spot.isConnected || moved(boxOf(spot), box)) latest.current();
+        if (!spot.isConnected) {
+          latest.current();
+          return;
+        }
+        const next = boxOf(spot);
+        if (!moved(next, boxRef.current)) return;
+        if (follow) setBox(next);
+        else latest.current();
       });
     };
     // A glide eases a scroll's jump back, so the spot can still be drawn in place.
     const scroll = (e: Event) => {
-      const box = e.target === document ? document.scrollingElement : e.target;
-      if (box instanceof Node && box.contains(spot)) latest.current();
+      if (follow) {
+        check();
+        return;
+      }
+      const root = e.target === document ? document.scrollingElement : e.target;
+      if (root instanceof Node && root.contains(spot)) latest.current();
       else check();
     };
     const observer = new ResizeObserver(check);
@@ -175,7 +199,7 @@ function useSpotBox(spot: HTMLElement, onMoved: () => void): Box {
       document.removeEventListener('scroll', scroll, { capture: true });
       removeEventListener('resize', check);
     };
-  }, [spot, box, latest]);
+  }, [spot, follow, latest]);
   return box;
 }
 
@@ -207,6 +231,8 @@ export interface TrailerPreviewProps {
   spot: HTMLElement;
   /** Only what of the spot lies inside it shows. */
   within?: HTMLElement;
+  /** Keep playing as the hero scrolls, clipped to what of it is still on screen. */
+  follow?: boolean;
   radius?: number;
   /** Over the page, which draws nothing on it, as for a preview over other cards. */
   over?: boolean;
@@ -242,15 +268,17 @@ export function TrailerPreview(props: TrailerPreviewProps) {
   const muted = !full && !sound;
   const ended = useLatest(props.onEnded);
   useOnlyOne(() => ended.current('stopped'));
-  const box = useSpotBox(spot, () => !full && ended.current('stopped'));
-  const [clip] = React.useState(() =>
-    props.within ? boxOf(props.within) : null
+  const box = useSpotBox(
+    spot,
+    () => !full && ended.current('stopped'),
+    !!props.follow
   );
+  const clip = props.within ? boxOf(props.within) : null;
   const frame = React.useMemo(() => coverOf(box), [box]);
-  const hole = React.useMemo(
-    () => (clip ? overlap(box, clip) : box),
-    [box, clip]
-  );
+  const hole = React.useMemo(() => {
+    const shown = clip ? overlap(box, clip) : box;
+    return props.follow ? clipFrameToView(shown) : shown;
+  }, [box, clip, props.follow]);
   const next = React.useCallback(() => setAt((i) => i + 1), []);
   const washShown = useWashShown();
   const soft = !!props.soft && washShown;
@@ -415,7 +443,7 @@ function PlayedPreview({
             height: hole.height + 2,
             draggable: false,
             // Over the page only once it plays, as it shows black until then.
-            hidden: !over || !shown,
+            hidden: !over || !shown || frameOffscreen(hole),
             animate: false,
             radius: over ? radius : 0,
             bottomRadius: over ? radius : 0,
@@ -434,7 +462,7 @@ function PlayedPreview({
     [host, setFrame]
   );
   useVideoHole(
-    host && shown && !full && !over ? hole : null,
+    host && shown && !full && !over && !frameOffscreen(hole) ? hole : null,
     radius,
     soft ? FADE : 0
   );

@@ -16,10 +16,11 @@ export function Backdrop({
   band,
   fit = 'cover',
   onBare,
+  onSpot,
 }: {
   images: string[];
   poster: string | null;
-  /** A trailer plays in its place, behind the whole page. */
+  /** A trailer plays in its place, in this hero. */
   trailer?: boolean;
   video?: string;
   /** As tall as Home's hero. */
@@ -28,6 +29,8 @@ export function Backdrop({
   fit?: 'cover' | 'contain';
   /** Everything it was given has failed to load. */
   onBare?: () => void;
+  /** The hero box a title trailer fills. */
+  onSpot?: (spot: HTMLDivElement | null) => void;
 }) {
   const playable = useTrailersOn('item');
   const [playing, setPlaying] = React.useState<string>();
@@ -115,6 +118,7 @@ export function Backdrop({
   }, [bare, onBare]);
   return (
     <div
+      ref={onSpot}
       aria-hidden
       data-ui="item-backdrop"
       data-band={band || undefined}
