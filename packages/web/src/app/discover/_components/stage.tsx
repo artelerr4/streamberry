@@ -123,16 +123,18 @@ function HeroArt({
   }, [src, shown, fit, shownFit]);
   const [artRatio, setArtRatio] = React.useState<number | null>(null);
   React.useEffect(() => {
-    if (!shown) {
-      setArtRatio(null);
-      return;
-    }
+    setArtRatio(null);
+    if (!shown) return;
+    let cancelled = false;
     const image = new Image();
     image.onload = () => {
-      if (image.naturalHeight)
+      if (!cancelled && image.naturalHeight)
         setArtRatio(image.naturalWidth / image.naturalHeight);
     };
     image.src = shown;
+    return () => {
+      cancelled = true;
+    };
   }, [shown]);
   const layout =
     item?.Type === 'BoxSet'
@@ -361,13 +363,18 @@ const DiscoverPoster = React.memo(function DiscoverPoster({
   const [imageRatio, setImageRatio] = React.useState<number | null>(null);
   React.useEffect(() => {
     const src = sources[0];
+    setImageRatio(null);
     if (!src) return;
+    let cancelled = false;
     const image = new Image();
     image.onload = () => {
-      if (image.naturalHeight)
+      if (!cancelled && image.naturalHeight)
         setImageRatio(image.naturalWidth / image.naturalHeight);
     };
     image.src = src;
+    return () => {
+      cancelled = true;
+    };
   }, [sources[0]]);
   const logoTile =
     !!showTitle &&
@@ -522,25 +529,27 @@ function PhoneCollectionHero({
       ? collectionHeroImage(client, hero, { maxWidth: 1280 })
       : null;
   React.useEffect(() => {
-    if (!art?.src) {
-      setArtRatio(null);
-      return;
-    }
+    setArtRatio(null);
+    if (!art?.src) return;
+    let cancelled = false;
     const image = new Image();
     image.onload = () => {
-      if (image.naturalHeight)
+      if (!cancelled && image.naturalHeight)
         setArtRatio(image.naturalWidth / image.naturalHeight);
     };
     image.src = art.src;
+    return () => {
+      cancelled = true;
+    };
   }, [art?.src]);
   const layout =
     hero?.Type === 'BoxSet' ? collectionHeroLayout(hero, artRatio) : 'cover';
   if (layout === 'cover') {
     return (
-      <section className="relative h-[min(20rem,48vw)] min-h-[13.5rem] overflow-hidden">
+      <section className="relative flex min-h-[13.5rem] flex-col justify-end overflow-hidden">
         <HeroArt item={hero} client={client} />
         <div className="absolute inset-0 bg-[linear-gradient(to_top,#09090b_0%,rgba(9,9,11,0.45)_42%,transparent_72%)]" />
-        <div className="absolute inset-x-0 bottom-0 px-4 pb-4 pt-10">
+        <div className="relative px-4 pb-4 pt-16">
           <HeroCopy item={hero} compact />
         </div>
       </section>
@@ -727,7 +736,8 @@ export function DiscoverStage({
   const pageItems = tvPageSlice(items, page, pageSize);
   const rowAspect = pageItems.reduce((aspect, item) => {
     const shape = item.Type === 'BoxSet' ? cardShape(item) : 'poster';
-    const next = shape === 'landscape' ? 16 / 9 : shape === 'square' ? 1 : 2 / 3;
+    const next =
+      shape === 'landscape' ? 16 / 9 : shape === 'square' ? 1 : 2 / 3;
     return Math.min(aspect, next);
   }, 16 / 9);
   React.useLayoutEffect(() => {
