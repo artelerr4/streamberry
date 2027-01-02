@@ -4,6 +4,7 @@ import type { SidebarItem } from '@aiostreams/ui/shared/sidebar';
 import { cn } from '@aiostreams/ui/core/styling';
 import { GlassSurface } from '@/components/shell/glass-surface';
 import { useScrollAway } from '@/components/shell/page-scroll';
+import { androidPhone } from '@/lib/device';
 import { currentHost } from '@/lib/hosts';
 import { useLive } from '@/lib/live-value';
 import { ENTER_CURRENT, NavTab, onBar } from './common';
@@ -23,6 +24,7 @@ export function MobileNav({
   wide: boolean;
   named: boolean;
 }) {
+  const [menuOpen, setMenuOpen] = React.useState(false);
   const inMenu = [...places.filter((item) => !onBar(item)), ...menuItems].some(
     (item) => item.isCurrent
   );
@@ -35,6 +37,9 @@ export function MobileNav({
   );
   const nav = React.useRef<HTMLElement>(null);
   const [away, show] = useScrollAway(nav, true);
+  // One sample per CSS pixel keeps the small, blurred rim smooth without
+  // encoding a 4x larger displacement texture on high-density phones.
+  const sampleScale = androidPhone() && !column ? 1 : undefined;
   const search = items.find((item) => item.id === 'search');
   const tabs = column ? items : items.filter((item) => item.id !== 'search');
   React.useLayoutEffect(() => {
@@ -63,7 +68,11 @@ export function MobileNav({
         key={item.id}
         data-ui="mobile-nav-item"
         data-shown={onBar(item) || undefined}
-        item={item}
+        item={
+          (menuOpen || !onBar(item)) && item.isCurrent
+            ? { ...item, isCurrent: false }
+            : item
+        }
         icon={Icon && <Icon className={shownNames ? 'text-xl' : 'text-2xl'} />}
         onClick={item.onClick}
         named={shownNames}
@@ -75,6 +84,7 @@ export function MobileNav({
     <nav
       ref={nav}
       data-ui="mobile-nav"
+      data-phone-bar={(!column && !currentHost().tv) || undefined}
       data-names={shownNames ? 'shown' : 'hidden'}
       data-column={column?.side}
       // Phone Back still walks history. A TV with the TV layout off can land
@@ -108,6 +118,7 @@ export function MobileNav({
         )}
       >
         <GlassSurface
+          sampleScale={sampleScale}
           className={cn(
             'flex min-w-0 items-center gap-0.5 rounded-full px-1.5 py-1.5',
             column && 'flex-col',
@@ -119,13 +130,18 @@ export function MobileNav({
             side={column ? (column.side === 'left' ? 'right' : 'left') : 'top'}
             align="end"
             sideOffset={12}
+            onOpenChange={setMenuOpen}
             places={places}
             items={menuItems}
             trigger={
               <NavTab
                 data-ui="mobile-nav-item"
                 aria-label={t`Account`}
-                item={{ id: 'account', name: t`You`, isCurrent: inMenu }}
+                item={{
+                  id: 'account',
+                  name: t`You`,
+                  isCurrent: menuOpen || inMenu,
+                }}
                 icon={<YouIcon />}
                 named={shownNames}
                 className={tab}
@@ -134,13 +150,17 @@ export function MobileNav({
           />
         </GlassSurface>
         {search && !column && (
-          <GlassSurface className="flex size-14 flex-none items-center justify-center rounded-full">
+          <GlassSurface
+            sampleScale={sampleScale}
+            data-ui="search-lens"
+            className="flex size-14 flex-none items-center justify-center rounded-full"
+          >
             <NavTab
               data-ui="mobile-nav-item"
               data-name="search"
               data-shown
               aria-label={search.name}
-              item={search}
+              item={menuOpen ? { ...search, isCurrent: false } : search}
               icon={
                 search.iconType && (
                   <search.iconType
@@ -148,9 +168,18 @@ export function MobileNav({
                   />
                 )
               }
-              onClick={search.onClick}
+              // A second tap must not take focus, push a new history entry
+              // and remount the field (which also loses the typed query).
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={(event) => {
+                const field = document.querySelector<HTMLInputElement>(
+                  '[data-page="search"]:not([inert]) input[data-ui="search-input"]'
+                );
+                if (field) field.focus({ preventScroll: true });
+                else search.onClick?.(event);
+              }}
               named={false}
-              className="size-12 rounded-full"
+              className="size-full justify-center rounded-full"
             />
           </GlassSurface>
         )}

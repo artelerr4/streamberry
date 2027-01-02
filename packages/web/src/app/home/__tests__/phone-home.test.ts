@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { BaseItemDto } from '@/lib/jellyfin/types';
 import {
   hideBigScreenHomeRecommendations,
-  hidePhoneHomeRecommendations,
   homeCatalogRows,
   isCollectionHomeRow,
   phoneHomeCatalogs,
@@ -63,13 +62,11 @@ describe('phone Home collection rows', () => {
     expect(isCollectionHomeRow(catalogs[2]!)).toBe(false);
   });
 
-  it('keeps collection rows on phone Home and hides regular catalogs', () => {
+  it('keeps ordinary phone shelves in saved order without changing Discover', () => {
     const home = [...catalogs, ...collections];
-    expect(phoneHomeCatalogs(home, true).map((row) => row.Id)).toEqual([
-      'streaming',
-      'genres',
-    ]);
-    expect(hidePhoneHomeRecommendations(home, true)).toBe(true);
+    expect(phoneHomeCatalogs(home)).toEqual(catalogs);
+    expect(home).toEqual([...catalogs, ...collections]);
+    expect(phoneHomeCatalogs(collections)).toEqual([]);
   });
 
   it('keeps collection rows on big-screen Home and hides regular catalogs', () => {
@@ -82,12 +79,7 @@ describe('phone Home collection rows', () => {
     expect(hideBigScreenHomeRecommendations(true)).toBe(false);
   });
 
-  it('leaves phone recommendation rows in place when Home has no collections', () => {
-    expect(hidePhoneHomeRecommendations(catalogs, true)).toBe(false);
-  });
-
   it('keeps the normal Home when the account has no collection rows', () => {
-    expect(phoneHomeCatalogs(catalogs, true)).toEqual(catalogs);
-    expect(hidePhoneHomeRecommendations(catalogs, true)).toBe(false);
+    expect(phoneHomeCatalogs(catalogs)).toEqual(catalogs);
   });
 });
