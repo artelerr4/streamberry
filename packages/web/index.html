@@ -657,6 +657,112 @@
             return [];
           }
         }
+        function wallLog(level, message) {
+          var line =
+            message.indexOf('startup-wall') === 0
+              ? message
+              : 'startup-wall ' + message;
+          try {
+            var app = window.aiostreamsApp;
+            if (app && app.send) {
+              app.send({
+                type: 'log',
+                level: level,
+                tag: 'startup-wall',
+                message: line,
+              });
+              return;
+            }
+          } catch (e) {}
+          try {
+            console[level](line);
+          } catch (e2) {}
+        }
+        function posterMeta(src) {
+          var comma = src.indexOf(',');
+          var head = comma < 0 ? src.slice(0, 48) : src.slice(5, comma);
+          var mime = (head.split(';')[0] || 'unknown').toLowerCase();
+          var payload = comma < 0 ? '' : src.slice(comma + 1);
+          var bytes =
+            comma >= 0 && /;base64/i.test(src.slice(0, comma))
+              ? Math.floor((payload.length * 3) / 4)
+              : payload.length;
+          return { mime: mime, bytes: bytes };
+        }
+        function summarizePosters(list) {
+          if (!list.length) return 'n=0';
+          var mimes = {};
+          var min = Infinity;
+          var max = 0;
+          for (var i = 0; i < list.length; i++) {
+            var meta = posterMeta(list[i]);
+            mimes[meta.mime] = (mimes[meta.mime] || 0) + 1;
+            if (meta.bytes < min) min = meta.bytes;
+            if (meta.bytes > max) max = meta.bytes;
+          }
+          var mimeText = [];
+          for (var mime in mimes)
+            if (Object.prototype.hasOwnProperty.call(mimes, mime))
+              mimeText.push(mime + ':' + mimes[mime]);
+          return (
+            'n=' +
+            list.length +
+            ' mime=' +
+            mimeText.join(',') +
+            ' bytes=' +
+            min +
+            '-' +
+            max
+          );
+        }
+        function decodePoster(src, done) {
+          var finished = false;
+          function finish(ok) {
+            if (finished) return;
+            finished = true;
+            done(!!ok);
+          }
+          function viaImage() {
+            var img = new Image();
+            img.onload = function () {
+              finish(img.naturalWidth > 0 && img.naturalHeight > 0);
+            };
+            img.onerror = function () {
+              finish(false);
+            };
+            img.src = src;
+            if (img.complete)
+              finish(img.naturalWidth > 0 && img.naturalHeight > 0);
+          }
+          if (window.createImageBitmap && window.fetch) {
+            fetch(src)
+              .then(function (res) {
+                return res.blob();
+              })
+              .then(function (blob) {
+                return createImageBitmap(blob);
+              })
+              .then(function (bitmap) {
+                var ok = bitmap.width > 0 && bitmap.height > 0;
+                if (bitmap.close) bitmap.close();
+                if (ok) finish(true);
+                else viaImage();
+              })
+              .catch(function () {
+                viaImage();
+              });
+          } else viaImage();
+        }
+        function writePosters(list) {
+          try {
+            if (list.length < MIN_POSTERS) localStorage.removeItem(POSTERS);
+            else
+              localStorage.setItem(
+                POSTERS,
+                JSON.stringify({ posters: list })
+              );
+          } catch (e) {}
+        }
 
         var mobile = isPhone();
         var posters = mobile ? readPosters() : [];
@@ -755,10 +861,7 @@
           if (mobile) {
             splash.dataset.mobile = '';
             layoutMobile();
-            if (posters.length >= MIN_POSTERS) {
-              splash.dataset.wall = '';
-              buildWall(posters);
-            }
+            prepareWall(posters);
           } else layout();
           listen('keydown', skip);
           listen('keyup', swallow);
@@ -848,6 +951,57 @@
           splash.style.setProperty('--mobile-word-y', wordY + 'px');
           splash.style.setProperty('--mobile-word-size', wordSize + 'px');
         }
+        function prepareWall(list) {
+          // Thiatro: skip stored posters that do not decode, and drop them so
+          // the next harvest can refill the wall. Keep this when merging.
+          wallLog('info', 'launch stored=' + list.length + ' ' + summarizePosters(list));
+          if (!list.length) {
+            wallLog('info', 'decoded=0 wall skipped');
+            showNativeSplash();
+            return;
+          }
+          var left = list.length;
+          var kept = [];
+          var failed = 0;
+          var done = false;
+          function finishDecode() {
+            if (done) return;
+            done = true;
+            var valid = [];
+            for (var j = 0; j < kept.length; j++)
+              if (kept[j]) valid.push(kept[j]);
+            wallLog(
+              'info',
+              'decoded=' +
+                valid.length +
+                ' failed=' +
+                failed +
+                ' ' +
+                summarizePosters(valid)
+            );
+            if (valid.length !== list.length) writePosters(valid);
+            posters = valid;
+            if (!ended && valid.length >= MIN_POSTERS) {
+              splash.dataset.wall = '';
+              buildWall(valid);
+            } else {
+              delete splash.dataset.wall;
+              wallLog('warn', 'wall skipped, harvest will refill');
+            }
+            showNativeSplash();
+          }
+          setTimeout(showNativeSplash, 800);
+          for (var i = 0; i < list.length; i++) {
+            (function (src, index) {
+              decodePoster(src, function (ok) {
+                if (ok) kept[index] = src;
+                else failed++;
+                left--;
+                if (!left) finishDecode();
+              });
+            })(list[i], i);
+          }
+        }
         function buildWall(list) {
           // Thiatro: phone startup wall. Tiles take the harvested data: posters.
           // Keep this when merging upstream index.html.
@@ -928,13 +1082,19 @@
         }
 
         // The Android app covers the page until this shows.
-        var app = window.aiostreamsApp;
-        if (app && app.platform === 'android')
-          requestAnimationFrame(function () {
+        var splashShown = false;
+        function showNativeSplash() {
+          if (splashShown) return;
+          splashShown = true;
+          var app = window.aiostreamsApp;
+          if (app && app.platform === 'android')
             requestAnimationFrame(function () {
-              app.send({ type: 'splash-shown' });
+              requestAnimationFrame(function () {
+                app.send({ type: 'splash-shown' });
+              });
             });
-          });
+        }
+        if (!(play && mobile)) showNativeSplash();
       })();
     </script>
     <% } %>

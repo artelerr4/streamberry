@@ -359,9 +359,13 @@ function olderPlayer({
 }
 
 /** A line for the app's log, which its problem reports show; the console's in a browser. */
-export function appLog(level: 'info' | 'warn', message: string): void {
+export function appLog(
+  level: 'info' | 'warn',
+  message: string,
+  tag?: string
+): void {
   const bridge = appBridge();
-  if (bridge) bridge.send({ type: 'log', level, message });
+  if (bridge) bridge.send({ type: 'log', level, message, tag });
   else console[level](message);
 }
 
